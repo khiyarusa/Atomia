@@ -350,5 +350,9 @@ bilingual changelog. No inflated counts, no stubs, no P0/P1 bugs known.
   quiz/quests answer ✓/✗ text markers (color never alone).
 - A11y CI script expanded with touch-target, RTL body direction, LTR chemical formula, keyboard skip
   link and focus ring checks across 48 screens; docs/a11y-audit.md and docs/usability-v3.md updated
-  with friction points actually fixed.
-- CI evidence: pending this commit.
+  with friction points actually fixed. A11y job also caught and fixed lanthanide tiles sitting on an
+  8px grid spacer row (now proper 56px rows).
+- CI evidence: branch commit `cda9126` all jobs green in
+  [51322435995](https://github.com/khiyarusa/Atomia/actions/runs/51322435995): quality, E2E beginner
+  PASS en+fa, A11y PASS **48 screens / 1363 visible controls** (incl. ≥44px touch targets, skip link
+  keyboard path, LTR formulas, RTL dir), 54 screenshots, perf budgets/soak. Merged to main next commit.
