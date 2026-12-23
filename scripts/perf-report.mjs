@@ -28,6 +28,24 @@ const server = http.createServer((req, res) => {
   res.writeHead(200, { "content-type": MIME[path.extname(filePath)] ?? "application/octet-stream" });
   fs.createReadStream(filePath).pipe(res);
 });
+async function measureFrames(page, durationMs = 1600) {
+  return page.evaluate((ms) => new Promise((resolve) => {
+    let frames = 0; const start = performance.now();
+    function tick(now) {
+      frames++;
+      if (now - start >= ms) resolve(Math.round((frames * 1000) / (now - start)));
+      else requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+    // Guard against a paused/throttled tab where RAF never fires: report what we saw.
+    setTimeout(() => resolve(Math.round((frames * 1000) / ms)), ms + 400);
+  }), durationMs);
+}
+async function measureStableFps(page) {
+  let measured = await measureFrames(page, 1600);
+  if (!measured) { await page.waitForTimeout(400); measured = await measureFrames(page, 1600); }
+  return measured;
+}
 async function startServer() { await new Promise((resolve, reject) => { server.once("error", reject); server.listen(4174, "127.0.0.1", resolve); }); }
 const bundle = collectBundle();
 const report = { generatedAt: new Date().toISOString(), profile: "CPU 4x throttle + 4 Mbps network + slow WebGL software rasterizer", budgets, bundle, runtime: {}, violations: [] };
@@ -61,11 +79,7 @@ try {
   await page.locator(".door-build").click();
   await page.waitForSelector(".molecule-canvas canvas", { timeout: 20000 });
   await page.waitForTimeout(700);
-  const fps = await page.evaluate(() => new Promise((resolve) => {
-    let frames = 0; const start = performance.now();
-    function tick(now) { frames++; if (now - start >= 1500) resolve(Math.round((frames * 1000) / (now - start))); else requestAnimationFrame(tick); }
-    requestAnimationFrame(tick);
-  }));
+  const fps = await measureStableFps(page);
   // Fixed scene (Caffeine, 24 atoms) frame rate per quality tier under the same throttled profile.
   const tierFps = {};
   for (const tier of ["low", "medium", "high", "ultra"]) {
@@ -78,11 +92,7 @@ try {
     await page.locator(".gallery-card", { hasText: "Caffeine" }).locator(".chip").first().click();
     await page.waitForSelector(".molecule-canvas canvas", { timeout: 20000 });
     await page.waitForTimeout(900);
-    const measured = await page.evaluate(() => new Promise((resolve) => {
-      let frames = 0; const start = performance.now();
-      function tick(now) { frames++; if (now - start >= 1500) resolve(Math.round((frames * 1000) / (now - start))); else requestAnimationFrame(tick); }
-      requestAnimationFrame(tick);
-    }));
+    const measured = await measureStableFps(page);
     tierFps[tier] = { fps: measured, frameMs: measured > 0 ? Math.round((1000 / measured) * 10) / 10 : null, scene: "caffeine-24-atoms" };
   }
   // Long-session soak: switch through every mode several times and track JS heap ceiling.
