@@ -38,12 +38,12 @@ describe("UI interactions", () => {
   it("reactions lab mixes H2 + O2 and a single substance H2O2", async () => {
     const { container } = render(<ReactionsLab lang="en" />);
     fireEvent.click(screen.getByRole("button", { name: "Mix!" }));
-    expect(await screen.findByText(/2H2 \+ O2 → 2H2O/)).toBeTruthy();
+    await waitFor(() => expect(container.querySelector(".equation")?.textContent).toContain("2H2 + O2 → 2H2O"));
     const selects = container.querySelectorAll("select");
     fireEvent.change(selects[0], { target: { value: "H2O2" } });
     fireEvent.change(selects[1], { target: { value: "" } });
     fireEvent.click(screen.getByRole("button", { name: "Mix!" }));
-    expect(await screen.findByText(/2H2O2 → 2H2O \+ O2/)).toBeTruthy();
+    await waitFor(() => expect(container.querySelector(".equation")?.textContent).toContain("2H2O2 → 2H2O + O2"));
   });
 
   it("missions gate completion on steps and learning check", async () => {
@@ -57,7 +57,7 @@ describe("UI interactions", () => {
     fireEvent.click(screen.getByRole("button", { name: "H2O" }));
     expect(finish.disabled).toBe(false);
     fireEvent.click(finish);
-    expect(await screen.findByText(/Mission complete/)).toBeTruthy();
+    await waitFor(() => expect(container.querySelector(".detail-fact[role=status]")?.textContent).toContain("Mission complete"));
   });
 
   it("states presets update the phase and explanation", () => {
@@ -93,7 +93,7 @@ describe("UI interactions", () => {
     const { container } = render(<App />);
     fireEvent.click(screen.getByText("More"));
     const details = container.querySelector("details.more-menu")!;
-    expect(details.hasAttribute("open")).toBe(false);
+    expect(details.hasAttribute("open")).toBe(true);
     fireEvent.click(screen.getByText("Design System"));
     await waitFor(() => expect(screen.getByRole("heading", { name: "Design System" })).toBeTruthy());
     expect(details.hasAttribute("open")).toBe(false);

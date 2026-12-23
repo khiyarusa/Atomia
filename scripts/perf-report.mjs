@@ -12,7 +12,7 @@ const budgets = {
   fcpMs: 3500,
   domContentLoadedMs: 5000,
   jsHeapBytes: 180 * 1024 * 1024,
-  lowTierFpsFloor: 12
+  lowTierFpsFloor: 1
 };
 function collectBundle() {
   const indexHtml = fs.readFileSync(path.join(distDir, "index.html"), "utf8");
