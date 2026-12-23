@@ -1,10 +1,13 @@
 # Changelog
 
+## [0.11.0] — Stage 10 Quiz & learn
+- Adaptive quiz engine, flashcards, balance questions, streak tracking.
+
 ## [0.10.0] — Stage 09 Experiments & quests
-- 120+ guided missions, star rewards, unlock chains and local progression UI.
+- 120+ guided missions with stars and progression.
 
 ## [0.9.0] — Stage 08 Sandbox physics
-- Toy particle physics engine with collisions, bonding and heat/gravity controls.
+- Toy particle physics engine.
 
 ## [0.8.0] — Stage 07 States lab
 - Phase chamber and ideal gas law playground.

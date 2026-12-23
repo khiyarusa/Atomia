@@ -29,4 +29,7 @@
 - Deterministic toy particle physics with collisions, bonding, heat/gravity.
 
 ## Stage 09 — Experiments & quests ✅
-- 120+ guided missions across build/react/explore/states/sandbox/quiz with prerequisite chains; progress, stars and unlock persistence.
+- 120+ guided missions, stars, unlock chains, local progression.
+
+## Stage 10 — Quiz & learn ✅
+- Flashcards, adaptive multiple-choice quiz (molecule/element/balance), streaks and best-streak persistence in fa/en.

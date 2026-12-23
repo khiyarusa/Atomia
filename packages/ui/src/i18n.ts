@@ -116,6 +116,24 @@ const strings = {
   difficultyEasy: { en: "Easy", fa: "آسان" },
   difficultyMedium: { en: "Medium", fa: "متوسط" },
   difficultyHard: { en: "Hard", fa: "سخت" }
+,
+  quizHint: { en: "Flip flashcards or answer adaptive questions. No pressure, just practice.", fa: "کارت‌ها را برگردان یا به سؤال‌های تطبیقی پاسخ بده. بدون فشار، فقط تمرین." },
+  flashcards: { en: "Flashcards", fa: "کارت‌های آموزشی" },
+  quizMode: { en: "Quiz", fa: "آزمون" },
+  questionMolecule: { en: "Name the molecule", fa: "نام مولکول" },
+  questionElement: { en: "Element", fa: "عنصر" },
+  questionBalance: { en: "Balance the equation", fa: "موازنه معادله" },
+  questionFlashcard: { en: "Flashcard", fa: "کارت آموزشی" },
+  reveal: { en: "Reveal answer", fa: "نمایش پاسخ" },
+  gotIt: { en: "I knew it", fa: "می‌دانستم" },
+  review: { en: "Review again", fa: "مرور دوباره" },
+  nextQuestion: { en: "Next question", fa: "سؤال بعدی" },
+  correct: { en: "Correct!", fa: "درست بود!" },
+  tryAgain: { en: "Not quite", fa: "دقیق نبود" },
+  streak: { en: "Streak", fa: "زنجیره" },
+  bestStreak: { en: "Best", fa: "بهترین" },
+  difficulty: { en: "Level", fa: "سطح" },
+  correctCount: { en: "Score", fa: "امتیاز" }
 } as const satisfies Record<string, { en: string; fa: string }>;
 export type StringKey = keyof typeof strings;
 export function t(key: StringKey, lang: Lang): string { return strings[key][lang]; }

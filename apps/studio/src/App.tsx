@@ -6,6 +6,7 @@ import { ReactionsLab } from "./ReactionsLab";
 import { StatesLab } from "./StatesLab";
 import { SandboxLab } from "./SandboxLab";
 import { QuestsLab } from "./QuestsLab";
+import { QuizLab } from "./QuizLab";
 const MORE_MODES: ModeId[] = ["states", "sandbox", "quests", "quiz", "gallery", "about"];
 export function App() {
   const [lang, setLang] = useState<Lang>(() => { const stored = typeof localStorage !== "undefined" ? localStorage.getItem("atomia.lang") : null; return stored === "fa" ? "fa" : "en"; });
@@ -56,6 +57,7 @@ export function App() {
         : mode === "states" ? <StatesLab lang={lang} />
         : mode === "sandbox" ? <SandboxLab lang={lang} />
         : mode === "quests" ? <QuestsLab lang={lang} onNavigate={setMode} />
+        : mode === "quiz" ? <QuizLab lang={lang} />
         : (
           <main className="placeholder">
             <button className="chip" onClick={() => setMode("home")}>← {t("back", lang)}</button>
