@@ -1,3 +1,4 @@
+successfully downloaded text file (SHA: 24ee326ea5812e336cd1068e42f2e141be34cb55)
 export type Lang = "fa" | "en";
 export const defaultLang: Lang = "en";
 const strings = {
@@ -6,7 +7,7 @@ const strings = {
   buildHint: { en: "Snap atoms together and see what you made.", fa: "اتم‌ها را کنار هم بگذار و ببین چه ساختی." }, react: { en: "Mix reactants", fa: "ترکیب واکنش‌ها" },
   reactHint: { en: "Watch reactions happen safely.", fa: "واکنش‌ها را با خیال راحت تماشا کن." }, explore: { en: "Explore elements", fa: "کشف عناصر" },
   exploreHint: { en: "Meet all 118 building blocks.", fa: "با هر ۱۱۸ عنصر آشنا شو." }, continue: { en: "Continue", fa: "ادامه" }, language: { en: "Language", fa: "زبان" },
-  english: { en: "English", fa: "English" }, persian: { en: "فارسی", fa: "فارسی" }, comingSoon: { en: "This room opens in the next stage.", fa: "این بخش در مرحله بعد باز می‌شود." },
+  english: { en: "English", fa: "انگلیسی" }, persian: { en: "فارسی", fa: "فارسی" }, comingSoon: { en: "This room opens in the next stage.", fa: "این بخش در مرحله بعد باز می‌شود." },
   creator: { en: "Creator", fa: "سازنده" }, about: { en: "About", fa: "درباره" }, back: { en: "Back", fa: "بازگشت" }, home: { en: "Home", fa: "خانه" },
   limits: { en: "Built on clear chemistry rules and curated data — not quantum simulation.", fa: "بر پایه قواعد روشن شیمی و داده‌های گردآوری‌شده — نه شبیه‌سازی کوانتومی." },
   periodicTitle: { en: "Periodic Table", fa: "جدول تناوبی" }, periodicHint: { en: "Tap any element to meet it.", fa: "روی هر عنصر بزن تا با آن آشنا شوی." },
