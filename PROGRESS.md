@@ -244,4 +244,7 @@ bilingual changelog. No inflated counts, no stubs, no P0/P1 bugs known.
 - Quality labels localized (Lite/Balanced/High/Ultra), persisted, URL-overridable; sandbox atoms polished.
 - Tests: fixed-scene per-tier draw-call/triangle/frame budgets + device hints tests; perf-report measures
   real FPS per tier on fixed Caffeine scene; screenshots include ultra tier.
-- CI evidence: pending this commit.
+- CI evidence: main commit `f8d1ce8`, all jobs green in
+  [51294265035](https://github.com/khiyarusa/Atomia/actions/runs/51294265035)
+  (quality + screenshots 54 images + perf: fixed Caffeine scene measured low 44 fps / medium 29 /
+  high 3 / ultra 10 under throttled SwiftShader; initial JS gzip 64,422 B; budgets enforced).
