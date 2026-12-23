@@ -356,3 +356,15 @@ bilingual changelog. No inflated counts, no stubs, no P0/P1 bugs known.
   [51322435995](https://github.com/khiyarusa/Atomia/actions/runs/51322435995): quality, E2E beginner
   PASS en+fa, A11y PASS **48 screens / 1363 visible controls** (incl. ≥44px touch targets, skip link
   keyboard path, LTR formulas, RTL dir), 54 screenshots, perf budgets/soak. Merged to main next commit.
+
+
+## Stage 39 — Release 3.0.0 ✅
+- Version 3.0.0 everywhere (root + studio package, Tauri config, Cargo, APP_VERSION, dataVersion);
+  bilingual CHANGELOG 3.0.0; README.md / README.fa.md refreshed with real counts (118/65/64/17,
+  134 tests/33 files, 54 CI screenshots) and fresh CI screenshots; bilingual release notes
+  `docs/RELEASE-3.0.md`; docs/RELEASE.md updated.
+- Release workflow now includes an automated `publish` job (tag pushes): collects Windows exe+msi,
+  Linux deb/AppImage/rpm, macOS dmg + CI screenshots archive and publishes GitHub Release via
+  `softprops/action-gh-release` using `docs/RELEASE-3.0.md`. Signing remains an owner step (stated
+  plainly in release notes).
+- CI evidence: commit to be tagged `v3.0.0` — pending verification after push/tag.
