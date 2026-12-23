@@ -53,7 +53,10 @@
 - Skip link, keyboard paths, aria-live molecule narration, WCAG contrast tests, fa/en catalog parity test, a11y audit doc.
 
 ## Stage 15 — Performance & lightness ✅
-- CI bundle budget enforces <1.5MB gzip initial JS; tier budget tests assert low/medium/high/ultra caps and monotonic particle/detail/pixel-ratio; perf budgets documented.
+- CI bundle budget enforces <1.5MB gzip initial JS; tier budget tests; perf docs.
 
 ## Milestone 3 — Stages 11–15 (Sharing, polish, quality)
 - Gallery/share, home/tour, sound+motion, accessibility/i18n audit and enforced performance budgets are in place.
+
+## Stage 16 — Bug sweep I ✅
+- Seeded fuzz tests for random graphs, formula round-trips and reaction balancing atom conservation; bilingual humanized error mapper with tests for all engine error classes.

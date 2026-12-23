@@ -1,7 +1,10 @@
 # Changelog
 
+## [0.17.0] — Stage 16 Bug sweep I
+- Fuzz tests and humanized fa/en error messages for chemistry engine edge cases.
+
 ## [0.16.0] — Stage 15 Performance & lightness
-- Gzip bundle budget gate in CI, rendering tier budget tests, perf documentation.
+- Gzip bundle budget gate, rendering tier budget tests, perf docs.
 
 ## [0.15.0] — Stage 14 Accessibility & i18n deep
 - Skip link, SR narration, contrast tests, fa/en parity audit.
@@ -10,7 +13,7 @@
 - Mutable sound effects, micro-interactions, motion polish.
 
 ## [0.13.0] — Stage 12 Home & onboarding
-- Continue button, 2-minute guided water tour, About/limits page.
+- Continue button, 2-minute tour, About/limits page.
 
 ## [0.12.0] — Stage 11 Gallery & sharing
 - Gallery, showcase, JSON import/export, PNG cards.
