@@ -35,7 +35,7 @@ Workspace layout: `apps/studio` (React + Vite + Tauri), `packages/chem` (pure TS
 | Elements | 118 |
 | Compounds | 62 hand-curated (v2 Stage 23; v1 had 933 incl. 784 templates) |
 | Reactions | 62 hand-curated, atom-balanced (v2 Stage 23; v1 had 331 incl. 271 templates) |
-| Quests | 140 template → hand-designed chains replace them in v2 Stage 25 |
+| Quests | 138 template → hand-designed chains replace them in v2 Stage 25 |
 
 See `docs/audit-v2.md` for the honest v1 audit and the v2 replacement plan. v2 replaces
 template-generated data with hand-curated, sourced content and publishes exact new counts.

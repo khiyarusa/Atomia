@@ -8,7 +8,7 @@ describe("v2 curated content", () => {
     expect(elements.length).toBe(118);
     expect(compounds.length).toBe(62);
     expect(reactions.length).toBe(62);
-    expect(experiments.length).toBe(140);
+    expect(experiments.length).toBe(138);
     expect(compounds.every((c) => c.curation === "curated")).toBe(true);
     expect(reactions.every((r) => r.curation === "curated")).toBe(true);
     expect(compounds.every((c) => c.sourceNote.en.length > 10 && c.sourceNote.fa.length > 10)).toBe(true);

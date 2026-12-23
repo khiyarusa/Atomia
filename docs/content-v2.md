@@ -10,7 +10,7 @@ with hand-authored, sourced entries. Quality over quantity.
 | Elements | 118 | 118 | unchanged periodic data |
 | Compounds | 933 (149 curated + 784 template) | **62** | every entry has fa/en name, properties/uses/hazards, fun fact and `sourceNote` |
 | Reactions | 331 (60 authored + 271 template) | **62** | every entry has fa/en name, conditions, observations, explanation, safety, `sourceNote`; atom balance verified |
-| Quests | 140 template | replaced in Stage 25 | see Stage 25 |
+| Quests | 138 template | replaced in Stage 25 | see Stage 25 |
 
 ## Curation rules applied
 

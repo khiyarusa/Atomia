@@ -1,22 +1,30 @@
-import { spawn } from "node:child_process";
 import fs from "node:fs";
+import http from "node:http";
 import path from "node:path";
 import { chromium } from "playwright";
 const root = process.cwd();
+const distDir = path.join(root, "apps", "studio", "dist");
 const outDir = path.join(root, "docs", "screenshots");
 fs.mkdirSync(outDir, { recursive: true });
-const server = spawn("npm", ["run", "preview", "-w", "@atomia/studio", "--", "--port", "4173", "--strictPort"], { cwd: root, stdio: "inherit" });
-async function waitForServer(url, attempts = 60) {
-  for (let i = 0; i < attempts; i++) {
-    try { const res = await fetch(url); if (res.ok) return true; } catch { /* retry */ }
-    await new Promise((resolve) => setTimeout(resolve, 500));
-  }
-  return false;
+const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".png": "image/png", ".svg": "image/svg+xml", ".json": "application/json", ".woff2": "font/woff2" };
+const server = http.createServer((req, res) => {
+  const urlPath = decodeURIComponent((req.url ?? "/").split("?")[0]);
+  let filePath = path.join(distDir, urlPath === "/" ? "index.html" : urlPath);
+  if (!filePath.startsWith(distDir)) { res.writeHead(403); res.end(); return; }
+  if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) filePath = path.join(distDir, "index.html");
+  const ext = path.extname(filePath);
+  res.writeHead(200, { "content-type": MIME[ext] ?? "application/octet-stream" });
+  fs.createReadStream(filePath).pipe(res);
+});
+async function startServer() {
+  await new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(4173, "127.0.0.1", resolve);
+  });
 }
 async function shot(page, name) { await page.waitForTimeout(450); await page.screenshot({ path: path.join(outDir, name), fullPage: false }); console.log("Captured", name); }
 try {
-  const ready = await waitForServer("http://127.0.0.1:4173/");
-  if (!ready) throw new Error("Preview server did not start");
+  await startServer();
   const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"] });
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
   await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
@@ -42,4 +50,4 @@ try {
   await page.locator(".door-build").click(); await page.waitForTimeout(900); await shot(page, "builder-fa.png");
   await page.locator(".brand").click(); await page.locator(".more-menu summary").click(); await page.locator(".more-item").first().waitFor(); await shot(page, "more-menu-fa.png");
   await browser.close();
-} catch (error) { console.error(error); process.exitCode = 1; } finally { try { server.kill("SIGKILL"); } catch { /* ignore */ } process.exit(process.exitCode ?? 0); }
+} catch (error) { console.error(error); process.exitCode = 1; } finally { try { server.close(); } catch { /* ignore */ } process.exit(process.exitCode ?? 0); }
