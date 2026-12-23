@@ -27,15 +27,20 @@ export function builderDiscovered(): string[] { return loadList("builder"); }
 export function markBuilderDiscovered(id: string): string[] { return addToList("builder", id); }
 export function reactionsDiscovered(): string[] { return loadList("reactions"); }
 export function markReactionDiscovered(id: string): string[] { return addToList("reactions", id); }
-export function periodicVisited(): number[] { return loadList("periodic").map((value) => Number.parseInt(value, 10)).filter((n) => Number.isFinite(n)); }
-export function markPeriodicVisited(z: number): number[] { return markElement(z); }
-function markElement(z: number): number[] {
+export function periodicVisited(): number[] {
   const raw = safeGet("periodic");
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.map((value) => Number(value)).filter((value) => Number.isFinite(value));
+  } catch { return []; }
+}
+export function markPeriodicVisited(z: number): number[] {
   const current = periodicVisited();
   if (current.includes(z)) return current;
   const next = [...current, z];
   safeSet("periodic", JSON.stringify(next));
-  void raw;
   return next;
 }
 export function sandboxSolved(): string[] { return loadList("sandbox"); }

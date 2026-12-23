@@ -39,7 +39,7 @@ function runBeginnerScenario(lang: "en" | "fa") {
     expect(mission.learningCheck?.options[mission.learningCheck.correctIndex][lang].length).toBeGreaterThan(0);
   }
   expect(buildQuests).toHaveLength(4);
-  expect(isQuestUnlocked(progress, buildQuests[1].id)).toBe(true);
+  expect(isQuestUnlocked(progress, buildQuests[1].unlockAfter)).toBe(true);
   progress = completeQuest(progress, buildQuests[1].id, buildQuests[1].stars);
   progress = completeQuest(progress, buildQuests[2].id, buildQuests[2].stars);
   progress = completeQuest(progress, buildQuests[3].id, buildQuests[3].stars);
