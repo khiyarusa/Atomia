@@ -42,4 +42,4 @@ try {
   await page.locator(".door-build").click(); await page.waitForTimeout(900); await shot(page, "builder-fa.png");
   await page.locator(".brand").click(); await page.locator(".more-menu summary").click(); await page.locator(".more-item").first().waitFor(); await shot(page, "more-menu-fa.png");
   await browser.close();
-} catch (error) { console.error(error); process.exitCode = 1; } finally { server.kill("SIGTERM"); }
+} catch (error) { console.error(error); process.exitCode = 1; } finally { try { server.kill("SIGKILL"); } catch { /* ignore */ } process.exit(process.exitCode ?? 0); }
