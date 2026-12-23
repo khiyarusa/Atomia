@@ -12,7 +12,8 @@ const budgets = {
   fcpMs: 3500,
   domContentLoadedMs: 5000,
   jsHeapBytes: 180 * 1024 * 1024,
-  lowTierFpsFloor: 1
+  lowTierFpsFloor: 1,
+  tierFpsFloors: { low: 1, medium: 0.5, high: 0.5, ultra: 0.5 }
 };
 function collectBundle() {
   const indexHtml = fs.readFileSync(path.join(distDir, "index.html"), "utf8");
@@ -77,8 +78,27 @@ try {
     function tick(now) { frames++; if (now - start >= 1500) resolve(Math.round((frames * 1000) / (now - start))); else requestAnimationFrame(tick); }
     requestAnimationFrame(tick);
   }));
+  // Fixed scene (Caffeine, 24 atoms) frame rate per quality tier under the same throttled profile.
+  const tierFps = {};
+  for (const tier of ["low", "medium", "high", "ultra"]) {
+    await page.evaluate((value) => { try { localStorage.setItem("atomia.quality", value); } catch { /* ignore */ } }, tier);
+    await page.goto(`http://127.0.0.1:4174/?quality=${tier}`, { waitUntil: "networkidle", timeout: 60000 });
+    await page.waitForSelector(".doors", { timeout: 15000 });
+    await page.locator(".more-menu summary").click();
+    await page.locator('.more-item[data-mode="gallery"]').click();
+    await page.locator('[role="tab"]').nth(1).click();
+    await page.locator(".gallery-card", { hasText: "Caffeine" }).locator(".chip").first().click();
+    await page.waitForSelector(".molecule-canvas canvas", { timeout: 20000 });
+    await page.waitForTimeout(900);
+    const measured = await page.evaluate(() => new Promise((resolve) => {
+      let frames = 0; const start = performance.now();
+      function tick(now) { frames++; if (now - start >= 1500) resolve(Math.round((frames * 1000) / (now - start))); else requestAnimationFrame(tick); }
+      requestAnimationFrame(tick);
+    }));
+    tierFps[tier] = { fps: measured, frameMs: measured > 0 ? Math.round((1000 / measured) * 10) / 10 : null, scene: "caffeine-24-atoms" };
+  }
   const beforeChunks = bundle.chunks.filter((chunk) => chunk.initial).length;
-  report.runtime = { wallLoadMs, ...homeMetrics, lowTierFpsMeasured: fps, initialChunkCount: beforeChunks, totalChunkCount: bundle.chunks.length };
+  report.runtime = { wallLoadMs, ...homeMetrics, lowTierFpsMeasured: fps, tierFps, initialChunkCount: beforeChunks, totalChunkCount: bundle.chunks.length };
   await browser.close();
 } catch (error) {
   report.runtime.error = String(error);
@@ -92,6 +112,10 @@ if (report.runtime.fcpMs === null || report.runtime.fcpMs > budgets.fcpMs) repor
 if (report.runtime.domContentLoadedMs === null || report.runtime.domContentLoadedMs > budgets.domContentLoadedMs) report.violations.push(`DOMContentLoaded ${report.runtime.domContentLoadedMs} > ${budgets.domContentLoadedMs}`);
 if (report.runtime.usedJSHeapBytes !== null && report.runtime.usedJSHeapBytes > budgets.jsHeapBytes) report.violations.push(`JS heap ${report.runtime.usedJSHeapBytes} > ${budgets.jsHeapBytes}`);
 if (!report.runtime.lowTierFpsMeasured || report.runtime.lowTierFpsMeasured < budgets.lowTierFpsFloor) report.violations.push(`low-tier FPS ${report.runtime.lowTierFpsMeasured} < ${budgets.lowTierFpsFloor}`);
+for (const [tier, floor] of Object.entries(budgets.tierFpsFloors)) {
+  const measured = report.runtime.tierFps?.[tier]?.fps;
+  if (!measured || measured < floor) report.violations.push(`${tier} fixed-scene FPS ${measured} < ${floor}`);
+}
 if (bundle.chunks.filter((chunk) => chunk.initial).some((chunk) => /three/i.test(chunk.file))) report.violations.push("three.js chunk is loaded eagerly");
 fs.writeFileSync(path.join(root, "perf-report.json"), JSON.stringify(report, null, 2));
 const md = [
@@ -108,6 +132,18 @@ const md = [
   `| DOMContentLoaded | ${report.runtime.domContentLoadedMs ?? "n/a"} ms | ≤ ${budgets.domContentLoadedMs} ms |`,
   `| JS heap after load | ${report.runtime.usedJSHeapBytes ?? "n/a"} B | ≤ ${budgets.jsHeapBytes} B |`,
   `| Low-tier measured FPS (software WebGL) | ${report.runtime.lowTierFpsMeasured ?? "n/a"} | ≥ ${budgets.lowTierFpsFloor} |`,
+  "",
+  "## Fixed-scene frame budget per tier (Caffeine, 24 atoms)",
+  "",
+  "| Tier | Measured FPS (software WebGL, 4× CPU) | Measured frame time | Hardware target |",
+  "| --- | ---: | ---: | ---: |",
+  ...["low", "medium", "high", "ultra"].map((tier) => {
+    const entry = report.runtime.tierFps?.[tier];
+    const target = tier === "low" ? "≥ 30 fps (Lite)" : "60 fps";
+    return `| ${tier} | ${entry?.fps ?? "n/a"} | ${entry?.frameMs ?? "n/a"} ms | ${target} |`;
+  }),
+  "",
+  "Software WebGL (SwiftShader, no GPU) measures slower than real integrated GPUs; floors above are stall detectors and the real numbers are reported honestly.",
   "",
   "## Code-split JS chunks",
   "",

@@ -288,7 +288,16 @@ const strings = {
   designDialogBody: { en: "Dialogs ask before destructive actions and return focus when closed.", fa: "پنجره‌ها قبل از کارهای برگشت‌ناپذیر می‌پرسند و بعد از بستن فوکوس را برمی‌گردانند." },
   designThemes: { en: "Light & dark themes", fa: "پوسته‌های روشن و تیره" },
   designThemeHint: { en: "Use the topbar button to switch themes; both palettes pass WCAG AA contrast.", fa: "با دکمه نوار بالا پوسته را عوض کن؛ هر دو پوسته کنتراست WCAG AA را رد می‌کنند." },
-  deletedMolecule: { en: "Molecule deleted.", fa: "مولکول حذف شد." }
+  deletedMolecule: { en: "Molecule deleted.", fa: "مولکول حذف شد." },
+  tierLite: { en: "Lite", fa: "سبک" },
+  tierBalanced: { en: "Balanced", fa: "متعادل" },
+  tierHigh: { en: "High", fa: "بالا" },
+  tierUltra: { en: "Ultra", fa: "فوق" },
+  orbitalCloudToggle: { en: "Orbital cloud (schematic)", fa: "ابر اوربیتالی (شمایی)" },
+  webglFallbackTitle: { en: "3D view is not available here", fa: "نمای سه‌بعدی اینجا در دسترس نیست" },
+  webglFallbackBody: { en: "Showing a simple 2D model — you can still build and learn.", fa: "مدل ساده دوبعدی نمایش داده می‌شود — هنوز می‌توانی بسازی و یاد بگیری." },
+  webglContextLost: { en: "3D view paused and switched to the 2D model.", fa: "نمای سه‌بعدی متوقف شد و به مدل دوبعدی رفت." },
+  schematicLabel: { en: "Schematic diagram", fa: "نمودار شمایی" }
 } as const satisfies Record<string, { en: string; fa: string }>;
 export type StringKey = keyof typeof strings;
 export function catalogKeys(): StringKey[] { return Object.keys(strings) as StringKey[]; }

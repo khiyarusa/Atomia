@@ -41,10 +41,13 @@ export function SandboxLab({ lang }: { lang: Lang }) {
       for (const p of state.particles) {
         const r = particleRadius(p.element);
         const color = elementBySymbol(p.element)?.color ?? "#94a3b8";
+        ctx.fillStyle = "rgba(4, 8, 18, 0.55)"; ctx.beginPath(); ctx.arc(p.x, p.y, r + 2, 0, Math.PI * 2); ctx.fill();
         const g = ctx.createRadialGradient(p.x - r * 0.35, p.y - r * 0.35, 1, p.x, p.y, r);
-        g.addColorStop(0, "#ffffff"); g.addColorStop(0.35, color); g.addColorStop(1, "#0b1020");
+        g.addColorStop(0, "rgba(255,255,255,0.98)"); g.addColorStop(0.32, color); g.addColorStop(0.86, color); g.addColorStop(1, "rgba(11,16,32,0.92)");
         ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#0b1020"; ctx.font = `700 ${Math.max(8, r)}px Inter, system-ui, sans-serif`;
+        ctx.strokeStyle = "rgba(255,255,255,0.35)"; ctx.lineWidth = 1; ctx.stroke();
+        ctx.fillStyle = "rgba(255,255,255,0.55)"; ctx.beginPath(); ctx.ellipse(p.x - r * 0.34, p.y - r * 0.4, r * 0.22, r * 0.14, -0.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#0b1020"; ctx.font = `800 ${Math.max(8, r)}px Inter, system-ui, sans-serif`;
         ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(p.element, p.x, p.y + 0.5);
       }
     }

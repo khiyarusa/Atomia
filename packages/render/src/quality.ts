@@ -3,13 +3,15 @@ export type QualityTier = "low" | "medium" | "high" | "ultra";
 export interface QualityProfile {
   tier: QualityTier; pixelRatioCap: number; atomDetail: number; particleMax: number;
   shadows: boolean; bloom: boolean; antialias: boolean;
+  rim: boolean; contactShadow: boolean; lonePairs: boolean; shadowMapSize: number;
+  cloudPerAtom: number; frameBudgetMs: number;
 }
 
 const PROFILES: Record<QualityTier, QualityProfile> = {
-  low: { tier: "low", pixelRatioCap: 1, atomDetail: 12, particleMax: 120, shadows: false, bloom: false, antialias: false },
-  medium: { tier: "medium", pixelRatioCap: 1.5, atomDetail: 18, particleMax: 300, shadows: true, bloom: false, antialias: true },
-  high: { tier: "high", pixelRatioCap: 2, atomDetail: 28, particleMax: 700, shadows: true, bloom: true, antialias: true },
-  ultra: { tier: "ultra", pixelRatioCap: 2.5, atomDetail: 40, particleMax: 1400, shadows: true, bloom: true, antialias: true }
+  low: { tier: "low", pixelRatioCap: 1, atomDetail: 10, particleMax: 80, shadows: false, bloom: false, antialias: false, rim: false, contactShadow: true, lonePairs: true, shadowMapSize: 512, cloudPerAtom: 0, frameBudgetMs: 1000 / 30 },
+  medium: { tier: "medium", pixelRatioCap: 1.5, atomDetail: 18, particleMax: 300, shadows: true, bloom: false, antialias: true, rim: true, contactShadow: true, lonePairs: true, shadowMapSize: 1024, cloudPerAtom: 18, frameBudgetMs: 1000 / 60 },
+  high: { tier: "high", pixelRatioCap: 2, atomDetail: 28, particleMax: 700, shadows: true, bloom: true, antialias: true, rim: true, contactShadow: true, lonePairs: true, shadowMapSize: 2048, cloudPerAtom: 40, frameBudgetMs: 1000 / 60 },
+  ultra: { tier: "ultra", pixelRatioCap: 2.5, atomDetail: 40, particleMax: 1400, shadows: true, bloom: true, antialias: true, rim: true, contactShadow: true, lonePairs: true, shadowMapSize: 2048, cloudPerAtom: 64, frameBudgetMs: 1000 / 60 }
 };
 const ORDER: QualityTier[] = ["low", "medium", "high", "ultra"];
 
@@ -23,9 +25,26 @@ export function tierFromFps(fps: number): QualityTier {
 export function tierIndex(tier: QualityTier): number { return ORDER.indexOf(tier); }
 export function clampTier(index: number): QualityTier { return ORDER[Math.max(0, Math.min(ORDER.length - 1, index))]; }
 
+export interface DeviceHints { hardwareConcurrency?: number; deviceMemory?: number; }
+/** Initial quality guess from cheap device hints before the first FPS probe. */
+export function deviceTierHint(hints?: DeviceHints): QualityTier {
+  if (hints) {
+    if ((hints.hardwareConcurrency && hints.hardwareConcurrency <= 2) || (hints.deviceMemory && hints.deviceMemory <= 2)) return "low";
+    if (hints.hardwareConcurrency && hints.hardwareConcurrency >= 8) return "high";
+    return "medium";
+  }
+  if (typeof navigator === "undefined") return "medium";
+  const nav = navigator as Navigator & { deviceMemory?: number };
+  const cores = nav.hardwareConcurrency ?? 0;
+  const memory = nav.deviceMemory ?? 0;
+  if ((cores > 0 && cores <= 2) || (memory > 0 && memory <= 2)) return "low";
+  if (cores >= 8) return "high";
+  return "medium";
+}
+
 export interface AdaptiveQualityOptions {
   initial?: QualityTier; windowSize?: number; downgradeBelowFps?: number;
-  upgradeAboveFps?: number; cooldownFrames?: number;
+  upgradeAboveFps?: number; cooldownFrames?: number; maxDowngradeStep?: number;
 }
 
 export class AdaptiveQuality {

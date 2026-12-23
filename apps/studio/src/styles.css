@@ -421,3 +421,37 @@ html[data-theme="light"] .compound-props.hazard-box,
 html[data-theme="light"] .hazard-box { background: rgba(185, 28, 28, 0.09); border-color: rgba(185, 28, 28, 0.28); }
 html[data-theme="light"] .nucleus { color: #0b1020; }
 html[data-theme="light"] .toast-close:hover { background: rgba(15, 23, 42, 0.08); }
+
+/* Stage 32 — 3D lab polish, schematic fallback, reaction effects */
+.molecule-canvas { z-index: 1; }
+.stage-vignette { z-index: 2; }
+.empty-stage, .canvas-hint, .fallback-banner { z-index: 3; }
+.lab-ambience { position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 110%, rgba(56, 189, 248, 0.1), transparent 62%),
+    linear-gradient(180deg, transparent 68%, rgba(148, 163, 184, 0.08) 70%, rgba(15, 23, 42, 0.35) 100%);
+}
+.lab-ambience::before { content: ""; position: absolute; inset-inline: 0; bottom: 22%; height: 1px; background: linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.28), transparent); }
+.glassware { position: absolute; bottom: 12%; width: 46px; height: 76px; border: 2px solid rgba(148, 163, 184, 0.22); border-top: 0; border-radius: 6px 6px 20px 20px; opacity: 0.55; }
+.glassware::before { content: ""; position: absolute; left: 50%; bottom: 100%; width: 12px; height: 22px; margin-left: -6px; border: 2px solid rgba(148, 163, 184, 0.22); border-bottom: 0; border-radius: 4px 4px 0 0; }
+.glassware-1 { inset-inline-start: 5%; }
+.glassware-2 { inset-inline-end: 6%; width: 34px; height: 58px; opacity: 0.4; }
+.fallback-banner { position: absolute; top: 12px; inset-inline: 12px; margin: 0 auto; max-width: 520px; display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--panel-solid) 88%, transparent); border: 1px solid var(--border-strong); font-size: var(--text-sm); box-shadow: var(--elevation-1); }
+.schematic-wrap { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; padding: 12px; }
+.schematic-svg { width: 100%; height: 100%; max-height: 100%; }
+.schematic-bond { stroke: var(--text-muted); stroke-width: 4; stroke-linecap: round; opacity: 0.75; }
+.schematic-atom { cursor: pointer; }
+.schematic-atom:hover circle { filter: brightness(1.15); }
+.schematic-symbol { fill: #0b1020; font-weight: 800; font-size: 13px; font-family: Inter, system-ui, sans-serif; pointer-events: none; }
+.schematic-atom:focus-visible circle { outline: none; stroke: var(--accent-build); stroke-width: 4; }
+.precipitate { position: absolute; inset: 0; }
+.precipitate span { position: absolute; bottom: 2px; width: 6px; height: 6px; border-radius: 50%; background: #e2e8f0; opacity: 0.85; animation: settleDown 1.8s ease-in infinite; }
+.heat-shimmer { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(251, 146, 60, 0.0), rgba(251, 146, 60, 0.22), rgba(251, 146, 60, 0.0)); mix-blend-mode: screen; animation: shimmer 1.6s ease-in-out infinite alternate; }
+.smoke { position: absolute; bottom: 78%; left: 50%; width: 80px; height: 54px; margin-left: -40px; pointer-events: none; }
+.smoke span { position: absolute; bottom: 0; width: 16px; height: 16px; border-radius: 50%; background: rgba(203, 213, 225, 0.28); filter: blur(3px); animation: smokeRise 2.4s ease-out infinite; }
+@keyframes settleDown { 0% { transform: translateY(-52px) scale(0.7); opacity: 0; } 25% { opacity: 0.9; } 100% { transform: translateY(0) scale(1); opacity: 0.65; } }
+@keyframes shimmer { from { opacity: 0.25; transform: translateY(2px); } to { opacity: 0.7; transform: translateY(-2px); } }
+@keyframes smokeRise { 0% { transform: translateY(10px) scale(0.5); opacity: 0; } 30% { opacity: 0.7; } 100% { transform: translateY(-46px) scale(1.7); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .precipitate span, .heat-shimmer, .smoke span { animation: none !important; } }
+html[data-theme="light"] .lab-ambience { background: radial-gradient(ellipse at 50% 110%, rgba(3, 105, 161, 0.08), transparent 62%), linear-gradient(180deg, transparent 68%, rgba(15, 23, 42, 0.04) 70%, rgba(15, 23, 42, 0.08) 100%); }
+html[data-theme="light"] .glassware, html[data-theme="light"] .glassware::before { border-color: rgba(15, 23, 42, 0.16); }

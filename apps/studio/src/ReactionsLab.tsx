@@ -61,9 +61,13 @@ export function ReactionsLab({ lang }: { lang: Lang }) {
               <div className="flask-neck" />
               <div className="flask-body">
                 <div className="liquid" style={{ background: `linear-gradient(180deg, ${primaryColor}55, ${primaryColor})` }} />
-                {result && (effect === "bubbles" || result.effects.includes("bubbles")) && (
+                {result && result.effects.includes("bubbles") && (
                   <div className="bubbles" aria-hidden="true">{Array.from({ length: 7 }).map((_, i) => <span key={i} style={{ left: `${12 + i * 11}%`, animationDelay: `${i * 0.16}s` }} />)}</div>
                 )}
+                {result && result.effects.includes("precipitate") && (
+                  <div className="precipitate" aria-hidden="true">{Array.from({ length: 9 }).map((_, i) => <span key={i} style={{ left: `${8 + i * 10}%`, animationDelay: `${i * 0.18}s` }} />)}</div>
+                )}
+                {result && result.effects.includes("heat") && <div className="heat-shimmer" aria-hidden="true" />}
               </div>
               <span className="flask-label">{isolateLtr(first)}</span>
             </div>
@@ -72,8 +76,15 @@ export function ReactionsLab({ lang }: { lang: Lang }) {
               <div className="flask-neck" />
               <div className="flask-body">
                 <div className="liquid" style={{ background: `linear-gradient(180deg, ${primaryColor}44, ${primaryColor}cc)` }} />
-                {result && result.effects.includes("flame") && <div className="flame" aria-hidden="true" />}
+                {result && (result.effects.includes("flame") || result.effects.includes("heat")) && <div className="flame" aria-hidden="true" />}
+                {result && result.effects.includes("bubbles") && (
+                  <div className="bubbles" aria-hidden="true">{Array.from({ length: 5 }).map((_, i) => <span key={i} style={{ left: `${18 + i * 14}%`, animationDelay: `${0.1 + i * 0.2}s` }} />)}</div>
+                )}
+                {result && result.effects.includes("heat") && <div className="heat-shimmer" aria-hidden="true" />}
               </div>
+              {result && (result.effects.includes("smoke") || effect === "color") && (
+                <div className="smoke" aria-hidden="true">{Array.from({ length: 5 }).map((_, i) => <span key={i} style={{ left: `${20 + i * 14}%`, animationDelay: `${i * 0.22}s` }} />)}</div>
+              )}
               <span className="flask-label">{second ? isolateLtr(second) : "—"}</span>
             </div>
           </div>

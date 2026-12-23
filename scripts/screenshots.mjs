@@ -49,7 +49,7 @@ async function openMode(page, mode) {
   await page.waitForTimeout(700);
 }
 async function tierShots(page, lang) {
-  for (const tier of ["low", "medium", "high"]) {
+  for (const tier of ["low", "medium", "high", "ultra"]) {
     await page.evaluate((value) => localStorage.setItem("atomia.quality", value), tier);
     await page.goto(`http://127.0.0.1:4173/?quality=${tier}`, { waitUntil: "networkidle" });
     await page.waitForSelector(".doors");

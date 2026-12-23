@@ -4,7 +4,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
-import { AdaptiveQuality, qualityProfile, type QualityTier } from "./quality";
+import { AdaptiveQuality, deviceTierHint, qualityProfile, type QualityTier } from "./quality";
 import type { AtomVisual, MoleculeRenderer, MoleculeVisual, RendererOptions } from "./types";
 
 const ELEMENT_COLOR: Record<string, string> = {
@@ -26,27 +26,6 @@ const BOND_RADIUS = 0.075;
 function atomColor(atom: AtomVisual): string { return atom.color ?? ELEMENT_COLOR[atom.element] ?? DEFAULT_ATOM_COLOR; }
 function atomRadius(atom: AtomVisual): number { return atom.radius ?? ELEMENT_RADIUS[atom.element] ?? DEFAULT_ATOM_RADIUS; }
 
-function makeLabelSprite(text: string, color: string): THREE.Sprite {
-  const canvas = document.createElement("canvas");
-  canvas.width = 128; canvas.height = 64;
-  const ctx = canvas.getContext("2d");
-  if (ctx) {
-    ctx.clearRect(0, 0, 128, 64);
-    ctx.font = "bold 40px Inter, system-ui, sans-serif";
-    ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.lineWidth = 8; ctx.strokeStyle = "rgba(8, 12, 24, 0.9)";
-    ctx.strokeText(text, 64, 34);
-    ctx.fillStyle = color; ctx.fillText(text, 64, 34);
-  }
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  const material = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false });
-  const sprite = new THREE.Sprite(material);
-  sprite.scale.set(0.7, 0.35, 1);
-  sprite.renderOrder = 10;
-  return sprite;
-}
-
 function makeGlowTexture(): THREE.CanvasTexture {
   const canvas = document.createElement("canvas");
   canvas.width = 64; canvas.height = 64;
@@ -63,11 +42,63 @@ function makeGlowTexture(): THREE.CanvasTexture {
   return texture;
 }
 
+function makeContactShadowTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 128; canvas.height = 128;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    const gradient = ctx.createRadialGradient(64, 64, 4, 64, 64, 64);
+    gradient.addColorStop(0, "rgba(2, 6, 16, 0.7)");
+    gradient.addColorStop(0.55, "rgba(2, 6, 16, 0.28)");
+    gradient.addColorStop(1, "rgba(2, 6, 16, 0)");
+    ctx.fillStyle = gradient; ctx.fillRect(0, 0, 128, 128);
+  }
+  return new THREE.CanvasTexture(canvas);
+}
+
+interface LabelAtlas { texture: THREE.CanvasTexture; cols: number; rows: number; }
+function makeLabelAtlas(labels: string[]): LabelAtlas {
+  const cell = 64;
+  const cols = Math.max(1, Math.min(8, labels.length));
+  const rows = Math.max(1, Math.ceil(labels.length / cols));
+  const canvas = document.createElement("canvas");
+  canvas.width = cols * cell; canvas.height = rows * cell;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.font = "bold 30px Inter, system-ui, sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.lineWidth = 7; ctx.strokeStyle = "rgba(6, 10, 22, 0.95)";
+    labels.forEach((label, index) => {
+      const col = index % cols; const row = Math.floor(index / cols);
+      const x = col * cell + cell / 2; const y = row * cell + cell / 2 + 1;
+      ctx.strokeText(label, x, y);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(label, x, y);
+    });
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.flipY = true;
+  texture.minFilter = THREE.LinearFilter;
+  texture.magFilter = THREE.LinearFilter;
+  texture.generateMipmaps = false;
+  return { texture, cols, rows };
+}
+
+function labelText(atom: AtomVisual): string {
+  const base = atom.label ?? atom.element;
+  const charge = atom.charge ?? 0;
+  if (charge === 0) return base;
+  if (charge > 0) return `${base}${charge === 1 ? "+" : `${charge}+`}`;
+  const magnitude = Math.abs(charge);
+  return `${base}${magnitude === 1 ? "−" : `${magnitude}−`}`;
+}
+
 export function createMoleculeRenderer(container: HTMLElement, options: RendererOptions = {}): MoleculeRenderer {
   const reducedMotion = Boolean(options.reducedMotion);
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
+  renderer.toneMappingExposure = 1.15;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   container.appendChild(renderer.domElement);
@@ -83,9 +114,10 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
   controls.enableDamping = true;
   controls.dampingFactor = 0.075;
   controls.rotateSpeed = 0.85;
-  controls.enablePan = false;
+  controls.enablePan = true;
+  controls.screenSpacePanning = true;
   controls.minDistance = 2.5;
-  controls.maxDistance = 22;
+  controls.maxDistance = 26;
   controls.autoRotate = Boolean(options.autoRotate) && !reducedMotion;
   controls.autoRotateSpeed = 0.6;
 
@@ -101,6 +133,7 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
   key.position.set(4, 7, 5);
   key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024);
+  key.shadow.bias = -0.0005;
   scene.add(key);
   const rim = new THREE.PointLight(0x7dd3fc, 18, 30, 2);
   rim.position.set(-4, 2, -4);
@@ -116,23 +149,32 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
   const orbitals = new THREE.Group();
   scene.add(orbitals);
 
-  const adaptive = new AdaptiveQuality({ initial: "medium" });
+  const initialHint = deviceTierHint();
+  const adaptive = new AdaptiveQuality({ initial: initialHint });
   let currentTier: QualityTier = adaptive.getTier();
   let manualTier: QualityTier | null = null;
   let showOrbitals = true;
   let showParticles = true;
+  let showCloud = false;
   let atomMesh: THREE.InstancedMesh | null = null;
+  let rimMesh: THREE.InstancedMesh | null = null;
   let bondMesh: THREE.InstancedMesh | null = null;
   let bondCapMesh: THREE.InstancedMesh | null = null;
   let orbitalMesh: THREE.InstancedMesh | null = null;
   let electronMesh: THREE.InstancedMesh | null = null;
+  let lonePairMesh: THREE.InstancedMesh | null = null;
   let selectionRing: THREE.Mesh | null = null;
   let particlePoints: THREE.Points | null = null;
+  let cloudPoints: THREE.Points | null = null;
+  let labelPoints: THREE.Points | null = null;
+  let labelMaterial: THREE.ShaderMaterial | null = null;
+  let contactShadow: THREE.Mesh | null = null;
   let atomGeometry: THREE.SphereGeometry | null = null;
   let bondGeometry: THREE.CylinderGeometry | null = null;
   let capGeometry: THREE.SphereGeometry | null = null;
   let orbitalGeometry: THREE.TorusGeometry | null = null;
   let electronGeometry: THREE.SphereGeometry | null = null;
+  let lonePairGeometry: THREE.SphereGeometry | null = null;
   let currentVisual: MoleculeVisual = { atoms: [], bonds: [] };
   let selectedIndex: number | null = null;
   let disposed = false;
@@ -140,20 +182,34 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
   let elapsed = 0;
 
   const atomMaterial = new THREE.MeshPhysicalMaterial({
-    color: 0xffffff, roughness: 0.22, metalness: 0.06, clearcoat: 1,
-    clearcoatRoughness: 0.1, envMapIntensity: 1.05, sheen: 0.4, sheenRoughness: 0.5
+    color: 0xffffff, roughness: 0.18, metalness: 0.06, clearcoat: 1,
+    clearcoatRoughness: 0.08, envMapIntensity: 1.25, sheen: 0.45, sheenRoughness: 0.45
   });
   const bondMaterial = new THREE.MeshPhysicalMaterial({
-    color: BOND_COLOR, roughness: 0.32, metalness: 0.12, clearcoat: 0.35, envMapIntensity: 0.8
+    color: BOND_COLOR, roughness: 0.3, metalness: 0.14, clearcoat: 0.4, envMapIntensity: 0.85
   });
   const orbitalMaterial = new THREE.MeshBasicMaterial({
-    color: 0x7dd3fc, transparent: true, opacity: 0.28, blending: THREE.AdditiveBlending, depthWrite: false
+    color: 0x7dd3fc, transparent: true, opacity: 0.26, blending: THREE.AdditiveBlending, depthWrite: false
   });
   const electronMaterial = new THREE.MeshBasicMaterial({ color: 0xbae6fd });
+  const rimMaterial = new THREE.MeshBasicMaterial({
+    color: 0x7dd3fc, transparent: true, opacity: 0.16, side: THREE.BackSide,
+    blending: THREE.AdditiveBlending, depthWrite: false
+  });
+  const lonePairMaterial = new THREE.MeshBasicMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.92 });
   const ringMaterial = new THREE.MeshBasicMaterial({
-    color: 0x38bdf8, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false
+    color: 0x38bdf8, transparent: true, opacity: 0.88, blending: THREE.AdditiveBlending, depthWrite: false
   });
   const glowTexture = makeGlowTexture();
+  const contactTexture = makeContactShadowTexture();
+
+  const shadowPlaneGeometry = new THREE.PlaneGeometry(1, 1);
+  const shadowPlaneMaterial = new THREE.MeshBasicMaterial({ map: contactTexture, transparent: true, opacity: 0.62, depthWrite: false });
+  contactShadow = new THREE.Mesh(shadowPlaneGeometry, shadowPlaneMaterial);
+  contactShadow.rotation.x = -Math.PI / 2;
+  contactShadow.renderOrder = -2;
+  contactShadow.visible = false;
+  scene.add(contactShadow);
 
   let bloomComposer: EffectComposer | null = null;
   let bloomPass: UnrealBloomPass | null = null;
@@ -163,7 +219,7 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
     const width = container.clientWidth || 1; const height = container.clientHeight || 1;
     bloomComposer = new EffectComposer(renderer);
     renderPass = new RenderPass(scene, camera);
-    bloomPass = new UnrealBloomPass(new THREE.Vector2(width, height), 0.32, 0.5, 0.82);
+    bloomPass = new UnrealBloomPass(new THREE.Vector2(width, height), 0.34, 0.5, 0.8);
     bloomComposer.addPass(renderPass);
     bloomComposer.addPass(bloomPass);
     bloomComposer.setSize(width, height);
@@ -175,9 +231,12 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, profile.pixelRatioCap));
     renderer.shadowMap.enabled = profile.shadows;
     key.castShadow = profile.shadows;
+    key.shadow.mapSize.set(profile.shadowMapSize, profile.shadowMapSize);
     if (profile.bloom) ensureComposer();
     rebuildGeometry(profile.atomDetail);
     rebuildParticles(profile.particleMax);
+    rebuildCloud();
+    if (labelMaterial) labelMaterial.uniforms.uPixelRatio.value = renderer.getPixelRatio();
     resize();
     options.onQualityChange?.(tier);
   }
@@ -189,18 +248,37 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
     disposable.dispose?.();
   }
 
+  function disposeLabels() {
+    disposeMesh(labelPoints);
+    labelPoints = null;
+    labelMaterial?.uniforms.map?.value?.dispose?.();
+    labelMaterial?.dispose();
+    labelMaterial = null;
+    while (labels.children.length > 0) labels.remove(labels.children[0]);
+  }
+
+  function disposeCloud() {
+    if (!cloudPoints) return;
+    root.remove(cloudPoints);
+    cloudPoints.geometry.dispose();
+    const material = cloudPoints.material as THREE.PointsMaterial;
+    material.dispose();
+    cloudPoints = null;
+  }
+
   function rebuildGeometry(detail: number) {
-    disposeMesh(atomMesh); disposeMesh(bondMesh); disposeMesh(bondCapMesh);
-    disposeMesh(orbitalMesh); disposeMesh(electronMesh); disposeMesh(selectionRing);
-    atomMesh = bondMesh = bondCapMesh = null;
-    orbitalMesh = electronMesh = null; selectionRing = null;
+    disposeMesh(atomMesh); disposeMesh(rimMesh); disposeMesh(bondMesh); disposeMesh(bondCapMesh);
+    disposeMesh(orbitalMesh); disposeMesh(electronMesh); disposeMesh(lonePairMesh); disposeMesh(selectionRing);
+    atomMesh = rimMesh = bondMesh = bondCapMesh = null;
+    orbitalMesh = electronMesh = lonePairMesh = null; selectionRing = null;
     atomGeometry?.dispose(); bondGeometry?.dispose(); capGeometry?.dispose();
-    orbitalGeometry?.dispose(); electronGeometry?.dispose();
+    orbitalGeometry?.dispose(); electronGeometry?.dispose(); lonePairGeometry?.dispose();
     atomGeometry = new THREE.SphereGeometry(1, detail, Math.max(8, Math.round(detail * 0.75)));
     bondGeometry = new THREE.CylinderGeometry(1, 1, 1, Math.max(8, Math.round(detail * 0.5)), 1);
     capGeometry = new THREE.SphereGeometry(1, Math.max(8, Math.round(detail * 0.5)), Math.max(6, Math.round(detail * 0.4)));
     orbitalGeometry = new THREE.TorusGeometry(1, 0.012, 4, Math.max(24, Math.round(detail * 2.2)));
     electronGeometry = new THREE.SphereGeometry(1, 8, 6);
+    lonePairGeometry = new THREE.SphereGeometry(1, 6, 4);
     rebuildMeshes();
   }
 
@@ -229,21 +307,114 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
     scene.add(particlePoints);
   }
 
-  function disposeLabels() {
-    while (labels.children.length > 0) {
-      const child = labels.children.pop() as THREE.Sprite;
-      const material = child.material as THREE.SpriteMaterial;
-      material.map?.dispose();
-      material.dispose();
+  function rebuildCloud() {
+    disposeCloud();
+    if (!showCloud) return;
+    const profile = qualityProfile(currentTier);
+    const atoms = currentVisual.atoms;
+    if (atoms.length === 0 || profile.cloudPerAtom <= 0) return;
+    const perAtom = profile.cloudPerAtom;
+    const total = Math.min(1800, atoms.length * perAtom);
+    const positions = new Float32Array(total * 3);
+    let seed = 7331;
+    const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    for (let i = 0; i < total; i++) {
+      const atom = atoms[i % atoms.length];
+      const base = atomRadius(atom);
+      const shell = base * (1.25 + rand() * 0.85);
+      const theta = rand() * Math.PI * 2;
+      const cosPhi = 2 * rand() - 1;
+      const sinPhi = Math.sqrt(Math.max(0, 1 - cosPhi * cosPhi));
+      positions[i * 3] = atom.position[0] + shell * sinPhi * Math.cos(theta);
+      positions[i * 3 + 1] = atom.position[1] + shell * cosPhi;
+      positions[i * 3 + 2] = atom.position[2] + shell * sinPhi * Math.sin(theta);
     }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    const material = new THREE.PointsMaterial({
+      size: 0.075, map: glowTexture, transparent: true, opacity: 0.34,
+      blending: THREE.AdditiveBlending, depthWrite: false, color: 0x7dd3fc, sizeAttenuation: true
+    });
+    cloudPoints = new THREE.Points(geometry, material);
+    cloudPoints.renderOrder = -1;
+    cloudPoints.frustumCulled = false;
+    root.add(cloudPoints);
+  }
+
+  function buildLabelPoints() {
+    disposeLabels();
+    const atoms = currentVisual.atoms;
+    if (atoms.length === 0) return;
+    const labelsList = atoms.map(labelText);
+    const colorsList = atoms.map((atom) => atomColor(atom));
+    const atlas = makeLabelAtlas(labelsList);
+    const positions = new Float32Array(atoms.length * 3);
+    const colors = new Float32Array(atoms.length * 3);
+    const cells = new Float32Array(atoms.length * 2);
+    const tmp = new THREE.Color();
+    atoms.forEach((atom, index) => {
+      const radius = atomRadius(atom) * (selectedIndex === index ? 1.14 : 1);
+      positions[index * 3] = atom.position[0];
+      positions[index * 3 + 1] = atom.position[1] + radius + 0.3;
+      positions[index * 3 + 2] = atom.position[2];
+      tmp.set(colorsList[index]);
+      colors[index * 3] = tmp.r; colors[index * 3 + 1] = tmp.g; colors[index * 3 + 2] = tmp.b;
+      const col = index % atlas.cols; const row = Math.floor(index / atlas.cols);
+      cells[index * 2] = col / atlas.cols;
+      cells[index * 2 + 1] = 1 - (row + 1) / atlas.rows;
+    });
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    geometry.setAttribute("aColor", new THREE.BufferAttribute(colors, 3));
+    geometry.setAttribute("aCell", new THREE.BufferAttribute(cells, 2));
+    labelMaterial = new THREE.ShaderMaterial({
+      transparent: true, depthTest: false, depthWrite: false,
+      uniforms: {
+        map: { value: atlas.texture },
+        grid: { value: new THREE.Vector2(atlas.cols, atlas.rows) },
+        uPixelRatio: { value: renderer.getPixelRatio() }
+      },
+      vertexShader: `
+        attribute vec3 aColor;
+        attribute vec2 aCell;
+        varying vec3 vColor;
+        varying vec2 vCell;
+        uniform float uPixelRatio;
+        void main() {
+          vColor = aColor;
+          vCell = aCell;
+          vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+          gl_Position = projectionMatrix * mvPosition;
+          gl_PointSize = clamp(220.0 / max(1.0, -mvPosition.z), 18.0, 64.0) * uPixelRatio;
+        }
+      `,
+      fragmentShader: `
+        uniform sampler2D map;
+        uniform vec2 grid;
+        varying vec3 vColor;
+        varying vec2 vCell;
+        void main() {
+          vec2 uv = vCell + vec2(gl_PointCoord.x / grid.x, gl_PointCoord.y / grid.y);
+          vec4 tex = texture2D(map, uv);
+          if (tex.a < 0.12) discard;
+          vec3 ink = mix(vec3(0.02, 0.04, 0.09), vColor, tex.r);
+          gl_FragColor = vec4(ink, tex.a);
+        }
+      `
+    });
+    labelPoints = new THREE.Points(geometry, labelMaterial);
+    labelPoints.renderOrder = 12;
+    labelPoints.frustumCulled = false;
+    labels.add(labelPoints);
   }
 
   function rebuildMeshes() {
-    disposeMesh(atomMesh); disposeMesh(bondMesh); disposeMesh(bondCapMesh);
-    disposeMesh(orbitalMesh); disposeMesh(electronMesh);
-    atomMesh = bondMesh = bondCapMesh = orbitalMesh = electronMesh = null;
+    disposeMesh(atomMesh); disposeMesh(rimMesh); disposeMesh(bondMesh); disposeMesh(bondCapMesh);
+    disposeMesh(orbitalMesh); disposeMesh(electronMesh); disposeMesh(lonePairMesh);
+    atomMesh = rimMesh = bondMesh = bondCapMesh = orbitalMesh = electronMesh = lonePairMesh = null;
     disposeLabels();
     if (!atomGeometry || !bondGeometry || !capGeometry) return;
+    const profile = qualityProfile(currentTier);
     const { atoms, bonds } = currentVisual;
     const dummy = new THREE.Object3D();
     const color = new THREE.Color();
@@ -251,6 +422,10 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
     if (atoms.length > 0) {
       atomMesh = new THREE.InstancedMesh(atomGeometry, atomMaterial, atoms.length);
       atomMesh.castShadow = true; atomMesh.receiveShadow = true;
+      if (profile.rim) {
+        rimMesh = new THREE.InstancedMesh(atomGeometry, rimMaterial, atoms.length);
+        rimMesh.renderOrder = 3;
+      }
       atoms.forEach((atom, i) => {
         const selected = selectedIndex === i;
         const radius = atomRadius(atom) * (selected ? 1.14 : 1);
@@ -259,16 +434,53 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
         dummy.rotation.set(0, 0, 0);
         dummy.updateMatrix();
         atomMesh!.setMatrixAt(i, dummy.matrix);
+        if (rimMesh) {
+          dummy.scale.setScalar(radius * 1.055);
+          dummy.updateMatrix();
+          rimMesh.setMatrixAt(i, dummy.matrix);
+        }
         color.set(atomColor(atom));
         if (selected) color.lerp(highlight, 0.45);
         atomMesh!.setColorAt(i, color);
-        const sprite = makeLabelSprite(atom.label ?? atom.element, atomColor(atom));
-        sprite.position.set(atom.position[0], atom.position[1] + radius + 0.28, atom.position[2]);
-        labels.add(sprite);
       });
       atomMesh.instanceMatrix.needsUpdate = true;
       if (atomMesh.instanceColor) atomMesh.instanceColor.needsUpdate = true;
       root.add(atomMesh);
+      if (rimMesh) {
+        rimMesh.instanceMatrix.needsUpdate = true;
+        root.add(rimMesh);
+      }
+      buildLabelPoints();
+
+      if (profile.lonePairs && lonePairGeometry && lonePairMaterial) {
+        const pairDots: Array<{ position: [number, number, number]; scale: number }> = [];
+        atoms.forEach((atom) => {
+          const pairs = Math.max(0, Math.round(atom.lonePairs ?? 0));
+          if (pairs === 0) return;
+          const baseRadius = atomRadius(atom);
+          for (let p = 0; p < pairs; p++) {
+            const angle = -Math.PI / 2 + (p - (pairs - 1) / 2) * 0.62;
+            const centerX = atom.position[0] + Math.cos(angle) * baseRadius * 1.28;
+            const centerY = atom.position[1] + Math.sin(angle) * baseRadius * 1.28;
+            const tangentX = -Math.sin(angle) * 0.075;
+            const tangentY = Math.cos(angle) * 0.075;
+            pairDots.push({ position: [centerX - tangentX, centerY - tangentY, atom.position[2] + 0.02], scale: baseRadius * 0.11 });
+            pairDots.push({ position: [centerX + tangentX, centerY + tangentY, atom.position[2] + 0.02], scale: baseRadius * 0.11 });
+          }
+        });
+        if (pairDots.length > 0) {
+          lonePairMesh = new THREE.InstancedMesh(lonePairGeometry, lonePairMaterial, pairDots.length);
+          pairDots.forEach((dot, i) => {
+            dummy.position.set(dot.position[0], dot.position[1], dot.position[2]);
+            dummy.quaternion.identity();
+            dummy.scale.setScalar(Math.max(0.045, dot.scale));
+            dummy.updateMatrix();
+            lonePairMesh!.setMatrixAt(i, dummy.matrix);
+          });
+          lonePairMesh.instanceMatrix.needsUpdate = true;
+          root.add(lonePairMesh);
+        }
+      }
 
       if (showOrbitals) {
         orbitalMesh = new THREE.InstancedMesh(orbitalGeometry!, orbitalMaterial, atoms.length * 3);
@@ -290,11 +502,11 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
       if (length < 0.0001) continue;
       const unit = direction.clone().normalize();
       const quaternion = new THREE.Quaternion().setFromUnitVectors(up, unit);
-      const order = bond.order ?? 1;
+      const order = bond.aromatic ? Math.max(2, bond.order ?? 1) : (bond.order ?? 1);
       const perpendicular = new THREE.Vector3().crossVectors(unit, up);
       if (perpendicular.lengthSq() < 0.0001) perpendicular.set(1, 0, 0);
       perpendicular.normalize();
-      const spacing = 0.14;
+      const spacing = bond.aromatic ? 0.11 : 0.14;
       for (let k = 0; k < order; k++) {
         const offset = (k - (order - 1) / 2) * spacing;
         const midpoint = start.clone().add(end).multiplyScalar(0.5).addScaledVector(perpendicular, offset);
@@ -378,6 +590,7 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
   let camAnim: { fromPos: THREE.Vector3; toPos: THREE.Vector3; fromTarget: THREE.Vector3; toTarget: THREE.Vector3; start: number; duration: number } | null = null;
   function frameMolecule() {
     const atoms = currentVisual.atoms;
+    if (contactShadow) contactShadow.visible = atoms.length > 0 && qualityProfile(currentTier).contactShadow;
     if (atoms.length === 0) return;
     const box = new THREE.Box3();
     for (const atom of atoms) {
@@ -388,9 +601,13 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
     const center = box.getCenter(new THREE.Vector3());
     const size = box.getSize(new THREE.Vector3());
     const extent = Math.max(size.x, size.y, size.z, 1.2);
-    root.position.sub(center);
+    root.position.set(-center.x, -center.y, -center.z);
     labels.position.copy(root.position);
     orbitals.position.copy(root.position);
+    if (contactShadow) {
+      contactShadow.position.set(0, -extent * 0.55, 0);
+      contactShadow.scale.setScalar(Math.max(2.4, extent * 1.9));
+    }
     const distance = extent * 1.65 + 3.1;
     const toPos = new THREE.Vector3(center.x, center.y + distance * 0.28, center.z + distance);
     const toTarget = new THREE.Vector3(0, 0, 0);
@@ -412,6 +629,7 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
     if (bloomComposer) bloomComposer.setSize(width, height);
+    if (labelMaterial) labelMaterial.uniforms.uPixelRatio.value = renderer.getPixelRatio();
   }
 
   let pointerStart: { x: number; y: number; index: number | null } | null = null;
@@ -444,8 +662,13 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
     }
     if (target !== null) options.onAtomClick?.(target);
   }
+  function onContextLost(event: Event) {
+    event.preventDefault();
+    options.onContextLost?.();
+  }
   renderer.domElement.addEventListener("pointerdown", onPointerDown);
   renderer.domElement.addEventListener("pointerup", onPointerUp);
+  renderer.domElement.addEventListener("webglcontextlost", onContextLost);
 
   let observer: ResizeObserver | null = null;
   if (typeof ResizeObserver !== "undefined") {
@@ -477,6 +700,11 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
       particlePoints.rotation.y += Math.min(0.05, delta / 1000) * 0.015;
       particlePoints.rotation.x = Math.sin(elapsed * 0.08) * 0.05;
     }
+    if (cloudPoints && !reducedMotion) {
+      cloudPoints.rotation.y = Math.sin(elapsed * 0.12) * 0.08;
+      const material = cloudPoints.material as THREE.PointsMaterial;
+      material.opacity = 0.28 + Math.sin(elapsed * 1.3) * 0.06;
+    }
     if (showOrbitals && orbitalMesh && electronMesh) animateOrbitals(elapsed);
     if (selectionRing) {
       const scale = reducedMotion ? 1 : 1 + Math.sin(elapsed * 3.2) * 0.045;
@@ -492,12 +720,14 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
     setMolecule(visual: MoleculeVisual) {
       currentVisual = visual;
       rebuildMeshes();
+      rebuildCloud();
       frameMolecule();
     },
     setSelected(index: number | null) {
       if (selectedIndex === index) return;
       selectedIndex = index;
       rebuildMeshes();
+      rebuildCloud();
     },
     setQuality(tier: QualityTier, manual = true) {
       manualTier = manual ? tier : null;
@@ -513,22 +743,31 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
       showParticles = enabled;
       rebuildParticles(qualityProfile(currentTier).particleMax);
     },
+    setCloud(enabled: boolean) {
+      showCloud = enabled;
+      rebuildCloud();
+    },
     resize,
     dispose() {
       disposed = true;
       renderer.setAnimationLoop(null);
       renderer.domElement.removeEventListener("pointerdown", onPointerDown);
       renderer.domElement.removeEventListener("pointerup", onPointerUp);
+      renderer.domElement.removeEventListener("webglcontextlost", onContextLost);
       observer?.disconnect();
       window.removeEventListener("resize", resize);
       disposeLabels();
-      disposeMesh(atomMesh); disposeMesh(bondMesh); disposeMesh(bondCapMesh);
-      disposeMesh(orbitalMesh); disposeMesh(electronMesh); disposeMesh(selectionRing);
+      disposeCloud();
+      disposeMesh(atomMesh); disposeMesh(rimMesh); disposeMesh(bondMesh); disposeMesh(bondCapMesh);
+      disposeMesh(orbitalMesh); disposeMesh(electronMesh); disposeMesh(lonePairMesh); disposeMesh(selectionRing);
       if (particlePoints) { particlePoints.geometry.dispose(); (particlePoints.material as THREE.PointsMaterial).dispose(); scene.remove(particlePoints); }
+      if (contactShadow) { scene.remove(contactShadow); shadowPlaneGeometry.dispose(); shadowPlaneMaterial.dispose(); }
+      contactTexture.dispose();
       atomGeometry?.dispose(); bondGeometry?.dispose(); capGeometry?.dispose();
-      orbitalGeometry?.dispose(); electronGeometry?.dispose();
+      orbitalGeometry?.dispose(); electronGeometry?.dispose(); lonePairGeometry?.dispose();
       atomMaterial.dispose(); bondMaterial.dispose(); orbitalMaterial.dispose();
-      electronMaterial.dispose(); ringMaterial.dispose(); glowTexture.dispose();
+      electronMaterial.dispose(); rimMaterial.dispose(); lonePairMaterial.dispose();
+      ringMaterial.dispose(); glowTexture.dispose();
       bloomPass?.dispose(); renderPass?.dispose(); bloomComposer?.dispose();
       controls.dispose();
       renderer.dispose();

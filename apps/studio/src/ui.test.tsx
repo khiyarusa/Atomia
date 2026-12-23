@@ -15,7 +15,7 @@ import { useMoleculeStore } from "./store";
 vi.mock("@atomia/render/renderer", () => ({
   createMoleculeRenderer: () => ({
     setMolecule() {}, setSelected() {}, setQuality() {}, getQuality: () => "low",
-    setOrbitals() {}, setParticles() {}, resize() {}, dispose() {}
+    setOrbitals() {}, setParticles() {}, setCloud() {}, resize() {}, dispose() {}
   })
 }));
 
@@ -80,6 +80,8 @@ describe("UI interactions", () => {
     fireEvent.click(screen.getByRole("tab", { name: "Showcase" }));
     fireEvent.change(screen.getByPlaceholderText(/Search showcase/), { target: { value: "Caffeine" } });
     expect(screen.getByRole("heading", { name: "Caffeine" })).toBeTruthy();
+    fireEvent.change(screen.getByPlaceholderText(/Search showcase/), { target: { value: "zzz-nothing" } });
+    expect(screen.getByRole("heading", { name: "Nothing matches that search." })).toBeTruthy();
   });
 
   it("quiz reveal and answer updates all-time practice", async () => {

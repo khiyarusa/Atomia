@@ -232,3 +232,16 @@ bilingual changelog. No inflated counts, no stubs, no P0/P1 bugs known.
 - CI evidence: commit `e843412` on main, all jobs green in
   [51290496889](https://github.com/khiyarusa/Atomia/actions/runs/51290496889)
   (quality/typecheck/tests/audit, 52-image screenshots incl. light theme, perf).
+
+## Stage 32 — Graphics overhaul (detail + adaptive quality) ✅
+- Renderer upgraded: batch text-atlas labels (single draw call instead of a sprite per atom), Fresnel-style
+  backface rim shell, contact-shadow grounding plane, lone-pair electron dots, charge in atom labels,
+  aromatic/bond-order multi-cylinder rendering, schematic orbital-cloud toggle (honest label), tier-aware
+  shadow map sizes, OrbitControls pan/zoom/orbit + smooth auto-frame transition, device-hint initial tier.
+- 2D schematic fallback for missing WebGL or context loss with plain fa/en message; builders still usable
+  via SVG atoms + keyboard/select bonding. Reaction outcomes now animate bubbles, flame, precipitate,
+  heat shimmer, smoke and colour; lab bench/glassware ambience added to stages.
+- Quality labels localized (Lite/Balanced/High/Ultra), persisted, URL-overridable; sandbox atoms polished.
+- Tests: fixed-scene per-tier draw-call/triangle/frame budgets + device hints tests; perf-report measures
+  real FPS per tier on fixed Caffeine scene; screenshots include ultra tier.
+- CI evidence: pending this commit.

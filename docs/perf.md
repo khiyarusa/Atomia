@@ -47,3 +47,13 @@ Hard gates from docs/06-rendering.md:
   SwiftShader software rasterizer under 4× CPU throttling, where the measured rate is
   ~1–2 fps. The CI floor is therefore a stall detector only; the report records the real
   measured number honestly in `perf-report.md` / `perf-report.json` artifacts.
+
+## Stage 32 — per-tier graphics budgets
+- Tiers are labelled in the UI as **Lite / Balanced / High / Ultra** (internal keys low/medium/high/ultra).
+  Lite targets ≥30 fps on an integrated-GPU profile with a 200-atom scene; Balanced/High/Ultra target 60 fps.
+  Initial tier comes from device hints (`hardwareConcurrency`, `deviceMemory`) and then adapts from measured frame time.
+- Deterministic CI unit budgets (`packages/render/src/scene-budget.ts`, tested in `budget.test.ts`) enforce
+  draw calls < 60 (model ≤ 12–14) and triangle ceilings per tier on fixed scenes (water, caffeine, stress-200-atoms);
+  atoms, bonds, caps, rim shells, labels and lone pairs are instanced/batched so atom count does not add draw calls.
+- `scripts/perf-report.mjs` now measures real FPS with a fixed Caffeine (24-atom) scene in every tier under the
+  throttled software-WebGL profile; results are written to the CI perf report (stall floors only in CI).
