@@ -11,11 +11,15 @@ const budgets = {
   ...BUNDLE_BUDGETS,
   fcpMs: 3500,
   domContentLoadedMs: 5000,
-  interactiveMs: 5000,
+  interactiveMs: 2500,
   jsHeapBytes: 180 * 1024 * 1024,
   soakHeapBytes: 256 * 1024 * 1024,
   soakGrowthBytes: 128 * 1024 * 1024,
   lowTierFpsFloor: 1,
+  weakP95Ms: 33,
+  moleculeDrawCalls: 60,
+  heavyDrawCalls: 120,
+  soakMs: Number(process.env.SOAK_MS || 300000),
   tierFpsFloors: { low: 1, medium: 0.5, high: 0.5, ultra: 0.5 }
 };
 function collectBundle() { return measureBundle(distDir); }
@@ -28,23 +32,42 @@ const server = http.createServer((req, res) => {
   res.writeHead(200, { "content-type": MIME[path.extname(filePath)] ?? "application/octet-stream" });
   fs.createReadStream(filePath).pipe(res);
 });
-async function measureFrames(page, durationMs = 1600) {
+async function measureFrameStats(page, durationMs = 1600) {
   return page.evaluate((ms) => new Promise((resolve) => {
-    let frames = 0; const start = performance.now();
+    let frames = 0; const intervals = []; const start = performance.now(); let last = start; let done = false;
+    function finish(now) {
+      if (done) return; done = true;
+      const elapsed = Math.max(1, now - start);
+      intervals.sort((a, b) => a - b);
+      const p95 = intervals.length ? intervals[Math.min(intervals.length - 1, Math.floor(intervals.length * 0.95))] : elapsed;
+      resolve({ fps: Math.round((frames * 1000) / elapsed), p95Ms: Math.round(p95 * 10) / 10 });
+    }
     function tick(now) {
       frames++;
-      if (now - start >= ms) resolve(Math.round((frames * 1000) / (now - start)));
+      if (now > last) intervals.push(now - last);
+      last = now;
+      if (now - start >= ms) finish(now);
       else requestAnimationFrame(tick);
     }
     requestAnimationFrame(tick);
-    // Guard against a paused/throttled tab where RAF never fires: report what we saw.
-    setTimeout(() => resolve(Math.round((frames * 1000) / ms)), ms + 400);
+    setTimeout(() => finish(performance.now()), ms + 600);
   }), durationMs);
 }
 async function measureStableFps(page) {
-  let measured = await measureFrames(page, 1600);
-  if (!measured) { await page.waitForTimeout(400); measured = await measureFrames(page, 1600); }
+  let measured = await measureFrameStats(page, 1600);
+  if (!measured.fps) { await page.waitForTimeout(400); measured = await measureFrameStats(page, 1600); }
   return measured;
+}
+async function readCanvasStats(page, selector) {
+  return page.evaluate((sel) => {
+    const canvas = document.querySelector(sel);
+    if (!canvas) return null;
+    return {
+      drawCalls: Number(canvas.dataset?.drawCalls ?? 0),
+      triangles: Number(canvas.dataset?.triangles ?? 0),
+      pixelRatio: Number(canvas.dataset?.pixelRatio ?? 0)
+    };
+  }, selector);
 }
 async function startServer() { await new Promise((resolve, reject) => { server.once("error", reject); server.listen(4174, "127.0.0.1", resolve); }); }
 const bundle = collectBundle();
@@ -80,7 +103,9 @@ try {
   await page.locator(".door-build").click();
   await page.waitForSelector(".stage-panel .molecule-canvas[data-scene-ready='1'] canvas", { timeout: 30000 });
   await page.waitForTimeout(1500);
-  const fps = await measureStableFps(page);
+  const fpsStats = await measureStableFps(page);
+  const fps = fpsStats.fps;
+  const moleculeStats = await readCanvasStats(page, ".stage-panel canvas");
   // Fixed scene (Caffeine, 24 atoms) frame rate per quality tier under the same throttled profile.
   const tierFps = {};
   for (const tier of ["low", "medium", "high", "ultra"]) {
@@ -94,13 +119,20 @@ try {
     await page.waitForSelector(".stage-panel .molecule-canvas[data-scene-ready='1'] canvas", { timeout: 30000 });
     await page.waitForTimeout(1800);
     const measured = await measureStableFps(page);
-    tierFps[tier] = { fps: measured, frameMs: measured > 0 ? Math.round((1000 / measured) * 10) / 10 : null, scene: "caffeine-24-atoms" };
+    const canvasStats = await readCanvasStats(page, ".stage-panel canvas");
+    tierFps[tier] = {
+      fps: measured.fps, frameMs: measured.fps > 0 ? Math.round((1000 / measured.fps) * 10) / 10 : null,
+      p95Ms: measured.p95Ms, drawCalls: canvasStats?.drawCalls ?? null, triangles: canvasStats?.triangles ?? null,
+      scene: "caffeine-24-atoms"
+    };
   }
   // Long-session soak: switch through every mode several times and track JS heap ceiling.
   const soakModes = ["builder", "reactions", "periodic", "states", "sandbox", "quests", "quiz", "gallery"];
   const soakStarted = Date.now();
   let soakPeakHeapBytes = homeMetrics.usedJSHeapBytes ?? 0;
-  for (let cycle = 0; cycle < 4; cycle++) {
+  let soakCycles = 0;
+  while (Date.now() - soakStarted < budgets.soakMs || soakCycles < 2) {
+    soakCycles++;
     for (const mode of soakModes) {
       await page.locator(".brand").click();
       await page.waitForSelector(".doors", { timeout: 15000 });
@@ -122,8 +154,9 @@ try {
   const soakDurationMs = Date.now() - soakStarted;
   const beforeChunks = bundle.chunks.filter((chunk) => chunk.initial).length;
   report.runtime = {
-    wallLoadMs, interactiveMs, ...homeMetrics, lowTierFpsMeasured: fps, tierFps,
-    soak: { durationMs: soakDurationMs, endHeapBytes: soakEndHeap, peakHeapBytes: soakPeakHeapBytes, growthBytes: soakGrowthBytes, modeSwitches: soakModes.length * 4 },
+    wallLoadMs, interactiveMs, ...homeMetrics, lowTierFpsMeasured: fps, lowTierP95Ms: fpsStats.p95Ms,
+    moleculeStats, tierFps,
+    soak: { durationMs: soakDurationMs, endHeapBytes: soakEndHeap, peakHeapBytes: soakPeakHeapBytes, growthBytes: soakGrowthBytes, modeSwitches: soakModes.length * soakCycles, cycles: soakCycles },
     initialChunkCount: beforeChunks, totalChunkCount: bundle.chunks.length
   };
   await browser.close();
@@ -137,6 +170,10 @@ report.violations.push(...checkBundleBudgets(bundle, budgets));
 if (report.runtime.fcpMs === null || report.runtime.fcpMs > budgets.fcpMs) report.violations.push(`FCP ${report.runtime.fcpMs} > ${budgets.fcpMs}`);
 if (report.runtime.domContentLoadedMs === null || report.runtime.domContentLoadedMs > budgets.domContentLoadedMs) report.violations.push(`DOMContentLoaded ${report.runtime.domContentLoadedMs} > ${budgets.domContentLoadedMs}`);
 if (report.runtime.interactiveMs === null || report.runtime.interactiveMs > budgets.interactiveMs) report.violations.push(`interactive ${report.runtime.interactiveMs} > ${budgets.interactiveMs}`);
+if (report.runtime.moleculeStats && report.runtime.moleculeStats.drawCalls > budgets.moleculeDrawCalls) report.violations.push(`molecule draw calls ${report.runtime.moleculeStats.drawCalls} > ${budgets.moleculeDrawCalls}`);
+if (!report.runtime.moleculeStats || report.runtime.moleculeStats.drawCalls === 0) report.violations.push("molecule draw calls not measured");
+if (report.runtime.soak.cycles < 2) report.violations.push("soak cycles < 2");
+if (report.runtime.lowTierP95Ms && report.runtime.lowTierP95Ms > budgets.weakP95Ms) report.violations.push(`weak-tier p95 frame time ${report.runtime.lowTierP95Ms} ms > ${budgets.weakP95Ms} ms`);
 if (report.runtime.usedJSHeapBytes !== null && report.runtime.usedJSHeapBytes > budgets.jsHeapBytes) report.violations.push(`JS heap ${report.runtime.usedJSHeapBytes} > ${budgets.jsHeapBytes}`);
 if (report.runtime.soak?.endHeapBytes !== null && report.runtime.soak?.endHeapBytes > budgets.soakHeapBytes) report.violations.push(`soak heap ${report.runtime.soak.endHeapBytes} > ${budgets.soakHeapBytes}`);
 if (report.runtime.soak?.growthBytes > budgets.soakGrowthBytes) report.violations.push(`soak heap growth ${report.runtime.soak.growthBytes} > ${budgets.soakGrowthBytes}`);
@@ -148,7 +185,7 @@ for (const [tier, floor] of Object.entries(budgets.tierFpsFloors)) {
 if (bundle.chunks.filter((chunk) => chunk.initial).some((chunk) => /three/i.test(chunk.file))) report.violations.push("three.js chunk is loaded eagerly");
 fs.writeFileSync(path.join(root, "perf-report.json"), JSON.stringify(report, null, 2));
 const md = [
-  "# Atomia v4 performance report (weak-system profile)",
+  "# Atomia v5 performance report (weak-system profile)",
   "",
   `Generated: ${report.generatedAt}`,
   `Profile: ${report.profile}`,
@@ -164,15 +201,17 @@ const md = [
   `| Long-session soak heap (${report.runtime.soak?.modeSwitches ?? 0} mode switches, ${report.runtime.soak?.durationMs ?? 0} ms) | ${report.runtime.soak?.endHeapBytes ?? "n/a"} B | ≤ ${budgets.soakHeapBytes} B |`,
   `| Long-session peak heap growth | ${report.runtime.soak?.growthBytes ?? "n/a"} B | ≤ ${budgets.soakGrowthBytes} B |`,
   `| Low-tier measured FPS (software WebGL) | ${report.runtime.lowTierFpsMeasured ?? "n/a"} | ≥ ${budgets.lowTierFpsFloor} |`,
+  `| Weak-tier p95 frame time (software WebGL, 4× CPU) | ${report.runtime.lowTierP95Ms ?? "n/a"} ms | ≤ ${budgets.weakP95Ms} ms |`,
+  `| Molecule scene draw calls / triangles (Caffeine 24 atoms, Lite) | ${report.runtime.moleculeStats?.drawCalls ?? "n/a"} / ${report.runtime.moleculeStats?.triangles ?? "n/a"} | ≤ ${budgets.moleculeDrawCalls} calls |`,
   "",
   "## Fixed-scene frame budget per tier (Caffeine, 24 atoms)",
   "",
-  "| Tier | Measured FPS (software WebGL, 4× CPU) | Measured frame time | Hardware target |",
-  "| --- | ---: | ---: | ---: |",
+  "| Tier | Measured FPS (software WebGL, 4× CPU) | Avg frame | p95 frame | Draw calls | Target |",
+  "| --- | ---: | ---: | ---: | ---: | ---: |",
   ...["low", "medium", "high", "ultra"].map((tier) => {
     const entry = report.runtime.tierFps?.[tier];
     const target = tier === "low" ? "≥ 30 fps (Lite)" : "60 fps";
-    return `| ${tier} | ${entry?.fps ?? "n/a"} | ${entry?.frameMs ?? "n/a"} ms | ${target} |`;
+    return `| ${tier} | ${entry?.fps ?? "n/a"} | ${entry?.frameMs ?? "n/a"} ms | ${entry?.p95Ms ?? "n/a"} ms | ${entry?.drawCalls ?? "n/a"} | ${target} |`;
   }),
   "",
   "Software WebGL (SwiftShader, no GPU) measures slower than real integrated GPUs; floors above are stall detectors and the real numbers are reported honestly.",

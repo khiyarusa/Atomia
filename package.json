@@ -14,7 +14,8 @@
     "build": "npm run build -w @atomia/studio",
     "dev": "npm run dev -w @atomia/studio",
     "preview": "npm run preview -w @atomia/studio",
-    "coverage": "vitest run --coverage"
+    "coverage": "vitest run --coverage",
+    "bench:hotloops": "vitest run packages/render/src/hotloop.bench.test.ts"
   },
   "dependencies": {
     "react": "^18.3.1",

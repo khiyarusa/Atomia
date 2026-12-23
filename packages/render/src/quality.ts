@@ -11,7 +11,7 @@ const PROFILES: Record<QualityTier, QualityProfile> = {
   low: { tier: "low", pixelRatioCap: 1, atomDetail: 12, particleMax: 120, shadows: false, bloom: false, antialias: true, rim: true, contactShadow: true, lonePairs: true, shadowMapSize: 512, cloudPerAtom: 0, frameBudgetMs: 1000 / 30 },
   medium: { tier: "medium", pixelRatioCap: 1.5, atomDetail: 18, particleMax: 300, shadows: true, bloom: false, antialias: true, rim: true, contactShadow: true, lonePairs: true, shadowMapSize: 1024, cloudPerAtom: 18, frameBudgetMs: 1000 / 60 },
   high: { tier: "high", pixelRatioCap: 2, atomDetail: 28, particleMax: 700, shadows: true, bloom: true, antialias: true, rim: true, contactShadow: true, lonePairs: true, shadowMapSize: 2048, cloudPerAtom: 40, frameBudgetMs: 1000 / 60 },
-  ultra: { tier: "ultra", pixelRatioCap: 2.5, atomDetail: 40, particleMax: 1400, shadows: true, bloom: true, antialias: true, rim: true, contactShadow: true, lonePairs: true, shadowMapSize: 2048, cloudPerAtom: 64, frameBudgetMs: 1000 / 60 }
+  ultra: { tier: "ultra", pixelRatioCap: 2.0, atomDetail: 40, particleMax: 1400, shadows: true, bloom: true, antialias: true, rim: true, contactShadow: true, lonePairs: true, shadowMapSize: 2048, cloudPerAtom: 64, frameBudgetMs: 1000 / 60 }
 };
 const ORDER: QualityTier[] = ["low", "medium", "high", "ultra"];
 

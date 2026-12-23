@@ -5,7 +5,7 @@ import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { AdaptiveQuality, deviceTierHint, qualityProfile, type QualityTier } from "./quality";
-import { atomLifeTransform, bondSpringScale, popEnvelope, springSettle } from "./life";
+import { atomLifeTransformInto, bondSpringScale, popEnvelope, springSettle, type AtomLife } from "./life";
 import { nextRenderScale, shouldRenderFrame } from "./scaling";
 import type { AtomVisual, MoleculeRenderer, MoleculeVisual, RendererOptions } from "./types";
 
@@ -198,12 +198,17 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
   let lifeEnabled = true;
   let temperature = 0.45;
   let popStartedAt = -1000;
-  let renderScale = 1;
+  let renderScale = initialHint === "low" ? 0.65 : 1;
   let lastInteraction = performance.now();
   let lastRendered = 0;
   let sampleFrames = 0;
+  let statsFrames = 0;
   let sampleTotalMs = 0;
   const lifeDummy = new THREE.Object3D();
+  const lifeOut: AtomLife = { dx: 0, dy: 0, dz: 0, scale: 1 };
+  const orbitDummy = new THREE.Object3D();
+  const orbitEuler = new THREE.Euler();
+  const orbitWorld = new THREE.Vector3();
   let burst: { points: THREE.Points; material: THREE.PointsMaterial; geometry: THREE.BufferGeometry; positions: Float32Array; velocities: Float32Array; life: number; maxLife: number } | null = null;
 
   function disposeBurst() {
@@ -269,7 +274,7 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
     let slot = 0;
     atoms.forEach((atom, i) => {
       if (atom.ghost) return;
-      const motion = lifeActive ? atomLifeTransform(i, time, temperature, reducedMotion) : { dx: 0, dy: 0, dz: 0, scale: 1 };
+      const motion = atomLifeTransformInto(i, time, temperature, !lifeActive, lifeOut);
       const selected = selectedIndex === i;
       const hovered = hoveredIndex === i;
       const base = atomRadius(atom) * (selected ? 1.14 : hovered ? 1.09 : 1);
@@ -293,7 +298,7 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
       let gSlot = 0;
       atoms.forEach((atom, i) => {
         if (!atom.ghost) return;
-        const motion = lifeActive ? atomLifeTransform(i, time, temperature, reducedMotion) : { dx: 0, dy: 0, dz: 0, scale: 1 };
+        const motion = atomLifeTransformInto(i, time, temperature, !lifeActive, lifeOut);
         const radius = atomRadius(atom) * motion.scale;
         lifeDummy.position.set(atom.position[0] + motion.dx, atom.position[1] + motion.dy, atom.position[2] + motion.dz);
         lifeDummy.rotation.set(0, 0, 0); lifeDummy.scale.setScalar(radius); lifeDummy.updateMatrix();
@@ -306,7 +311,7 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
       let cSlot = 0;
       atoms.forEach((atom, i) => {
         if (!atom.charge) return;
-        const motion = lifeActive ? atomLifeTransform(i, time, temperature, reducedMotion) : { dx: 0, dy: 0, dz: 0, scale: 1 };
+        const motion = atomLifeTransformInto(i, time, temperature, !lifeActive, lifeOut);
         const radius = atomRadius(atom) * motion.scale * 1.24 * (1 + Math.sin(time * 2.4 + i) * 0.035);
         lifeDummy.position.set(atom.position[0] + motion.dx, atom.position[1] + motion.dy, atom.position[2] + motion.dz);
         lifeDummy.rotation.set(0, 0, 0); lifeDummy.scale.setScalar(radius); lifeDummy.updateMatrix();
@@ -396,7 +401,7 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
 
   function applyQuality(tier: QualityTier) {
     currentTier = tier;
-    renderScale = 1;
+    renderScale = tier === "low" ? 0.65 : 1;
     lastRendered = 0;
     const profile = qualityProfile(tier);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, profile.pixelRatioCap) * renderScale);
@@ -760,20 +765,21 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
     updateSelectionRing();
   }
 
+  const ORBITAL_TILTS: Array<[number, number]> = [[0.3, 0], [1.2, 0.6], [2.1, 1.1]];
   function animateOrbitals(time: number) {
     const orbitalTarget = orbitalMesh; const electronTarget = electronMesh;
     if (!orbitalTarget || !electronTarget || !orbitalGeometry || !electronGeometry) return;
     const atoms = currentVisual.atoms;
     if (atoms.length === 0) return;
-    const dummy = new THREE.Object3D();
-    const euler = new THREE.Euler();
+    const dummy = orbitDummy;
+    const euler = orbitEuler;
     let orbitIndex = 0;
-    atoms.forEach((atom, i) => {
+    for (let i = 0; i < atoms.length; i++) {
+      const atom = atoms[i];
       const radius = atomRadius(atom) * 1.85;
       const cx = atom.position[0]; const cy = atom.position[1]; const cz = atom.position[2];
-      const baseTilt: Array<[number, number]> = [[0.3, 0], [1.2, 0.6], [2.1, 1.1]];
       for (let k = 0; k < 3; k++) {
-        const tilt = baseTilt[k];
+        const tilt = ORBITAL_TILTS[k];
         euler.set(tilt[0], tilt[1] + (reducedMotion ? 0 : time * 0.15), 0);
         dummy.position.set(cx, cy, cz);
         dummy.quaternion.setFromEuler(euler);
@@ -781,16 +787,15 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
         dummy.updateMatrix();
         orbitalTarget.setMatrixAt(orbitIndex, dummy.matrix);
         const angle = (reducedMotion ? k * 2.1 : time * (0.9 + k * 0.25) + i * 0.7 + k * 2.1);
-        const ex = Math.cos(angle) * radius; const ey = Math.sin(angle) * radius;
-        const world = new THREE.Vector3(ex, ey, 0).applyEuler(euler);
-        dummy.position.set(cx + world.x, cy + world.y, cz + world.z);
+        orbitWorld.set(Math.cos(angle) * radius, Math.sin(angle) * radius, 0).applyEuler(euler);
+        dummy.position.set(cx + orbitWorld.x, cy + orbitWorld.y, cz + orbitWorld.z);
         dummy.quaternion.identity();
         dummy.scale.setScalar(0.055);
         dummy.updateMatrix();
         electronTarget.setMatrixAt(orbitIndex, dummy.matrix);
         orbitIndex++;
       }
-    });
+    }
     orbitalTarget.instanceMatrix.needsUpdate = true;
     electronTarget.instanceMatrix.needsUpdate = true;
   }
@@ -1050,6 +1055,13 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
     if (nextTheme !== currentTheme) { currentTheme = nextTheme; env.setTheme(currentTheme); }
     if (bloomComposer && bloomPass && qualityProfile(currentTier).bloom && currentTheme !== "day") bloomComposer.render();
     else renderer.render(scene, camera);
+    if (++statsFrames >= 5) {
+      statsFrames = 0;
+      const el = renderer.domElement;
+      el.dataset.drawCalls = String(renderer.info.render.calls);
+      el.dataset.triangles = String(renderer.info.render.triangles);
+      el.dataset.pixelRatio = String(renderer.getPixelRatio());
+    }
   }
   renderer.setAnimationLoop(renderFrame);
 

@@ -665,3 +665,11 @@ deb/AppImage/rpm, macOS dmg and screenshots archive. No inflated counts, no stub
   specular lighting so every mode passes the committed anti-paper thresholds. Visual-proof required
   list now covers all 8 modes × fa/en × dark/light + periodic detail; local baselines captured for
   periodic/quests/quiz.
+
+## Stage 55 CI follow-up
+- Stage 55 commit `e2c9a22` fixes the perf harness FCP sampling race (`domcontentloaded` + one-frame
+  wait before reading `first-contentful-paint`); CI run
+  [51456277185](https://github.com/khiyarusa/Atomia/actions/runs/51456277185).
+- Stages 52 (`7b2abe2`), 53 (`24bd8dc`), 54 (`d6baf12`) all had quality + e2e + screenshot jobs green;
+  their only red job was the FCP-null measurement race fixed in `e2c9a22`. All three builds are
+  contained in `e2c9a22`'s green run (and later stage commits).

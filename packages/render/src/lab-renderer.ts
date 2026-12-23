@@ -213,7 +213,7 @@ function createStageCore(container: HTMLElement, options: LabRendererOptions, ca
   const adaptive = new AdaptiveQuality({ initial: initialTier });
   let currentTier: QualityTier = adaptive.getTier();
   let manualTier: QualityTier | null = options.quality ?? null;
-  let renderScale = 1;
+  let renderScale = hintTier === "low" ? 0.65 : 1;
   let sampleFrames = 0, sampleTotalMs = 0;
   const qualityListeners: Array<(profile: ReturnType<typeof qualityProfile>) => void> = [];
   let lastInteraction = performance.now();
@@ -236,7 +236,7 @@ function createStageCore(container: HTMLElement, options: LabRendererOptions, ca
     manualTier = manual ? tier : null;
     adaptive.setTier(tier);
     const profile = qualityProfile(tier);
-    renderScale = 1;
+    renderScale = tier === "low" ? 0.65 : 1;
     env.setShadows(profile.shadows, profile.shadowMapSize);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, profile.pixelRatioCap));
     for (const listener of qualityListeners) listener(profile);
@@ -253,6 +253,7 @@ function createStageCore(container: HTMLElement, options: LabRendererOptions, ca
   renderer.domElement.addEventListener("webglcontextlost", (event) => { event.preventDefault(); options.onContextLost?.(); });
 
   let stopped = false;
+  let statsFrames = 0;
   let lastTime = performance.now();
   let elapsed = 0;
   renderer.setAnimationLoop(() => {
@@ -286,6 +287,13 @@ function createStageCore(container: HTMLElement, options: LabRendererOptions, ca
     controls.update(dt);
     loopCallback(dt, elapsed);
     renderer.render(scene, camera);
+    if (++statsFrames >= 5) {
+      statsFrames = 0;
+      const el = renderer.domElement;
+      el.dataset.drawCalls = String(renderer.info.render.calls);
+      el.dataset.triangles = String(renderer.info.render.triangles);
+      el.dataset.pixelRatio = String(renderer.getPixelRatio());
+    }
   });
   let loopCallback: (dt: number, elapsed: number) => void = () => undefined;
 
@@ -392,6 +400,7 @@ export function createReactionRenderer(container: HTMLElement, options: LabRende
   const beaker = buildBeaker(-1.95, 0.95, false, liquidMat);
   const flask = buildBeaker(1.95, 0.92, true, liquidMatB);
   const centerFlask = buildBeaker(0, 1.08, true, liquidMat);
+  const vessels = [beaker, flask, centerFlask];
 
   const pool = new ParticlePool(stage.getTier() === "ultra" ? 700 : 360);
   pool.gravity = 0.0; pool.drag = 0.05;
@@ -434,7 +443,7 @@ export function createReactionRenderer(container: HTMLElement, options: LabRende
       liquidMatB.color.offsetHSL(Math.sin(t * 1.6 * radius) * 0.08, 0, Math.sin(t * 2.1) * 0.05);
       centerFlask.liquid.color.offsetHSL(Math.sin(t * 1.2 + 1) * 0.1, 0.05, 0);
     }
-    for (const vessel of [beaker, flask, centerFlask]) {
+    for (const vessel of vessels) {
       vessel.liq.scale.y = 1 + Math.sin(t * (1.4 + reaction.rate) + vessel.group.position.x) * 0.025;
       vessel.ring.scale.setScalar(1 + Math.sin(t * 3 + vessel.group.position.x) * 0.05);
       (vessel.ring.material as THREE.MeshBasicMaterial).opacity = 0.24 + reaction.glow * 0.5;
@@ -862,6 +871,10 @@ export function createSandboxRenderer(container: HTMLElement, options: LabRender
       pool.update(1 / 60);
       stage.controls.update(1 / 60);
       stage.renderer.render(stage.scene, stage.camera);
+      const el = stage.renderer.domElement;
+      el.dataset.drawCalls = String(stage.renderer.info.render.calls);
+      el.dataset.triangles = String(stage.renderer.info.render.triangles);
+      el.dataset.pixelRatio = String(stage.renderer.getPixelRatio());
     },
     setQuality(tier, manual = true) { stage.setTier(tier, manual); },
     getQuality() { return stage.getTier(); },
