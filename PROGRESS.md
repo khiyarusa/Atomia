@@ -518,3 +518,20 @@ No inflated numbers, no stubs, no dead UI, no known crashers.
 - Tests: `packages/render/src/scaling.test.ts`, `optimization.test.ts`; 174 tests / 51 files.
 - CI evidence: all jobs green (quality, screenshots, perf budgets, e2e/a11y) on `7b6c29f` in
   [51356207229](https://github.com/khiyarusa/Atomia/actions/runs/51356207229).
+
+
+## Stage 48 — Bug sweep, beginner proof, a11y, visual QA ✅
+- Commits `beff7e6` (hostile suite + expanded a11y checks) and `f6d4454` (settle reduced-motion
+  transition in rem scaling check, docs). `docs/bug-sweep-v4.md` published; `docs/a11y-audit.md`
+  updated with Stage 48 additions.
+- Hostile pass (`apps/studio/src/hostile-v4.test.tsx`): mid-reaction fa/en + theme switching, 60-event
+  resize storm, 120 rapid atoms + 100 undo/redo, 160-atom huge molecule finite layout/formula/mass/
+  valence, hostile gallery 300-item + malformed experiment imports, offline/online recovery. No P0
+  crasher or data-loss path found.
+- Beginner proof: Playwright E2E scenarios PASS in en + fa. A11y PASS **52 screens**
+  (all modes + periodic detail + command palette × fa/en × dark/light), **2468 visible controls**
+  checked including scalable rem typography, reduced motion, symbol+localized-name tile signals,
+  summary controls, 44px touch targets, keyboard skip link, LTR formulas and RTL direction.
+- Visual QA: 54 CI screenshots captured and diff PASS. Full suite **195 tests / 50 files** (engine
+  97.94% line coverage). All jobs green on `f6d4454` in
+  [51371517840](https://github.com/khiyarusa/Atomia/actions/runs/51371517840).
