@@ -35,17 +35,33 @@ export function stepSandbox(state: SandboxState, dt: number, params: SandboxPara
   const heat = Math.max(0, Math.min(1, params.heat));
   const gravity = Math.max(0, Math.min(1, params.gravity));
   const { particles, bonds, width, height } = state;
+  const byId = new Map(particles.map((p) => [p.id, p]));
+  const pairKey = (a: number, b: number) => (a < b ? `${a}:${b}` : `${b}:${a}`);
+  const bondSet = new Set<string>();
+  const valenceUsed = new Map<number, number>();
+  const dropBond = (index: number) => {
+    const [removed] = bonds.splice(index, 1);
+    if (!removed) return;
+    bondSet.delete(pairKey(removed.a, removed.b));
+    valenceUsed.set(removed.a, Math.max(0, (valenceUsed.get(removed.a) ?? 1) - 1));
+    valenceUsed.set(removed.b, Math.max(0, (valenceUsed.get(removed.b) ?? 1) - 1));
+  };
+  for (const bond of bonds) {
+    bondSet.add(pairKey(bond.a, bond.b));
+    valenceUsed.set(bond.a, (valenceUsed.get(bond.a) ?? 0) + 1);
+    valenceUsed.set(bond.b, (valenceUsed.get(bond.b) ?? 0) + 1);
+  }
   for (let i = bonds.length - 1; i >= 0; i--) {
     const bond = bonds[i];
-    const pa = particles.find((p) => p.id === bond.a);
-    const pb = particles.find((p) => p.id === bond.b);
-    if (!pa || !pb) { bonds.splice(i, 1); continue; }
+    const pa = byId.get(bond.a);
+    const pb = byId.get(bond.b);
+    if (!pa || !pb) { dropBond(i); continue; }
     const dist = Math.hypot(pa.x - pb.x, pa.y - pb.y);
-    if (dist > 90 || (heat > 0.8 && dist > 46 && rand(state) < 0.02)) bonds.splice(i, 1);
+    if (dist > 90 || (heat > 0.8 && dist > 46 && rand(state) < 0.02)) dropBond(i);
   }
   for (const bond of bonds) {
-    const pa = particles.find((p) => p.id === bond.a);
-    const pb = particles.find((p) => p.id === bond.b);
+    const pa = byId.get(bond.a);
+    const pb = byId.get(bond.b);
     if (!pa || !pb) continue;
     const dx = pb.x - pa.x; const dy = pb.y - pa.y;
     const dist = Math.hypot(dx, dy) || 1;
@@ -66,6 +82,8 @@ export function stepSandbox(state: SandboxState, dt: number, params: SandboxPara
     if (p.y < r) { p.y = r; p.vy = Math.abs(p.vy) * 0.8; }
     if (p.y > height - r) { p.y = height - r; p.vy = -Math.abs(p.vy) * 0.8; }
   }
+  const maxBonds = new Map<number, number>();
+  for (const p of particles) maxBonds.set(p.id, maxBondsFor(p.element));
   for (let i = 0; i < particles.length; i++) {
     const a = particles[i]; const ra = particleRadius(a.element);
     for (let j = i + 1; j < particles.length; j++) {
@@ -82,8 +100,14 @@ export function stepSandbox(state: SandboxState, dt: number, params: SandboxPara
           a.vx += nx * impulse; a.vy += ny * impulse; b.vx -= nx * impulse; b.vy -= ny * impulse;
         }
       }
-      if (heat < 0.62 && dist < 34 && !hasBond(state, a.id, b.id)) {
-        if (bondCount(state, a.id) < maxBondsFor(a.element) && bondCount(state, b.id) < maxBondsFor(b.element)) bonds.push({ a: a.id, b: b.id });
+      if (heat < 0.62 && dist < 34) {
+        const key = pairKey(a.id, b.id);
+        if (!bondSet.has(key) && (valenceUsed.get(a.id) ?? 0) < (maxBonds.get(a.id) ?? 0) && (valenceUsed.get(b.id) ?? 0) < (maxBonds.get(b.id) ?? 0)) {
+          bonds.push({ a: a.id, b: b.id });
+          bondSet.add(key);
+          valenceUsed.set(a.id, (valenceUsed.get(a.id) ?? 0) + 1);
+          valenceUsed.set(b.id, (valenceUsed.get(b.id) ?? 0) + 1);
+        }
       }
     }
   }

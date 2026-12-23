@@ -23,6 +23,13 @@ jobs:
         run: npm run validate:data --if-present 2>&1 | tee ci-validate.log; exit ${PIPESTATUS[0]}
       - name: Unit tests
         run: npm test --if-present 2>&1 | tee ci-test.log; exit ${PIPESTATUS[0]}
+      - name: Coverage (honest report)
+        run: npm run coverage 2>&1 | tee ci-coverage.log; exit ${PIPESTATUS[0]}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage
+          path: coverage
       - name: Build
         run: npm run build --if-present 2>&1 | tee ci-build.log; exit ${PIPESTATUS[0]}
       - name: Bundle budget

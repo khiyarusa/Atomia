@@ -13,7 +13,8 @@
     "validate:data": "vitest run packages/data",
     "build": "npm run build -w @atomia/studio",
     "dev": "npm run dev -w @atomia/studio",
-    "preview": "npm run preview -w @atomia/studio"
+    "preview": "npm run preview -w @atomia/studio",
+    "coverage": "vitest run --coverage"
   },
   "dependencies": {
     "react": "^18.3.1",
@@ -32,6 +33,10 @@
     "vite": "^5.4.8",
     "vitest": "^2.1.1",
     "@tauri-apps/cli": "^2.0.0",
-    "playwright": "^1.48.0"
+    "playwright": "^1.48.0",
+    "@testing-library/react": "^14.3.1",
+    "@testing-library/dom": "^10.4.0",
+    "jsdom": "^24.1.3",
+    "@vitest/coverage-v8": "^2.1.1"
   }
 }

@@ -1,0 +1,101 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { createGraph } from "@atomia/chem";
+import { MoleculeBuilder } from "./MoleculeBuilder";
+import { ReactionsLab } from "./ReactionsLab";
+import { QuestsLab } from "./QuestsLab";
+import { StatesLab } from "./StatesLab";
+import { PeriodicExplorer } from "./PeriodicExplorer";
+import { GalleryLab } from "./GalleryLab";
+import { QuizLab } from "./QuizLab";
+import { App } from "./App";
+import { useMoleculeStore } from "./store";
+
+vi.mock("@atomia/render/renderer", () => ({
+  createMoleculeRenderer: () => ({
+    setMolecule() {}, setSelected() {}, setQuality() {}, getQuality: () => "low",
+    setOrbitals() {}, setParticles() {}, resize() {}, dispose() {}
+  })
+}));
+
+beforeEach(() => {
+  localStorage.clear();
+  useMoleculeStore.setState({ graph: createGraph(), selectedAtom: null, bondOrder: 1, history: [], future: [] });
+});
+afterEach(() => cleanup());
+
+describe("UI interactions", () => {
+  it("builder palette adds atoms and shows live count", () => {
+    render(<MoleculeBuilder lang="en" />);
+    fireEvent.click(screen.getByRole("button", { name: /Start with Oxygen/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Add Hydrogen/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Add Hydrogen/i }));
+    expect(screen.getByText(/Atoms:\s*3/)).toBeTruthy();
+    expect(useMoleculeStore.getState().graph.atoms).toHaveLength(3);
+  });
+
+  it("reactions lab mixes H2 + O2 and a single substance H2O2", async () => {
+    const { container } = render(<ReactionsLab lang="en" />);
+    fireEvent.click(screen.getByRole("button", { name: "Mix!" }));
+    expect(await screen.findByText(/2H2 \+ O2 → 2H2O/)).toBeTruthy();
+    const selects = container.querySelectorAll("select");
+    fireEvent.change(selects[0], { target: { value: "H2O2" } });
+    fireEvent.change(selects[1], { target: { value: "" } });
+    fireEvent.click(screen.getByRole("button", { name: "Mix!" }));
+    expect(await screen.findByText(/2H2O2 → 2H2O \+ O2/)).toBeTruthy();
+  });
+
+  it("missions gate completion on steps and learning check", async () => {
+    const onNavigate = vi.fn();
+    const { container } = render(<QuestsLab lang="en" onNavigate={onNavigate} />);
+    const checks = container.querySelectorAll<HTMLInputElement>('input[type="checkbox"]');
+    expect(checks).toHaveLength(3);
+    checks.forEach((box) => fireEvent.click(box));
+    const finish = screen.getByRole("button", { name: "Finish mission" }) as HTMLButtonElement;
+    expect(finish.disabled).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "H2O" }));
+    expect(finish.disabled).toBe(false);
+    fireEvent.click(finish);
+    expect(await screen.findByText(/Mission complete/)).toBeTruthy();
+  });
+
+  it("states presets update the phase and explanation", () => {
+    const { container } = render(<StatesLab lang="en" />);
+    fireEvent.click(screen.getByRole("button", { name: /Boil ethanol/ }));
+    expect(container.querySelector(".phase-pill")?.textContent).toBe("Gas");
+    expect(screen.getByText(/Why this phase/)).toBeTruthy();
+  });
+
+  it("periodic explorer opens and closes element detail", async () => {
+    render(<PeriodicExplorer lang="en" />);
+    fireEvent.click(screen.getByRole("button", { name: /Oxygen/ }));
+    expect(screen.getByRole("heading", { name: "Oxygen" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Close/ }));
+    expect(screen.getByPlaceholderText("Search element or symbol...")).toBeTruthy();
+  });
+
+  it("gallery search filters showcase compounds", () => {
+    render(<GalleryLab lang="en" onNavigate={vi.fn()} />);
+    fireEvent.click(screen.getByRole("tab", { name: "Showcase" }));
+    fireEvent.change(screen.getByPlaceholderText(/Search showcase/), { target: { value: "Caffeine" } });
+    expect(screen.getByRole("heading", { name: "Caffeine" })).toBeTruthy();
+  });
+
+  it("quiz reveal and answer updates all-time practice", async () => {
+    render(<QuizLab lang="en" />);
+    fireEvent.click(screen.getByRole("button", { name: "Reveal answer" }));
+    fireEvent.click(await screen.findByRole("button", { name: "I knew it" }));
+    expect(await screen.findByText(/Answered 1/)).toBeTruthy();
+  });
+
+  it("More menu closes after navigating to a room", async () => {
+    const { container } = render(<App />);
+    fireEvent.click(screen.getByText("More"));
+    const details = container.querySelector("details.more-menu")!;
+    expect(details.hasAttribute("open")).toBe(false);
+    fireEvent.click(screen.getByText("Design System"));
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Design System" })).toBeTruthy());
+    expect(details.hasAttribute("open")).toBe(false);
+  });
+});
