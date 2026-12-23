@@ -62,4 +62,7 @@
 - Seeded fuzz tests for random graphs, formula round-trips and reaction balancing atom conservation; bilingual humanized error mapper with tests.
 
 ## Stage 17 — Content expansion ✅
-- Added curated everyday compounds with fa/en fun facts, 300+ balanced reactions, 135+ quests including bonus non-blocking missions.
+- Added curated everyday compounds with fa/en fun facts, 300+ balanced reactions, bonus quests.
+
+## Stage 18 — Beginner usability scenarios ✅
+- Scripted zero-knowledge scenarios pass in en and fa (build H2O -> recognition card -> reaction -> first quest -> quiz), usability notes and confusion fixes documented.

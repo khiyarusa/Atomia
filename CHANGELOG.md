@@ -1,5 +1,8 @@
 # Changelog
 
+## [0.19.0] — Stage 18 Beginner usability scenarios
+- Scripted en/fa beginner scenarios and usability documentation.
+
 ## [0.18.0] — Stage 17 Content expansion
 - More curated compounds with fa/en fun facts, 300+ reactions, bonus quests.
 
