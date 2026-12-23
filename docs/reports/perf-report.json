@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T09:05:49.860Z",
+  "generatedAt": "2026-12-23T09:30:54.309Z",
   "profile": "CPU 4x throttle + 4 Mbps network + slow WebGL software rasterizer",
   "budgets": {
     "initialJsGzipBytes": 307200,
@@ -16,9 +16,9 @@
     }
   },
   "bundle": {
-    "initialGzip": 64422,
-    "totalGzip": 283038,
-    "totalRaw": 987001,
+    "initialGzip": 65608,
+    "totalGzip": 293828,
+    "totalRaw": 1021850,
     "chunks": [
       {
         "file": "three-B0sllMb3.js",
@@ -27,9 +27,9 @@
         "initial": false
       },
       {
-        "file": "index-Bsm4HmRI.js",
-        "rawBytes": 175904,
-        "gzipBytes": 52215,
+        "file": "index-Fjm0dXeN.js",
+        "rawBytes": 197525,
+        "gzipBytes": 59271,
         "initial": false
       },
       {
@@ -39,69 +39,69 @@
         "initial": true
       },
       {
-        "file": "index-C1bLKGTA.js",
-        "rawBytes": 48650,
-        "gzipBytes": 17525,
+        "file": "index-BRVdWvqJ.js",
+        "rawBytes": 52139,
+        "gzipBytes": 18711,
         "initial": true
       },
       {
-        "file": "MoleculeBuilder-DpnEeYQ2.js",
-        "rawBytes": 35390,
-        "gzipBytes": 13050,
+        "file": "MoleculeBuilder-CDwVCoB-.js",
+        "rawBytes": 34474,
+        "gzipBytes": 12256,
         "initial": false
       },
       {
-        "file": "SandboxLab-CjnXTqoR.js",
+        "file": "ReactionsLab-BMNsvguB.js",
+        "rawBytes": 17081,
+        "gzipBytes": 5287,
+        "initial": false
+      },
+      {
+        "file": "SandboxLab-Bga55OqI.js",
         "rawBytes": 8703,
-        "gzipBytes": 3457,
+        "gzipBytes": 3458,
         "initial": false
       },
       {
-        "file": "QuizLab-BfDpYFYk.js",
+        "file": "QuizLab-ChrkBf0A.js",
         "rawBytes": 8943,
         "gzipBytes": 3010,
         "initial": false
       },
       {
-        "file": "share-QOL9HEAt.js",
+        "file": "share-CYoDazwI.js",
         "rawBytes": 6156,
         "gzipBytes": 2791,
         "initial": false
       },
       {
-        "file": "QuestsLab-DJQ3zVN0.js",
+        "file": "QuestsLab-CL2IvNtU.js",
         "rawBytes": 6159,
-        "gzipBytes": 2308,
+        "gzipBytes": 2305,
         "initial": false
       },
       {
-        "file": "StatesLab-DRl2mYyU.js",
+        "file": "StatesLab-CulvSx4-.js",
         "rawBytes": 5846,
         "gzipBytes": 2234,
         "initial": false
       },
       {
-        "file": "ReactionsLab-CST5e7o8.js",
-        "rawBytes": 7295,
-        "gzipBytes": 2180,
+        "file": "PeriodicExplorer-d3urLRja.js",
+        "rawBytes": 5787,
+        "gzipBytes": 2105,
         "initial": false
       },
       {
-        "file": "PeriodicExplorer-BQfKHj7g.js",
-        "rawBytes": 4918,
-        "gzipBytes": 1871,
-        "initial": false
-      },
-      {
-        "file": "ComponentGallery-BFbJ-UEB.js",
+        "file": "ComponentGallery-Ctns4XCp.js",
         "rawBytes": 6385,
-        "gzipBytes": 1743,
+        "gzipBytes": 1744,
         "initial": false
       },
       {
-        "file": "GalleryLab-BRZ10dog.js",
+        "file": "GalleryLab-DoZjHarB.js",
         "rawBytes": 4527,
-        "gzipBytes": 1587,
+        "gzipBytes": 1590,
         "initial": false
       },
       {
@@ -111,9 +111,9 @@
         "initial": false
       },
       {
-        "file": "AboutPanel-C10oNzJ7.js",
+        "file": "AboutPanel-DDGxn-9M.js",
         "rawBytes": 1498,
-        "gzipBytes": 699,
+        "gzipBytes": 698,
         "initial": false
       },
       {
@@ -125,27 +125,27 @@
     ]
   },
   "runtime": {
-    "wallLoadMs": 1916,
-    "fcpMs": 1032,
-    "domContentLoadedMs": 665.7000000000116,
-    "loadEventMs": 665.7000000000116,
+    "wallLoadMs": 2035,
+    "fcpMs": 864,
+    "domContentLoadedMs": 674.3000000000029,
+    "loadEventMs": 674.4000000000087,
     "usedJSHeapBytes": 10000000,
     "domNodes": 57,
-    "lowTierFpsMeasured": 60,
+    "lowTierFpsMeasured": 2,
     "tierFps": {
       "low": {
-        "fps": 44,
-        "frameMs": 22.7,
+        "fps": 47,
+        "frameMs": 21.3,
         "scene": "caffeine-24-atoms"
       },
       "medium": {
-        "fps": 29,
-        "frameMs": 34.5,
+        "fps": 30,
+        "frameMs": 33.3,
         "scene": "caffeine-24-atoms"
       },
       "high": {
-        "fps": 3,
-        "frameMs": 333.3,
+        "fps": 11,
+        "frameMs": 90.9,
         "scene": "caffeine-24-atoms"
       },
       "ultra": {
