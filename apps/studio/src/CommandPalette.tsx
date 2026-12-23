@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { MoleculeGraph } from "@atomia/chem";
-import { t, type Lang, type ModeId } from "@atomia/ui";
-import { roomTitle } from "./Home";
+import { t, type Lang, type ModeId, type StringKey } from "@atomia/ui";
 
 interface PaletteData {
   elements: Array<{ z: number; symbol: string; name: { en: string; fa: string } }>;
@@ -16,6 +15,10 @@ interface Entry {
 }
 
 const ROOM_MODES: ModeId[] = ["builder", "reactions", "periodic", "states", "sandbox", "quests", "quiz", "gallery", "about"];
+const ROOM_LABEL: Partial<Record<ModeId, StringKey>> = {
+  builder: "builderTitle", reactions: "reactionsTitle", periodic: "periodicTitle", states: "statesTitle",
+  sandbox: "sandboxTitle", quests: "questsTitle", quiz: "quizTitle", gallery: "galleryTitle", about: "about"
+};
 
 export function CommandPalette({ open, lang, onClose, onNavigate, onOpenGraph, onStartTour, onToggleTheme, onToggleLanguage }: {
   open: boolean; lang: Lang; onClose: () => void; onNavigate: (mode: ModeId) => void;
@@ -56,7 +59,7 @@ export function CommandPalette({ open, lang, onClose, onNavigate, onOpenGraph, o
   const entries = useMemo<Entry[]>(() => {
     const go = (mode: ModeId) => { onClose(); onNavigate(mode); };
     const base: Entry[] = ROOM_MODES.map((mode) => ({
-      id: `room-${mode}`, label: roomTitle(mode, lang), hint: t("paletteRoom", lang), icon: "◇", run: () => go(mode)
+      id: `room-${mode}`, label: t(ROOM_LABEL[mode] ?? "appName", lang), hint: t("paletteRoom", lang), icon: "◇", run: () => go(mode)
     }));
     base.push(
       { id: "action-tour", label: t("paletteTour", lang), hint: t("paletteAction", lang), icon: "✦", run: () => { onClose(); onStartTour(); } },
