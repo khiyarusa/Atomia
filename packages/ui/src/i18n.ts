@@ -134,6 +134,22 @@ const strings = {
   bestStreak: { en: "Best", fa: "بهترین" },
   difficulty: { en: "Level", fa: "سطح" },
   correctCount: { en: "Score", fa: "امتیاز" }
+,
+  galleryHint: { en: "Your saved molecules and a curated showcase. Export JSON or make a PNG share card.", fa: "مولکول‌های ذخیره‌شده تو و نمایشی از ترکیب‌های منتخب. خروجی JSON یا کارت تصویری PNG بساز." },
+  myMolecules: { en: "My molecules", fa: "مولکول‌های من" },
+  showcase: { en: "Showcase", fa: "نمایشگاه" },
+  exportJson: { en: "Export JSON", fa: "خروجی JSON" },
+  importJson: { en: "Import JSON", fa: "ورود JSON" },
+  exportedGallery: { en: "Gallery JSON downloaded.", fa: "فایل JSON گالری دانلود شد." },
+  exportFailed: { en: "Download did not start on this device.", fa: "دانلود روی این دستگاه شروع نشد." },
+  importedCount: { en: "Imported {count} molecules.", fa: "{count} مولکول وارد شد." },
+  importFailed: { en: "That file is not a valid Atomia gallery.", fa: "این فایل گالری معتبر اتومیا نیست." },
+  emptyGallery: { en: "No saved molecules yet.", fa: "هنوز مولکولی ذخیره نکرده‌ای." },
+  emptyGalleryHint: { en: "Build something in the Molecule Builder and press Save to gallery.", fa: "در مولکول‌ساز چیزی بساز و دکمه ذخیره در گالری را بزن." },
+  openInBuilder: { en: "Open in builder", fa: "باز کردن در مولکول‌ساز" },
+  sharePng: { en: "Share PNG", fa: "کارت PNG" },
+  deleteMolecule: { en: "Delete", fa: "حذف" },
+  shareReady: { en: "Share card PNG downloaded.", fa: "کارت تصویری PNG دانلود شد." }
 } as const satisfies Record<string, { en: string; fa: string }>;
 export type StringKey = keyof typeof strings;
 export function t(key: StringKey, lang: Lang): string { return strings[key][lang]; }

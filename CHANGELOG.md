@@ -1,7 +1,10 @@
 # Changelog
 
+## [0.12.0] — Stage 11 Gallery & sharing
+- Gallery screen with saved molecules, curated showcase, JSON import/export and PNG share cards.
+
 ## [0.11.0] — Stage 10 Quiz & learn
-- Adaptive quiz engine, flashcards, balance questions, streak tracking.
+- Adaptive quiz engine, flashcards, streaks.
 
 ## [0.10.0] — Stage 09 Experiments & quests
 - 120+ guided missions with stars and progression.

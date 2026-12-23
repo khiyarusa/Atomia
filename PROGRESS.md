@@ -32,4 +32,7 @@
 - 120+ guided missions, stars, unlock chains, local progression.
 
 ## Stage 10 — Quiz & learn ✅
-- Flashcards, adaptive multiple-choice quiz (molecule/element/balance), streaks and best-streak persistence in fa/en.
+- Flashcards, adaptive quiz, streaks.
+
+## Stage 11 — Gallery & sharing ✅
+- Saved molecules grid, curated showcase, JSON export/import with validation, PNG share card drawing.
