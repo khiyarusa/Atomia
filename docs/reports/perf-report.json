@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T07:24:50.407Z",
+  "generatedAt": "2026-12-23T09:05:49.860Z",
   "profile": "CPU 4x throttle + 4 Mbps network + slow WebGL software rasterizer",
   "budgets": {
     "initialJsGzipBytes": 307200,
@@ -7,23 +7,29 @@
     "fcpMs": 3500,
     "domContentLoadedMs": 5000,
     "jsHeapBytes": 188743680,
-    "lowTierFpsFloor": 1
+    "lowTierFpsFloor": 1,
+    "tierFpsFloors": {
+      "low": 1,
+      "medium": 0.5,
+      "high": 0.5,
+      "ultra": 0.5
+    }
   },
   "bundle": {
-    "initialGzip": 61642,
-    "totalGzip": 278221,
-    "totalRaw": 974491,
+    "initialGzip": 64422,
+    "totalGzip": 283038,
+    "totalRaw": 987001,
     "chunks": [
       {
-        "file": "three-DA-Ptah2.js",
-        "rawBytes": 524357,
-        "gzipBytes": 131160,
+        "file": "three-B0sllMb3.js",
+        "rawBytes": 516903,
+        "gzipBytes": 129526,
         "initial": false
       },
       {
-        "file": "index-B_Vq1Aih.js",
+        "file": "index-Bsm4HmRI.js",
         "rawBytes": 175904,
-        "gzipBytes": 52214,
+        "gzipBytes": 52215,
         "initial": false
       },
       {
@@ -33,69 +39,69 @@
         "initial": true
       },
       {
-        "file": "index-CH0Ek4iS.js",
-        "rawBytes": 39864,
-        "gzipBytes": 14745,
+        "file": "index-C1bLKGTA.js",
+        "rawBytes": 48650,
+        "gzipBytes": 17525,
         "initial": true
       },
       {
-        "file": "MoleculeBuilder-C9NgEih0.js",
-        "rawBytes": 26898,
-        "gzipBytes": 10056,
+        "file": "MoleculeBuilder-DpnEeYQ2.js",
+        "rawBytes": 35390,
+        "gzipBytes": 13050,
         "initial": false
       },
       {
-        "file": "SandboxLab-CyKgh6gG.js",
-        "rawBytes": 8377,
-        "gzipBytes": 3377,
+        "file": "SandboxLab-CjnXTqoR.js",
+        "rawBytes": 8703,
+        "gzipBytes": 3457,
         "initial": false
       },
       {
-        "file": "QuizLab-NQGnD7pn.js",
-        "rawBytes": 8881,
-        "gzipBytes": 2978,
+        "file": "QuizLab-BfDpYFYk.js",
+        "rawBytes": 8943,
+        "gzipBytes": 3010,
         "initial": false
       },
       {
-        "file": "share-DsntbgyM.js",
+        "file": "share-QOL9HEAt.js",
         "rawBytes": 6156,
-        "gzipBytes": 2792,
+        "gzipBytes": 2791,
         "initial": false
       },
       {
-        "file": "QuestsLab-BVFSBUyi.js",
-        "rawBytes": 6096,
-        "gzipBytes": 2279,
+        "file": "QuestsLab-DJQ3zVN0.js",
+        "rawBytes": 6159,
+        "gzipBytes": 2308,
         "initial": false
       },
       {
-        "file": "StatesLab-lo-uaEXJ.js",
+        "file": "StatesLab-DRl2mYyU.js",
         "rawBytes": 5846,
-        "gzipBytes": 2233,
+        "gzipBytes": 2234,
         "initial": false
       },
       {
-        "file": "ReactionsLab-Dzy7V_Ir.js",
-        "rawBytes": 6402,
-        "gzipBytes": 2056,
+        "file": "ReactionsLab-CST5e7o8.js",
+        "rawBytes": 7295,
+        "gzipBytes": 2180,
         "initial": false
       },
       {
-        "file": "PeriodicExplorer-ycS8w6LE.js",
+        "file": "PeriodicExplorer-BQfKHj7g.js",
         "rawBytes": 4918,
-        "gzipBytes": 1870,
+        "gzipBytes": 1871,
         "initial": false
       },
       {
-        "file": "ComponentGallery-DQHAaBpu.js",
-        "rawBytes": 5481,
-        "gzipBytes": 1571,
+        "file": "ComponentGallery-BFbJ-UEB.js",
+        "rawBytes": 6385,
+        "gzipBytes": 1743,
         "initial": false
       },
       {
-        "file": "GalleryLab-B1imZCP-.js",
-        "rawBytes": 4348,
-        "gzipBytes": 1483,
+        "file": "GalleryLab-BRZ10dog.js",
+        "rawBytes": 4527,
+        "gzipBytes": 1587,
         "initial": false
       },
       {
@@ -105,27 +111,49 @@
         "initial": false
       },
       {
-        "file": "modeProgress-aUGp43fX.js",
-        "rawBytes": 1648,
-        "gzipBytes": 617,
+        "file": "AboutPanel-C10oNzJ7.js",
+        "rawBytes": 1498,
+        "gzipBytes": 699,
         "initial": false
       },
       {
-        "file": "AboutPanel-BhbbUXEQ.js",
-        "rawBytes": 1239,
-        "gzipBytes": 565,
+        "file": "modeProgress-aUGp43fX.js",
+        "rawBytes": 1648,
+        "gzipBytes": 617,
         "initial": false
       }
     ]
   },
   "runtime": {
-    "wallLoadMs": 1529,
-    "fcpMs": 768,
-    "domContentLoadedMs": 622.1999999999971,
-    "loadEventMs": 622.3000000000029,
+    "wallLoadMs": 1916,
+    "fcpMs": 1032,
+    "domContentLoadedMs": 665.7000000000116,
+    "loadEventMs": 665.7000000000116,
     "usedJSHeapBytes": 10000000,
-    "domNodes": 55,
-    "lowTierFpsMeasured": 7,
+    "domNodes": 57,
+    "lowTierFpsMeasured": 60,
+    "tierFps": {
+      "low": {
+        "fps": 44,
+        "frameMs": 22.7,
+        "scene": "caffeine-24-atoms"
+      },
+      "medium": {
+        "fps": 29,
+        "frameMs": 34.5,
+        "scene": "caffeine-24-atoms"
+      },
+      "high": {
+        "fps": 3,
+        "frameMs": 333.3,
+        "scene": "caffeine-24-atoms"
+      },
+      "ultra": {
+        "fps": 10,
+        "frameMs": 100,
+        "scene": "caffeine-24-atoms"
+      }
+    },
     "initialChunkCount": 2,
     "totalChunkCount": 17
   },
