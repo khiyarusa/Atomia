@@ -10,8 +10,10 @@ export interface RendererOptions {
 export interface MoleculeRenderer {
   setMolecule(visual: MoleculeVisual): void;
   setSelected(index: number | null): void;
-  setQuality(tier: "low" | "medium" | "high" | "ultra"): void;
+  setQuality(tier: "low" | "medium" | "high" | "ultra", manual?: boolean): void;
   getQuality(): string;
+  setOrbitals(enabled: boolean): void;
+  setParticles(enabled: boolean): void;
   resize(): void;
   dispose(): void;
 }

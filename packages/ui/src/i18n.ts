@@ -208,7 +208,11 @@ const strings = {
   designEmpty: { en: "Nothing here yet — one clear next step.", fa: "هنوز چیزی اینجا نیست — یک قدم بعدی روشن." },
   designLoading: { en: "Loading quietly in the background…", fa: "بی‌صدا در پس‌زمینه بارگذاری می‌شود…" },
   designError: { en: "Something went wrong. Try again — nothing was lost.", fa: "مشکلی پیش آمد. دوباره تلاش کن — چیزی از دست نرفته." },
-  designToggleLoading: { en: "Toggle loading state", fa: "تغییر حالت بارگذاری" }
+  designToggleLoading: { en: "Toggle loading state", fa: "تغییر حالت بارگذاری" },
+  autoQuality: { en: "Auto", fa: "خودکار" },
+  visualEffects: { en: "Visual effects", fa: "جلوه‌های تصویری" },
+  orbitalsToggle: { en: "Electron shells", fa: "لایه‌های الکترونی" },
+  particlesToggle: { en: "Ambient particles", fa: "ذرات محیطی" }
 } as const satisfies Record<string, { en: string; fa: string }>;
 export type StringKey = keyof typeof strings;
 export function catalogKeys(): StringKey[] { return Object.keys(strings) as StringKey[]; }

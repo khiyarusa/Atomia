@@ -21,6 +21,14 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
   const setBondOrderChoice = useMoleculeStore((state) => state.setBondOrderChoice);
   const [bondMode, setBondMode] = useState(false);
   const [quality, setQuality] = useState("medium");
+  const [qualityMode, setQualityMode] = useState<string>(() => {
+    if (typeof window === "undefined") return "auto";
+    const query = new URLSearchParams(window.location.search).get("quality");
+    if (query && ["low", "medium", "high", "ultra"].includes(query)) return query;
+    try { return localStorage.getItem("atomia.quality") ?? "auto"; } catch { return "auto"; }
+  });
+  const [showOrbitals, setShowOrbitals] = useState(true);
+  const [showParticles, setShowParticles] = useState(true);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const rendererRef = useRef<MoleculeRenderer | null>(null);
@@ -48,10 +56,20 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
     });
     rendererRef.current = renderer;
     renderer.setSelected(useMoleculeStore.getState().selectedAtom);
+    if (qualityMode !== "auto" && ["low", "medium", "high", "ultra"].includes(qualityMode)) renderer.setQuality(qualityMode as "low" | "medium" | "high" | "ultra", true);
     return () => { renderer.dispose(); rendererRef.current = null; };
   }, []);
   useEffect(() => { rendererRef.current?.setMolecule(visual); }, [visual]);
   useEffect(() => { rendererRef.current?.setSelected(selectedAtom); }, [selectedAtom]);
+  function changeQuality(value: string) {
+    setQualityMode(value);
+    try { localStorage.setItem("atomia.quality", value); } catch { /* ignore */ }
+    const renderer = rendererRef.current; if (!renderer) return;
+    if (value === "auto") renderer.setQuality(renderer.getQuality() as "low" | "medium" | "high" | "ultra", false);
+    else if (["low", "medium", "high", "ultra"].includes(value)) renderer.setQuality(value as "low" | "medium" | "high" | "ultra", true);
+  }
+  function toggleOrbitals(next: boolean) { setShowOrbitals(next); rendererRef.current?.setOrbitals(next); }
+  function toggleParticles(next: boolean) { setShowParticles(next); rendererRef.current?.setParticles(next); }
   const formula = formulaOfGraph(graph);
   const mass = graph.atoms.length > 0 ? molarMassOfGraph(graph) : 0;
   const statuses = useMemo(() => checkValence(graph), [graph]);
@@ -79,7 +97,7 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
         <div className="builder-stats">
           <span className="stat">{t("atoms", lang)}: {formatNumber(graph.atoms.length, lang)}</span>
           <span className="stat">{t("bonds", lang)}: {formatNumber(graph.bonds.length, lang)}</span>
-          <span className="stat quality-chip">{t("quality", lang)}: {quality}</span>
+          <span className="stat quality-chip">{t("quality", lang)}: {qualityMode === "auto" ? `${quality} (${t("autoQuality", lang)})` : quality}</span>
         </div>
       </div>
       {tutorial && (
@@ -100,6 +118,7 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
               <button className="primary" onClick={() => { useMoleculeStore.getState().addAtom("O"); playSound("pop"); }}>{t("startWithO", lang)}</button>
             </div>
           )}
+          <div className="stage-vignette" aria-hidden="true" />
           <p className="canvas-hint">{t("dragBondHint", lang)}</p>
         </section>
         <aside className="builder-side">
@@ -194,6 +213,23 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
           </section>
           <details className="panel-card advanced">
             <summary>{t("advanced", lang)}</summary>
+            <div className="bond-order-row">
+              <span>{t("quality", lang)}</span>
+              <div className="segmented quality-select" role="group" aria-label={t("quality", lang)}>
+                {["auto", "low", "medium", "high", "ultra"].map((option) => (
+                  <button key={option} className={qualityMode === option ? "active" : ""} onClick={() => changeQuality(option)} aria-pressed={qualityMode === option}>
+                    {option === "auto" ? t("autoQuality", lang) : option}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="bond-order-row">
+              <span>{t("visualEffects", lang)}</span>
+              <div className="row-actions">
+                <button className={`chip ${showOrbitals ? "active" : ""}`} aria-pressed={showOrbitals} onClick={() => toggleOrbitals(!showOrbitals)}>{t("orbitalsToggle", lang)}</button>
+                <button className={`chip ${showParticles ? "active" : ""}`} aria-pressed={showParticles} onClick={() => toggleParticles(!showParticles)}>{t("particlesToggle", lang)}</button>
+              </div>
+            </div>
             <div className="bond-order-row">
               <span>{t("newBondOrder", lang)}</span>
               <div className="segmented" role="group" aria-label={t("newBondOrder", lang)}>

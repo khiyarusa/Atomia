@@ -281,3 +281,11 @@ button:active:not(:disabled) { transform: scale(0.97); }
 .ds-rtl { padding: 12px; border-radius: var(--radius-md); background: rgba(255,255,255,0.04); }
 .ds-rtl p { margin: 4px 0 0; font-size: var(--text-sm); }
 @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+
+/* Stage 22 — WebGL stage polish: vignette + effect toggles */
+.stage-panel { isolation: isolate; }
+.stage-vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, transparent 52%, rgba(4, 8, 18, 0.55) 100%); z-index: 1; }
+.empty-stage, .canvas-hint, .sandbox-stats { z-index: 2; }
+.quality-select { flex-wrap: wrap; }
+.quality-select button { min-width: 44px; }
+.chip.active { background: var(--accent-build); color: #06101f; border-color: transparent; font-weight: 700; }
