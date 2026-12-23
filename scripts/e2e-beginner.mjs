@@ -59,7 +59,7 @@ async function runLanguage(browser, lang) {
   await hydrogenButton.click();
   await hydrogenButton.click();
   await page.waitForTimeout(200);
-  await check((await page.locator("main.builder .stat").first().textContent() ?? "").includes("3"), `${lang}: expected 3 atoms after O+2H`);
+  await check(((await page.locator("main.builder .stat").first().textContent()) ?? "").includes(lang === "en" ? "3" : "۳"), `${lang}: expected 3 atoms after O+2H`);
   // Selected atom is the last H (index 2); connect it to O (index 0) via keyboard path.
   await page.locator(".status-card .keyboard-connect select").selectOption("0");
   await page.waitForTimeout(200);

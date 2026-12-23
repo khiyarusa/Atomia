@@ -22,6 +22,7 @@ machine, quiz scheduler and gallery storage, plus new real-browser E2E and acces
 | 13 | Dead code shipped: unreachable `comingSoon` branch/key, `patternGenerated` key, phantom `settings` mode (P3) | Removed dead keys/mode; fallback routes Home | audit counting script, typecheck |
 | 14 | Gallery empty-search reused "No elements match that search" copy (P2 UX) | Dedicated `noResults` copy | `ui.test.tsx` gallery search test |
 | 15 | Gallery delete without confirmation, About hard-coded version, missing error boundary (P2 UX) | ConfirmDialog, `APP_VERSION`, ErrorBoundary with retry/reload | `ui.test.tsx`, `robustness.test.tsx` |
+| 16 | Canonical structure hash depended on bond endpoint direction (`O-H` vs `H-O`), so water built in a different order was not recognized by structure (P1 chemistry, found by real-browser E2E) | Endpoint-sorted canonical edge signature | `torture.test.ts` reversed-bond hash test + E2E water path |
 
 Known non-crashing limitations kept honest in docs (not defects hidden): rule-based geometry is
 idealised VSEPR-ish, not quantum; phase boundaries use 1 atm reference points; engine coverage scope
