@@ -178,8 +178,30 @@ from actual pushed commits and green CI runs.
   screenshot artifact from run 51275357086 committed in `5e2aa60`.
 
 ## Stage 29 — Release 2.0.0 ✅
-- Version bump to 2.0.0 (root, studio, Tauri config, Cargo, dataVersion, About panel), bilingual
-  CHANGELOG (`CHANGELOG.md`), release notes `docs/RELEASE-2.0.md`, updated `docs/RELEASE.md`.
-- Tag `v2.0.0` pushed; Release workflow builds Windows/macOS/Linux installers + screenshots.
-- CI evidence: release commit green CI run + Release workflow run and artifacts attached to the
-  GitHub release — see entries below (updated after the run completes).
+- Release commit `5c38e56`: version bumped to 2.0.0 (root, `@atomia/studio`, Tauri config, Cargo,
+  `dataVersion`, About panel), bilingual `CHANGELOG.md`, release notes `docs/RELEASE-2.0.md`,
+  updated `docs/RELEASE.md`, full PROGRESS evidence.
+- Green CI on release commit: [51276886052](https://github.com/khiyarusa/Atomia/actions/runs/51276886052)
+  (quality, screenshots, perf all success).
+- Tag `v2.0.0` pushed at `5c38e56`; GitHub release published:
+  https://github.com/khiyarusa/Atomia/releases/tag/v2.0.0
+- Release workflow: initial tag run [51277597484](https://github.com/khiyarusa/Atomia/actions/runs/51277597484)
+  built Linux + Windows installers successfully, but the `macos-latest` job sat queued 15 min and was
+  cancelled by GitHub's runner queue. Runner probe showed `macos-15-intel` available; fixed workflow in
+  `3d2998e`/`ce5e567` and dispatched Release on main:
+  [51281615600](https://github.com/khiyarusa/Atomia/actions/runs/51281615600) — **all jobs green**
+  (quality, screenshots, installers ubuntu-latest, windows-latest, macos-15-intel).
+- Artifacts present in CI run 51281615600: `atomia-ubuntu-latest` (AppImage/deb/rpm),
+  `atomia-windows-latest` (MSI/NSIS exe), `atomia-macos-15-intel` (DMG), `screenshots`.
+- GitHub release assets attached (real builds):
+  `Atomia-2.0.0-linux-x86_64.AppImage` (86.7 MB), `Atomia-2.0.0-linux-amd64.deb` (3.35 MB),
+  `Atomia-2.0.0-linux-x86_64.rpm` (3.36 MB), `Atomia-2.0.0-windows-x64.msi` (3.17 MB),
+  `Atomia-2.0.0-windows-x64-setup.exe` (2.19 MB), `Atomia-2.0.0-macos-x64.dmg` (3.84 MB).
+- Screenshot auto-refreshes from CI: `a0bc0b4`, `9dfb11c`.
+
+## Milestone v2 — Stages 20–29 complete
+Honest audit → curated 62 compounds + 62 reactions + 17 story missions; modern design system and
+component gallery; glossy WebGL detail with adaptive tiers; every mode deepened; performance
+(initial JS ≈62 KB gzip, lazy chunks, worker, throttled CI perf report); 97 tests + coverage gate +
+visual diff QA over 30 CI screenshots; release 2.0.0 with Windows/macOS/Linux installers and
+bilingual changelog. No inflated counts, no stubs, no P0/P1 bugs known.
