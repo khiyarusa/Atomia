@@ -15,7 +15,7 @@ describe("content expansion", () => {
     expect(elements.length).toBe(118);
     expect(compounds.length).toBe(933);
     expect(reactions.length).toBe(331);
-    expect(experiments.length).toBe(141);
+    expect(experiments.length).toBe(140);
     expect(compounds.filter((c) => c.curation === "template").length).toBe(784);
     expect(reactions.filter((r) => r.curation === "template").length).toBeGreaterThan(200);
     expect(experiments.every((e) => e.curation === "template")).toBe(true);

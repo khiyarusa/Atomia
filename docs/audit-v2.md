@@ -10,7 +10,7 @@ runtime counts of the exported arrays (also asserted by `packages/data/src/conte
 | Elements | 118 | 118 names/symbols/masses/shells; 27 hand-written fun facts; 118 property rows | 91 auto-written fun-fact sentences | Complete for learning; fun facts need more hand-written coverage over time. |
 | Compounds | 933 | 149 individually authored entries (25 base molecules, 20 amino acids, 52 formula entries, 26 SMILES entries, 26 household substances) | 784 (157 homolog loop entries + 627 ionic-salt cross-product) | Inflated. The 627 salts are formula-only (no bonds), most have placeholder fun facts. **Labeled `curation: "template"` and replaced in Stage 23.** |
 | Reactions | 331 | 60 individually authored reactions | 271 expanded from 14 reaction matrices | Inflated by pattern expansion. Every equation is genuinely atom-balanced, but many share generic observations. **Labeled `curation: "template"` and replaced in Stage 23.** |
-| Quests / missions | 141 | 0 | 141 from 6 loop templates + bonus loops | Inflated and repetitive; no story or learning checks. **Labeled `curation: "template"` and replaced in Stage 25.** |
+| Quests / missions | 140 | 0 | 140 from 6 loop templates + bonus loops | Inflated and repetitive; no story or learning checks. **Labeled `curation: "template"` and replaced in Stage 25.** |
 
 All datasets now carry an explicit `curation` field (`"curated" | "template"`), and
 `sourceNote` is supported on compounds/reactions so Stage 23 can attach provenance.
@@ -56,5 +56,5 @@ All datasets now carry an explicit `curation` field (`"curated" | "template"`), 
 
 ## Counts verification
 
-`packages/data/src/content.test.ts` asserts the exact counts above (118 / 933 / 331 / 141)
+`packages/data/src/content.test.ts` asserts the exact counts above (118 / 933 / 331 / 140)
 and that generated entries are labeled `template`, so the numbers in README cannot drift.
