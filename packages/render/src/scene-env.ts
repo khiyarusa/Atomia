@@ -49,8 +49,8 @@ export function makeLabBackdropTexture(theme: LabTheme): THREE.CanvasTexture {
     } else {
       base.addColorStop(0, "#7fb0ff");
       base.addColorStop(0.36, "#7f93ee");
-      base.addColorStop(0.66, "#5849a8");
-      base.addColorStop(1, "#1b2260");
+      base.addColorStop(0.66, "#463a94");
+      base.addColorStop(1, "#10163f");
     }
     ctx.fillStyle = base; ctx.fillRect(0, 0, 512, 512);
     const blob = (x: number, y: number, r: number, color: string) => {
@@ -73,7 +73,7 @@ export function makeLabBackdropTexture(theme: LabTheme): THREE.CanvasTexture {
     const horizon = ctx.createLinearGradient(0, 320, 0, 512);
     horizon.addColorStop(0, "rgba(0,0,0,0)");
     horizon.addColorStop(0.55, night ? "rgba(125,211,252,0.10)" : "rgba(255,255,255,0.16)");
-    horizon.addColorStop(1, night ? "rgba(2,6,16,0.55)" : "rgba(10,14,44,0.72)");
+    horizon.addColorStop(1, night ? "rgba(2,6,16,0.55)" : "rgba(5,8,30,0.82)");
     ctx.fillStyle = horizon; ctx.fillRect(0, 0, 512, 512);
   }
   const texture = new THREE.CanvasTexture(canvas);
@@ -96,7 +96,7 @@ export interface LabEnvironment {
 }
 
 export function createLabEnvironment(renderer: THREE.WebGLRenderer, scene: THREE.Scene, initialTheme: LabTheme = "night", useEnvMap = true): LabEnvironment {
-  renderer.toneMappingExposure = initialTheme === "day" ? 0.95 : 1.28;
+  renderer.toneMappingExposure = initialTheme === "day" ? 0.84 : 1.28;
   const nightTexture = makeLabBackdropTexture("night");
   const dayTexture = makeLabBackdropTexture("day");
   let theme: LabTheme = initialTheme;
@@ -136,7 +136,7 @@ export function createLabEnvironment(renderer: THREE.WebGLRenderer, scene: THREE
 
   // Glossy laboratory bench.
   const benchMaterial = new THREE.MeshStandardMaterial({
-    color: theme === "day" ? 0x2e4a8c : 0x101d3a,
+    color: theme === "day" ? 0x21376f : 0x101d3a,
     roughness: 0.32, metalness: 0.35,
     envMapIntensity: 0.9
   });
@@ -223,8 +223,8 @@ export function createLabEnvironment(renderer: THREE.WebGLRenderer, scene: THREE
   function setTheme(next: LabTheme) {
     theme = next;
     scene.background = theme === "day" ? dayTexture : nightTexture;
-    benchMaterial.color.set(theme === "day" ? 0x2e4a8c : 0x101d3a);
-    renderer.toneMappingExposure = theme === "day" ? 0.95 : 1.28;
+    benchMaterial.color.set(theme === "day" ? 0x21376f : 0x101d3a);
+    renderer.toneMappingExposure = theme === "day" ? 0.84 : 1.28;
     silhouetteMat.opacity = theme === "day" ? 0.07 : 0.10;
     hemi.intensity = theme === "day" ? 1.25 : 1.0;
     glassMat.opacity = theme === "day" ? 0.30 : 0.24;
