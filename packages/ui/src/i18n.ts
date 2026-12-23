@@ -186,7 +186,29 @@ const strings = {
   narrationMolecule: { en: "Molecule has {atoms} atoms and {bonds} bonds.", fa: "مولکول {atoms} اتم و {bonds} پیوند دارد." },
   narrationRecognized: { en: "Recognized as {name}.", fa: "به عنوان {name} شناخته شد." },
   narrationUnrecognized: { en: "Not in the database yet.", fa: "هنوز در پایگاه داده نیست." },
-  narrationSaved: { en: "Saved to gallery.", fa: "در گالری ذخیره شد." }
+  narrationSaved: { en: "Saved to gallery.", fa: "در گالری ذخیره شد." },
+  designSystem: { en: "Design System", fa: "سیستم طراحی" },
+  designIntro: { en: "One coherent dark-lab design language: tokens, components, states and motion.", fa: "یک زبان طراحی منسجم برای آزمایشگاه تیره: توکن‌ها، اجزا، حالت‌ها و حرکت." },
+  designColors: { en: "Color tokens", fa: "توکن‌های رنگ" },
+  designType: { en: "Typography scale", fa: "مقیاس تایپوگرافی" },
+  designButtons: { en: "Buttons, chips & badges", fa: "دکمه‌ها، چیپ‌ها و نشان‌ها" },
+  designInputs: { en: "Inputs & sliders", fa: "ورودی‌ها و نوارها" },
+  designStates: { en: "Empty, loading & error states", fa: "حالت‌های خالی، بارگذاری و خطا" },
+  designMotion: { en: "Motion tokens", fa: "توکن‌های حرکت" },
+  designMotionHint: { en: "Short springs for feedback; all motion stops when the user prefers reduced motion.", fa: "فنرهای کوتاه برای بازخورد؛ وقتی کاربر حرکت کمتر بخواهد همه حرکت‌ها متوقف می‌شوند." },
+  designA11y: { en: "Keyboard focus rings, WCAG AA contrast and RTL parity are enforced by tests.", fa: "حلقه فوکوس کیبورد، کنتراست WCAG AA و برابری راست‌به‌چپ با تست‌ها تضمین می‌شوند." },
+  designRtl: { en: "RTL & LTR parity", fa: "برابری راست‌به‌چپ و چپ‌به‌راست" },
+  designSampleText: { en: "Clear, friendly science writing at a comfortable reading size.", fa: "نوشتار علمی روشن و دوستانه با اندازه خوانا." },
+  designPrimary: { en: "Primary action", fa: "کنش اصلی" },
+  designSecondary: { en: "Secondary", fa: "ثانویه" },
+  designDanger: { en: "Danger", fa: "خطر" },
+  designActive: { en: "Active", fa: "فعال" },
+  designIdle: { en: "Idle", fa: "غیرفعال" },
+  designCheckbox: { en: "Checkbox with clear label", fa: "چک‌باکس با برچسب روشن" },
+  designEmpty: { en: "Nothing here yet — one clear next step.", fa: "هنوز چیزی اینجا نیست — یک قدم بعدی روشن." },
+  designLoading: { en: "Loading quietly in the background…", fa: "بی‌صدا در پس‌زمینه بارگذاری می‌شود…" },
+  designError: { en: "Something went wrong. Try again — nothing was lost.", fa: "مشکلی پیش آمد. دوباره تلاش کن — چیزی از دست نرفته." },
+  designToggleLoading: { en: "Toggle loading state", fa: "تغییر حالت بارگذاری" }
 } as const satisfies Record<string, { en: string; fa: string }>;
 export type StringKey = keyof typeof strings;
 export function catalogKeys(): StringKey[] { return Object.keys(strings) as StringKey[]; }

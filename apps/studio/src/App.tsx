@@ -10,15 +10,16 @@ import { QuizLab } from "./QuizLab";
 import { GalleryLab } from "./GalleryLab";
 import { Home, roomTitle } from "./Home";
 import { AboutPanel } from "./AboutPanel";
+import { ComponentGallery } from "./ComponentGallery";
 import { useMoleculeStore } from "./store";
 import { loadSoundEnabled, playSound, saveSoundEnabled } from "./sounds";
-const MORE_MODES: ModeId[] = ["states", "sandbox", "quests", "quiz", "gallery", "about"];
+const MORE_MODES: ModeId[] = ["states", "sandbox", "quests", "quiz", "gallery", "design", "about"];
 const LAST_MODE_KEY = "atomia.lastMode";
 const ONBOARDING_KEY = "atomia.onboarding.v1";
 function readLastMode(): ModeId | null {
   if (typeof localStorage === "undefined") return null;
   const value = localStorage.getItem(LAST_MODE_KEY);
-  const valid: ModeId[] = ["builder","reactions","periodic","states","sandbox","quests","quiz","gallery","about"];
+  const valid: ModeId[] = ["builder","reactions","periodic","states","sandbox","quests","quiz","gallery","design","about"];
   return value && (valid as string[]).includes(value) ? (value as ModeId) : null;
 }
 function readTourDone(): boolean { if (typeof localStorage === "undefined") return false; return localStorage.getItem(ONBOARDING_KEY) === "done"; }
@@ -57,6 +58,7 @@ export function App() {
         : mode === "quests" ? <QuestsLab lang={lang} onNavigate={navigate} />
         : mode === "quiz" ? <QuizLab lang={lang} />
         : mode === "gallery" ? <GalleryLab lang={lang} onNavigate={navigate} />
+        : mode === "design" ? <ComponentGallery lang={lang} />
         : mode === "about" ? <AboutPanel lang={lang} onReplayTour={startTour} />
         : (<main className="placeholder"><button className="chip" onClick={() => setMode("home")}>← {t("back", lang)}</button><h1>{roomTitle(mode, lang)}</h1><p className="muted">{t("comingSoon", lang)}</p></main>)}
       </div>

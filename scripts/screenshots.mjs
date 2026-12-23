@@ -24,7 +24,9 @@ try {
   await page.locator(".door-build").click(); await page.waitForTimeout(900); await shot(page, "builder-en.png");
   await page.locator(".brand").click(); await page.locator(".door-explore").click(); await shot(page, "periodic-en.png");
   await page.locator(".brand").click(); await page.locator(".door-react").click(); await shot(page, "reactions-en.png");
+  await page.locator(".brand").click(); await page.locator(".more-menu summary").click(); await page.locator(".more-item", { hasText: "Design System" }).click(); await page.waitForTimeout(300); await shot(page, "design-en.png");
   await page.locator(".brand").click(); await page.locator('.topbar-actions button[aria-label="Language"]').click(); await page.waitForTimeout(300); await shot(page, "home-fa.png");
   await page.locator(".door-build").click(); await page.waitForTimeout(900); await shot(page, "builder-fa.png");
+  await page.locator(".brand").click(); await page.locator(".more-menu summary").click(); await page.locator(".more-item").first().waitFor(); await shot(page, "more-menu-fa.png");
   await browser.close();
 } catch (error) { console.error(error); process.exitCode = 1; } finally { server.kill("SIGTERM"); }

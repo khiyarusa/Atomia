@@ -58,3 +58,20 @@ jobs:
               title: 'CI failure ' + context.sha.slice(0, 7),
               body
             });
+
+  screenshots:
+    needs: quality
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci || npm install
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: node scripts/screenshots.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: docs/screenshots

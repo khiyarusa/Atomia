@@ -57,3 +57,29 @@ button { cursor: pointer; }
     scroll-behavior: auto !important;
   }
 }
+
+/* Stage 21 — Atomia v2 design tokens (extended, backwards compatible) */
+:root {
+  --surface-1: #0f1730;
+  --surface-2: #141f3d;
+  --surface-3: #1b2a4f;
+  --border-strong: rgba(148, 163, 184, 0.42);
+  --text-faint: #7d8ab0;
+  --accent-build-soft: rgba(56, 189, 248, 0.14);
+  --accent-react-soft: rgba(249, 115, 22, 0.14);
+  --accent-explore-soft: rgba(167, 139, 250, 0.14);
+  --focus-ring: 0 0 0 4px rgba(56, 189, 248, 0.32);
+  --space-0: 4px;
+  --radius-xl: 32px;
+  --radius-pill: 999px;
+  --text-3xl: 56px;
+  --leading-tight: 1.15;
+  --leading-normal: 1.5;
+  --motion-spring: cubic-bezier(0.22, 1.25, 0.36, 1);
+  --motion-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.25);
+  --shadow-glow: 0 0 24px rgba(56, 189, 248, 0.25);
+  --z-topbar: 30;
+  --z-overlay: 60;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
