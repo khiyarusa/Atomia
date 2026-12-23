@@ -1,8 +1,8 @@
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 
 const buildId = String(Date.now());
-function versionFilePlugin() {
+function versionFilePlugin(): Plugin {
   return {
     name: "atomia-version-file",
     generateBundle() {
