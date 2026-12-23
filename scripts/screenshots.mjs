@@ -40,6 +40,10 @@ async function setTheme(page, theme) {
 }
 async function openMode(page, mode) {
   await goHome(page);
+  if (mode === "builder") {
+    // Autosave restores previous work for real users; screenshots want a fresh empty stage.
+    await page.evaluate(() => { try { localStorage.removeItem("atomia.builder.autosave.v1"); } catch { /* ignore */ } });
+  }
   if (["builder", "reactions", "periodic"].includes(mode)) {
     await page.locator(`.door[data-mode="${mode}"]`).click();
   } else {
