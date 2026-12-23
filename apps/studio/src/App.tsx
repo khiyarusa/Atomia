@@ -42,7 +42,7 @@ export function App() {
         <button className="brand" onClick={() => setMode("home")} aria-label={t("home", lang)}><span className="brand-mark" aria-hidden="true">⚛</span><span>{t("appName", lang)}</span></button>
         <div className="topbar-actions">
           <details className="more-menu"><summary className="chip">{t("more", lang)}</summary>
-            <div className="more-list">{MORE_MODES.map((id) => <button key={id} className="more-item" onClick={() => navigate(id)}>{roomTitle(id, lang)}</button>)}</div>
+            <div className="more-list">{MORE_MODES.map((id) => <button key={id} className="more-item" onClick={(event) => { event.currentTarget.closest("details")?.removeAttribute("open"); navigate(id); }}>{roomTitle(id, lang)}</button>)}</div>
           </details>
           <button className="chip" onClick={() => setLang(lang === "en" ? "fa" : "en")} aria-label={t("language", lang)}>{lang === "en" ? t("persian", lang) : t("english", lang)}</button>
           <button className="chip" aria-pressed={soundOn} aria-label={soundOn ? t("soundOn", lang) : t("soundOff", lang)} onClick={() => { const next = !soundOn; setSoundOn(next); saveSoundEnabled(next); if (next) playSound("pop"); }}>{soundOn ? "🔊" : "🔇"}</button>
