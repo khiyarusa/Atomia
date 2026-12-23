@@ -111,16 +111,19 @@ try {
       if (html.dir !== (lang === "fa" ? "rtl" : "ltr")) failures.push(`${lang}/${theme}: dir ${html.dir}`);
       if (html.bodyDir !== html.dir) failures.push(`${lang}/${theme}: body direction ${html.bodyDir} != ${html.dir}`);
       // Stage 48 — scalable text: root font-size bump must scale rem body typography.
-      const scaled = await page.evaluate(async () => {
+      const scaledInfo = await page.evaluate(async () => {
         document.documentElement.style.fontSize = "20px";
         // Reduced-motion CSS collapses every transition to 0.01ms, so let that
         // transition settle before reading the scaled body font size.
         await new Promise((resolve) => setTimeout(resolve, 40));
         const size = Number.parseFloat(getComputedStyle(document.body).fontSize);
+        const htmlComputed = getComputedStyle(document.documentElement).fontSize;
+        const bodyVar = getComputedStyle(document.body).getPropertyValue("--text-md");
+        const inline = document.documentElement.style.fontSize;
         document.documentElement.style.fontSize = "";
-        return size;
+        return { size, htmlComputed, bodyVar, inline };
       });
-      if (!(scaled >= 19.5)) failures.push(`${lang}/${theme}: rem text scaling failed (${scaled}px)`);
+      if (!(scaledInfo.size >= 19.5)) failures.push(`${lang}/${theme}: rem text scaling failed (${scaledInfo.size}px; html=${scaledInfo.htmlComputed}; inline=${scaledInfo.inline}; var=${scaledInfo.bodyVar})`);
       // Stage 48 — reduced-motion: animated cards must collapse to ~0 duration.
       const motion = await page.evaluate(() => {
         const el = document.querySelector(".first-run-card") ?? document.querySelector(".door");

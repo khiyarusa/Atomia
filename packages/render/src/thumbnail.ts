@@ -2,7 +2,7 @@
 // WebGL context. Cards show these rendered images (never flat 2D SVG), while a
 // live turntable MoleculeScene handles interaction.
 import * as THREE from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { makeEnvironmentTexture } from "./scene-env";
 import type { MoleculeVisual } from "./types";
 
 const ELEMENT_COLOR: Record<string, string> = {
@@ -65,11 +65,12 @@ export function renderMoleculeDataUrls(requests: ThumbnailRequest[], width = 360
   const backdrop = makeBackdropTexture();
   scene.background = backdrop;
   const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
+  const envSource = makeEnvironmentTexture();
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const room = new RoomEnvironment();
-  const envTexture = pmrem.fromScene(room, 0.04).texture;
+  const envTarget = pmrem.fromEquirectangular(envSource);
+  const envTexture = envTarget.texture;
   scene.environment = envTexture;
-  room.dispose(); pmrem.dispose();
+  envSource.dispose(); pmrem.dispose();
   const hemi = new THREE.HemisphereLight(0xdbeafe, 0x1a1440, 1.1); scene.add(hemi);
   const key = new THREE.DirectionalLight(0xffffff, 2.6); key.position.set(4, 7, 6); scene.add(key);
   const rim = new THREE.PointLight(0x7dd3fc, 30, 40, 2); rim.position.set(-5, 3, -4); scene.add(rim);
@@ -150,7 +151,7 @@ export function renderMoleculeDataUrls(requests: ThumbnailRequest[], width = 360
     result[request.key] = renderer.domElement.toDataURL("image/png");
   }
   sphereGeo.dispose(); cylGeo.dispose(); atomMat.dispose(); bondMat.dispose();
-  benchGeo.dispose(); benchMat.dispose(); backdrop.dispose(); envTexture.dispose();
+  benchGeo.dispose(); benchMat.dispose(); backdrop.dispose(); envTexture.dispose(); envTarget.dispose();
   renderer.dispose();
   renderer.forceContextLoss();
   return result;

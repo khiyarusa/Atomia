@@ -2,9 +2,36 @@
 // glassware silhouettes and bokeh glow. Used by molecule, reaction, states and
 // sandbox scenes so every screen sits inside the same colorful laboratory.
 import * as THREE from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
 export type LabTheme = "night" | "day";
+
+export function makeEnvironmentTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 256; canvas.height = 128;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    const sky = ctx.createLinearGradient(0, 0, 0, 128);
+    sky.addColorStop(0, "#102451"); sky.addColorStop(0.42, "#2b4f92"); sky.addColorStop(0.55, "#3a5790");
+    sky.addColorStop(0.7, "#182850"); sky.addColorStop(1, "#070c1a");
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, 256, 128);
+    // Bright softbox highlights for crisp glossy specular reflections.
+    const box = (x: number, y: number, w: number, h: number, color: string) => {
+      const g = ctx.createRadialGradient(x + w / 2, y + h / 2, 0, x + w / 2, y + h / 2, Math.max(w, h));
+      g.addColorStop(0, color); g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = g; ctx.fillRect(x - w, y - h, w * 3, h * 3);
+    };
+    box(42, 18, 46, 26, "rgba(255,255,255,0.98)");
+    box(170, 24, 38, 22, "rgba(255,244,220,0.85)");
+    box(112, 62, 40, 18, "rgba(125,211,252,0.75)");
+    box(226, 70, 30, 18, "rgba(244,114,182,0.6)");
+    box(12, 88, 34, 16, "rgba(52,211,153,0.45)");
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.mapping = THREE.EquirectangularReflectionMapping;
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.needsUpdate = true;
+  return texture;
+}
 
 export function makeLabBackdropTexture(theme: LabTheme): THREE.CanvasTexture {
   const canvas = document.createElement("canvas");
@@ -73,11 +100,12 @@ export function createLabEnvironment(renderer: THREE.WebGLRenderer, scene: THREE
   let theme: LabTheme = initialTheme;
   scene.background = theme === "day" ? dayTexture : nightTexture;
 
+  const envSource = makeEnvironmentTexture();
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const room = new RoomEnvironment();
-  const envTexture = pmrem.fromScene(room, 0.04).texture;
+  const envTarget = pmrem.fromEquirectangular(envSource);
+  const envTexture = envTarget.texture;
   scene.environment = envTexture;
-  room.dispose();
+  envSource.dispose();
   pmrem.dispose();
 
   const group = new THREE.Group();
@@ -229,6 +257,7 @@ export function createLabEnvironment(renderer: THREE.WebGLRenderer, scene: THREE
     for (const mat of glassMaterials) mat.dispose();
     nightTexture.dispose(); dayTexture.dispose();
     envTexture.dispose();
+    envTarget.dispose();
     scene.background = null;
     scene.environment = null;
   }
