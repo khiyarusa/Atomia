@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { t, type Lang, type ModeId, type StringKey } from "@atomia/ui";
 import { loadFirstRun, loadFirstRunProgress, saveFirstRun, type FirstRunState } from "./labPrefs";
-import { MoleculeScene, preferredQuality } from "./MoleculeScene";
+import { MoleculeScene, preferredQuality, isWeakDevice } from "./MoleculeScene";
 import {
   bumpDailyStreak, computeXp, dailySuggestionFor, evaluateAchievements, evaluateSkins, levelFromXp,
   loadLabStats, localDayKey, saveLabSkin
@@ -73,7 +73,7 @@ export function Home({ lang, lastRoom, onNavigate, onStartTour, tourDone, onOpen
             showParticles
             autoRotate
             quality={preferredQuality()}
-            deferMs={250}
+            deferMs={isWeakDevice() ? 900 : 200}
             ariaLabel={`${t("molecule3dView", lang)} H₂O`}
           />
           <span className="hero-formula" dir="ltr" aria-hidden="true">H₂O</span>

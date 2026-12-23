@@ -94,20 +94,24 @@ export interface LabEnvironment {
   dispose(): void;
 }
 
-export function createLabEnvironment(renderer: THREE.WebGLRenderer, scene: THREE.Scene, initialTheme: LabTheme = "night"): LabEnvironment {
+export function createLabEnvironment(renderer: THREE.WebGLRenderer, scene: THREE.Scene, initialTheme: LabTheme = "night", useEnvMap = true): LabEnvironment {
   renderer.toneMappingExposure = initialTheme === "day" ? 1.02 : 1.22;
   const nightTexture = makeLabBackdropTexture("night");
   const dayTexture = makeLabBackdropTexture("day");
   let theme: LabTheme = initialTheme;
   scene.background = theme === "day" ? dayTexture : nightTexture;
 
-  const envSource = makeEnvironmentTexture();
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const envTarget = pmrem.fromEquirectangular(envSource);
-  const envTexture = envTarget.texture;
-  scene.environment = envTexture;
-  envSource.dispose();
-  pmrem.dispose();
+  let envTexture: THREE.Texture | null = null;
+  let envTarget: THREE.WebGLRenderTarget | null = null;
+  if (useEnvMap) {
+    const envSource = makeEnvironmentTexture();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    envTarget = pmrem.fromEquirectangular(envSource);
+    envTexture = envTarget.texture;
+    scene.environment = envTexture;
+    envSource.dispose();
+    pmrem.dispose();
+  }
 
   const group = new THREE.Group();
   group.name = "lab-environment";
@@ -258,8 +262,8 @@ export function createLabEnvironment(renderer: THREE.WebGLRenderer, scene: THREE
     for (const geo of glassGeometries) geo.dispose();
     for (const mat of glassMaterials) mat.dispose();
     nightTexture.dispose(); dayTexture.dispose();
-    envTexture.dispose();
-    envTarget.dispose();
+    envTexture?.dispose();
+    envTarget?.dispose();
     scene.background = null;
     scene.environment = null;
   }

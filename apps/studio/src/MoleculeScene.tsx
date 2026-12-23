@@ -16,6 +16,12 @@ export function preferredQuality(): "auto" | Tier {
   return "auto";
 }
 
+export function isWeakDevice(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const nav = navigator as Navigator & { deviceMemory?: number };
+  return ((nav.hardwareConcurrency ?? 8) <= 2) || ((nav.deviceMemory ?? 8) <= 2);
+}
+
 export function prefersReducedMotion(): boolean {
   return typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
