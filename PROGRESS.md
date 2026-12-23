@@ -687,3 +687,22 @@ deb/AppImage/rpm, macOS dmg and screenshots archive. No inflated counts, no stub
 - Lite internal render scale 0.65 (DPR cap 1.0; still glossy 3D), ultra DPR cap 2.0, 5-minute soak
   (`SOAK_MS` 300000), p95 + draw-call + pixel-ratio telemetry via `canvas.dataset`, benchmark test
   in unit suite, `npm run bench:hotloops`.
+
+## Stage 57 — Screenshot proof in CI — pixel assertions that fail on paper ✅
+- Commit `f9f1623`; CI run [51461100135](https://github.com/khiyarusa/Atomia/actions/runs/51461100135).
+- Deterministic WebGL capture mode (`window.__ATOMIA_DETERMINISTIC__`: fixed 1/60 s timestep, skipped
+  adaptive resolution/scale changes, seeded particle RNG) wired into the Playwright screenshot harness;
+  1280×800 fixed viewport, fixed quality/tier override, 500 ms motion pairs for every 3D mode.
+- Anti-paper gate (`scripts/visual-proof.mjs` + committed thresholds in `scripts/visual-assert.mjs`)
+  checks every required mode (home/builder/gallery/reactions/states/sandbox/periodic/quests/quiz ×
+  fa/en × dark/light + periodic detail): distinct colors ≥40, luminance range ≥80, bright ≥0.6%,
+  shadow ≥1.5%, edges ≥1.2%, backdrop colors ≥18 / near-white ≤55%, 500 ms frame diff ≥0.15%; flat 2D
+  fixture must FAIL (negative test).
+- CI uploads screenshots-current + screenshots-motion + reports every run; on green main runs the
+  screenshot job refreshes `docs/screenshots/` from CI (`docs: refresh CI screenshots [skip ci]`);
+  visual-diff keeps the 10% tolerance with baseline diff report.
+- Follow-up visual fixes in this commit: single-atom 3D pedestal/dark contact disc + brighter
+  clearcoat/env specular + larger element preview radius fix periodic-light/quiz anti-paper; ghost
+  all-atom mission targets render as bright holograms; periodic/quiz/quests 3D visuals above the fold.
+- Artifact evidence: run artifacts named `screenshots` (54 PNGs + motion frames + reports) and
+  `perf-report`; latest reports also committed under `docs/reports/` at release.

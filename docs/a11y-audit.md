@@ -61,3 +61,18 @@
   minimum target.
 - Result: PASS across 52 screens (11 modes + periodic detail + palette × fa/en × dark/light), with
   rem scaling, reduced motion, keyboard skip path, RTL/LTR and touch-target checks green.
+
+## Stage 58 — v5 accessibility verification
+
+- Added keyboard orbit/zoom/reset on 3D molecule views (Arrow keys, +/-, 0/Home) with localized
+  `aria-description`; focus ring on `.molecule-scene:focus-visible`; `role=img` labels localized.
+- Added polite live text narration for molecule scenes in fa/en (Builder keeps its richer narration
+  to avoid duplicate announcements); reactions/states narrate results and phase changes.
+- Fixed reduced-motion global rule to `transition-property: none !important` so rem text scaling is
+  immediate and measured correctly under WebGL load; reduced-motion keeps glossy 3D static/calm.
+- Colorblind-safe: symbol+name tiles, ± charge halo glyphs + legend, ✓/✗ quiz marks + explanations,
+  hazard icon+label, phase text pills.
+- Automated a11y suite covers 52 screens (all modes + periodic detail + command palette × fa/en ×
+  dark/light), controls, labels, landmarks, rem scaling (20px root → body 20px), reduced-motion
+  durations ≤0.05s, skip-link keyboard path, RTL/LTR direction. Updated hostile/3D tests in
+  `apps/studio/src/v5-hostile.test.tsx`.
