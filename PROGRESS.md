@@ -17,6 +17,9 @@
 - Snap-bond drag + click/connect + keyboard selects, live valence feedback, formula/mass, VSEPR-ish 3D auto-layout, undo/reset, bond order advanced.
 
 ## Stage 05 — Compound recognition ✅
-- 500+ compound database generated from curated compounds, homologous series, amino acids and charge-balanced ionic salts; SMILES subset parser with implicit H.
-- Structure hash match + formula fallback card with fa/en names, properties, uses, safety, fun fact; unknown molecules show formula only.
-- Save to gallery (localStorage).
+- 500+ compounds (SMILES structures via subset parser) + structure/formula match card + gallery save.
+
+## Stage 06 — Reactions lab ✅
+- Integer linear algebra balancer + stoichiometry/limiting reagent/yield in @atomia/chem.
+- 290+ balanced curated reaction templates across combustion, neutralization, metal-acid, precipitation, synthesis, decomposition, redox, biological.
+- Reactions Lab UI with flask animation (bubbles, flame, colour), balanced equation, observations, explanation, safety.
