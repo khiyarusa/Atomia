@@ -458,3 +458,20 @@ No inflated numbers, no stubs, no dead UI, no known crashers.
 - CI evidence: all jobs green on `85b3c54` in
   [51345160299](https://github.com/khiyarusa/Atomia/actions/runs/51345160299)
   (quality, 54-image screenshots with refreshed baselines, perf, e2e en+fa/a11y).
+
+## Stage 44 — Chemistry depth (hand-authored, correct) ✅
+- Commit `39e16eb`; `docs/chemistry-v4.md` published; counts reproducible by `scripts/audit-counts.mjs`.
+- Content grown by hand only: **118 elements** (first ionization energy added for first 20 elements,
+  rest honestly null), **77 compounds** (+12), **74 reactions** (+10, all atom-balanced), **19 missions**
+  (+2: water electrolysis, helium chill); expectations in data tests + counting script updated.
+- New depth modules: indicators (5 with fa/en colours + pH zones, wired into Reactions pH tools),
+  solubility rules/examples, electrochemistry basics, organic functional groups, periodic trend
+  explanations, safety hazard style map + forbidden-content list enforced across all data by test.
+- Reaction models: yield slider/actual vs theoretical product in stoichiometry card; rate-factor
+  teaching model (temperature/concentration/catalyst/surface area, clamped, labelled model).
+- UI: indicator selector/swatch, Chemistry corner (solubility/electrochemistry/organic), ionization
+  heatmap + element row + trend panel, States Lab Boyle/Charles notes; hazard icon + plain guidance
+  in Reactions result.
+- Tests: `kinetics.test.ts`, `depth.test.ts`, `chemistry-ui.test.tsx`; 161 tests / 43 files.
+- CI evidence: all jobs green on `39e16eb` in
+  [51346652748](https://github.com/khiyarusa/Atomia/actions/runs/51346652748).
