@@ -12,6 +12,7 @@ import { clearBuilderAutosave, loadBuilderAutosave, saveBuilderAutosave } from "
 import { playSound } from "./sounds";
 import { ErrorState } from "./Feedback";
 import { pushToast } from "./toast";
+import { GuidedHint } from "./GuidedHint";
 const PALETTE = ["H", "C", "N", "O", "Na", "Cl", "S", "P", "F", "Ca", "Fe", "Mg", "K", "Cu", "Zn", "Ag", "He", "Ne", "Ar", "I"];
 const PROPERTY_KEYS: Record<string, StringKey> = { state: "propState", melting: "propMelting", boiling: "propBoiling", odor: "propOdor" };
 const TIER_KEYS: Record<string, StringKey> = { low: "tierLite", medium: "tierBalanced", high: "tierHigh", ultra: "tierUltra" };
@@ -236,6 +237,7 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
           )}
         </section>
       )}
+      <GuidedHint id="builder" lang={lang} messageKey="hintBuilder" />
       <div className="builder-layout">
         <section className="stage-panel" aria-label={t("builderTitle", lang)}>
           <div className="lab-ambience" aria-hidden="true"><span className="glassware glassware-1" /><span className="glassware glassware-2" /></div>

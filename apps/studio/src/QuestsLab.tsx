@@ -5,6 +5,7 @@ import { completeQuest, isQuestUnlocked, loadProgress, resetProgress, totalStars
 import { playSound } from "./sounds";
 import { pushToast } from "./toast";
 import { ConfirmDialog } from "./Feedback";
+import { GuidedHint } from "./GuidedHint";
 const CATEGORY_KEY: Record<string, StringKey> = { build: "categoryBuild", react: "categoryReact", explore: "categoryExplore", states: "categoryStates", sandbox: "categorySandbox", quiz: "categoryQuiz" };
 const DIFFICULTY_KEY: Record<string, StringKey> = { beginner: "difficultyBeginner", easy: "difficultyEasy", medium: "difficultyMedium", hard: "difficultyHard" };
 const ROOM_FOR_STEP: Record<string, ModeId> = { build: "builder", react: "reactions", explore: "periodic", quiz: "quiz", states: "states", sandbox: "sandbox" };
@@ -66,6 +67,7 @@ export function QuestsLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode:
           <button className="chip small-chip danger-chip" onClick={() => setResetOpen(true)} disabled={completedCount === 0}>{t("resetProgress", lang)}</button>
         </div>
       </div>
+      <GuidedHint id="quests" lang={lang} messageKey="hintQuests" />
       <section className="panel-card chain-overview" aria-labelledby="arcs-title">
         <h2 id="arcs-title">{t("storyArcsTitle", lang)}</h2>
         <div className="depth-grid">

@@ -3,6 +3,7 @@ import { idealGasVolume, phaseAtTemperature, type Phase } from "@atomia/chem";
 import { elementBySymbol, type LocalizedText } from "@atomia/data";
 import { formatNumber, isolateLtr, t, type Lang, type StringKey } from "@atomia/ui";
 import { markStatesTried, statesTried } from "./modeProgress";
+import { GuidedHint } from "./GuidedHint";
 interface Substance { id: string; name: LocalizedText; symbol: string; color: string; melting: number; boiling: number; }
 function fromElement(symbol: string): Substance | null {
   const el = elementBySymbol(symbol);
@@ -71,6 +72,7 @@ export function StatesLab({ lang }: { lang: Lang }) {
   return (
     <main className="states">
       <div className="explorer-head"><div><h1>{t("statesTitle", lang)}</h1><p className="muted">{t("statesHint", lang)}</p></div></div>
+      <GuidedHint id="states" lang={lang} messageKey="hintStates" />
       <div className="reaction-layout">
         <section className={`stage-panel chamber phase-${phase}`} aria-label={t("statesTitle", lang)}>
           <div className="chamber-top"><strong>{substance.name[lang]}</strong><span className="phase-pill">{t(PHASE_KEY[phase], lang)}</span></div>

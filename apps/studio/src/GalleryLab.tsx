@@ -9,6 +9,7 @@ import { useMoleculeStore } from "./store";
 import { formatNumber, isolateLtr, t, type Lang, type ModeId } from "@atomia/ui";
 import { ConfirmDialog, EmptyState } from "./Feedback";
 import { pushToast } from "./toast";
+import { GuidedHint } from "./GuidedHint";
 const SHOWCASE_FORMULAS = ["H2O","CH4","NH3","CO2","C2H6O","C6H12O6","C6H6","C8H10N4O2","C9H8O4","C6H8O7","C6H8O6","C5H5N5"];
 function MoleculeThumb({ graph }: { graph: MoleculeGraph }) {
   const layout = useMemo(() => layoutMolecule(graph), [graph]);
@@ -142,6 +143,7 @@ export function GalleryLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode
           <button role="tab" aria-selected={tab === "showcase"} className={`pill ${tab === "showcase" ? "active" : ""}`} onClick={() => setTab("showcase")}>{t("showcase", lang)}</button>
         </div>
       </div>
+      <GuidedHint id="gallery" lang={lang} messageKey="hintGallery" />
       <input className="search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t("gallerySearch", lang)} aria-label={t("gallerySearch", lang)} />
       {tab === "mine" ? (
         <>

@@ -727,3 +727,12 @@ html[data-lab-skin="aurora"] .lab-ambience { background: radial-gradient(ellipse
 .chain-overview { gap: 10px; }
 .chain-overview h2 { margin: 0; font-size: var(--text-lg); color: var(--text); }
 .chain-overview .chip { justify-content: flex-start; text-align: start; }
+
+/* Stage 46 — friendly guided hints */
+.hint-banner {
+  display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--accent-explore) 38%, transparent);
+  background: color-mix(in srgb, var(--accent-explore) 9%, transparent);
+  font-size: var(--text-sm);
+}
+.hint-banner p { margin: 0; flex: 1; }

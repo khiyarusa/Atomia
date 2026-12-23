@@ -7,6 +7,7 @@ import { playSound } from "./sounds";
 import { pushToast } from "./toast";
 import { SolutionTools } from "./SolutionTools";
 import { reactionVisuals } from "./reactionEffects";
+import { GuidedHint } from "./GuidedHint";
 const SUGGESTIONS: Array<[string, string]> = [["H2", "O2"], ["HCl", "NaOH"], ["Zn", "HCl"], ["AgNO3", "NaCl"], ["H2O2", ""]];
 export function ReactionsLab({ lang }: { lang: Lang }) {
   const formulas = useMemo(() => reactantFormulas(), []);
@@ -76,6 +77,7 @@ export function ReactionsLab({ lang }: { lang: Lang }) {
           <span className="stat">{t("reactionCatalog", lang)}: {formatNumber(discovered.length, lang)} / {formatNumber(reactions.length, lang)}</span>
         </div>
       </div>
+      <GuidedHint id="reactions" lang={lang} messageKey="hintReactions" />
       <div className="ds-progress" aria-label={t("reactionCatalog", lang)}><span style={{ width: `${Math.round((discovered.length / Math.max(1, reactions.length)) * 100)}%` }} /></div>
       <div className="reaction-layout">
         <section className={`stage-panel reaction-stage phase-${fx.pace}`} style={fxStyle} data-fx-rate={fx.rate} data-fx-glow={fx.glow} aria-label={t("reactionsTitle", lang)}>

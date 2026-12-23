@@ -9,6 +9,7 @@ import {
 import { loadQuizTotals, recordQuizTotal, resetAllModeProgress } from "./modeProgress";
 import { playSound } from "./sounds";
 import { pushToast } from "./toast";
+import { GuidedHint } from "./GuidedHint";
 const BEST_KEY = "atomia.quiz.best.v1";
 function loadBest(): number { if (typeof localStorage === "undefined") return 0; try { return Number.parseInt(localStorage.getItem(BEST_KEY) ?? "0", 10) || 0; } catch { return 0; } }
 function saveBest(value: number): void { if (typeof localStorage === "undefined") return; try { localStorage.setItem(BEST_KEY, String(value)); } catch { /* ignore */ } }
@@ -108,6 +109,7 @@ export function QuizLab({ lang }: { lang: Lang }) {
           <span className="stat">{t("mistakeCount", lang)}: {formatNumber(mistakes.length, lang)}</span>
         </div>
       </div>
+      <GuidedHint id="quiz" lang={lang} messageKey="hintQuiz" />
       <section className="panel-card mastery-card" aria-labelledby="mastery-title">
         <div className="reaction-result-head">
           <h2 id="mastery-title">{t("masteryTitle", lang)}</h2>

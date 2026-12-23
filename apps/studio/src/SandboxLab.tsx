@@ -17,6 +17,7 @@ import {
 import { markSandboxSolved, sandboxSolved } from "./modeProgress";
 import { playSound } from "./sounds";
 import { pushToast } from "./toast";
+import { GuidedHint } from "./GuidedHint";
 
 const ADDABLE = ["H", "C", "N", "O", "Cl", "Na", "S", "Mg", "Fe", "Cu", "He", "Ar"];
 const TOOLS: Array<{ id: string; key: StringKey }> = [
@@ -37,6 +38,7 @@ export function SandboxLab({ lang }: { lang: Lang }) {
   const stateRef = useRef<SandboxState | null>(null);
   const paramsRef = useRef({ heat: 0.25, gravity: 0.15 });
   const pausedRef = useRef(false);
+  const dirtyRef = useRef(true);
   const viewRef = useRef({ magnifier: false });
   const historyRef = useRef<TimelineEntry[]>([]);
   const futureRef = useRef<TimelineEntry[]>([]);
@@ -87,6 +89,7 @@ export function SandboxLab({ lang }: { lang: Lang }) {
   function refreshStats() {
     const state = stateRef.current;
     if (!state) return;
+    dirtyRef.current = true;
     setStats({ particles: state.particles.length, bonds: state.bonds.length, speed: sandboxAverageSpeed(state), counts: sandboxComposition(state) });
   }
   function applyEntry(entry: TimelineEntry) {
@@ -197,10 +200,22 @@ export function SandboxLab({ lang }: { lang: Lang }) {
         ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(p.element, p.x, p.y + 0.5);
       }
     }
+    let onScreen = true;
+    const observer = typeof IntersectionObserver !== "undefined" && canvas.parentElement
+      ? new IntersectionObserver((entries) => { onScreen = entries[0]?.isIntersecting ?? true; if (onScreen) dirtyRef.current = true; })
+      : null;
+    if (observer && canvas.parentElement) observer.observe(canvas.parentElement);
     function loop(now: number) {
+      // Stage 47 — visibility-aware idle loop: skip work when the tab or canvas is hidden.
+      const hidden = typeof document !== "undefined" && document.hidden;
+      if (hidden || !onScreen) {
+        last = now;
+        raf = requestAnimationFrame(loop);
+        return;
+      }
       const dt = (now - last) / 1000; last = now;
       if (!pausedRef.current) { stepSandbox(state, dt, paramsRef.current); elapsedAcc += dt * 1000; }
-      draw();
+      if (!pausedRef.current || dirtyRef.current) { draw(); dirtyRef.current = false; }
       if (now - lastStats > 250) {
         lastStats = now;
         setStats({ particles: state.particles.length, bonds: state.bonds.length, speed: sandboxAverageSpeed(state), counts: sandboxComposition(state) });
@@ -226,9 +241,10 @@ export function SandboxLab({ lang }: { lang: Lang }) {
       if (!canvas!.parentElement) return;
       canvas!.width = canvas!.parentElement.clientWidth || 640; canvas!.height = canvas!.parentElement.clientHeight || 420;
       state.width = canvas!.width; state.height = canvas!.height;
+      dirtyRef.current = true;
     }
     window.addEventListener("resize", resize);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); };
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); observer?.disconnect(); };
   }, []);
 
   useEffect(() => {
@@ -456,6 +472,7 @@ export function SandboxLab({ lang }: { lang: Lang }) {
   return (
     <main className="states sandbox-lab">
       <div className="explorer-head"><div><h1>{t("sandboxTitle", lang)}</h1><p className="muted">{t("sandboxHint", lang)}</p></div></div>
+      <GuidedHint id="sandbox" lang={lang} messageKey="hintSandbox" />
       <div className="reaction-layout">
         <section className="stage-panel sandbox-stage" aria-label={t("sandboxTitle", lang)}>
           <canvas ref={canvasRef} className={`sandbox-canvas ${magnifier ? "square-off" : ""}`} dir="ltr" />

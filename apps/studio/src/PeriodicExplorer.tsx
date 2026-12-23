@@ -3,6 +3,7 @@ import { categoryLabels, elements, periodicTrendNotes, type ElementData } from "
 import { createMoleculeRenderer } from "@atomia/render/renderer";
 import { formatNumber, isolateLtr, t, type Lang, type StringKey } from "@atomia/ui";
 import { markPeriodicVisited, periodicVisited } from "./modeProgress";
+import { GuidedHint } from "./GuidedHint";
 
 const STATE_KEY: Record<string, StringKey> = { solid: "phase_solid", liquid: "phase_liquid", gas: "phase_gas", unknown: "phase_unknown" };
 const METAL_KEY: Record<string, StringKey> = { metal: "metalTypeMetal", metalloid: "metalTypeMetalloid", nonmetal: "metalTypeNonmetal", "noble-gas": "metalTypeNobleGas" };
@@ -241,6 +242,7 @@ export function PeriodicExplorer({ lang }: { lang: Lang }) {
         <div><h1>{t("periodicTitle", lang)}</h1><p className="muted">{t("periodicHint", lang)}</p></div>
         <div className="builder-stats"><span className="stat">{t("periodicProgress", lang)}: {formatNumber(visited.length, lang)} / {formatNumber(elements.length, lang)}</span></div>
       </div>
+      <GuidedHint id="periodic" lang={lang} messageKey="hintPeriodic" />
       <div className="ds-progress" aria-label={t("periodicProgress", lang)}><span style={{ width: `${Math.round((visited.length / elements.length) * 100)}%` }} /></div>
       <div className="explorer-controls">
         <input className="search" type="search" value={query} onChange={(event) => setQuery(event.target.value)}
