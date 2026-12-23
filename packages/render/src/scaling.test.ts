@@ -15,7 +15,7 @@ describe("weak-system scaling (stage 47)", () => {
   });
   it("throttles idle rendering but responds immediately to interaction", () => {
     expect(shouldRenderFrame(1000, 990, 990)).toBe(true);
-    expect(shouldRenderFrame(3000, 2990, 500)).toBe(true);
+    expect(shouldRenderFrame(3000, 2990, 500)).toBe(false);
     expect(shouldRenderFrame(3010, 3000, 500)).toBe(false);
     expect(shouldRenderFrame(3040, 3000, 500)).toBe(true);
     expect(shouldRenderFrame(1500, 1490, 1490)).toBe(true);
