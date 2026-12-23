@@ -2,6 +2,7 @@ import { z } from "zod";
 import { elements } from "./elements";
 import { compounds } from "./compounds";
 import { reactions } from "./reactions";
+import { experiments } from "./experiments";
 export const localizedTextSchema = z.object({ en: z.string().min(1), fa: z.string().min(1) });
 export const elementSchema = z.object({
   z: z.number().int().min(1).max(118), symbol: z.string().min(1).max(3), name: localizedTextSchema, mass: z.number().positive(),
@@ -38,13 +39,13 @@ export type CompoundData = z.infer<typeof compoundSchema>;
 export type ReactionData = z.infer<typeof reactionSchema>;
 export type ExperimentStep = z.infer<typeof experimentStepSchema>;
 export type ExperimentData = z.infer<typeof experimentSchema>;
-export const dataVersion = "0.6.0";
+export const dataVersion = "0.9.0";
 export { elements, elementBySymbol, elementByZ, categoryLabels } from "./elements";
 export { compounds, compoundByFormula, recognizeCompound, compoundCategoryLabels } from "./compounds";
 export type { RecognitionResult } from "./compounds";
 export { reactions, findReaction, reactantFormulas } from "./reactions";
 export type { ReactionDataLike } from "./reactions";
-export const experiments: ExperimentData[] = [];
+export { experiments, experimentById, experimentCategories } from "./experiments";
 export function validateDatasets() {
   return {
     elements: z.array(elementSchema).parse(elements),
