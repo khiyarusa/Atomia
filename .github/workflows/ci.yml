@@ -34,23 +34,8 @@ jobs:
           path: coverage
       - name: Build
         run: npm run build --if-present 2>&1 | tee ci-build.log; exit ${PIPESTATUS[0]}
-      - name: Bundle budget
-        run: |
-          node -e "
-          const fs=require('fs'),path=require('path'),zlib=require('zlib');
-          const dir='apps/studio/dist/assets';
-          if(!fs.existsSync(dir)){console.error('No build assets');process.exit(1)}
-          let jsGzip=0,jsRaw=0,fileCount=0;
-          for(const f of fs.readdirSync(dir)){
-            if(!/\.(js|css)$/.test(f)) continue;
-            const buf=fs.readFileSync(path.join(dir,f));
-            const gz=zlib.gzipSync(buf).length;
-            if(f.endsWith('.js')){jsGzip+=gz;jsRaw+=buf.length;fileCount++;}
-            console.log(f,'raw',buf.length,'gzip',gz);
-          }
-          console.log('Initial JS raw:',jsRaw,'gzip:',jsGzip,'files:',fileCount);
-          if(jsGzip>1536*1024){console.error('Initial JS bundle exceeds 1.5MB gzip budget');process.exit(1);}
-          "
+      - name: Bundle budget (initial ≤ 300 KB gzip, total ≤ 1.5 MB gzip)
+        run: node scripts/bundle-budget.mjs
       - name: Report failure
         if: failure()
         uses: actions/github-script@v7

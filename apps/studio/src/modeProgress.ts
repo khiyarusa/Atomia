@@ -52,7 +52,10 @@ export function loadQuizTotals(): QuizTotals {
   if (!raw) return { answered: 0, correct: 0, best: 0 };
   try {
     const parsed = JSON.parse(raw);
-    return { answered: Number(parsed.answered) || 0, correct: Number(parsed.correct) || 0, best: Number(parsed.best) || 0 };
+    const answered = Math.max(0, Math.floor(Number(parsed.answered) || 0));
+    const correct = Math.max(0, Math.min(answered, Math.floor(Number(parsed.correct) || 0)));
+    const best = Math.max(0, Math.floor(Number(parsed.best) || 0));
+    return { answered, correct, best };
   } catch { return { answered: 0, correct: 0, best: 0 }; }
 }
 export function recordQuizTotal(correct: boolean): QuizTotals {

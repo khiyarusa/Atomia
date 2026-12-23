@@ -2,6 +2,46 @@ import type { MoleculeGraph } from "@atomia/chem";
 import type { LocalizedText } from "@atomia/data";
 export interface SavedMolecule { id: string; graph: MoleculeGraph; formula: string; name: LocalizedText; savedAt: number; }
 const STORAGE_KEY = "atomia.gallery.v1";
+function sanitizeGraph(raw: unknown): MoleculeGraph | null {
+  if (!raw || typeof raw !== "object") return null;
+  const graph = raw as { atoms?: unknown; bonds?: unknown };
+  if (!Array.isArray(graph.atoms) || !Array.isArray(graph.bonds)) return null;
+  const atoms: MoleculeGraph["atoms"] = [];
+  for (const atom of graph.atoms) {
+    if (!atom || typeof atom !== "object") return null;
+    const candidate = atom as { element?: unknown; charge?: unknown };
+    if (typeof candidate.element !== "string" || candidate.element.length === 0 || candidate.element.length > 3) return null;
+    atoms.push(typeof candidate.charge === "number" && Number.isFinite(candidate.charge)
+      ? { element: candidate.element, charge: Math.max(-3, Math.min(3, Math.round(candidate.charge))) }
+      : { element: candidate.element });
+  }
+  const bonds: MoleculeGraph["bonds"] = [];
+  for (const bond of graph.bonds) {
+    if (!bond || typeof bond !== "object") return null;
+    const candidate = bond as { a?: unknown; b?: unknown; order?: unknown; aromatic?: unknown };
+    if (typeof candidate.a !== "number" || typeof candidate.b !== "number") return null;
+    if (candidate.a < 0 || candidate.b < 0 || candidate.a >= atoms.length || candidate.b >= atoms.length || candidate.a === candidate.b) return null;
+    const order = candidate.order === 2 || candidate.order === 3 ? candidate.order : 1;
+    bonds.push(candidate.aromatic === true ? { a: candidate.a, b: candidate.b, order, aromatic: true } : { a: candidate.a, b: candidate.b, order });
+  }
+  return { atoms, bonds };
+}
+function sanitizeSavedMolecule(entry: unknown): SavedMolecule | null {
+  if (!entry || typeof entry !== "object") return null;
+  const raw = entry as { id?: unknown; formula?: unknown; name?: unknown; savedAt?: unknown; graph?: unknown };
+  if (typeof raw.id !== "string" || raw.id.length === 0) return null;
+  const graph = sanitizeGraph(raw.graph);
+  if (!graph) return null;
+  const name = raw.name && typeof raw.name === "object" ? raw.name as { en?: unknown; fa?: unknown } : {};
+  const en = typeof name.en === "string" && name.en.trim().length > 0 ? name.en : "";
+  const fa = typeof name.fa === "string" && name.fa.trim().length > 0 ? name.fa : "";
+  if (!en && !fa) return null;
+  return {
+    id: raw.id, graph, formula: typeof raw.formula === "string" ? raw.formula : "",
+    name: { en: en || fa, fa: fa || en },
+    savedAt: typeof raw.savedAt === "number" && Number.isFinite(raw.savedAt) ? raw.savedAt : Date.now()
+  };
+}
 export function loadGallery(): SavedMolecule[] {
   if (typeof localStorage === "undefined") return [];
   try {
@@ -9,7 +49,7 @@ export function loadGallery(): SavedMolecule[] {
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter((entry) => entry && typeof entry.id === "string" && entry.graph);
+    return parsed.map(sanitizeSavedMolecule).filter((entry): entry is SavedMolecule => entry !== null);
   } catch { return []; }
 }
 export function persistGallery(items: SavedMolecule[]): boolean {

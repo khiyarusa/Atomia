@@ -9,3 +9,10 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
     <App />
   </React.StrictMode>
 );
+
+// Offline-capable web build: register the shell service worker in production browsers (not in desktop Tauri).
+if (import.meta.env.PROD && typeof navigator !== "undefined" && "serviceWorker" in navigator && !("__TAURI_INTERNALS__" in window)) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => { /* registration is optional */ });
+  });
+}

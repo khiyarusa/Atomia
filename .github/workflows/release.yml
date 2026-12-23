@@ -20,16 +20,8 @@ jobs:
       - run: npm run validate:data
       - run: npm test
       - run: npm run build
-      - name: Bundle budget
-        run: |
-          node -e "
-          const fs=require('fs'),path=require('path'),zlib=require('zlib');
-          const dir='apps/studio/dist/assets';
-          let gz=0;
-          for(const f of fs.readdirSync(dir)) if(f.endsWith('.js')) gz+=zlib.gzipSync(fs.readFileSync(path.join(dir,f))).length;
-          console.log('Initial JS gzip bytes:',gz);
-          if(gz>1536*1024){console.error('Initial JS bundle exceeds 1.5MB gzip budget');process.exit(1);}
-          "
+      - name: Bundle budget (initial ≤ 300 KB gzip, total ≤ 1.5 MB gzip)
+        run: node scripts/bundle-budget.mjs
 
   screenshots:
     needs: quality

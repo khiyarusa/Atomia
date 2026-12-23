@@ -676,6 +676,7 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
     observer.observe(container);
   }
   window.addEventListener("resize", resize);
+  window.addEventListener("orientationchange", resize);
   applyQuality(currentTier);
   resize();
 
@@ -757,6 +758,7 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
       renderer.domElement.removeEventListener("webglcontextlost", onContextLost);
       observer?.disconnect();
       window.removeEventListener("resize", resize);
+      window.removeEventListener("orientationchange", resize);
       disposeLabels();
       disposeCloud();
       disposeMesh(atomMesh); disposeMesh(rimMesh); disposeMesh(bondMesh); disposeMesh(bondCapMesh);

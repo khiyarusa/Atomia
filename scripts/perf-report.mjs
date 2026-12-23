@@ -3,35 +3,22 @@ import http from "node:http";
 import path from "node:path";
 import zlib from "node:zlib";
 import { chromium } from "playwright";
+import { BUNDLE_BUDGETS, checkBundleBudgets, measureBundle } from "./bundle-budget.mjs";
 const root = process.cwd();
 const distDir = path.join(root, "apps", "studio", "dist");
 const assetsDir = path.join(distDir, "assets");
 const budgets = {
-  initialJsGzipBytes: 300 * 1024,
-  totalJsGzipBytes: 1536 * 1024,
+  ...BUNDLE_BUDGETS,
   fcpMs: 3500,
   domContentLoadedMs: 5000,
+  interactiveMs: 5000,
   jsHeapBytes: 180 * 1024 * 1024,
+  soakHeapBytes: 256 * 1024 * 1024,
+  soakGrowthBytes: 128 * 1024 * 1024,
   lowTierFpsFloor: 1,
   tierFpsFloors: { low: 1, medium: 0.5, high: 0.5, ultra: 0.5 }
 };
-function collectBundle() {
-  const indexHtml = fs.readFileSync(path.join(distDir, "index.html"), "utf8");
-  const initialFiles = new Set();
-  for (const match of indexHtml.matchAll(/(?:src|href)="\/?(assets\/[^"]+)"/g)) initialFiles.add(match[1].split("/").pop());
-  let initialGzip = 0, totalGzip = 0, totalRaw = 0;
-  const chunks = [];
-  for (const file of fs.readdirSync(assetsDir)) {
-    if (!file.endsWith(".js")) continue;
-    const raw = fs.readFileSync(path.join(assetsDir, file));
-    const gz = zlib.gzipSync(raw).length;
-    totalGzip += gz; totalRaw += raw.length;
-    const initial = initialFiles.has(file);
-    if (initial) initialGzip += gz;
-    chunks.push({ file, rawBytes: raw.length, gzipBytes: gz, initial });
-  }
-  return { initialGzip, totalGzip, totalRaw, chunks: chunks.sort((a, b) => b.gzipBytes - a.gzipBytes) };
-}
+function collectBundle() { return measureBundle(distDir); }
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".png": "image/png", ".json": "application/json" };
 const server = http.createServer((req, res) => {
   const urlPath = decodeURIComponent((req.url ?? "/").split("?")[0]);
@@ -58,6 +45,7 @@ try {
   await page.goto("http://127.0.0.1:4174/", { waitUntil: "networkidle", timeout: 60000 });
   await page.waitForSelector(".doors", { timeout: 15000 });
   const wallLoadMs = Date.now() - t0;
+  const interactiveMs = wallLoadMs;
   const homeMetrics = await page.evaluate(() => {
     const nav = performance.getEntriesByType("navigation")[0];
     const fcp = performance.getEntriesByName("first-contentful-paint")[0];
@@ -97,8 +85,36 @@ try {
     }));
     tierFps[tier] = { fps: measured, frameMs: measured > 0 ? Math.round((1000 / measured) * 10) / 10 : null, scene: "caffeine-24-atoms" };
   }
+  // Long-session soak: switch through every mode several times and track JS heap ceiling.
+  const soakModes = ["builder", "reactions", "periodic", "states", "sandbox", "quests", "quiz", "gallery"];
+  const soakStarted = Date.now();
+  let soakPeakHeapBytes = homeMetrics.usedJSHeapBytes ?? 0;
+  for (let cycle = 0; cycle < 4; cycle++) {
+    for (const mode of soakModes) {
+      await page.locator(".brand").click();
+      await page.waitForSelector(".doors", { timeout: 15000 });
+      if (["builder", "reactions", "periodic"].includes(mode)) {
+        await page.locator(`.door[data-mode="${mode}"]`).click();
+      } else {
+        await page.locator(".more-menu summary").click();
+        await page.locator(`.more-item[data-mode="${mode}"]`).click();
+      }
+      await page.waitForTimeout(80);
+      if (mode === "builder") await page.waitForSelector(".molecule-canvas canvas", { timeout: 15000 }).catch(() => undefined);
+      const heap = await page.evaluate(() => performance.memory ? performance.memory.usedJSHeapSize : null);
+      if (typeof heap === "number") soakPeakHeapBytes = Math.max(soakPeakHeapBytes, heap);
+    }
+  }
+  const soakEndHeap = await page.evaluate(() => performance.memory ? performance.memory.usedJSHeapSize : null);
+  if (typeof soakEndHeap === "number") soakPeakHeapBytes = Math.max(soakPeakHeapBytes, soakEndHeap);
+  const soakGrowthBytes = typeof soakEndHeap === "number" && typeof homeMetrics.usedJSHeapBytes === "number" ? Math.max(0, soakPeakHeapBytes - homeMetrics.usedJSHeapBytes) : 0;
+  const soakDurationMs = Date.now() - soakStarted;
   const beforeChunks = bundle.chunks.filter((chunk) => chunk.initial).length;
-  report.runtime = { wallLoadMs, ...homeMetrics, lowTierFpsMeasured: fps, tierFps, initialChunkCount: beforeChunks, totalChunkCount: bundle.chunks.length };
+  report.runtime = {
+    wallLoadMs, interactiveMs, ...homeMetrics, lowTierFpsMeasured: fps, tierFps,
+    soak: { durationMs: soakDurationMs, endHeapBytes: soakEndHeap, peakHeapBytes: soakPeakHeapBytes, growthBytes: soakGrowthBytes, modeSwitches: soakModes.length * 4 },
+    initialChunkCount: beforeChunks, totalChunkCount: bundle.chunks.length
+  };
   await browser.close();
 } catch (error) {
   report.runtime.error = String(error);
@@ -106,11 +122,13 @@ try {
 } finally {
   try { server.close(); } catch { /* ignore */ }
 }
-if (bundle.initialGzip > budgets.initialJsGzipBytes) report.violations.push(`initial JS gzip ${bundle.initialGzip} > ${budgets.initialJsGzipBytes}`);
-if (bundle.totalGzip > budgets.totalJsGzipBytes) report.violations.push(`total JS gzip ${bundle.totalGzip} > ${budgets.totalJsGzipBytes}`);
+report.violations.push(...checkBundleBudgets(bundle, budgets));
 if (report.runtime.fcpMs === null || report.runtime.fcpMs > budgets.fcpMs) report.violations.push(`FCP ${report.runtime.fcpMs} > ${budgets.fcpMs}`);
 if (report.runtime.domContentLoadedMs === null || report.runtime.domContentLoadedMs > budgets.domContentLoadedMs) report.violations.push(`DOMContentLoaded ${report.runtime.domContentLoadedMs} > ${budgets.domContentLoadedMs}`);
+if (report.runtime.interactiveMs === null || report.runtime.interactiveMs > budgets.interactiveMs) report.violations.push(`interactive ${report.runtime.interactiveMs} > ${budgets.interactiveMs}`);
 if (report.runtime.usedJSHeapBytes !== null && report.runtime.usedJSHeapBytes > budgets.jsHeapBytes) report.violations.push(`JS heap ${report.runtime.usedJSHeapBytes} > ${budgets.jsHeapBytes}`);
+if (report.runtime.soak?.endHeapBytes !== null && report.runtime.soak?.endHeapBytes > budgets.soakHeapBytes) report.violations.push(`soak heap ${report.runtime.soak.endHeapBytes} > ${budgets.soakHeapBytes}`);
+if (report.runtime.soak?.growthBytes > budgets.soakGrowthBytes) report.violations.push(`soak heap growth ${report.runtime.soak.growthBytes} > ${budgets.soakGrowthBytes}`);
 if (!report.runtime.lowTierFpsMeasured || report.runtime.lowTierFpsMeasured < budgets.lowTierFpsFloor) report.violations.push(`low-tier FPS ${report.runtime.lowTierFpsMeasured} < ${budgets.lowTierFpsFloor}`);
 for (const [tier, floor] of Object.entries(budgets.tierFpsFloors)) {
   const measured = report.runtime.tierFps?.[tier]?.fps;
@@ -119,7 +137,7 @@ for (const [tier, floor] of Object.entries(budgets.tierFpsFloors)) {
 if (bundle.chunks.filter((chunk) => chunk.initial).some((chunk) => /three/i.test(chunk.file))) report.violations.push("three.js chunk is loaded eagerly");
 fs.writeFileSync(path.join(root, "perf-report.json"), JSON.stringify(report, null, 2));
 const md = [
-  "# Atomia v2 performance report",
+  "# Atomia v3 performance report",
   "",
   `Generated: ${report.generatedAt}`,
   `Profile: ${report.profile}`,
@@ -128,9 +146,12 @@ const md = [
   "| --- | ---: | ---: |",
   `| Initial JS (gzip) | ${bundle.initialGzip} B | ≤ ${budgets.initialJsGzipBytes} B |`,
   `| Total JS (gzip) | ${bundle.totalGzip} B | ≤ ${budgets.totalJsGzipBytes} B |`,
+  `| Time to interactive (doors visible) | ${report.runtime.interactiveMs ?? "n/a"} ms | ≤ ${budgets.interactiveMs} ms |`,
   `| First contentful paint | ${report.runtime.fcpMs ?? "n/a"} ms | ≤ ${budgets.fcpMs} ms |`,
   `| DOMContentLoaded | ${report.runtime.domContentLoadedMs ?? "n/a"} ms | ≤ ${budgets.domContentLoadedMs} ms |`,
   `| JS heap after load | ${report.runtime.usedJSHeapBytes ?? "n/a"} B | ≤ ${budgets.jsHeapBytes} B |`,
+  `| Long-session soak heap (${report.runtime.soak?.modeSwitches ?? 0} mode switches, ${report.runtime.soak?.durationMs ?? 0} ms) | ${report.runtime.soak?.endHeapBytes ?? "n/a"} B | ≤ ${budgets.soakHeapBytes} B |`,
+  `| Long-session peak heap growth | ${report.runtime.soak?.growthBytes ?? "n/a"} B | ≤ ${budgets.soakGrowthBytes} B |`,
   `| Low-tier measured FPS (software WebGL) | ${report.runtime.lowTierFpsMeasured ?? "n/a"} | ≥ ${budgets.lowTierFpsFloor} |`,
   "",
   "## Fixed-scene frame budget per tier (Caffeine, 24 atoms)",

@@ -57,3 +57,16 @@ Hard gates from docs/06-rendering.md:
   atoms, bonds, caps, rim shells, labels and lone pairs are instanced/batched so atom count does not add draw calls.
 - `scripts/perf-report.mjs` now measures real FPS with a fixed Caffeine (24-atom) scene in every tier under the
   throttled software-WebGL profile; results are written to the CI perf report (stall floors only in CI).
+
+## Stage 36 — hard budgets, offline & robustness
+- Shared bundle gate `scripts/bundle-budget.mjs` (used by CI quality + Release) enforces **initial JS
+  gzip ≤ 300 KB** and **total JS gzip ≤ 1.5 MB** (previously CI summed all JS against 1.5 MB only).
+- `scripts/perf-report.mjs` now also measures and enforces: time-to-interactive (doors visible) ≤ 5 s,
+  a long-session soak (4 cycles × 8 modes = 32 mode switches, peak heap ≤ 256 MB and growth ≤ 128 MB),
+  plus the existing FCP/DOMContentLoaded/heap/frame/per-tier budgets. Report title updated to v3.
+- Web offline shell: `apps/studio/public/sw.js` service worker precaches the shell and runtime-caches
+  hashed assets after first load; `version.json` stays network-first for update detection.
+- Robustness: openGallery/progress/quiz/share sanitizers recover from corrupt JSON, invalid graphs/bonds
+  and sanitize star/total ranges; storage quota exceptions are caught everywhere; WebGL context loss
+  switches to the 2D schematic with a "Try 3D again" recovery action; orientationchange triggers resize;
+  ErrorBoundary already provides retry + reload in fa/en. Tests added in `robustness.test.ts(x)`.

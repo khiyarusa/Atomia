@@ -202,6 +202,9 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
             <div className="fallback-banner" role="status">
               <strong>{fallbackReason === "lost" ? t("webglContextLost", lang) : t("webglFallbackTitle", lang)}</strong>
               {fallbackReason !== "lost" && <span>{t("webglFallbackBody", lang)}</span>}
+              {fallbackReason === "lost" && (
+                <button className="chip small-chip" onClick={() => { setFallbackReason(null); setRenderMode("3d"); }}>{t("retry3d", lang)}</button>
+              )}
             </div>
           )}
           {graph.atoms.length === 0 && (

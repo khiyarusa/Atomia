@@ -5,8 +5,16 @@ export function loadProgress(): QuestProgress {
   try {
     const raw = localStorage.getItem(PROGRESS_KEY); if (!raw) return { completed: {} };
     const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== "object" || typeof parsed.completed !== "object") return { completed: {} };
-    return { completed: parsed.completed };
+    if (!parsed || typeof parsed !== "object" || !parsed.completed || typeof parsed.completed !== "object" || Array.isArray(parsed.completed)) return { completed: {} };
+    const completed: QuestProgress["completed"] = {};
+    for (const [id, value] of Object.entries(parsed.completed as Record<string, unknown>)) {
+      if (!value || typeof value !== "object") continue;
+      const item = value as { stars?: unknown; completedAt?: unknown };
+      const stars = typeof item.stars === "number" && Number.isFinite(item.stars) ? Math.max(1, Math.min(3, Math.round(item.stars))) : 1;
+      const completedAt = typeof item.completedAt === "number" && Number.isFinite(item.completedAt) ? item.completedAt : Date.now();
+      completed[id] = { stars, completedAt };
+    }
+    return { completed };
   } catch { return { completed: {} }; }
 }
 export function persistProgress(progress: QuestProgress): void {

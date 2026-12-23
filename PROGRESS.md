@@ -302,3 +302,17 @@ bilingual changelog. No inflated counts, no stubs, no P0/P1 bugs known.
 - CI evidence: main commit `267a965`, all jobs green in
   [51308148565](https://github.com/khiyarusa/Atomia/actions/runs/51308148565)
   (quality + 54 screenshots + perf).
+
+## Stage 36 — Performance, lightness & robustness ✅
+- Converged CI bundle budget into shared `scripts/bundle-budget.mjs` (initial JS ≤ 300 KB gzip,
+  total JS ≤ 1.5 MB gzip) used by CI quality and Release workflows; perf report also enforces
+  time-to-interactive ≤ 5 s, long-session soak (32 mode switches, peak heap ≤ 256 MB, growth ≤ 128 MB)
+  alongside FCP/DOM/heap/per-tier frame budgets.
+- Added offline service worker (`public/sw.js`) with shell precache + runtime asset cache and
+  network-first `version.json`; registration only in production web (skipped in Tauri). Lazy per-mode
+  chunks + worker layout retained.
+- Robustness: sanitizers for corrupt gallery/progress/quiz/import data (reject bad graphs/bonds,
+  clamp star/total ranges), quota-safe storage everywhere, WebGL context-loss 2D fallback with
+  "Try 3D again" recovery, orientationchange resize, app ErrorBoundary and offline/update banners.
+- Tests: corrupt-save recovery, quota failures, malformed import, WebGL loss/unsupported fallbacks,
+  ErrorBoundary, CI budget script assertions. CI evidence: pending this commit.

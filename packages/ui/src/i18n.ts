@@ -297,6 +297,7 @@ const strings = {
   webglFallbackTitle: { en: "3D view is not available here", fa: "نمای سه‌بعدی اینجا در دسترس نیست" },
   webglFallbackBody: { en: "Showing a simple 2D model — you can still build and learn.", fa: "مدل ساده دوبعدی نمایش داده می‌شود — هنوز می‌توانی بسازی و یاد بگیری." },
   webglContextLost: { en: "3D view paused and switched to the 2D model.", fa: "نمای سه‌بعدی متوقف شد و به مدل دوبعدی رفت." },
+  retry3d: { en: "Try 3D again", fa: "تلاش دوباره سه‌بعدی" },
   schematicLabel: { en: "Schematic diagram", fa: "نمودار شمایی" },
   electronConfiguration: { en: "Electron configuration", fa: "آرایش الکترونی" },
   standardState: { en: "State at room temperature", fa: "حالت در دمای اتاق" },
