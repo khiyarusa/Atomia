@@ -21,7 +21,7 @@ beforeEach(() => {
 afterEach(() => cleanup());
 
 describe("v4 mode depth capabilities (stage 45)", () => {
-  it("builder shows geometry insight for built molecules", () => {
+  it("builder shows geometry insight for built molecules", async () => {
     const { container } = render(<MoleculeBuilder lang="en" />);
     fireEvent.click(screen.getByRole("button", { name: /Start with Oxygen/ }));
     fireEvent.click(screen.getByRole("button", { name: /Add Hydrogen/i }));
