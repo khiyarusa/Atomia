@@ -42,6 +42,9 @@ async function inspect(page) {
   return page.evaluate(() => {
     const issues = [];
     const visible = (el) => {
+      const closedDetails = el.closest("details:not([open])");
+      if (closedDetails && !el.closest("summary")) return false;
+      if (typeof el.checkVisibility === "function" && !el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) return false;
       const style = getComputedStyle(el);
       if (style.display === "none" || style.visibility === "hidden" || Number(style.opacity) === 0) return false;
       const rect = el.getBoundingClientRect();
