@@ -142,7 +142,7 @@ export function QuizLab({ lang }: { lang: Lang }) {
               const isCorrect = index === question.correctIndex;
               const isPicked = selected === index;
               const cls = selected === null ? "" : isCorrect ? "correct" : isPicked ? "wrong" : "dim";
-              return <button key={`${option}-${index}`} className={`quiz-option ${cls}`} disabled={selected !== null} onClick={() => answer(index)} dir="auto">{option}</button>;
+              return <button key={`${option}-${index}`} className={`quiz-option ${cls}`} disabled={selected !== null} onClick={() => answer(index)} dir="auto">{option}{selected !== null && isCorrect ? " ✓" : selected !== null && isPicked ? " ✗" : ""}</button>;
             })}
           </div>
           {selected !== null && (

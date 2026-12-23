@@ -26,12 +26,12 @@
   --space-6: 48px;
   --font-fa: "Vazirmatn", "Tahoma", system-ui, sans-serif;
   --font-en: "Inter", system-ui, sans-serif;
-  --text-xs: 12px;
-  --text-sm: 14px;
-  --text-md: 16px;
-  --text-lg: 20px;
-  --text-xl: 28px;
-  --text-2xl: 40px;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.5rem;
   --motion-fast: 180ms;
   --motion-base: 220ms;
   --motion-slow: 260ms;
@@ -40,6 +40,7 @@
 }
 * { box-sizing: border-box; }
 html, body, #root { margin: 0; min-height: 100%; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body {
   background: radial-gradient(circle at 20% 0%, var(--bg-glow-a) 0%, var(--bg) 48%, var(--bg-glow-b) 100%);
   color: var(--text);
@@ -75,7 +76,7 @@ button { cursor: pointer; }
   --space-0: 4px;
   --radius-xl: 32px;
   --radius-pill: 999px;
-  --text-3xl: 56px;
+  --text-3xl: 3.5rem;
   --leading-tight: 1.15;
   --leading-normal: 1.5;
   --motion-spring: cubic-bezier(0.22, 1.25, 0.36, 1);

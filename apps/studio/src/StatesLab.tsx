@@ -68,7 +68,7 @@ export function StatesLab({ lang }: { lang: Lang }) {
             <span>{formatNumber(temperature, lang)} K · {formatNumber(temperature - 273.15, lang, 1)} °C</span>
             <span>{formatNumber(substance.melting, lang)} K → {formatNumber(substance.boiling, lang)} K</span>
           </div>
-          <p className="muted small chamber-why"><strong>{t("statesWhy", lang)}:</strong> {t(WHY_KEY[phase], lang)} {t(OBS_KEY[phase], lang)}</p>
+          <p className="muted small chamber-why" aria-live="polite"><strong>{t("statesWhy", lang)}:</strong> {t(WHY_KEY[phase], lang)} {t(OBS_KEY[phase], lang)}</p>
         </section>
         <aside className="builder-side">
           <section className="panel-card">

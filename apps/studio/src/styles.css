@@ -515,3 +515,17 @@ html[data-theme="light"] .glassware, html[data-theme="light"] .glassware::before
 .mastery-row { display: flex; flex-direction: column; gap: 4px; padding: 8px; border-radius: 10px; background: color-mix(in srgb, var(--text) 4%, transparent); }
 .mastery-label { font-size: var(--text-sm); font-weight: 600; }
 .temp-tick { position: absolute; top: -2px; width: 2px; height: 10px; background: rgba(255, 255, 255, 0.7); border-radius: 2px; }
+
+/* Stage 38 — accessibility: 44px touch targets, text scaling, focus management */
+.brand, .chip, .pill, .primary, .segmented button, .more-item, .atom-button, .quiz-option,
+.quest-item, .toast-close, summary, select, input[type="search"], input[type="number"], .footer-link {
+  min-height: var(--control-height);
+}
+.chip, .pill, .segmented button, .toast-close, summary, .brand { min-width: 44px; }
+input[type="range"] { min-height: var(--control-height); }
+input[type="checkbox"], input[type="radio"] { width: 22px; height: 22px; }
+.pair-select select { min-width: 64px; }
+a { display: inline-flex; align-items: center; min-height: 44px; }
+.step-check { min-height: 44px; align-items: center; }
+.step-check input { margin-top: 0; }
+.element-detail h1:focus { outline: none; }

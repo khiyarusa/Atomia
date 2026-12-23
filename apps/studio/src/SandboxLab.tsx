@@ -150,7 +150,7 @@ export function SandboxLab({ lang }: { lang: Lang }) {
           </section>
           <section className="panel-card">
             <h2>{t("sandboxGoals", lang)}</h2>
-            <ul className="compact-list">
+            <ul className="compact-list" aria-live="polite">
               {goals.map(([id, label]) => <li key={id} className={solved.includes(id) ? "goal-done" : ""}>{solved.includes(id) ? "✅" : "○"} {label}</li>)}
             </ul>
             <p className="muted small">{t("modeProgressSaved", lang)}</p>

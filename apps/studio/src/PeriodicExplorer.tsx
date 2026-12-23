@@ -103,7 +103,7 @@ function ElementDetail({ element, lang, onClose, onPrev, onNext, compareZ, onCom
         <ElementAtom3D element={element} lang={lang} />
         <div>
           <div className="row-actions">
-            <h1>{element.name[lang]}</h1>
+            <h1 tabIndex={-1}>{element.name[lang]}</h1>
             {element.propertyStatus === "predicted" && <span className="match-badge formula">{t("predictedValues", lang)}</span>}
           </div>
           <p className="muted">{isolateLtr(element.symbol)} · {family}</p>
@@ -160,8 +160,20 @@ export function PeriodicExplorer({ lang }: { lang: Lang }) {
   const [heatmap, setHeatmap] = useState<HeatmapMode>("family");
   const [compareZ, setCompareZ] = useState<number | null>(null);
   const [visited, setVisited] = useState<number[]>(() => periodicVisited());
+  const lastTileZ = useRef<number | null>(null);
   useEffect(() => {
-    if (selectedZ !== null) setVisited(markPeriodicVisited(selectedZ));
+    if (selectedZ !== null) {
+      setVisited(markPeriodicVisited(selectedZ));
+      lastTileZ.current = selectedZ;
+      const timer = setTimeout(() => { document.querySelector<HTMLElement>(".element-detail h1")?.focus(); }, 0);
+      return () => clearTimeout(timer);
+    }
+    if (lastTileZ.current !== null) {
+      const tile = document.querySelector<HTMLElement>(`.element-tile[data-z="${lastTileZ.current}"]`);
+      tile?.focus();
+      lastTileZ.current = null;
+    }
+    return undefined;
   }, [selectedZ]);
   function stepSelection(delta: number) {
     if (selectedZ === null) return;
@@ -289,7 +301,7 @@ export function PeriodicExplorer({ lang }: { lang: Lang }) {
                 } : {})
               };
               return (
-                <button key={el.z} className={`element-tile ${heatmap !== "family" ? "heat-tile" : ""}`} style={tileStyle}
+                <button key={el.z} data-z={el.z} className={`element-tile ${heatmap !== "family" ? "heat-tile" : ""}`} style={tileStyle}
                   onClick={() => { setCompareZ(null); setSelectedZ(el.z); }} aria-label={`${el.name.en} ${el.name.fa} ${el.symbol}`} title={`${el.name.en} · ${el.name.fa}`}>
                   <span className="tile-z">{formatNumber(el.z, lang)}</span>
                   <span className="tile-symbol" style={heatmap === "family" ? { color: el.color } : undefined}>{el.symbol}</span>

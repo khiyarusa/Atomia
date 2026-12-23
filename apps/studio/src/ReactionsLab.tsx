@@ -155,7 +155,8 @@ export function ReactionsLab({ lang }: { lang: Lang }) {
         </aside>
       </div>
       {result ? (
-        <section className="panel-card reaction-result" aria-live="polite">
+        <section className="panel-card reaction-result">
+          <p className="sr-only" role="status">{t("narrationReaction", lang).replace("{name}", result.name[lang]).replace("{equation}", result.equation).replace("{observation}", result.observations[0]?.[lang] ?? "")}</p>
           <div className="reaction-result-head">
             <h2>{result.name[lang]}</h2>
             <div className="row-actions">
@@ -200,6 +201,7 @@ export function ReactionsLab({ lang }: { lang: Lang }) {
         </section>
       ) : tried ? (
         <section className="panel-card reaction-result" role="status">
+          <p className="sr-only">{t("narrationNoReaction", lang)}</p>
           {prediction !== null && (
             <p className={`prediction-result ${prediction === "no" ? "ok" : "warn"}`}>
               {prediction === "no" ? t("predictionCorrect", lang) : t("predictionWrong", lang)}

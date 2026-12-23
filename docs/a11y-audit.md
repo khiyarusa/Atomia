@@ -24,3 +24,28 @@
 ## Motion & color
 - prefers-reduced-motion disables all animations/transitions and stops sandbox auto-motion.
 - Element tiles always show the symbol alongside color, so color is never the only signal.
+
+
+## Stage 38 — v3 accessibility & i18n deep pass
+- **Touch targets:** every interactive control has ≥44px height/width (`.chip`, `.pill`, `.primary`,
+  `.segmented button`, selects, number/search inputs, sliders, `summary`, brand, toast close, links)
+  and the CI a11y script measures every visible control on all 48 screens.
+- **Keyboard & focus:** first Tab reaches the skip link with a visible 3px focus ring; Enter jumps to
+  `#main-content`; Periodic detail moves focus to the element h1 and restores focus to the tile on
+  Close; all mode actions are native buttons/selects/checkboxes/sliders (Sandbox adds atoms with
+  buttons, steps with the Step button). ConfirmDialog focuses Cancel, closes on Escape, restores focus.
+- **Screen-reader narration (fa/en):** Builder molecule/recognition live status; Reactions outcome
+  live narration (`narrationReaction` / `narrationNoReaction`); Quiz feedback live status; States
+  phase/observation live region; Sandbox goal list live region; Toast region polite.
+- **Text scaling:** typography tokens switched to `rem` (12–56px equivalents) with
+  `text-size-adjust: 100%`, so browser text zoom scales the UI.
+- **Reduced motion:** global CSS rule + WebGL reducedMotion flag + Sandbox auto-pause + dialog/toast
+  animations disabled.
+- **Color-blind safety:** element tiles always show symbol + localized name; heatmaps show numeric
+  values plus legend; quiz/lesson answers add ✓/✗ text after answering; valence uses text + color.
+- **RTL & fa/en parity:** html lang/dir and computed body direction checked on every screen fa/en ×
+  dark/light; formula/equation/flashcard items must compute `direction: ltr`; all catalog keys tested
+  for non-empty en/fa and matching placeholders; chemical values/units isolated LTR.
+- **Automated check:** `scripts/a11y-check.mjs` in CI job `e2e` inspects 48 screens (11 modes +
+  periodic detail × fa/en × dark/light): landmarks, single h1, skip link, unique ids, accessible
+  names, form labels, live regions, touch targets, LTR formulas, keyboard skip path. Result: PASS.

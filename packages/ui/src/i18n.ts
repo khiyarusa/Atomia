@@ -405,7 +405,9 @@ const strings = {
   phaseObs_gas: { en: "Particles move fast and far apart, filling whatever container they are in.", fa: "ذرات سریع و دور از هم حرکت می‌کنند و هر ظرفی را پر می‌کنند." },
   phaseObs_plasma: { en: "At extreme heat electrons break free from atoms, forming an ionized plasma.", fa: "در گرمای بسیار زیاد الکترون‌ها از اتم جدا می‌شوند و پلاسمای یونیزه می‌سازند." },
   phaseObs_unknown: { en: "Phase data is not listed for this temperature range.", fa: "داده حالت برای این محدوده دما ثبت نشده است." },
-  pressurePhaseNote: { en: "Pressure shifts real boiling points; phase labels here use normal-pressure reference points, while the volume readout follows the ideal gas law.", fa: "فشار نقطه جوش واقعی را جابه‌جا می‌کند؛ برچسب حالت اینجا از نقاط مرجع فشار معمولی استفاده می‌کند و عدد حجم از قانون گاز ایده‌آل پیروی می‌کند." }
+  pressurePhaseNote: { en: "Pressure shifts real boiling points; phase labels here use normal-pressure reference points, while the volume readout follows the ideal gas law.", fa: "فشار نقطه جوش واقعی را جابه‌جا می‌کند؛ برچسب حالت اینجا از نقاط مرجع فشار معمولی استفاده می‌کند و عدد حجم از قانون گاز ایده‌آل پیروی می‌کند." },
+  narrationReaction: { en: "Reaction: {name}. Balanced equation: {equation}. {observation}", fa: "واکنش: {name}. معادله موازنه‌شده: {equation}. {observation}" },
+  narrationNoReaction: { en: "No curated reaction happens for these two substances.", fa: "برای این دو ماده واکنش گردآوری‌شده‌ای رخ نمی‌دهد." }
 } as const satisfies Record<string, { en: string; fa: string }>;
 export type StringKey = keyof typeof strings;
 export function catalogKeys(): StringKey[] { return Object.keys(strings) as StringKey[]; }

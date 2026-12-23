@@ -338,4 +338,17 @@ bilingual changelog. No inflated counts, no stubs, no P0/P1 bugs known.
   [51315869223](https://github.com/khiyarusa/Atomia/actions/runs/51315869223):
   quality (audit counts, data, **134 tests / 33 files**, engine coverage 98.09% lines /
   98.46% functions / 95.23% branches), E2E beginner scenarios PASS (en+fa), A11y PASS 48 screens /
-  1363 controls, 54 screenshots, perf budgets/soak. Merged to main in the following commit.
+  1363 controls, 54 screenshots, perf budgets/soak. Merged to main `1a71338`, green in
+  [51317363654](https://github.com/khiyarusa/Atomia/actions/runs/51317363654).
+
+
+## Stage 38 — Accessibility, i18n & beginner proof ✅
+- Touch targets ≥44px across all controls; rem typography + text-size-adjust for browser zoom;
+  visible 3px focus ring; skip link keyboard check in CI.
+- Screen-reader narration fa/en added for reaction outcome/no-reaction, States phase, Sandbox goals;
+  existing Builder/Quiz/Toast live regions kept; Periodic detail focus moves to h1 and back to tile;
+  quiz/quests answer ✓/✗ text markers (color never alone).
+- A11y CI script expanded with touch-target, RTL body direction, LTR chemical formula, keyboard skip
+  link and focus ring checks across 48 screens; docs/a11y-audit.md and docs/usability-v3.md updated
+  with friction points actually fixed.
+- CI evidence: pending this commit.

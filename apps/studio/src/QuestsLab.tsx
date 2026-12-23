@@ -116,7 +116,7 @@ export function QuestsLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode:
                         const picked = checkAnswer === index;
                         const correct = index === selected.learningCheck!.correctIndex;
                         const cls = checkAnswer === null ? "" : correct ? "correct" : picked ? "wrong" : "dim";
-                        return <button key={index} className={`quiz-option ${cls}`} disabled={checkAnswer !== null} onClick={() => setCheckAnswer(index)} dir="auto">{option[lang]}</button>;
+                        return <button key={index} className={`quiz-option ${cls}`} disabled={checkAnswer !== null} onClick={() => setCheckAnswer(index)} dir="auto">{option[lang]}{checkAnswer !== null && correct ? " ✓" : checkAnswer !== null && picked ? " ✗" : ""}</button>;
                       })}
                     </div>
                     {checkAnswer !== null && (

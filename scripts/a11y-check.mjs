@@ -73,6 +73,16 @@ async function inspect(page) {
         const hasLabel = Boolean(el.getAttribute("aria-label") || labelledBy || (el.labels && el.labels.length > 0) || (el.getAttribute("title") ?? "").trim());
         if (!hasLabel) issues.push(`unlabeled field: ${el.outerHTML.slice(0, 140)}`);
       }
+      if (!el.disabled) {
+        let target = el.getBoundingClientRect();
+        if (el.matches('input[type="checkbox"], input[type="radio"]') && el.closest("label")) target = el.closest("label").getBoundingClientRect();
+        if (target.width < 43.5 || target.height < 43.5) {
+          issues.push(`touch target ${Math.round(target.width)}x${Math.round(target.height)}: ${el.outerHTML.slice(0, 100)}`);
+        }
+      }
+    }
+    for (const el of document.querySelectorAll(".formula-line, .equation, .flashcard-front")) {
+      if (visible(el) && getComputedStyle(el).direction !== "ltr") issues.push(`chemical formula not LTR: ${el.className}`);
     }
     for (const img of document.querySelectorAll("img")) {
       if (!img.hasAttribute("alt")) issues.push("img without alt attribute");
@@ -96,9 +106,27 @@ try {
       await page.waitForSelector(".doors");
       if ((await page.locator("html").getAttribute("lang")) !== lang) { await page.locator('[data-action="lang"]').click(); await page.waitForTimeout(150); }
       if ((await page.locator("html").getAttribute("data-theme")) !== theme) { await page.locator('[data-action="theme"]').click(); await page.waitForTimeout(150); }
-      const html = await page.evaluate(() => ({ lang: document.documentElement.lang, dir: document.documentElement.dir }));
+      const html = await page.evaluate(() => ({ lang: document.documentElement.lang, dir: document.documentElement.dir, bodyDir: getComputedStyle(document.body).direction }));
       if (html.lang !== lang) failures.push(`${lang}/${theme}: html lang ${html.lang}`);
       if (html.dir !== (lang === "fa" ? "rtl" : "ltr")) failures.push(`${lang}/${theme}: dir ${html.dir}`);
+      if (html.bodyDir !== html.dir) failures.push(`${lang}/${theme}: body direction ${html.bodyDir} != ${html.dir}`);
+      // Keyboard: first Tab reaches skip link with visible focus ring, Enter reaches main content.
+      await page.locator("h1").first().click({ position: { x: 1, y: 1 } }).catch(() => undefined);
+      await page.evaluate(() => { document.activeElement?.blur?.(); window.scrollTo(0, 0); });
+      await page.keyboard.press("Tab");
+      const focusState = await page.evaluate(() => {
+        const el = document.activeElement;
+        if (!el) return null;
+        const style = getComputedStyle(el);
+        const rect = el.getBoundingClientRect();
+        return { cls: String(el.className), outlineWidth: Number.parseFloat(style.outlineWidth) || 0, top: rect.top };
+      });
+      if (!focusState || !focusState.cls.includes("skip-link")) failures.push(`${lang}/${theme}: first Tab focus was ${focusState?.cls}`);
+      else if (focusState.outlineWidth < 2) failures.push(`${lang}/${theme}: skip link focus ring missing`);
+      await page.keyboard.press("Enter");
+      await page.waitForTimeout(80);
+      const skipTarget = await page.evaluate(() => ({ hash: location.hash, activeId: document.activeElement?.id ?? "" }));
+      if (skipTarget.hash !== "#main-content" && skipTarget.activeId !== "main-content") failures.push(`${lang}/${theme}: skip link did not reach main content`);
       for (const [name, mode] of MODES) {
         await openMode(page, mode);
         const result = await inspect(page);

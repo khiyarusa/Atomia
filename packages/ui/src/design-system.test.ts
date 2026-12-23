@@ -14,6 +14,10 @@ describe("design system tokens", () => {
       expect(tokens).toContain(token);
     }
   });
+  it("uses scalable rem typography for browser text zoom", () => {
+    expect(tokens).toContain("--text-md: 1rem");
+    expect(tokens).toContain("text-size-adjust: 100%");
+  });
   it("honours reduced motion and focus visibility globally", () => {
     expect(tokens).toContain("prefers-reduced-motion");
     expect(tokens).toContain(":focus-visible");
