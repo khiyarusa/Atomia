@@ -229,4 +229,6 @@ bilingual changelog. No inflated counts, no stubs, no P0/P1 bugs known.
   real web update detection via emitted `version.json` + reload banner.
 - Removed hard-coded About version (`APP_VERSION` + localized digits). Screenshot pipeline captures
   all modes fa/en × light/dark; docs updated.
-- CI evidence: pending this commit.
+- CI evidence: commit `e843412` on main, all jobs green in
+  [51290496889](https://github.com/khiyarusa/Atomia/actions/runs/51290496889)
+  (quality/typecheck/tests/audit, 52-image screenshots incl. light theme, perf).
