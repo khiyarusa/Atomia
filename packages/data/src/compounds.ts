@@ -221,7 +221,7 @@ const EXPANSION_COMPOUNDS: Array<[string, string, string, string, LocalizedText]
   ["Hypo", "تیوسولفات سدیم", "Na2S2O3", "ionic-salt", loc("Photographers used sodium thiosulfate as a fixer for film.", "عکاسان از سدیم تیوسولفات به عنوان ثبوت‌کننده فیلم استفاده می‌کردند.")],
   ["Sodium peroxide", "سدیم پراکسید", "Na2O2", "oxide", loc("Sodium peroxide releases oxygen and reacts vigorously with water.", "سدیم پراکسید اکسیژن آزاد می‌کند و با آب شدید واکنش می‌دهد.")],
   ["Alum", "آلوم", "Al2(SO4)3", "ionic-salt", loc("Aluminium sulfate helps purify drinking water.", "آلومینیوم سولفات به تصفیه آب آشامیدنی کمک می‌کند.")],
-  ["Borax", "بوراکس", "Na2B4O7", "ionic-salt", loc("Borax is a borax mineral used in glass, detergents and slime.", "بوراکس کانی‌ای است که در شیشه، شوینده و لجن‌بازی استفاده می‌شود."],
+  ["Borax", "بوراکس", "Na2B4O7", "ionic-salt", loc("Borax is a borax mineral used in glass, detergents and slime.", "بوراکس کانی‌ای است که در شیشه، شوینده و لجن‌بازی استفاده می‌شود.")],
   ["Caustic potash", "پتاسیم هیدروکسید", "KOH", "base", loc("Potassium hydroxide is a strong base used to make soap.", "پتاسیم هیدروکسید باز قوی است که برای ساخت صابون استفاده می‌شود.")],
   ["Limewater", "آب آهک", "CaO", "oxide", loc("Quicklime reacts with water releasing heat to form slaked lime.", "آهک زنده با آب واکنش می‌دهد و با آزاد کردن گرما آهک هیدراته می‌سازد.")],
   ["Alum crystal", "کریستال آلوم", "KAl(SO4)2", "ionic-salt", loc("Potassium alum has been used to clarify water for centuries.", "آلوم پتاسیم قرن‌ها برای شفاف کردن آب استفاده شده است.")],
