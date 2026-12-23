@@ -8,6 +8,7 @@ import { saveToGallery } from "./gallery";
 import { builderDiscovered, markBuilderDiscovered } from "./modeProgress";
 import { downloadGalleryJson, downloadShareCardPng, parseGalleryJson } from "./share";
 import { useMoleculeStore } from "./store";
+import { clearBuilderAutosave, loadBuilderAutosave, saveBuilderAutosave } from "./builderAutosave";
 import { playSound } from "./sounds";
 import { ErrorState } from "./Feedback";
 import { pushToast } from "./toast";
@@ -133,6 +134,24 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
   useEffect(() => { rendererRef.current?.setSelected(selectedAtom); }, [selectedAtom]);
   useEffect(() => { rendererRef.current?.setLife?.(lifeEnabled); }, [lifeEnabled]);
   useEffect(() => { rendererRef.current?.setTemperature?.(temperature / 100); }, [temperature]);
+  const prevAtomCountRef = useRef(0);
+  useEffect(() => {
+    if (useMoleculeStore.getState().graph.atoms.length > 0) return;
+    const saved = loadBuilderAutosave();
+    if (saved && saved.atoms.length > 0) {
+      loadGraph(saved);
+      pushToast(t("builderRecovered", lang), "info");
+    }
+  }, []);
+  useEffect(() => {
+    if (graph.atoms.length > 0) {
+      saveBuilderAutosave(graph);
+      prevAtomCountRef.current = graph.atoms.length;
+    } else if (prevAtomCountRef.current > 0) {
+      clearBuilderAutosave();
+      prevAtomCountRef.current = 0;
+    }
+  }, [graph]);
   function toggleLife(next: boolean) {
     setLifeEnabled(next);
     try { localStorage.setItem("atomia.life", next ? "on" : "off"); } catch { /* ignore */ }

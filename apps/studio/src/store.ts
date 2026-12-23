@@ -14,9 +14,8 @@ interface MoleculeState {
   clear: () => void; undo: () => void; redo: () => void;
   loadGraph: (graph: MoleculeGraph) => void; addAtomsCount: (element: string, count: number) => void;
 }
-const MAX_HISTORY = 40;
 function snapshot(state: MoleculeState, next: MoleculeGraph): Partial<MoleculeState> {
-  return { graph: next, history: [...state.history.slice(-MAX_HISTORY + 1), state.graph], future: [] };
+  return { graph: next, history: [...state.history, state.graph], future: [] };
 }
 export const useMoleculeStore = create<MoleculeState>((set) => ({
   graph: createGraph(), selectedAtom: null, bondOrder: 1, history: [], future: [],
@@ -62,18 +61,18 @@ export const useMoleculeStore = create<MoleculeState>((set) => ({
   }),
   clear: () => set((state) => ({
     graph: createGraph(), selectedAtom: null,
-    history: state.graph.atoms.length > 0 ? [...state.history.slice(-MAX_HISTORY + 1), state.graph] : state.history,
+    history: state.graph.atoms.length > 0 ? [...state.history, state.graph] : state.history,
     future: state.graph.atoms.length > 0 ? [] : state.future
   })),
   undo: () => set((state) => {
     if (state.history.length === 0) return {};
     const previous = state.history[state.history.length - 1];
-    return { graph: previous, history: state.history.slice(0, -1), future: [state.graph, ...state.future].slice(0, MAX_HISTORY), selectedAtom: null };
+    return { graph: previous, history: state.history.slice(0, -1), future: [state.graph, ...state.future], selectedAtom: null };
   }),
   redo: () => set((state) => {
     if (state.future.length === 0) return {};
     const next = state.future[0];
-    return { graph: next, future: state.future.slice(1), history: [...state.history.slice(-MAX_HISTORY + 1), state.graph], selectedAtom: null };
+    return { graph: next, future: state.future.slice(1), history: [...state.history, state.graph], selectedAtom: null };
   }),
   loadGraph: (graph) => set((state) => ({ ...snapshot(state, graph), selectedAtom: null }))
 }));

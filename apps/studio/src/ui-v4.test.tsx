@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { createGraph } from "@atomia/chem";
 import { App } from "./App";
+import { GalleryLab } from "./GalleryLab";
 import { useMoleculeStore } from "./store";
 import { loadFavorites, loadRecents, recordRecent, toggleFavorite } from "./labPrefs";
 
@@ -57,6 +58,17 @@ describe("v4 first-run, command palette and favorites", () => {
     fireEvent.click(container.querySelector('[data-action="labTheme"]')!);
     await waitFor(() => expect(document.documentElement.dataset.labTheme).toBe("day"));
     expect(localStorage.getItem("atomia.labTheme")).toBe("day");
+  });
+
+  it("gallery delete can be undone within the session", async () => {
+    localStorage.setItem("atomia.gallery.v1", JSON.stringify([{ id: "m1", graph: { atoms: [{ element: "O" }], bonds: [] }, formula: "O", name: { en: "Test oxygen", fa: "اکسیژن آزمایشی" }, savedAt: 1 }]));
+    render(<GalleryLab lang="en" onNavigate={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    const deleteButtons = screen.getAllByRole("button", { name: "Delete" });
+    fireEvent.click(deleteButtons[deleteButtons.length - 1]);
+    await waitFor(() => expect(JSON.parse(localStorage.getItem("atomia.gallery.v1") ?? "[]")).toHaveLength(0));
+    fireEvent.click(screen.getByRole("button", { name: /Undo delete/ }));
+    await waitFor(() => expect(JSON.parse(localStorage.getItem("atomia.gallery.v1") ?? "[]")).toHaveLength(1));
   });
 
   it("recents and favorites persist and stay deduplicated", () => {

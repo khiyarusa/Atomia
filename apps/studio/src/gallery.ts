@@ -54,12 +54,12 @@ export function loadGallery(): SavedMolecule[] {
 }
 export function persistGallery(items: SavedMolecule[]): boolean {
   if (typeof localStorage === "undefined") return false;
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items.slice(0, 100))); return true; } catch { return false; }
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items.slice(0, 500))); return true; } catch { return false; }
 }
 export function saveToGallery(graph: MoleculeGraph, formula: string, name: LocalizedText): { saved: boolean; items: SavedMolecule[] } {
   const items = loadGallery();
   const entry: SavedMolecule = { id: `mol-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`, graph, formula, name, savedAt: Date.now() };
-  const next = [entry, ...items].slice(0, 100);
+  const next = [entry, ...items].slice(0, 500);
   const saved = persistGallery(next);
   return { saved, items: saved ? next : items };
 }

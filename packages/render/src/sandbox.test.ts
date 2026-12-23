@@ -26,7 +26,7 @@ describe("sandbox physics", () => {
     expect(a.id).toBeGreaterThan(0);
   });
   it("caps particle count and degrades pair checks gracefully", () => {
-    expect(SANDBOX_MAX_PARTICLES).toBe(220);
+    expect(SANDBOX_MAX_PARTICLES).toBe(360);
     const none = createSandbox(300, 240, 0, 11);
     expect(sandboxQualityLevel(none)).toBe("full");
     const medium = createSandbox(300, 240, 130, 11);

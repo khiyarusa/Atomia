@@ -44,6 +44,7 @@ export function GalleryLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode
   const [filter, setFilter] = useState<"all" | "named" | "custom">("all");
   const [renameId, setRenameId] = useState<string | null>(null);
   const [renameText, setRenameText] = useState("");
+  const [lastDeleted, setLastDeleted] = useState<{ item: SavedMolecule; index: number } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const showcase = useMemo(() => SHOWCASE_FORMULAS.map((formula) => compoundByFormula(formula)).filter((c): c is CompoundData => Boolean(c)), []);
   const needle = query.trim().toLowerCase();
@@ -61,9 +62,14 @@ export function GalleryLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode
     try {
       const text = await file.text(); const imported = parseGalleryJson(text);
       const existing = loadGallery(); const seen = new Set(existing.map((item) => item.id));
-      const merged = [...existing, ...imported.filter((item) => !seen.has(item.id))].slice(0, 100);
+      const mergedAll = [...existing, ...imported.filter((item) => !seen.has(item.id))];
+      const merged = mergedAll.slice(0, 500);
       persistGallery(merged); setItems(merged);
-      pushToast(t("importedCount", lang).replace("{count}", formatNumber(imported.length, lang)), "success");
+      if (merged.length < mergedAll.length) {
+        pushToast(t("galleryImportTrimmed", lang).replace("{imported}", formatNumber(imported.length, lang)).replace("{total}", formatNumber(merged.length, lang)), "info");
+      } else {
+        pushToast(t("importedCount", lang).replace("{count}", formatNumber(imported.length, lang)), "success");
+      }
     } catch { pushToast(t("importFailed", lang), "error"); }
   }
   function startRename(item: SavedMolecule) { setRenameId(item.id); setRenameText(item.name[lang]); }
@@ -77,9 +83,20 @@ export function GalleryLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode
   }
   function confirmDelete() {
     if (!pendingDelete) return;
+    const index = items.findIndex((item) => item.id === pendingDelete.id);
     setItems(removeFromGallery(pendingDelete.id));
+    setLastDeleted({ item: pendingDelete, index: Math.max(0, index) });
     setPendingDelete(null);
     pushToast(t("deletedMolecule", lang), "success");
+  }
+  function undoDelete() {
+    if (!lastDeleted) return;
+    const current = loadGallery();
+    const next = [...current.slice(0, lastDeleted.index), lastDeleted.item, ...current.slice(lastDeleted.index)].slice(0, 500);
+    persistGallery(next);
+    setItems(next);
+    setLastDeleted(null);
+    pushToast(t("deletedMolecule", lang), "info");
   }
   async function handleShare(item: SavedMolecule) {
     const ok = await downloadSharePng(item, lang);
@@ -105,6 +122,7 @@ export function GalleryLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode
           <div className="builder-actions">
             <button className="chip" onClick={handleExport} disabled={items.length === 0}>{t("exportJson", lang)}</button>
             <button className="chip" onClick={() => fileRef.current?.click()}>{t("importJson", lang)}</button>
+            {lastDeleted && <button className="chip small-chip" onClick={undoDelete}>{t("undoDelete", lang)}: {lastDeleted.item.name[lang]}</button>}
             <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(event) => { const file = event.target.files?.[0]; if (file) void handleImportFile(file); event.target.value = ""; }} />
           </div>
           <div className="chips" role="group" aria-label={t("filterLabel", lang)}>
