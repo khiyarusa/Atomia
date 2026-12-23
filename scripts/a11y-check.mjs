@@ -111,8 +111,11 @@ try {
       if (html.dir !== (lang === "fa" ? "rtl" : "ltr")) failures.push(`${lang}/${theme}: dir ${html.dir}`);
       if (html.bodyDir !== html.dir) failures.push(`${lang}/${theme}: body direction ${html.bodyDir} != ${html.dir}`);
       // Stage 48 — scalable text: root font-size bump must scale rem body typography.
-      const scaled = await page.evaluate(() => {
+      const scaled = await page.evaluate(async () => {
         document.documentElement.style.fontSize = "20px";
+        // Reduced-motion CSS collapses every transition to 0.01ms, so let that
+        // transition settle before reading the scaled body font size.
+        await new Promise((resolve) => setTimeout(resolve, 40));
         const size = Number.parseFloat(getComputedStyle(document.body).fontSize);
         document.documentElement.style.fontSize = "";
         return size;

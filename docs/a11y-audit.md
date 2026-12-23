@@ -51,3 +51,13 @@
   names, form labels, live regions, touch targets, LTR formulas, keyboard skip path. Result: PASS.
   The check also caught and fixed a real layout bug: lanthanide tiles were placed on the 8px grid
   spacer row; they now sit in their own 56px row (rows 9/10 for lanthanides/actinides).
+
+## Stage 48 — v4 a11y & accessibility-proof expansion
+- `scripts/a11y-check.mjs` now also checks rem text scaling (20px root → 20px body), reduced-motion
+  animation/transition collapse, symbol+localized-name presence on every periodic tile (color never the
+  only signal), and the command-palette dialog (controls, labels, live region, Escape close) for both
+  languages and themes.
+- Summary controls are included in the visible-control audit; the command-palette items keep a 44px
+  minimum target.
+- Result: PASS across 52 screens (11 modes + periodic detail + palette × fa/en × dark/light), with
+  rem scaling, reduced motion, keyboard skip path, RTL/LTR and touch-target checks green.
