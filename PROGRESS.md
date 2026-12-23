@@ -298,4 +298,7 @@ bilingual changelog. No inflated counts, no stubs, no P0/P1 bugs known.
 - States: phase-change observation sentences (solid/liquid/gas/plasma), °C alongside K, melting/boiling
   ticks on temperature bar, explicit honest note that pressure shifts real boiling points.
 - Tests: spaced-repetition/mastery, sandbox cap/degradation, quests reset confirm, gallery
-  thumbnails/rename/filter. CI evidence: pending this commit.
+  thumbnails/rename/filter.
+- CI evidence: main commit `267a965`, all jobs green in
+  [51308148565](https://github.com/khiyarusa/Atomia/actions/runs/51308148565)
+  (quality + 54 screenshots + perf).
