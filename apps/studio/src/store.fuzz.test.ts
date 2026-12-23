@@ -15,8 +15,9 @@ function checkInvariants() {
     const key = bond.a < bond.b ? `${bond.a}:${bond.b}` : `${bond.b}:${bond.a}`;
     expect(seen.has(key)).toBe(false); seen.add(key);
   }
-  expect(history.length).toBeLessThanOrEqual(40);
-  expect(future.length).toBeLessThanOrEqual(40);
+  // Stage 43 removed the 40-step cap; history now grows with every edit (unlimited undo).
+  expect(history.length).toBeLessThanOrEqual(300);
+  expect(future.length).toBeLessThanOrEqual(300);
 }
 beforeEach(() => { useMoleculeStore.setState({ graph: createGraph(), selectedAtom: null, bondOrder: 1, history: [], future: [] }); });
 describe("molecule builder fuzz", () => {

@@ -50,7 +50,7 @@ export function analyzeSandboxSnapshot(snapshot: Pick<SandboxSnapshot, "particle
   const statuses = checkValence(graph);
   const issues = statuses.filter((status) => !status.satisfied).map((status) => status.message.en);
   const valenceOk = issues.length === 0;
-  const recognition = recognizeCompound(graph);
+  const recognition = bondCount > 0 ? recognizeCompound(graph) : null;
   let whyUnknown: ExperimentAnalysis["whyUnknown"] = null;
   if (!recognition) whyUnknown = bondCount === 0 ? "no-bonds" : "not-listed";
   return {
