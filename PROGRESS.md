@@ -620,3 +620,22 @@ deb/AppImage/rpm, macOS dmg and screenshots archive. No inflated counts, no stub
 - Added `v5-interactions.test.tsx` (4 tests: hover label, invalid bond shake/hint, halo legend +
   glossy palette, Lite shells off) and spring tests in `life.test.ts`; screenshots builder+home
   refresh (`docs/screenshots/builder-*`, `gallery-*`).
+
+## Stage 53 — Particles & living reactions ✅
+- Commit `24bd8dc`; CI run [51447869885](https://github.com/khiyarusa/Atomia/actions/runs/51447869885).
+- New pooled GPU particle system (`lab-renderer.ts` `ParticlePool`, fixed buffers/ring spawn/in-place
+  updates, zero per-frame app allocations) drives bubbles, steam/smoke, precipitate, flame/glow and
+  colour-wave particles; emitters are data-driven from reaction metadata and rate tied to
+  `reactionVisuals` rate/temperature; reduced-motion and Lite tier scale spawn caps.
+- Reactions lab now renders a real 3D glassware scene (`createReactionRenderer`): glossy beaker +
+  two flasks with lit liquid, sheen, animated rings, flame cone, point-light glow, lab bench/bokeh;
+  CSS div flasks/DOM bubbles/flame/smoke removed from the user path.
+- States lab uses `createStatesRenderer`: instanced glossy 3D particles in a glass chamber; solid
+  lattice, liquid cluster and fast gas/plasma respond to temperature/pressure (spacing/speed/color),
+  phase changes flash particles + narration; substance-colour state light added in stage 54.
+- Sandbox physics renders through `createSandboxRenderer`: instanced glossy atoms + bonds in a
+  container vessel using the same lab lighting/backdrop, 3D image export from the renderer, heat
+  warms the lab light; visibility pause/dirty redraw retained.
+- Tests: existing UI/chemistry/hostile/optimization suites green; 12 new CI screenshot baselines
+  (reactions/states/sandbox × fa/en × dark/light) added to anti-paper gate; local contact-sheet check
+  passed all thresholds (dark light).

@@ -131,6 +131,17 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
   const env = createLabEnvironment(renderer, scene, initialTheme, qualityHint !== "low");
   let currentTheme: LabTheme = initialTheme;
   const key = env.key;
+  const defaultRimColor = env.rim.color.clone();
+  const defaultFillColor = env.fill.color.clone();
+  function applyAccent(color: string | null | undefined) {
+    if (color) {
+      try { env.rim.color.set(color); env.fill.color.set(color).offsetHSL(0.06, 0, 0.05); } catch { /* ignore invalid colour */ }
+    } else {
+      env.rim.color.copy(defaultRimColor);
+      env.fill.color.copy(defaultFillColor);
+    }
+  }
+  applyAccent(options.accentColor);
 
   const root = new THREE.Group();
   scene.add(root);
@@ -1075,6 +1086,7 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
     setLife(enabled: boolean) { lifeEnabled = enabled; rebuildMeshes(); },
     setTemperature(value: number) { temperature = Math.max(0, Math.min(1, value)); },
     setHover(index: number | null) { setHovered(index); },
+    setAccent(color: string | null) { applyAccent(color); },
     shake() { shakeStartedAt = performance.now(); markInteraction(); },
     resetView() {
       markInteraction();

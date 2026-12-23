@@ -20,3 +20,18 @@ Patterns recorded per screen (trigger → anchor → settle). Source: open-ui pa
 - Toasts: trigger from save/share/copy/delete/back-online → fixed bottom corner stack (max 3 visible, 4.2s auto-dismiss) → 220ms spring slide-in; role=status aria-live=polite.
 - Error boundary: catches render errors → centered panel with plain-language fa/en message and Try again / Reload app actions; no white screen.
 - Offline/update banners: top-of-shell role=status strips with clear next action.
+
+## v5 (Stage 54) — true 3D lab visual system
+- Canvas-first rule: every molecule/reaction/particle view is a WebGL scene with a shared generated
+  lab backdrop (gradient, glossy bench, glassware silhouettes, bokeh) and day/night lab themes;
+  glass panels float above the canvas with backdrop blur and subtle spring lift.
+- Tokens: `--v5-canvas-bg`, `--v5-glass`, `--v5-glass-strong`, `--v5-glass-border`, `--v5-glow`
+  (night + light overrides) drive panels, topbar, stage frames and toolbars; palette radii/spacing/
+  motion tokens from v4 remain. Hero title uses a cyan→violet→pink gradient on dark and deep
+  navy→violet→rose on light (AA contrast maintained).
+- Mode/temperature reactivity: reaction glow light follows reaction colour/rate; states add a
+  substance-coloured point light + glow ring scaled by energy; sandbox fill light warms with kinetic
+  energy; MoleculeScene supports `accentColor` for per-mode/element rim+fill tint.
+- RTL: canvas scenes are `dir="ltr"` islands; controls, hints, labels and panel grids use logical
+  properties; formulas stay LTR-isolated. Reduced motion keeps glossy 3D but disables auto-rotate,
+  breathing/springs/bursts and CSS transitions.

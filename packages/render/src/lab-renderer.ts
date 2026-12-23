@@ -415,6 +415,7 @@ export function createReactionRenderer(container: HTMLElement, options: LabRende
   stage.onQuality((profile) => {
     pool.setPixelRatio(stage.renderer.getPixelRatio());
     spawnCap = profile.tier === "low" ? 2 : profile.tier === "medium" ? 4 : 6;
+    if (stage.reducedMotion) spawnCap = 1;
     stage.env.bench.visible = true;
   });
 
@@ -554,6 +555,9 @@ export function createStatesRenderer(container: HTMLElement, options: LabRendere
   scene.add(mesh);
   const pool = new ParticlePool(260);
   scene.add(pool.points);
+  const stateLight = new THREE.PointLight(0x38bdf8, 7, 20, 2);
+  stateLight.position.set(0, 1.4, 3.2);
+  scene.add(stateLight);
 
   const phaseEnergy = { solid: 0.05, liquid: 0.42, gas: 0.85, plasma: 1.2, unknown: 0.3 } as const;
   const pos = new Float32Array(MAX_PARTICLES * 3);
@@ -678,6 +682,8 @@ export function createStatesRenderer(container: HTMLElement, options: LabRendere
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     glowMat.color.copy(currentVisualColor);
     glowMat.opacity = 0.35 + smoothedEnergy * 0.45 + Math.max(0, 0.5 - (elapsed - phaseFlashStart)) * 0.4;
+    stateLight.color.copy(currentVisualColor);
+    stateLight.intensity = 4 + smoothedEnergy * 9 + Math.sin(elapsed * 2.2) * 0.6;
     if (state.phase === "gas" || state.phase === "plasma") {
       const emit = dt * (10 + smoothedEnergy * 14);
       if (Math.random() < emit) {
@@ -841,8 +847,13 @@ export function createSandboxRenderer(container: HTMLElement, options: LabRender
       }
       bondMesh.count = bondCount;
       bondMesh.instanceMatrix.needsUpdate = true;
-      // Heat shimmer particles when energy is high.
-      const avgSpeed = state.particles.reduce((sum, p) => sum + Math.hypot(p.vx, p.vy), 0) / Math.max(1, state.particles.length);
+      // Heat shimmer particles when energy is high; backdrop light warms with kinetic energy.
+      let speedSum = 0;
+      for (let i = 0; i < state.particles.length; i++) { const p = state.particles[i]; speedSum += Math.hypot(p.vx, p.vy); }
+      const avgSpeed = speedSum / Math.max(1, state.particles.length);
+      const heatNorm = Math.max(0, Math.min(1, avgSpeed / 160));
+      env.fill.color.setHSL(0.56 - heatNorm * 0.5, 0.75, 0.55);
+      env.fill.intensity = 10 + heatNorm * 12;
       if (avgSpeed > 70 && Math.random() < Math.min(0.7, avgSpeed / 400)) {
         pool.spawn((Math.random() - 0.5) * 4.5, -2.2 + Math.random() * 1.2, (Math.random() - 0.5) * 1.6,
           (Math.random() - 0.5) * 0.4, 0.8 + Math.random() * 0.7, (Math.random() - 0.5) * 0.3,

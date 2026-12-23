@@ -10,6 +10,7 @@ export interface RendererOptions {
   onAtomClick?: (index: number) => void; onSnapBond?: (from: number, to: number) => void;
   onContextLost?: () => void; onHoverAtom?: (index: number | null) => void;
   showLabels?: boolean; showOrbitals?: boolean; showParticles?: boolean; showCloud?: boolean;
+  accentColor?: string;
   interactive?: boolean; quality?: "low" | "medium" | "high" | "ultra";
 }
 export interface MoleculeRenderer {
@@ -25,6 +26,7 @@ export interface MoleculeRenderer {
   resetView(): void;
   resize(): void;
   setHover?(index: number | null): void;
+  setAccent?(color: string | null): void;
   shake?(): void;
   getStats?(): RendererStats;
   captureImage?(): string;

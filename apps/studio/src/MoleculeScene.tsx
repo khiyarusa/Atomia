@@ -59,6 +59,7 @@ export interface MoleculeSceneProps {
   onContextLost?: () => void;
   onQualityChange?: (tier: string) => void;
   deferMs?: number;
+  accentColor?: string;
   rendererRef?: { current: MoleculeRenderer | null };
   onReady?: (renderer: MoleculeRenderer) => void;
 }
@@ -73,7 +74,7 @@ export function MoleculeScene({
   visual, selectedAtom = null, lang, className, ariaLabel, autoRotate = true, interactive = true, showLabels = true,
   showOrbitals = true, showParticles = true, showCloud = false, lifeEnabled = true, temperature = 0.45,
   quality = "auto", reducedMotion, onAtomClick, onSnapBond, onHoverAtom, onContextLost,
-  onQualityChange, deferMs = 0, rendererRef, onReady
+  onQualityChange, deferMs = 0, accentColor, rendererRef, onReady
 }: MoleculeSceneProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const localRendererRef = useRef<MoleculeRenderer | null>(null);
@@ -83,6 +84,8 @@ export function MoleculeScene({
   const [ready, setReady] = useState(false);
   const [hovered, setHovered] = useState<{ index: number; x: number; y: number } | null>(null);
   const pointerRef = useRef({ x: 0, y: 0 });
+  const propsRef = useRef({ accentColor });
+  propsRef.current = { accentColor };
   const callbacksRef = useRef({ onAtomClick, onSnapBond, onHoverAtom, onContextLost, onReady, onQualityChange });
   callbacksRef.current = { onAtomClick, onSnapBond, onHoverAtom, onContextLost, onReady, onQualityChange };
   const description = useMemo(() => describeMolecule(visual, lang), [visual, lang]);
@@ -112,6 +115,7 @@ export function MoleculeScene({
             setHovered(index === null ? null : { index, x: pointerRef.current.x, y: pointerRef.current.y });
           },
           onQualityChange: (tier) => callbacksRef.current.onQualityChange?.(tier),
+          accentColor: propsRef.current.accentColor,
           onContextLost: () => {
             callbacksRef.current.onContextLost?.();
             setFailed("lost");
@@ -156,6 +160,10 @@ export function MoleculeScene({
     if (!ready || !ref.current) return;
     ref.current.setSelected(selectedAtom);
   }, [selectedAtom, ready, ref]);
+  useEffect(() => {
+    if (!ready || !ref.current) return;
+    ref.current.setAccent?.(accentColor ?? null);
+  }, [accentColor, ready, ref]);
   useEffect(() => {
     if (!ready || !ref.current) return;
     ref.current.setLife?.(lifeEnabled);
