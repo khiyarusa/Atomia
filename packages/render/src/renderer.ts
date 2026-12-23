@@ -6,6 +6,7 @@ import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { AdaptiveQuality, deviceTierHint, qualityProfile, type QualityTier } from "./quality";
 import { atomLifeTransform, popEnvelope } from "./life";
+import { nextRenderScale, shouldRenderFrame } from "./scaling";
 import type { AtomVisual, MoleculeRenderer, MoleculeVisual, RendererOptions } from "./types";
 
 const ELEMENT_COLOR: Record<string, string> = {
@@ -185,6 +186,11 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
   let lifeEnabled = true;
   let temperature = 0.45;
   let popStartedAt = -1000;
+  let renderScale = 1;
+  let lastInteraction = performance.now();
+  let lastRendered = 0;
+  let sampleFrames = 0;
+  let sampleTotalMs = 0;
   const lifeDummy = new THREE.Object3D();
   let burst: { points: THREE.Points; material: THREE.PointsMaterial; geometry: THREE.BufferGeometry; positions: Float32Array; velocities: Float32Array; life: number; maxLife: number } | null = null;
 
@@ -315,8 +321,10 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
 
   function applyQuality(tier: QualityTier) {
     currentTier = tier;
+    renderScale = 1;
+    lastRendered = 0;
     const profile = qualityProfile(tier);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, profile.pixelRatioCap));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, profile.pixelRatioCap) * renderScale);
     renderer.shadowMap.enabled = profile.shadows;
     key.castShadow = profile.shadows;
     key.shadow.mapSize.set(profile.shadowMapSize, profile.shadowMapSize);
@@ -734,7 +742,22 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
     const id = hits[0].instanceId;
     return id === undefined ? null : id;
   }
+  function markInteraction() { lastInteraction = performance.now(); }
+  function onWheel() { markInteraction(); }
+  function onWindowKey() { markInteraction(); }
+  function onVisibilityChange() {
+    if (disposed || typeof document === "undefined") return;
+    if (document.hidden) {
+      renderer.setAnimationLoop(null);
+    } else {
+      lastTime = performance.now();
+      lastInteraction = lastTime;
+      lastRendered = 0;
+      renderer.setAnimationLoop(renderFrame);
+    }
+  }
   function onPointerDown(event: PointerEvent) {
+    markInteraction();
     if (event.button !== 0) return;
     pointerStart = { x: event.clientX, y: event.clientY, index: pickAtom(event.clientX, event.clientY) };
   }
@@ -756,7 +779,11 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
   }
   renderer.domElement.addEventListener("pointerdown", onPointerDown);
   renderer.domElement.addEventListener("pointerup", onPointerUp);
+  renderer.domElement.addEventListener("wheel", onWheel, { passive: true });
+  renderer.domElement.addEventListener("touchstart", markInteraction, { passive: true });
+  window.addEventListener("keydown", onWindowKey);
   renderer.domElement.addEventListener("webglcontextlost", onContextLost);
+  if (typeof document !== "undefined") document.addEventListener("visibilitychange", onVisibilityChange);
 
   let observer: ResizeObserver | null = null;
   if (typeof ResizeObserver !== "undefined") {
@@ -768,7 +795,7 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
   applyQuality(currentTier);
   resize();
 
-  renderer.setAnimationLoop(() => {
+  function renderFrame() {
     if (disposed) return;
     const now = performance.now();
     const delta = now - lastTime;
@@ -778,6 +805,22 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
       const nextTier = adaptive.recordFrame(delta);
       if (nextTier !== currentTier) applyQuality(nextTier);
     }
+    // Stage 47 — dynamic resolution scaling from a rolling 45-frame sample (weak GPUs stay fluid).
+    sampleFrames++; sampleTotalMs += delta;
+    if (sampleFrames >= 45) {
+      const avgMs = sampleTotalMs / sampleFrames;
+      sampleFrames = 0; sampleTotalMs = 0;
+      const profile = qualityProfile(currentTier);
+      const nextScale = nextRenderScale(renderScale, avgMs, profile.frameBudgetMs);
+      if (Math.abs(nextScale - renderScale) > 0.001) {
+        renderScale = nextScale;
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, profile.pixelRatioCap) * renderScale);
+        resize();
+      }
+    }
+    // Stage 47 — idle frame throttling (at most ~25 fps after 1.8 s without input).
+    if (!shouldRenderFrame(now, lastRendered, lastInteraction)) return;
+    lastRendered = now;
     if (camAnim) {
       const t = Math.min(1, (now - camAnim.start) / camAnim.duration);
       const eased = 1 - Math.pow(1 - t, 3);
@@ -806,7 +849,8 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
     const lightTheme = typeof document !== "undefined" && document.documentElement.dataset.theme === "light";
     if (bloomComposer && bloomPass && qualityProfile(currentTier).bloom && !lightTheme) bloomComposer.render();
     else renderer.render(scene, camera);
-  });
+  }
+  renderer.setAnimationLoop(renderFrame);
 
   return {
     setMolecule(visual: MoleculeVisual) {
@@ -851,6 +895,7 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
     setLife(enabled: boolean) { lifeEnabled = enabled; rebuildMeshes(); },
     setTemperature(value: number) { temperature = Math.max(0, Math.min(1, value)); },
     resetView() {
+      markInteraction();
       frameMolecule();
       if (idleRotateAllowed) controls.autoRotate = true;
     },
@@ -860,7 +905,11 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
       renderer.setAnimationLoop(null);
       renderer.domElement.removeEventListener("pointerdown", onPointerDown);
       renderer.domElement.removeEventListener("pointerup", onPointerUp);
+      renderer.domElement.removeEventListener("wheel", onWheel);
+      renderer.domElement.removeEventListener("touchstart", markInteraction);
+      window.removeEventListener("keydown", onWindowKey);
       renderer.domElement.removeEventListener("webglcontextlost", onContextLost);
+      if (typeof document !== "undefined") document.removeEventListener("visibilitychange", onVisibilityChange);
       observer?.disconnect();
       window.removeEventListener("resize", resize);
       window.removeEventListener("orientationchange", resize);

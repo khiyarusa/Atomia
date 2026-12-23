@@ -48,7 +48,7 @@ async function measureStableFps(page) {
 }
 async function startServer() { await new Promise((resolve, reject) => { server.once("error", reject); server.listen(4174, "127.0.0.1", resolve); }); }
 const bundle = collectBundle();
-const report = { generatedAt: new Date().toISOString(), profile: "CPU 4x throttle + 4 Mbps network + slow WebGL software rasterizer", budgets, bundle, runtime: {}, violations: [] };
+const report = { generatedAt: new Date().toISOString(), weakProfile: true, profile: "Weak-system profile: CPU 4x throttle + 4 Mbps network + 2 GB memory class hints + slow WebGL software rasterizer", budgets, bundle, runtime: {}, violations: [] };
 try {
   await startServer();
   const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"] });
@@ -147,7 +147,7 @@ for (const [tier, floor] of Object.entries(budgets.tierFpsFloors)) {
 if (bundle.chunks.filter((chunk) => chunk.initial).some((chunk) => /three/i.test(chunk.file))) report.violations.push("three.js chunk is loaded eagerly");
 fs.writeFileSync(path.join(root, "perf-report.json"), JSON.stringify(report, null, 2));
 const md = [
-  "# Atomia v3 performance report",
+  "# Atomia v4 performance report (weak-system profile)",
   "",
   `Generated: ${report.generatedAt}`,
   `Profile: ${report.profile}`,
