@@ -51,6 +51,7 @@ export interface MoleculeSceneProps {
   onHoverAtom?: (index: number | null) => void;
   onContextLost?: () => void;
   onQualityChange?: (tier: string) => void;
+  deferMs?: number;
   rendererRef?: { current: MoleculeRenderer | null };
   onReady?: (renderer: MoleculeRenderer) => void;
 }
@@ -65,7 +66,7 @@ export function MoleculeScene({
   visual, selectedAtom = null, lang, className, ariaLabel, autoRotate = true, interactive = true, showLabels = true,
   showOrbitals = true, showParticles = true, showCloud = false, lifeEnabled = true, temperature = 0.45,
   quality = "auto", reducedMotion, onAtomClick, onSnapBond, onHoverAtom, onContextLost,
-  onQualityChange, rendererRef, onReady
+  onQualityChange, deferMs = 0, rendererRef, onReady
 }: MoleculeSceneProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const localRendererRef = useRef<MoleculeRenderer | null>(null);
@@ -84,8 +85,9 @@ export function MoleculeScene({
     if (!container) return;
     let cancelled = false;
     let renderer: MoleculeRenderer | null = null;
+    let timer: number | null = null;
     setReady(false);
-    import("@atomia/render/renderer").then(({ createMoleculeRenderer }) => {
+    const startLoad = () => import("@atomia/render/renderer").then(({ createMoleculeRenderer }) => {
       if (cancelled) return;
       try {
         renderer = createMoleculeRenderer(container, {
@@ -118,8 +120,11 @@ export function MoleculeScene({
         if (!cancelled) setFailed("unsupported");
       }
     }).catch(() => { if (!cancelled) setFailed("unsupported"); });
+    if (deferMs > 0) timer = window.setTimeout(startLoad, deferMs);
+    else startLoad();
     return () => {
       cancelled = true;
+      if (timer !== null) window.clearTimeout(timer);
       if (renderer) {
         if (ref.current === renderer) ref.current = null;
         renderer.dispose();

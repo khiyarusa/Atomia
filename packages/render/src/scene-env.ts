@@ -46,10 +46,10 @@ export function makeLabBackdropTexture(theme: LabTheme): THREE.CanvasTexture {
       base.addColorStop(0.78, "#1b1740");
       base.addColorStop(1, "#070b18");
     } else {
-      base.addColorStop(0, "#dcebff");
-      base.addColorStop(0.42, "#eef3ff");
-      base.addColorStop(0.76, "#f6e9ff");
-      base.addColorStop(1, "#dbe7f8");
+      base.addColorStop(0, "#9ec9ff");
+      base.addColorStop(0.42, "#b8c8ff");
+      base.addColorStop(0.76, "#c5b0ff");
+      base.addColorStop(1, "#5f77c4");
     }
     ctx.fillStyle = base; ctx.fillRect(0, 0, 512, 512);
     const blob = (x: number, y: number, r: number, color: string) => {
@@ -63,16 +63,16 @@ export function makeLabBackdropTexture(theme: LabTheme): THREE.CanvasTexture {
       blob(300, 420, 260, "rgba(244,114,182,0.20)");
       blob(90, 420, 190, "rgba(52,211,153,0.14)");
     } else {
-      blob(110, 130, 240, "rgba(56,189,248,0.34)");
-      blob(420, 160, 250, "rgba(167,139,250,0.32)");
-      blob(330, 420, 250, "rgba(251,146,60,0.20)");
-      blob(90, 430, 200, "rgba(52,211,153,0.18)");
+      blob(110, 130, 240, "rgba(56,189,248,0.50)");
+      blob(420, 160, 250, "rgba(139,92,246,0.46)");
+      blob(330, 420, 250, "rgba(251,146,60,0.34)");
+      blob(90, 430, 200, "rgba(16,185,129,0.30)");
     }
     // subtle bench horizon glow
     const horizon = ctx.createLinearGradient(0, 320, 0, 512);
     horizon.addColorStop(0, "rgba(0,0,0,0)");
-    horizon.addColorStop(0.55, night ? "rgba(125,211,252,0.10)" : "rgba(255,255,255,0.38)");
-    horizon.addColorStop(1, night ? "rgba(2,6,16,0.55)" : "rgba(148,163,184,0.22)");
+    horizon.addColorStop(0.55, night ? "rgba(125,211,252,0.10)" : "rgba(255,255,255,0.22)");
+    horizon.addColorStop(1, night ? "rgba(2,6,16,0.55)" : "rgba(30,41,90,0.55)");
     ctx.fillStyle = horizon; ctx.fillRect(0, 0, 512, 512);
   }
   const texture = new THREE.CanvasTexture(canvas);
@@ -95,6 +95,7 @@ export interface LabEnvironment {
 }
 
 export function createLabEnvironment(renderer: THREE.WebGLRenderer, scene: THREE.Scene, initialTheme: LabTheme = "night"): LabEnvironment {
+  renderer.toneMappingExposure = initialTheme === "day" ? 1.02 : 1.22;
   const nightTexture = makeLabBackdropTexture("night");
   const dayTexture = makeLabBackdropTexture("day");
   let theme: LabTheme = initialTheme;
@@ -130,7 +131,7 @@ export function createLabEnvironment(renderer: THREE.WebGLRenderer, scene: THREE
 
   // Glossy laboratory bench.
   const benchMaterial = new THREE.MeshPhysicalMaterial({
-    color: theme === "day" ? 0xdbe8fa : 0x101d3a,
+    color: theme === "day" ? 0x5c7cc0 : 0x101d3a,
     roughness: 0.32, metalness: 0.35, clearcoat: 0.8, clearcoatRoughness: 0.18,
     envMapIntensity: 0.9
   });
@@ -204,7 +205,7 @@ export function createLabEnvironment(renderer: THREE.WebGLRenderer, scene: THREE
   addFlask(4.3, -4.8, 1.55, true);
   addBeaker(0.6, -5.6, 1.2, true);
   const silhouetteMat = new THREE.MeshBasicMaterial({
-    color: theme === "day" ? 0x64748b : 0x7dd3fc, transparent: true, opacity: theme === "day" ? 0.10 : 0.13, depthWrite: false
+    color: theme === "day" ? 0x475f8f : 0x7dd3fc, transparent: true, opacity: theme === "day" ? 0.07 : 0.10, depthWrite: false
   });
   glassMaterials.push(silhouetteMat);
   for (const [x, z, s] of [[-5.6, -7.5, 2.1], [5.8, -7.2, 2.3], [0, -9, 2.6]] as const) {
@@ -217,10 +218,11 @@ export function createLabEnvironment(renderer: THREE.WebGLRenderer, scene: THREE
   function setTheme(next: LabTheme) {
     theme = next;
     scene.background = theme === "day" ? dayTexture : nightTexture;
-    benchMaterial.color.set(theme === "day" ? 0xdbe8fa : 0x101d3a);
-    silhouetteMat.opacity = theme === "day" ? 0.10 : 0.13;
+    benchMaterial.color.set(theme === "day" ? 0x5c7cc0 : 0x101d3a);
+    renderer.toneMappingExposure = theme === "day" ? 1.02 : 1.22;
+    silhouetteMat.opacity = theme === "day" ? 0.07 : 0.10;
     hemi.intensity = theme === "day" ? 1.25 : 1.0;
-    glassMat.opacity = theme === "day" ? 0.34 : 0.26;
+    glassMat.opacity = theme === "day" ? 0.30 : 0.24;
   }
 
   function layout(extent: number, center: THREE.Vector3) {
