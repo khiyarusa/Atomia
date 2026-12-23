@@ -420,3 +420,22 @@ No inflated numbers, no stubs, no dead UI, no known crashers.
 - CI evidence: all jobs green on `f168fa1` in
   [51334701739](https://github.com/khiyarusa/Atomia/actions/runs/51334701739)
   (quality, screenshots/visual diff, perf, e2e en+fa, a11y).
+
+## Stage 42 — Living lab: effects & ambience ✅
+- Commits `df66c90`, `98a0987`; `docs/effects-v4.md` published with per-effect cost/tier/kill-switch inventory.
+- Atom life: `packages/render/src/life.ts` breathing/wobble + pop envelope; renderer applies subtle
+  motion on Balanced/High/Ultra (off on Lite), scaled by Builder “Motion energy” slider, with
+  “Living atoms” toggle persisted; reduced motion always neutral. Snap-in pop + bond emissive glow;
+  break-apart additive burst particles (≤30, ≤0.62 s, disposed); invalid-bond gentle shake + human
+  fa/en toast; Reset view button; idle camera slow-rotate stops on first input and is off under
+  reduced motion.
+- Reaction life: data-driven `reactionVisuals()` from curated metadata + temperature (unit-tested
+  rate/glow/fizz/steam/color-wave/shimmer/pace); Reactions stage renders glow, colour wave, fizz
+  bubbles (6–22), precipitate settling, flame, heat shimmer, smoke and steam with durations tied to
+  rate; pace badge; all CSS animations stop under reduced motion.
+- Environment: day/night lab stage ambience toggle in topbar (persisted), expanded WebAudio sound
+  tones (break/bubble/spark), optional memory-game restrained; no autoplay loops.
+- Tests: `reactionEffects.test.ts`, `life.test.ts`, day/night toggle test; 146 tests / 36 files.
+- CI evidence: all jobs green on `98a0987` in
+  [51337622445](https://github.com/khiyarusa/Atomia/actions/runs/51337622445)
+  (quality, screenshots/visual diff, perf including tier FPS floors, e2e en+fa, a11y).
