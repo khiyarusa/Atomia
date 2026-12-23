@@ -205,3 +205,13 @@ component gallery; glossy WebGL detail with adaptive tiers; every mode deepened;
 (initial JS ≈62 KB gzip, lazy chunks, worker, throttled CI perf report); 97 tests + coverage gate +
 visual diff QA over 30 CI screenshots; release 2.0.0 with Windows/macOS/Linux installers and
 bilingual changelog. No inflated counts, no stubs, no P0/P1 bugs known.
+
+# Atomia v3 — Stages 30–39 (Final Complete Professional Product)
+
+## Stage 30 — Full-product audit & defect inventory ✅
+- Added reproducible counting script `scripts/audit-counts.mjs` (wired into CI quality job) and
+  hostile full-product audit `docs/audit-v3.md` with real script-verified counts (118 elements,
+  62 compounds, 65 reaction declarations → 62 reachable, 17 missions / 6 chains, 303 i18n keys,
+  97 tests / 28 files, 30 screenshots, LOC per mode), data gaps, dead code, UX/chemistry defects,
+  perf/a11y/test gaps and the Stage 31–39 input map.
+- CI evidence: pending this commit.

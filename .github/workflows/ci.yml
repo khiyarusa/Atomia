@@ -19,6 +19,8 @@ jobs:
         run: npm ci || npm install
       - name: Typecheck
         run: npm run typecheck --if-present 2>&1 | tee ci-typecheck.log; exit ${PIPESTATUS[0]}
+      - name: Audit counts (reproducible inventory)
+        run: node scripts/audit-counts.mjs
       - name: Validate data
         run: npm run validate:data --if-present 2>&1 | tee ci-validate.log; exit ${PIPESTATUS[0]}
       - name: Unit tests
