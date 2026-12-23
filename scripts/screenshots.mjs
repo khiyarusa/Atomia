@@ -4,7 +4,7 @@ import path from "node:path";
 import { chromium } from "playwright";
 const root = process.cwd();
 const distDir = path.join(root, "apps", "studio", "dist");
-const outDir = path.join(root, "docs", "screenshots");
+const outDir = path.resolve(root, process.env.SCREENSHOT_OUT || path.join("docs", "screenshots"));
 fs.mkdirSync(outDir, { recursive: true });
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".png": "image/png", ".svg": "image/svg+xml", ".json": "application/json", ".woff2": "font/woff2" };
 const server = http.createServer((req, res) => {
@@ -12,42 +12,97 @@ const server = http.createServer((req, res) => {
   let filePath = path.join(distDir, urlPath === "/" ? "index.html" : urlPath);
   if (!filePath.startsWith(distDir)) { res.writeHead(403); res.end(); return; }
   if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) filePath = path.join(distDir, "index.html");
-  const ext = path.extname(filePath);
-  res.writeHead(200, { "content-type": MIME[ext] ?? "application/octet-stream" });
+  res.writeHead(200, { "content-type": MIME[path.extname(filePath)] ?? "application/octet-stream" });
   fs.createReadStream(filePath).pipe(res);
 });
-async function startServer() {
-  await new Promise((resolve, reject) => {
-    server.once("error", reject);
-    server.listen(4173, "127.0.0.1", resolve);
-  });
+async function startServer() { await new Promise((resolve, reject) => { server.once("error", reject); server.listen(4173, "127.0.0.1", resolve); }); }
+async function shot(page, name) {
+  await page.waitForTimeout(500);
+  const file = path.join(outDir, name);
+  await page.screenshot({ path: file, fullPage: false });
+  const size = fs.statSync(file).size;
+  if (size < 4000) throw new Error(`Screenshot ${name} looks blank (${size} bytes)`);
+  console.log("Captured", name, size);
 }
-async function shot(page, name) { await page.waitForTimeout(450); await page.screenshot({ path: path.join(outDir, name), fullPage: false }); console.log("Captured", name); }
-try {
-  await startServer();
-  const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"] });
-  const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
-  await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
-  await shot(page, "home-en.png");
-  await page.locator(".door-build").click(); await page.waitForTimeout(900); await shot(page, "builder-en.png");
-  await page.locator(".brand").click(); await page.locator(".door-explore").click(); await shot(page, "periodic-en.png");
-  await page.locator(".brand").click(); await page.locator(".door-react").click(); await shot(page, "reactions-en.png");
-  await page.locator(".brand").click(); await page.locator(".more-menu summary").click(); await page.locator(".more-item", { hasText: "Design System" }).click(); await page.waitForTimeout(300); await shot(page, "design-en.png");
+async function goHome(page) {
+  const brand = page.locator(".brand");
+  if (await brand.count()) await brand.click();
+  await page.waitForSelector(".doors");
+  await page.waitForTimeout(150);
+}
+async function setLang(page, lang) {
+  const htmlLang = await page.locator("html").getAttribute("lang");
+  if (htmlLang !== lang) { await page.locator('[data-action="lang"]').click(); await page.waitForTimeout(250); }
+}
+async function openMode(page, mode) {
+  await goHome(page);
+  if (["builder", "reactions", "periodic"].includes(mode)) {
+    await page.locator(`.door[data-mode="${mode}"]`).click();
+  } else {
+    await page.locator(".more-menu summary").click();
+    await page.locator(`.more-item[data-mode="${mode}"]`).click();
+  }
+  await page.waitForTimeout(700);
+}
+async function tierShots(page, lang) {
   for (const tier of ["low", "medium", "high"]) {
     await page.evaluate((value) => localStorage.setItem("atomia.quality", value), tier);
     await page.goto(`http://127.0.0.1:4173/?quality=${tier}`, { waitUntil: "networkidle" });
+    await page.waitForSelector(".doors");
     await page.locator(".more-menu summary").click();
-    await page.locator(".more-item", { hasText: "Gallery" }).click();
-    await page.locator('[role="tab"]', { hasText: "Showcase" }).click();
-    await page.locator(".gallery-card .chip", { hasText: "Open in builder" }).first().click();
-    await page.waitForTimeout(1100);
-    await shot(page, `builder-tier-${tier}.png`);
+    await page.locator('.more-item[data-mode="gallery"]').click();
+    await page.locator('[role="tab"]').nth(1).click();
+    await page.locator(".gallery-card .chip").first().click();
+    await page.waitForSelector(".molecule-canvas canvas");
+    await page.waitForTimeout(900);
+    await shot(page, `builder-tier-${tier}-${lang}.png`);
   }
   await page.evaluate(() => localStorage.removeItem("atomia.quality"));
   await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
-  await page.locator(".brand").click();
-  await page.locator(".brand").click(); await page.locator('.topbar-actions button[aria-label="Language"]').click(); await page.waitForTimeout(300); await shot(page, "home-fa.png");
-  await page.locator(".door-build").click(); await page.waitForTimeout(900); await shot(page, "builder-fa.png");
-  await page.locator(".brand").click(); await page.locator(".more-menu summary").click(); await page.locator(".more-item").first().waitFor(); await shot(page, "more-menu-fa.png");
+  await page.waitForSelector(".doors");
+  await setLang(page, "en");
+}
+try {
+  await startServer();
+  const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"] });
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, reducedMotion: "reduce" });
+  const page = await context.newPage();
+  const modes = [
+    ["home", null], ["builder", "builder"], ["reactions", "reactions"], ["periodic", "periodic"],
+    ["states", "states"], ["sandbox", "sandbox"], ["quests", "quests"], ["quiz", "quiz"],
+    ["gallery", "gallery"], ["design", "design"], ["about", "about"]
+  ];
+  for (const lang of ["en", "fa"]) {
+    await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
+    await page.waitForSelector(".doors");
+    await setLang(page, lang);
+    for (const [name, mode] of modes) {
+      if (mode === null) { await goHome(page); }
+      else if (mode === "builder") {
+        await openMode(page, "builder");
+        await page.locator(".primary", { hasText: lang === "en" ? "Start with Oxygen" : "شروع با اکسیژن" }).click();
+        await page.waitForTimeout(500);
+      } else if (mode === "periodic") {
+        await openMode(page, "periodic");
+      } else if (mode === "sandbox") {
+        await openMode(page, "sandbox");
+        await page.waitForSelector(".sandbox-canvas");
+      } else {
+        await openMode(page, mode);
+      }
+      await shot(page, `${name}-${lang}.png`);
+    }
+    await tierShots(page, lang);
+  }
+  // Additional periodic detail view + More menu open state
+  await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
+  await openMode(page, "periodic");
+  await page.locator(".element-tile").first().click();
+  await page.waitForTimeout(400);
+  await shot(page, "periodic-detail-en.png");
+  await goHome(page);
+  await page.locator(".more-menu summary").click();
+  await page.waitForTimeout(250);
+  await shot(page, "more-menu-en.png");
   await browser.close();
 } catch (error) { console.error(error); process.exitCode = 1; } finally { try { server.close(); } catch { /* ignore */ } process.exit(process.exitCode ?? 0); }

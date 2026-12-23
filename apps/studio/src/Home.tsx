@@ -6,9 +6,9 @@ export function Home({ lang, lastRoom, onNavigate, onStartTour, tourDone }: { la
     <main className="home">
       <div className="hero"><h1>{t("tagline", lang)}</h1><p className="muted">{t("choosePath", lang)}</p></div>
       <section className="doors" aria-label={t("choosePath", lang)}>
-        <button className="door door-build" onClick={() => onNavigate("builder")}><span className="door-icon" aria-hidden="true">✦</span><span className="door-title">{t("build", lang)}</span><span className="door-hint">{t("buildHint", lang)}</span></button>
-        <button className="door door-react" onClick={() => onNavigate("reactions")}><span className="door-icon" aria-hidden="true">⚗</span><span className="door-title">{t("react", lang)}</span><span className="door-hint">{t("reactHint", lang)}</span></button>
-        <button className="door door-explore" onClick={() => onNavigate("periodic")}><span className="door-icon" aria-hidden="true">◎</span><span className="door-title">{t("explore", lang)}</span><span className="door-hint">{t("exploreHint", lang)}</span></button>
+        <button className="door door-build" data-mode="builder" onClick={() => onNavigate("builder")}><span className="door-icon" aria-hidden="true">✦</span><span className="door-title">{t("build", lang)}</span><span className="door-hint">{t("buildHint", lang)}</span></button>
+        <button className="door door-react" data-mode="reactions" onClick={() => onNavigate("reactions")}><span className="door-icon" aria-hidden="true">⚗</span><span className="door-title">{t("react", lang)}</span><span className="door-hint">{t("reactHint", lang)}</span></button>
+        <button className="door door-explore" data-mode="periodic" onClick={() => onNavigate("periodic")}><span className="door-icon" aria-hidden="true">◎</span><span className="door-title">{t("explore", lang)}</span><span className="door-hint">{t("exploreHint", lang)}</span></button>
       </section>
       <div className="home-extras">
         {lastRoom && lastRoom !== "home" && (

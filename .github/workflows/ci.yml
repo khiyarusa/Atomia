@@ -77,12 +77,22 @@ jobs:
       - run: npm ci || npm install
       - run: npx playwright install --with-deps chromium
       - run: npm run build
-      - run: node scripts/screenshots.mjs
+      - name: Capture every mode/tier/language
+        env:
+          SCREENSHOT_OUT: screenshots-current
+        run: node scripts/screenshots.mjs
+      - name: Visual diff review
+        env:
+          SCREENSHOT_OUT: screenshots-current
+        run: node scripts/visual-diff.mjs
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: screenshots
-          path: docs/screenshots
-
+          path: |
+            screenshots-current
+            screenshots-diff
+            visual-diff-report.md
   perf:
     needs: quality
     runs-on: ubuntu-latest
