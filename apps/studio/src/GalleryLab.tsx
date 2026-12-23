@@ -11,37 +11,18 @@ import { pushToast } from "./toast";
 import { GuidedHint } from "./GuidedHint";
 import { MoleculeScene } from "./MoleculeScene";
 import { graphToVisual } from "./moleculeVisual";
+import { renderMoleculeDataUrls } from "@atomia/render/thumbnail";
 const SHOWCASE_FORMULAS = ["H2O","CH4","NH3","CO2","C2H6O","C6H12O6","C6H6","C8H10N4O2","C9H8O4","C6H8O7","C6H8O6","C5H5N5"];
-function MoleculeThumb({ graph, lang, compact = true }: { graph: MoleculeGraph; lang: Lang; compact?: boolean }) {
-  const visual = useMemo(() => graphToVisual(graph), [graph]);
-  const wrapRef = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    const node = wrapRef.current;
-    if (!node || visible) return;
-    if (typeof IntersectionObserver === "undefined") { setVisible(true); return; }
-    const observer = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) { setVisible(true); observer.disconnect(); }
-    }, { rootMargin: "0px" });
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [visible]);
+function graphKey(graph: MoleculeGraph): string {
+  return graph.atoms.map((a) => `${a.element}${a.charge ?? 0}`).join(",") + "|" + graph.bonds.map((b) => `${b.a}-${b.b}-${b.order}${b.aromatic ? "a" : ""}`).join(",");
+}
+const THUMB_CACHE = new Map<string, string>();
+
+function MoleculeThumb({ graph, dataUrls }: { graph: MoleculeGraph; dataUrls: Record<string, string> }) {
+  const src = dataUrls[graphKey(graph)] ?? THUMB_CACHE.get(graphKey(graph)) ?? "";
   return (
-    <div ref={wrapRef} className={`molecule-thumb-wrap ${compact ? "compact" : ""}`} data-gallery-3d>
-      {visible ? (
-        <MoleculeScene
-          visual={visual}
-          lang={lang}
-          className="gallery-scene"
-          showLabels={!compact}
-          showOrbitals={false}
-          showParticles={false}
-          showCloud={false}
-          autoRotate
-          quality="low"
-          ariaLabel={t("molecule3dView", lang)}
-        />
-      ) : <div className="molecule-thumb-skeleton" aria-hidden="true" />}
+    <div className="molecule-thumb-wrap" data-gallery-3d>
+      {src ? <img className="molecule-thumb-img" src={src} alt="" aria-hidden="true" draggable={false} /> : <div className="molecule-thumb-skeleton" aria-hidden="true" />}
     </div>
   );
 }
@@ -59,6 +40,8 @@ export function GalleryLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode
   const [collectionId, setCollectionId] = useState<string | null>(null);
   const [collectionText, setCollectionText] = useState("");
   const [compareIds, setCompareIds] = useState<string[]>([]);
+  const [dataUrls, setDataUrls] = useState<Record<string, string>>(() => Object.fromEntries(THUMB_CACHE));
+  const [featuredKey, setFeaturedKey] = useState<string>("featured-water");
   const fileRef = useRef<HTMLInputElement>(null);
   const showcase = useMemo(() => SHOWCASE_FORMULAS.map((formula) => compoundByFormula(formula)).filter((c): c is CompoundData => Boolean(c)), []);
   const needle = query.trim().toLowerCase();
@@ -83,6 +66,29 @@ export function GalleryLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode
     setCompareIds((prev) => prev.includes(id) ? prev.filter((key) => key !== id) : [...prev.slice(-1), id]);
   }
   const filteredShowcase = useMemo(() => showcase.filter((compound) => !needle || compound.name[lang].toLowerCase().includes(needle) || compound.formula.toLowerCase().includes(needle) || compound.name.en.toLowerCase().includes(needle)), [showcase, needle, lang]);
+  const featuredCandidates = useMemo(() => [
+    ...showcase.map((compound) => ({ key: `showcase-${compound.id}`, name: compound.name, formula: compound.formula, graph: compound.graph })),
+    ...items.map((item) => ({ key: item.id, name: item.name, formula: item.formula, graph: item.graph }))
+  ], [showcase, items]);
+  const featured = featuredCandidates.find((entry) => entry.key === featuredKey) ?? featuredCandidates[0];
+  const featuredVisual = useMemo(() => featured ? graphToVisual(featured.graph) : null, [featured]);
+  useEffect(() => {
+    const unique = new Map<string, MoleculeGraph>();
+    for (const compound of showcase) unique.set(graphKey(compound.graph), compound.graph);
+    for (const item of items) unique.set(graphKey(item.graph), item.graph);
+    for (const entry of compareEntries) unique.set(graphKey(entry.graph), entry.graph);
+    const pending = Array.from(unique.entries()).filter(([key]) => !THUMB_CACHE.has(key));
+    if (pending.length === 0) return;
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      try {
+        const rendered = renderMoleculeDataUrls(pending.map(([key, graph]) => ({ key, visual: graphToVisual(graph) })), 360, 200);
+        for (const [key, url] of Object.entries(rendered)) if (url) THUMB_CACHE.set(key, url);
+        if (!cancelled) setDataUrls(Object.fromEntries(THUMB_CACHE));
+      } catch { /* thumbnails stay as glossy skeletons; live 3D preview still works */ }
+    }, 30);
+    return () => { cancelled = true; window.clearTimeout(timer); };
+  }, [showcase, items, compareEntries]);
   function handleExport() {
     const ok = downloadGalleryJson(items);
     pushToast(ok ? t("exportedGallery", lang) : t("exportFailed", lang), ok ? "success" : "error");
@@ -152,6 +158,27 @@ export function GalleryLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode
         </div>
       </div>
       <GuidedHint id="gallery" lang={lang} messageKey="hintGallery" />
+      {featured && featuredVisual && (
+        <section className="gallery-featured panel-card" aria-label={t("molecule3dView", lang)}>
+          <div className="gallery-featured-copy">
+            <span className="match-badge structure">{t("galleryFeatured", lang)}</span>
+            <h2>{featured.name[lang]}</h2>
+            <p className="formula-line" dir="ltr">{isolateLtr(featured.formula || "?")}</p>
+            <p className="muted small">{t("galleryFeaturedHint", lang)}</p>
+          </div>
+          <div className="gallery-featured-stage">
+            <MoleculeScene
+              visual={featuredVisual}
+              lang={lang}
+              showLabels={false}
+              showOrbitals={false}
+              showParticles
+              autoRotate
+              ariaLabel={`${t("molecule3dView", lang)} ${featured.name[lang]}`}
+            />
+          </div>
+        </section>
+      )}
       <input className="search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t("gallerySearch", lang)} aria-label={t("gallerySearch", lang)} />
       {tab === "mine" ? (
         <>
@@ -185,7 +212,7 @@ export function GalleryLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode
               <div className="molecule-compare">
                 {compareEntries.map((entry) => (
                   <article key={entry.key} className="panel-card gallery-card">
-                    <MoleculeThumb graph={entry.graph} lang={lang} compact={false} />
+                    <MoleculeThumb graph={entry.graph} dataUrls={dataUrls} />
                     <p className="formula-line" dir="ltr">{entry.formula || "?"}</p>
                     <h3>{entry.name[lang]}</h3>
                     <p className="muted small">{formatNumber(entry.graph.atoms.length, lang)} {t("atoms", lang)} · {formatNumber(entry.graph.bonds.length, lang)} {t("bonds", lang)} · {isolateLtr(`${formatNumber(molarMassOfGraph(entry.graph), lang, 2)} g/mol`)}</p>
@@ -204,7 +231,7 @@ export function GalleryLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode
             <section className="gallery-grid">
               {filteredItems.map((item) => (
                 <article key={item.id} className="panel-card gallery-card">
-                  <MoleculeThumb graph={item.graph} lang={lang} />
+                  <MoleculeThumb graph={item.graph} dataUrls={dataUrls} />
                   <p className="formula-line" dir="ltr">{item.formula || "?"}</p>
                   {renameId === item.id ? (
                     <div className="rename-row">
@@ -227,6 +254,7 @@ export function GalleryLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode
                     </div>
                   )}
                   <div className="row-actions">
+                    <button className="chip" onClick={() => setFeaturedKey(item.id)}>{t("preview3d", lang)}</button>
                     <button className="chip" onClick={() => buildIt(item.graph)}>{t("openInBuilder", lang)}</button>
                     <button className="chip" onClick={() => void handleShare(item)}>{t("sharePng", lang)}</button>
                     <button className="chip" onClick={() => startRename(item)}>{t("renameMolecule", lang)}</button>
@@ -245,11 +273,12 @@ export function GalleryLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode
         <section className="gallery-grid">
           {filteredShowcase.map((compound) => (
             <article key={compound.id} className="panel-card gallery-card">
-              <MoleculeThumb graph={compound.graph} lang={lang} />
+              <MoleculeThumb graph={compound.graph} dataUrls={dataUrls} />
               <p className="formula-line" dir="ltr">{compound.formula}</p>
               <h2>{compound.name[lang]}</h2>
               <p className="muted small">{compound.funFact[lang]}</p>
               <div className="row-actions">
+                <button className="chip" onClick={() => setFeaturedKey(`showcase-${compound.id}`)}>{t("preview3d", lang)}</button>
                 <button className="chip" onClick={() => buildIt(compound.graph)}>{t("openInBuilder", lang)}</button>
                 <button className="chip" onClick={() => void handleShareCompound(compound)}>{t("sharePng", lang)}</button>
                 <button className={`chip ${compareIds.includes(`showcase-${compound.id}`) ? "active" : ""}`} aria-pressed={compareIds.includes(`showcase-${compound.id}`)} onClick={() => toggleCompare(`showcase-${compound.id}`)}>{t("compareAdd", lang)}</button>

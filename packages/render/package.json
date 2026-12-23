@@ -7,7 +7,8 @@
   "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
-    "./renderer": "./src/renderer.ts"
+    "./renderer": "./src/renderer.ts",
+    "./thumbnail": "./src/thumbnail.ts"
   },
   "dependencies": {
     "@atomia/chem": "*",

@@ -899,3 +899,43 @@ html[data-theme="light"] .door { background: linear-gradient(160deg, rgba(255,25
     linear-gradient(160deg, #0c1632, #1a1840);
   animation: sceneBreathe 2.2s ease-in-out infinite alternate;
 }
+
+/* Stage 52 — hover label, charge halo legend, invalid bond gentle shake */
+.scene-hover-badge {
+  position: absolute; z-index: 5; pointer-events: none; display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: 999px; font-size: var(--text-xs); white-space: nowrap;
+  background: rgba(8, 14, 30, 0.82); border: 1px solid rgba(125, 211, 252, 0.45); color: #e0f2fe;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); backdrop-filter: blur(8px);
+  animation: toastIn 140ms var(--spring) both;
+}
+.scene-hover-badge strong { color: #7dd3fc; }
+.charge-legend { display: flex; flex-direction: column; gap: 4px; font-size: var(--text-xs); color: var(--text-muted); }
+.legend-item { display: flex; align-items: center; gap: 6px; }
+.halo-dot {
+  display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+  font-weight: 800; font-size: 12px; color: #06101f; flex: 0 0 auto;
+}
+.halo-positive { background: radial-gradient(circle, #67e8f9 0%, #22d3ee 55%, rgba(34, 211, 238, 0.15) 100%); box-shadow: 0 0 12px rgba(34, 211, 238, 0.65); }
+.halo-negative { background: radial-gradient(circle, #d8b4fe 0%, #c084fc 55%, rgba(192, 132, 252, 0.15) 100%); box-shadow: 0 0 12px rgba(192, 132, 252, 0.65); }
+html[data-theme="light"] .scene-hover-badge { background: rgba(255, 255, 255, 0.9); color: #0f172a; border-color: rgba(3, 105, 161, 0.35); }
+html[data-theme="light"] .scene-hover-badge strong { color: #0369a1; }
+
+/* Stage 51/55 — gallery featured 3D turntable + real WebGL-rendered card thumbnails */
+.molecule-thumb-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gallery-featured {
+  display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(280px, 1.15fr); gap: var(--space-2);
+  align-items: center; padding: var(--space-2); overflow: hidden;
+}
+.gallery-featured-copy { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.gallery-featured-copy h2 { margin: 0; font-size: var(--text-lg); color: var(--text); }
+.gallery-featured-stage {
+  position: relative; height: 240px; border-radius: var(--radius-card); overflow: hidden;
+  border: 1px solid var(--v5-glass-border); box-shadow: var(--elevation-2);
+}
+@media (max-width: 760px) {
+  .gallery-featured { grid-template-columns: 1fr; }
+  .gallery-featured-stage { height: 200px; }
+}
+
+/* Scalable typography guard: root rem bump must always scale body text */
+body { font-size: 1rem; }

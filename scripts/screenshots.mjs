@@ -89,8 +89,7 @@ async function buildWater(page) {
 async function openShowcase(page) {
   await openMode(page, "gallery");
   await page.locator('[role="tab"]').nth(1).click();
-  await page.waitForSelector(".molecule-thumb-wrap", { timeout: 15000 });
-  await page.waitForSelector(".molecule-thumb-wrap canvas", { timeout: 20000 });
+  await page.waitForSelector(".gallery-featured canvas", { timeout: 20000 });
   await page.waitForTimeout(900);
 }
 async function tierShots(page, lang) {
@@ -102,7 +101,7 @@ async function tierShots(page, lang) {
     await page.locator(".more-menu summary").click();
     await page.locator('.more-item[data-mode="gallery"]').click();
     await page.locator('[role="tab"]').nth(1).click();
-    await page.waitForSelector(".molecule-thumb-wrap canvas", { timeout: 15000 });
+    await page.waitForSelector(".gallery-featured canvas", { timeout: 20000 });
     await page.waitForTimeout(750);
     await page.locator(".gallery-card .chip").first().click();
     await page.waitForSelector(".stage-panel .molecule-canvas canvas", { timeout: 15000 });
@@ -150,7 +149,7 @@ try {
           await page.waitForSelector(".sandbox-canvas");
         } else if (mode === "gallery") {
           await openShowcase(page);
-          sceneSelector = ".molecule-thumb-wrap canvas";
+          sceneSelector = ".gallery-featured canvas";
         } else {
           await openMode(page, mode);
         }
