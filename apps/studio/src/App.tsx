@@ -41,7 +41,7 @@ export function App() {
       ) : (
         <main className="placeholder">
           <button className="chip" onClick={() => setMode("home")}>← {t("back", lang)}</button>
-          <h1>{mode === "builder" ? t("build", lang) : mode === "reactions" ? t("react", lang) : t("explore", lang)}</h1>
+          <h1>{mode === "reactions" ? t("react", lang) : t("explore", lang)}</h1>
           <p className="muted">{t("comingSoon", lang)}</p>
         </main>
       )}
