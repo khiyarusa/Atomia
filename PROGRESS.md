@@ -439,3 +439,22 @@ No inflated numbers, no stubs, no dead UI, no known crashers.
 - CI evidence: all jobs green on `98a0987` in
   [51337622445](https://github.com/khiyarusa/Atomia/actions/runs/51337622445)
   (quality, screenshots/visual diff, perf including tier FPS floors, e2e en+fa, a11y).
+
+## Stage 43 — Freedom: open sandbox & full tool belt ✅
+- Commits `453bafb`, `d522c74`, `1dfe910`, `85b3c54`; `docs/freedom-v4.md` published.
+- Sandbox cap raised 220→360 with graceful pair stride; 4 containers (beaker/flask/tube/petri)
+  with real inner walls used by physics; 12 addable elements; pour 5 atoms; full working tool belt
+  (heat, cool, stir, shake, pressure +/−, light/UV, electricity, catalyst, filter, evaporate,
+  crystallize) and instruments (toy thermometer, toy pH probe with honest note, balance, timer,
+  magnifier).
+- Timeline unlimited undo/redo; named save slots (Load, Branch, Duplicate, Rename, Delete + Undo);
+  sandbox autosave every 1.5 s + crash recovery toast; Builder autosave + restore toast and history
+  cap removed; experiment JSON export/import with strict validation and human errors; PNG snapshot;
+  summary card copy; gallery capacity 500 with explicit trim toast, delete-with-undo at original
+  position; Builder free-build analysis card (formula, mass, valence, structure recognition or
+  honest “Unknown mixture — no invented name”).
+- Tests: `sandbox-tools.test.ts`, `experimentAnalysis.test.ts` (incl. 120-case payload fuzz),
+  `builderAutosave.test.ts`, gallery undo UI test; 153 tests / 39 files.
+- CI evidence: all jobs green on `85b3c54` in
+  [51345160299](https://github.com/khiyarusa/Atomia/actions/runs/51345160299)
+  (quality, 54-image screenshots with refreshed baselines, perf, e2e en+fa/a11y).
