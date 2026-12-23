@@ -32,6 +32,8 @@ async function boxFor(page, selector) {
 }
 async function shot(page, name, options = {}) {
   await page.waitForTimeout(options.settle ?? 500);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(80);
   const file = path.join(outDir, name);
   const scene = await boxFor(page, options.sceneSelector);
   await page.screenshot({ path: file, fullPage: false });
@@ -87,7 +89,8 @@ async function buildWater(page) {
 async function openShowcase(page) {
   await openMode(page, "gallery");
   await page.locator('[role="tab"]').nth(1).click();
-  await page.waitForSelector(".molecule-thumb-wrap canvas", { timeout: 15000 });
+  await page.waitForSelector(".molecule-thumb-wrap", { timeout: 15000 });
+  await page.waitForSelector(".molecule-thumb-wrap canvas", { timeout: 20000 });
   await page.waitForTimeout(900);
 }
 async function tierShots(page, lang) {
