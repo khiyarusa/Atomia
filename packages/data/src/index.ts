@@ -1,86 +1,35 @@
 import { z } from "zod";
 import { elements } from "./elements";
-
+import { compounds } from "./compounds";
 export const localizedTextSchema = z.object({ en: z.string().min(1), fa: z.string().min(1) });
-
 export const elementSchema = z.object({
-  z: z.number().int().min(1).max(118),
-  symbol: z.string().min(1).max(3),
-  name: localizedTextSchema,
-  mass: z.number().positive(),
-  category: z.string().min(1),
-  color: z.string().regex(/^#[0-9a-fA-F]{6}$/),
-  group: z.number().int().min(1).max(18).nullable(),
-  period: z.number().int().min(1).max(7),
-  block: z.enum(["s", "p", "d", "f"]),
-  radius: z.number().nonnegative(),
-  electronegativity: z.number().nullable(),
-  melting: z.number().nullable(),
-  boiling: z.number().nullable(),
-  density: z.number().nullable(),
-  shells: z.array(z.number().int().positive()),
-  oxidationStates: z.array(z.number().int()),
-  discovery: localizedTextSchema,
-  funFact: localizedTextSchema
+  z: z.number().int().min(1).max(118), symbol: z.string().min(1).max(3), name: localizedTextSchema, mass: z.number().positive(),
+  category: z.string().min(1), color: z.string().regex(/^#[0-9a-fA-F]{6}$/), group: z.number().int().min(1).max(18).nullable(),
+  period: z.number().int().min(1).max(7), block: z.enum(["s", "p", "d", "f"]), radius: z.number().nonnegative(),
+  electronegativity: z.number().nullable(), melting: z.number().nullable(), boiling: z.number().nullable(), density: z.number().nullable(),
+  shells: z.array(z.number().int().positive()), oxidationStates: z.array(z.number().int()), discovery: localizedTextSchema, funFact: localizedTextSchema
 });
-
-export const bondSchema = z.object({
-  a: z.number().int().nonnegative(),
-  b: z.number().int().nonnegative(),
-  order: z.union([z.literal(1), z.literal(2), z.literal(3)]),
-  aromatic: z.boolean().optional()
-});
-
-export const moleculeGraphSchema = z.object({
-  atoms: z.array(z.object({ element: z.string().min(1).max(3), charge: z.number().int().optional() })),
-  bonds: z.array(bondSchema)
-});
-
+export const bondSchema = z.object({ a: z.number().int().nonnegative(), b: z.number().int().nonnegative(), order: z.union([z.literal(1), z.literal(2), z.literal(3)]), aromatic: z.boolean().optional() });
+export const moleculeGraphSchema = z.object({ atoms: z.array(z.object({ element: z.string().min(1).max(3), charge: z.number().int().optional() })), bonds: z.array(bondSchema) });
 export const compoundSchema = z.object({
-  id: z.string().min(1),
-  formula: z.string().min(1),
-  name: localizedTextSchema,
-  graph: moleculeGraphSchema,
-  category: z.string().min(1),
-  properties: z.record(z.string(), z.string()).default({}),
-  uses: z.array(localizedTextSchema).default([]),
-  hazards: z.array(z.string()).default([]),
-  funFact: localizedTextSchema
+  id: z.string().min(1), formula: z.string().min(1), name: localizedTextSchema, graph: moleculeGraphSchema, category: z.string().min(1),
+  properties: z.record(z.string(), localizedTextSchema).default({}), uses: z.array(localizedTextSchema).default([]), hazards: z.array(localizedTextSchema).default([]), funFact: localizedTextSchema
 });
-
 export const reactionSchema = z.object({
-  id: z.string().min(1),
-  reactants: z.array(z.string().min(1)).min(1),
-  products: z.array(z.string().min(1)).min(1),
-  equation: z.string().min(1),
-  conditions: localizedTextSchema,
-  observations: z.array(localizedTextSchema).min(1),
-  explanation: localizedTextSchema,
-  safety: localizedTextSchema,
+  id: z.string().min(1), reactants: z.array(z.string().min(1)).min(1), products: z.array(z.string().min(1)).min(1), equation: z.string().min(1),
+  conditions: localizedTextSchema, observations: z.array(localizedTextSchema).min(1), explanation: localizedTextSchema, safety: localizedTextSchema,
   hazardLevel: z.enum(["none", "low", "medium", "high"]).default("none"),
   effects: z.array(z.enum(["bubbles", "color", "precipitate", "flame", "heat", "smoke"])).default([])
 });
-
 export const experimentStepSchema = z.object({
-  id: z.string().min(1),
-  title: localizedTextSchema,
-  instruction: localizedTextSchema,
-  hint: localizedTextSchema,
+  id: z.string().min(1), title: localizedTextSchema, instruction: localizedTextSchema, hint: localizedTextSchema,
   completion: z.enum(["build", "react", "explore", "quiz", "states", "sandbox"])
 });
-
 export const experimentSchema = z.object({
-  id: z.string().min(1),
-  title: localizedTextSchema,
-  summary: localizedTextSchema,
-  goal: localizedTextSchema,
-  difficulty: z.enum(["beginner", "easy", "medium", "hard"]),
-  stars: z.number().int().min(1).max(3),
-  target: z.string().optional(),
-  steps: z.array(experimentStepSchema).min(1),
-  unlockAfter: z.string().nullable().default(null)
+  id: z.string().min(1), title: localizedTextSchema, summary: localizedTextSchema, goal: localizedTextSchema,
+  difficulty: z.enum(["beginner", "easy", "medium", "hard"]), stars: z.number().int().min(1).max(3), target: z.string().optional(),
+  steps: z.array(experimentStepSchema).min(1), unlockAfter: z.string().nullable().default(null)
 });
-
 export type LocalizedText = z.infer<typeof localizedTextSchema>;
 export type ElementData = z.infer<typeof elementSchema>;
 export type MoleculeGraph = z.infer<typeof moleculeGraphSchema>;
@@ -88,13 +37,12 @@ export type CompoundData = z.infer<typeof compoundSchema>;
 export type ReactionData = z.infer<typeof reactionSchema>;
 export type ExperimentStep = z.infer<typeof experimentStepSchema>;
 export type ExperimentData = z.infer<typeof experimentSchema>;
-
-export const dataVersion = "0.2.0";
+export const dataVersion = "0.5.0";
 export { elements, elementBySymbol, elementByZ, categoryLabels } from "./elements";
-export const compounds: CompoundData[] = [];
+export { compounds, compoundByFormula, recognizeCompound, compoundCategoryLabels } from "./compounds";
+export type { RecognitionResult } from "./compounds";
 export const reactions: ReactionData[] = [];
 export const experiments: ExperimentData[] = [];
-
 export function validateDatasets() {
   return {
     elements: z.array(elementSchema).parse(elements),
