@@ -3,7 +3,7 @@
 Baseline: docs/screenshots (54 images)
 Current: 54 screenshots from screenshots-current
 Threshold: 10% differing pixels per image
-Max differing pixels: 32.9%
+Max differing pixels: 7.4%
 
 | Screenshot | Dimensions | Pixel diff | Review |
 | --- | --- | ---: | --- |
@@ -11,10 +11,10 @@ Max differing pixels: 32.9%
 | about-en.png | 1280x800 | 0% | ok |
 | about-fa-light.png | 1280x800 | 0% | ok |
 | about-fa.png | 1280x800 | 0% | ok |
-| builder-en-light.png | 1280x800 | 32.9% | review needed |
-| builder-en.png | 1280x800 | 0.2% | ok |
-| builder-fa-light.png | 1280x800 | 32.8% | review needed |
-| builder-fa.png | 1280x800 | 2.1% | ok |
+| builder-en-light.png | 1280x800 | 0% | ok |
+| builder-en.png | 1280x800 | 0% | ok |
+| builder-fa-light.png | 1280x800 | 0% | ok |
+| builder-fa.png | 1280x800 | 0% | ok |
 | builder-tier-high-en.png | 1280x800 | 0% | ok |
 | builder-tier-high-fa.png | 1280x800 | 0% | ok |
 | builder-tier-low-en.png | 1280x800 | 0% | ok |
@@ -36,23 +36,23 @@ Max differing pixels: 32.9%
 | home-fa-light.png | 1280x800 | 0% | ok |
 | home-fa.png | 1280x800 | 0% | ok |
 | more-menu-en.png | 1280x800 | 0% | ok |
-| periodic-detail-en.png | 1280x800 | 0% | ok |
-| periodic-en-light.png | 1280x800 | 0% | ok |
-| periodic-en.png | 1280x800 | 0% | ok |
-| periodic-fa-light.png | 1280x800 | 0% | ok |
-| periodic-fa.png | 1280x800 | 0% | ok |
+| periodic-detail-en.png | 1280x800 | 0.4% | ok |
+| periodic-en-light.png | 1280x800 | 7% | ok |
+| periodic-en.png | 1280x800 | 7.4% | ok |
+| periodic-fa-light.png | 1280x800 | 6.7% | ok |
+| periodic-fa.png | 1280x800 | 7.1% | ok |
 | quests-en-light.png | 1280x800 | 0% | ok |
 | quests-en.png | 1280x800 | 0% | ok |
 | quests-fa-light.png | 1280x800 | 0% | ok |
 | quests-fa.png | 1280x800 | 0% | ok |
-| quiz-en-light.png | 1280x800 | 0% | ok |
+| quiz-en-light.png | 1280x800 | 0.3% | ok |
 | quiz-en.png | 1280x800 | 0.3% | ok |
 | quiz-fa-light.png | 1280x800 | 0.3% | ok |
-| quiz-fa.png | 1280x800 | 0.1% | ok |
-| reactions-en-light.png | 1280x800 | 0% | ok |
-| reactions-en.png | 1280x800 | 0% | ok |
-| reactions-fa-light.png | 1280x800 | 0% | ok |
-| reactions-fa.png | 1280x800 | 0% | ok |
+| quiz-fa.png | 1280x800 | 0.2% | ok |
+| reactions-en-light.png | 1280x800 | 2.3% | ok |
+| reactions-en.png | 1280x800 | 1.8% | ok |
+| reactions-fa-light.png | 1280x800 | 2.7% | ok |
+| reactions-fa.png | 1280x800 | 2.1% | ok |
 | sandbox-en-light.png | 1280x800 | 0% | ok |
 | sandbox-en.png | 1280x800 | 0% | ok |
 | sandbox-fa-light.png | 1280x800 | 0% | ok |
@@ -62,4 +62,4 @@ Max differing pixels: 32.9%
 | states-fa-light.png | 1280x800 | 0% | ok |
 | states-fa.png | 1280x800 | 0% | ok |
 
-Result: REVIEW — 2 screenshot(s) changed above threshold (diff images in screenshots-diff/).
+Result: PASS — all current screenshots within threshold.
