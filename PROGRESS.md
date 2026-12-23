@@ -706,3 +706,17 @@ deb/AppImage/rpm, macOS dmg and screenshots archive. No inflated counts, no stub
   all-atom mission targets render as bright holograms; periodic/quiz/quests 3D visuals above the fold.
 - Artifact evidence: run artifacts named `screenshots` (54 PNGs + motion frames + reports) and
   `perf-report`; latest reports also committed under `docs/reports/` at release.
+
+## Stage 58 — Bug sweep, accessibility, beginner test ✅
+- Commit `8197b86`; CI run [51461249521](https://github.com/khiyarusa/Atomia/actions/runs/51461249521).
+- `docs/bug-sweep-v5.md` lists hostile findings/fixes (WebGL context release, ghost-only target
+  rendering, reduced-motion transition/rem scaling bug, particle overexposure, day-lab shadows,
+  flat fallbacks removed, hero TTI defer, perf harness races, above-the-fold 3D previews); hostile
+  tests `v5-interactions.test.tsx` (4), `v5-modes.test.tsx` (5), `v5-hostile.test.tsx` (3) plus
+  existing hostile/fuzz/robustness suites all green.
+- Accessibility: keyboard orbit/zoom/reset (arrows, +/-, 0/Home) with localized `aria-description`,
+  polite live molecule narration (Builder avoids duplicate live region), colorblind-safe ±/✓/✗/
+  icon+text signals, reduced-motion calm-but-3D, rem scaling fix (`transition-property: none`),
+  52-screen a11y suite green in CI. `docs/a11y-audit.md` updated with Stage 58 section.
+- Beginner path fa+en verified by `scripts/e2e-beginner.mjs` (build water → recognized → save →
+  reaction → mission → quiz) green in CI; checklist added in bug-sweep doc.

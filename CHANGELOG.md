@@ -1,5 +1,88 @@
 # Changelog
 
+# Changelog
+
+## 5.0.0 — True 3D Animated Colorful Lab (2026-12-23)
+
+### English
+- **Stage 50 — visual truth audit:** named why v4 looked like dry 2D paper (home had no 3D; 6/8
+  modes bypassed Three.js with CSS/SVG/2D-canvas; builder had a flat SVG fallback; CI screenshots
+  were frozen with reduced-motion; no anti-paper pixel test; weak tier disabled atom life). Baseline
+  metrics + flat fixture negative test committed (`docs/audit-v5.md`, `scripts/visual-assert.mjs`).
+- **Stage 51 — true 3D core:** one shared `MoleculeScene` (Three.js PBR clearcoat atoms, generated
+  environment map, key/rim/fill/hemisphere lights, ACES tone mapping, shadows, perspective orbit/
+  zoom/pan inertia, glossy 3D lab backdrop with bench/glassware/bokeh, day/night themes) on Home
+  (animated hero water molecule), Builder, Gallery and Periodic detail; honest WebGL-unavailable
+  message + text description + retry (no flat paper fallback); WebGL contexts force-released.
+- **Stage 52 — animated atoms & bonds:** temperature-scaled idle breathing/wobble, springy bonds
+  with damped settle, snap pop/glow, break bursts, hover raycast highlight + localized element badge,
+  drag ghost bond preview, gentle invalid-bond shake + human hint, 3D charge halos with ± glyphs and
+  legend, electron shells off by default on Lite.
+- **Stage 53 — particles & living reactions:** pooled GPU particle system (fixed buffers, zero
+  per-frame app allocations): bubbles, steam/smoke, precipitate, flame/glow, colour waves; 3D
+  glassware reaction scene with lit liquid/sheen/flame/glow light; 3D states chamber where
+  temperature/pressure change speed, spacing and colour with phase flashes; sandbox physics rendered
+  with glossy instanced 3D atoms/bonds in glass vessels and 3D PNG export.
+- **Stage 54 — lively colorful UI:** glass panels/topbar, springy lift, gradient hero title, element-
+  true palette tiles with glossy spheres, mode/temperature-reactive accent lights, day/night lab
+  themes, RTL-safe logical layout, reduced-motion calm-but-3D.
+- **Stage 55 — all 8 modes in 3D:** periodic 3D element spotlight, quest 3D target molecule hologram,
+  quiz 3D clue, gallery live turntable + real WebGL-rendered thumbnails + real-render PNG share
+  card; every mode screenshot-proven.
+- **Stage 56 — weak-system optimization:** adaptive Lite/Balanced/High/Ultra tiers (DPR caps
+  1.0/1.5/2.0/2.0, Lite internal render scale 0.65), instancing/pooling/LOD, zero-allocation render
+  loop checklist, 5-minute soak, draw-call/p95/TTI/bundle gates; measured hot-loop benchmark
+  (TS sandbox 300-particle step 4.36 ms, layout 1.60 ms — TS kept, no Rust/WASM win needed yet).
+- **Stage 57 — pixel proof in CI:** deterministic Playwright/SwiftShader captures, committed anti-
+  paper thresholds (distinct colors, luminance gradient, specular, shadow/occlusion, edges, non-paper
+  backdrop, 500 ms frame diff), flat 2D fixture negative test, CI artifacts + auto-refreshed
+  `docs/screenshots/`.
+- **Stage 58 — hostile/a11y/beginner:** hostile 3D suites, keyboard orbit/zoom/reset, live fa/en
+  narration, reduced-motion scaling fix, colorblind-safe signals, 52-screen a11y gate, beginner E2E
+  fa+en.
+- **Stage 59 — release 5.0.0:** versions bumped, bilingual release notes, CI installers (Windows
+  exe+msi, Linux deb/AppImage/rpm, macOS dmg) + screenshots archive, published and verified release.
+- **Quality:** 118 elements, 77 compounds, 74 reactions, 19 missions in 6 chains, 655 bilingual
+  strings, 54 tests / 210 cases, 54 CI screenshots; rule-based valence/bonds + curated data only
+  (no quantum/ab-initio claims); installers unsigned (owner step).
+
+### فارسی
+- **مرحله ۵۰ — ممیزی حقیقت بصری:** ریشه «گرافیک کاغذی دوبعدی» v4 نام‌گذاری شد (صفحه اصلی بدون سه‌بعدی؛
+  ۶ از ۸ حالت با CSS/SVG/بوم دوبعدی؛ بازگشت SVG تخت در مولکول‌ساز؛ اسکرین‌شات‌های CI با کاهش حرکت
+  یخ‌زده؛ نبود تست پیکسلی ضدکاغذ؛ خاموش بودن زندگی اتم در کیفیت سبک). معیارهای پایه و فیکسچر تخت
+  منفی ثبت شد.
+- **مرحله ۵۱ — هسته سه‌بعدی واقعی:** یک صحنه مشترک Three.js (اتم‌های براق clearcoat، نقشه محیط
+  تولیدشده، نورها، ACES، سایه، دوربین پرسپکتیو با چرخش/بزرگ‌نمایی/ inertia، پس‌زمینه آزمایشگاهی براق
+  با میز/شیشه‌آلات/بوکه، پوسته روز/شب) در خانه (مولکول آب زنده)، مولکول‌ساز، گالری و جزئیات عنصر؛
+  پیام صادقانه + توضیح متنی + تلاش دوباره در نبود WebGL (بدون بازگشت کاغذی)؛ آزادسازی زمینه‌های WebGL.
+- **مرحله ۵۲ — اتم و پیوند زنده:** نفس/لرزش وابسته به دما، پیوندهای فنری با فرونشانی، پاپ/درخشش،
+  ذرات شکستن، برچسب عنصر با هاور، پیش‌نمایش شبح پیوند، لرزش ملایم پیوند نامعتبر + راهنمای انسانی،
+  هاله بار سه‌بعدی با علامت ± و راهنما؛ لایه‌های الکترونی در کیفیت سبک پیش‌فرض خاموش.
+- **مرحله ۵۳ — ذرات و واکنش‌های زنده:** سامانه ذرات GPU مخزنی (بدون تخصیص در هر فریم): حباب، بخار/
+  دود، رسوب، شعله/درخشش، موج رنگ؛ صحنه سه‌بعدی ظروف شیشه‌ای با مایع درخشان/شعله/نور؛ اتاقک سه‌بعدی
+  حالت‌ها که دما/فشار سرعت، فاصله و رنگ را تغییر می‌دهد؛ فیزیک آزاد با اتم/پیوند سه‌بعدی براق و خروجی PNG.
+- **مرحله ۵۴ — رابط رنگارنگ و زنده:** پنل‌های شیشه‌ای، بالاتر رفتن فنری، عنوان گرادیانی، کاشی‌های
+  عنصر با کره براق، نور لهجه واکنشی به حالت/دما، پوسته‌های روز/شب، چیدمان RTL با ویژگی‌های منطقی و
+  حالت آرام اما سه‌بعدی برای کاهش حرکت.
+- **مرحله ۵۵ — همه ۸ حالت سه‌بعدی:** نورافکن سه‌بعدی عنصر در جدول تناوبی، شبح هدف سه‌بعدی مأموریت،
+  سرنخ سه‌بعدی آزمون، گردان زنده گالری + بندانگشتی‌های رندر واقعی WebGL + کارت PNG از رندر واقعی؛
+  همه حالت‌ها با اسکرین‌شات اثبات شدند.
+- **مرحله ۵۶ — بهینه‌سازی سیستم ضعیف:** رده‌های تطبیقی (سقف DPR ۱/۱٫۵/۲/۲، مقیاس رندر داخلی ۰٫۶۵
+  در سبک)، instancing/مخزن/LOD، چک‌لیست بدون تخصیص در حلقه رندر، خیساندن ۵ دقیقه‌ای، دروازه‌های
+  TTI/حافظه/باندل/draw call/p95؛ محک حلقه‌های داغ (گام ۳۰۰ ذره TS ۴٫۳۶ms، چیدمان ۱٫۶۰ms — TS کافی
+  بود و بازنویسی Rust/WASM بدون برد اندازه‌گیری‌شده انجام نشد).
+- **مرحله ۵۷ — اثبات پیکسلی در CI:** ضبط قطعی Playwright/SwiftShader، آستانه‌های متعهد ضدکاغذ (تنوع رنگ،
+  گرادیان روشنایی، هایلایت، سایه/عمق، لبه، پس‌زمینه غیرکاغذی، تفاوت دو فریم ۵۰۰ms)، تست منفی فیکسچر
+  تخت، آرشیو CI و تازه‌سازی خودکار `docs/screenshots/`.
+- **مرحله ۵۸ — عبور خصمانه/دسترس‌پذیری/مبتدی:** تست‌های خصمانه سه‌بعدی، چرخش/بزرگ‌نمایی با کیبورد،
+  روایت زنده fa/en، اصلاح مقیاس متن با حرکت کمتر، نشانه‌های امن کوررنگی، دروازه ۵۲ صفحه‌ای دسترس‌پذیری،
+  سناریوی مبتدی fa+en.
+- **مرحله ۵۹ — انتشار ۵٫۰٫۰:** نسخه‌ها، یادداشت‌های دوزبانه، نصب‌کننده‌های CI (ویندوز exe+msi، لینوکس
+  deb/AppImage/rpm، مک dmg) و آرشیو تصاویر، انتشار منتشرشده و تأییدشده.
+- **کیفیت:** ۱۱۸ عنصر، ۷۷ ترکیب، ۷۴ واکنش، ۱۹ مأموریت در ۶ زنجیره، ۶۵۵ رشته دوزبانه، ۵۴ تست / ۲۱۰
+  مورد، ۵۴ اسکرین‌شات CI؛ فقط قواعد ظرفیت/پیوند + داده گردآوری‌شده (بدون ادعای کوانتومی/ab-initio)؛
+  نصب‌کننده‌ها امضانشده‌اند (کار مالک).
+
 ## 4.0.0 — The Living, Free, Complete Lab (2026-12-23)
 
 ### English

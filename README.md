@@ -1,23 +1,28 @@
-# ⚛️ Atomia 4.0
-**A living, free chemistry laboratory anyone can play with — for days.**
-Build molecules atom by atom, watch lively reactions, explore all 118 elements, run freely in a full sandbox tool belt, complete story missions and learn chemistry by touching it. No knowledge needed to start; deep enough for experts to stay. Works in English and Persian (full RTL), light and dark themes, on web and desktop (Windows/macOS/Linux).
+# ⚛️ Atomia 5.0
+**A true 3D, animated, colourful chemistry laboratory anyone can play with.**
+Build molecules atom by atom in a glossy lit WebGL lab, watch reactions bubble, fizz and glow, explore all 118 elements, run freely in a 3D sandbox, complete story missions and learn chemistry by touching it. No knowledge needed to start; deep enough for experts to stay. Works in English and Persian (full RTL), light and dark lab themes, on web and desktop (Windows/macOS/Linux).
 
-[فارسی](README.fa.md) · [Release 4.0.0](https://github.com/khiyarusa/Atomia/releases/tag/v4.0.0)
+[فارسی](README.fa.md) · [Release 5.0.0](https://github.com/khiyarusa/Atomia/releases/tag/v5.0.0)
 
-## Screenshots (captured in CI, 54 images across fa/en × light/dark + WebGL tiers)
-![Atomia home](docs/screenshots/home-en.png)
-![Molecule builder](docs/screenshots/builder-en.png)
-![Periodic table](docs/screenshots/periodic-en.png)
-![Reactions lab](docs/screenshots/reactions-en.png)
-![Home in Persian](docs/screenshots/home-fa.png)
-![Light theme home](docs/screenshots/home-en-light.png)
-
-- 🎨 **WebGL lab in Builder (v5 upgrade in progress):** the Molecule Builder and Periodic element
-  detail use a Three.js scene with glossy atoms, electron shells, orbital cloud, and orbit/zoom/pan.
-  A v4 audit (`docs/audit-v5.md`) found that Home, Reactions, States, Gallery, Quiz, Quests and
-  Sandbox still used flat 2D CSS/SVG/canvas graphics and that CI screenshots were captured with
-  reduced-motion enabled; v5 stages 51–59 replace those with the same true-3D scene everywhere.
-  Quality tiers **Lite / Balanced / High / Ultra** auto-adapt with user override.
+## Screenshots (real CI captures — 54 images, anti-paper pixel proof)
+![Atomia home — true 3D lab hero](docs/screenshots/home-en.png)
+![Molecule builder in 3D](docs/screenshots/builder-en.png)
+![Reactions lab in 3D](docs/screenshots/reactions-en.png)
+![Periodic table 3D element spotlight](docs/screenshots/periodic-en.png)
+![States lab 3D chamber](docs/screenshots/states-en.png)
+![Sandbox 3D atoms and bonds](docs/screenshots/sandbox-en.png)
+![Home in Persian (RTL)](docs/screenshots/home-fa.png)
+![Light lab theme](docs/screenshots/home-en-light.png)
+- 🎨 **True 3D animated lab everywhere:** shared Three.js core with glossy PBR clearcoat atoms,
+  generated environment reflections, key/rim/fill lights, ACES tone mapping, shadows, perspective
+  orbit/zoom/pan with inertia, glossy bench/glassware/bokeh lab backdrop and day/night lab themes.
+  Home hero water molecule rotates before any click; Builder, Reactions, Periodic, Missions, Quiz,
+  Gallery, Sandbox and States are all real WebGL 3D. Temperature-scaled breathing atoms, spring
+  bonds, snap/glow/break bursts, hover labels, ghost bond preview, gentle invalid-bond shake, 3D
+  charge halos with ± legend; pooled GPU particles for bubbles/steam/smoke/precipitate/flame/colour
+  waves; 3D states chamber; 3D sandbox physics. Quality tiers **Lite / Balanced / High / Ultra**
+  auto-adapt (Lite is still shaded glossy 3D; DPR caps 1.0/1.5/2.0/2.0). Context loss/support shows an
+  honest fa/en message + plain text description + retry — never a flat paper fallback.
 - 🧪 **Modes (8):** Molecule Builder (charges, bond editor, undo/redo, VSEPR-inspired shape insight,
   free-build analysis, autosave + restore, JSON import/export, PNG share) · Reactions Lab (predict-first,
   multi-pathways, balanced equations, stoichiometry/limiting reagent, yield + rate teaching models,
@@ -25,13 +30,13 @@ Build molecules atom by atom, watch lively reactions, explore all 118 elements, 
   elements, combined filters, trend heatmaps + trend chart, 3D atom view, compare two elements) ·
   Experiments & Quests (19 hand-designed missions in 6 story chains with arcs, hints, stars, learning
   checks, reset) · Quiz & Learn (adaptive quiz, spaced repetition, mistake review, per-topic mastery,
-  streaks) · Gallery (saved molecules, SVG thumbnails, collections, compare, rename, PNG cards, strict
+  streaks) · Gallery (saved molecules, live 3D turntable + real WebGL-rendered thumbnails, collections, compare, rename, PNG cards from real render, strict
   JSON import/export, delete+undo) · Sandbox Physics & Tool Belt (deterministic particles up to 360,
   4 containers, 12 addable elements, heat/cool/stir/shake/pressure/light/electricity/catalyst/filter/
   evaporate/crystallize, thermometer/pH probe/balance/timer/magnifier, timeline undo/redo, named save
   slots, branch/duplicate/rename/delete+undo, autosave + crash recovery) · States Lab (temperature/
   pressure chamber, real units, ideal-gas readout, gas-law chart, phase observations and presets).
-- 🌍 **English + Persian (full RTL):** **635** catalog strings rewritten warm and plain with fa/en
+- 🌍 **English + Persian (full RTL):** **655** catalog strings rewritten warm and plain with fa/en
   parity, Persian-script and placeholder tests, localized digits, LTR-isolated formulas/equations,
   light + dark themes both passing WCAG AA token contrast, dismissible guided hints in every mode.
 - 🔬 **Honest chemistry:** rule-based valence/bonds + curated data only. **118** elements with electron
@@ -46,15 +51,29 @@ Build molecules atom by atom, watch lively reactions, explore all 118 elements, 
 - ♿ **Accessibility:** full keyboard paths, skip link, visible focus, screen-reader narration,
   reduced motion, 44px touch targets, rem text scaling, color-blind-safe ✓/✗ and symbol+name labels.
   Automated a11y checks cover **52 screens** (all modes, periodic detail, command palette × fa/en ×
-  dark/light).
+  dark/light). Keyboard orbit/zoom (arrows, +/-, 0/Home), live fa/en molecule narration.
 - 🛡️ **Robustness & offline:** service-worker offline shell for web, fully offline desktop build,
   corrupt-save sanitizers, quota-safe storage, strict experiment import validation, WebGL context-loss
   recovery with retry, ErrorBoundary with fa/en message + retry/reload, offline/update banners.
-- 🖥️ **Light & fast on weak systems:** dynamic resolution scaling, idle frame throttling, visibility
-  pause, lazy per-mode code-splitting, Three.js isolated, worker layout for large molecules, lazy
-  command-palette data. Weak-profile CI: initial JS ≈ 81 KB gzip (budget ≤ 300 KB), total JS ≈ 339 KB
-  gzip (budget ≤ 1.5 MB), FCP ≈ 1.0 s, TTI ≈ 2.2 s on 4× CPU / 4 Mbps, flat 10 MB heap with 0 B soak
-  growth.
+- 🖥️ **Light & fast on weak systems:** adaptive tiers with dynamic resolution scaling, idle frame
+  throttling, visibility pause, instancing/pooling, lazy per-mode chunks, Three.js isolated, worker
+  layout, deferred weak-device hero behind a glossy skeleton, 5-minute soak with 0 B growth, measured
+  hot-loop benchmark (`docs/perf-v5.md`). Weak-profile CI: initial JS ≈ 153 KB gzip (budget ≤ 300 KB
+  / plan ≤ 1.5 MB), total JS ≈ 358 KB gzip, TTI ≈ 1.8 s on 4× CPU / 4 Mbps, flat 10 MB heap.
+- 🧪 **Pixel proof that fails flat output:** deterministic Playwright SwiftShader screenshots on every
+  CI run; committed thresholds check distinct colors ≥40, luminance gradient ≥80, bright specular
+  ≥0.6%, shadow ≥1.5%, edges ≥1.2%, non-paper backdrop and 500 ms frame diff; a deliberate flat 2D
+  fixture must fail. 54 CI screenshots + motion pairs archived every run; README images are CI shots.
+
+## Verified counts
+- **118** elements · **77** compounds · **74** reactions · **19** missions in **6** chains
+- **655** bilingual fa/en strings · **54** tests / **210** cases · **54** CI screenshots
+- Reports: `docs/audit-v5.md` (why v4 looked flat), `docs/perf-v5.md` (measured budgets & hot loops),
+  `docs/bug-sweep-v5.md`, `docs/a11y-audit.md`, `docs/RELEASE-5.0.md`
+- Honest limits: rule-based valence/bonds + curated data only (no quantum/ab-initio claims);
+  VSEPR-inspired idealised layouts; 1 atm phase reference points; sandbox instruments are teaching
+  models; installers unsigned (owner step); headless CI uses software graphics so GPU fps targets are
+  reported with stall ceilings.
 
 ## Development
 ```bash
@@ -63,17 +82,19 @@ npm run typecheck
 npm test
 npm run validate:data
 npm run build
-node scripts/audit-counts.mjs     # reproducible content/test/LOC inventory
-node scripts/e2e-beginner.mjs     # Playwright beginner E2E (en+fa)
-node scripts/a11y-check.mjs       # accessibility checks across 52 screens
+node scripts/audit-counts.mjs           # reproducible content/test/LOC inventory
+node scripts/bench-hotloops.mjs         # equivalent: npm run bench:hotloops
+node scripts/visual-proof.mjs           # anti-paper pixel gate on screenshots
+node scripts/e2e-beginner.mjs           # Playwright beginner E2E (en+fa)
+node scripts/a11y-check.mjs             # accessibility checks across 52 screens
 ```
 Workspace layout: `apps/studio` (React + Vite + Tauri), `packages/chem` (pure TS engine + solutions/kinetics), `packages/data` (validated datasets + zod schemas), `packages/render` (Three.js renderer, layout, sandbox, scene budgets), `packages/ui` (tokens, themes, i18n, a11y).
 
 ## CI & quality gates
-- `.github/workflows/ci.yml`: typecheck, audit counts, data validation, **195 tests / 50 files**,
-  coverage gate (engine 97.94% lines), build, shared bundle budget (initial ≤300 KB / total ≤1.5 MB
-  gzip), 54-image visual diff, throttled perf report (FCP/TTI/heap, 32-switch soak, per-tier frame
-  budgets), beginner E2E fa+en, and a11y checks across 52 screens.
+- `.github/workflows/ci.yml`: typecheck, audit counts, data validation, **54 tests / 210 cases**,
+  coverage, build, bundle budget, deterministic screenshots + anti-paper pixel proof + visual diff,
+  throttled perf report (FCP/TTI/heap, 5-minute soak, draw calls, per-tier frames, weak p95 ceiling),
+  beginner E2E fa+en and a11y checks across 52 screens.
 - `.github/workflows/release.yml`: quality + screenshots + Tauri installers for Windows (exe+msi),
   Linux (deb/AppImage/rpm), macOS (dmg) with installer-size budgets, then publishes the GitHub Release
   with installers and CI screenshots archive.

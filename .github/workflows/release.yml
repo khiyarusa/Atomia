@@ -36,14 +36,23 @@ jobs:
       - run: npm ci || npm install
       - run: npx playwright install --with-deps chromium
       - run: npm run build
-      - run: node scripts/screenshots.mjs
+      - name: Capture real-air Playwright WebGL screenshots
+        env:
+          SCREENSHOT_OUT: docs/screenshots
+          MOTION_OUT: docs/screenshots-motion
+        run: node scripts/screenshots.mjs
+      - name: Anti-paper pixel proof (hard gate — flat output fails)
+        env:
+          SCREENSHOT_OUT: docs/screenshots
+        run: node scripts/visual-proof.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: screenshots
-          path: docs/screenshots
-      - name: Commit refreshed screenshots
+          path: docs/screenshots/*.png
+      - name: Commit refreshed CI screenshots
         continue-on-error: true
         run: |
+          rm -f docs/screenshots/manifest.json
           git config user.name "atomia-ci"
           git config user.email "ci@atomia.local"
           git add docs/screenshots
@@ -99,14 +108,14 @@ jobs:
         run: |
           mkdir -p release
           find dist-assets -type f \( -name "*.AppImage" -o -name "*.deb" -o -name "*.rpm" -o -name "*.msi" -o -name "*.exe" -o -name "*.dmg" \) ! -name "linuxdeploy*" -exec cp {} release/ \;
-          tar czf release/atomia-4.0.0-screenshots.tar.gz dist-assets/screenshots
+          tar czf release/atomia-5.0.0-screenshots.tar.gz dist-assets/screenshots
           ls -la release
       - name: Installer size budgets (Stage 47)
         run: node scripts/check-installer-size.mjs release
-      - name: Publish GitHub Release 4.0.0
+      - name: Publish GitHub Release 5.0.0
         uses: softprops/action-gh-release@v2
         with:
-          name: Atomia 4.0.0
-          body_path: docs/RELEASE-4.0.md
+          name: Atomia 5.0.0 — True 3D Animated Colorful Lab
+          body_path: docs/RELEASE-5.0.md
           files: release/*
           fail_on_unmatched_files: false

@@ -1,4 +1,4 @@
-export const APP_VERSION = "4.0.0";
+export const APP_VERSION = "5.0.0";
 export type ThemeMode = "dark" | "light";
 export function appVersionText(lang: "en" | "fa", version = APP_VERSION): string {
   const parts = version.split(".");
