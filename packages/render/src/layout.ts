@@ -1,34 +1,29 @@
 import type { MoleculeGraph } from "@atomia/chem";
-import { targetValence, bondOrderSum, graphComponents } from "@atomia/chem";
-
+import { bondOrderSum, graphComponents } from "@atomia/chem";
 export type Vec3 = [number, number, number];
 export interface LayoutResult { positions: Vec3[]; boundingRadius: number; }
-
 const SHAPES: Vec3[][] = [
-  [[1, 0, 0]],
-  [[1, 0, 0], [-1, 0, 0]],
+  [[1, 0, 0]], [[1, 0, 0], [-1, 0, 0]],
   [[1, 0, 0], [-0.5, 0.866, 0], [-0.5, -0.866, 0]],
   [[0.577, 0.577, 0.577], [0.577, -0.577, -0.577], [-0.577, 0.577, -0.577], [-0.577, -0.577, 0.577]],
   [[0, 1, 0], [0, -1, 0], [1, 0, 0], [-0.5, 0, 0.866], [-0.5, 0, -0.866]],
   [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]
 ];
-
 function rotate(v: Vec3, axis: Vec3, angle: number): Vec3 {
-  const [x, y, z] = v;
-  const [ax, ay, az] = axis;
-  const len = Math.hypot(ax, ay, az) || 1;
-  const ux = ax / len, uy = ay / len, uz = az / len;
-  const c = Math.cos(angle), s = Math.sin(angle);
-  const dot = ux * x + uy * y + uz * z;
+  const [x, y, z] = v; const [ax, ay, az] = axis;
+  const len = Math.hypot(ax, ay, az) || 1; const ux = ax / len, uy = ay / len, uz = az / len;
+  const c = Math.cos(angle), s = Math.sin(angle); const dot = ux * x + uy * y + uz * z;
   const cross: Vec3 = [uy * z - uz * y, uz * x - ux * z, ux * y - uy * x];
-  return [x * c + cross[0] * s + ux * dot * (1 - c), y * c + cross[1] * s + uy * dot * (1 - c), z * c + cross[2] * s + uz * dot * (1 - c)];
+  return [x*c+cross[0]*s+ux*dot*(1-c), y*c+cross[1]*s+uy*dot*(1-c), z*c+cross[2]*s+uz*dot*(1-c)];
 }
 function bondLength(order: number): number { if (order >= 3) return 1.15; if (order === 2) return 1.3; return 1.55; }
+const VALENCE_ELECTRONS: Record<string, number> = { H: 1, He: 2, B: 3, C: 4, N: 5, O: 6, F: 7, Si: 4, P: 5, S: 6, Cl: 7, Ge: 4, As: 5, Se: 6, Br: 7, Sn: 4, Sb: 5, Te: 6, I: 7, Xe: 8 };
 function domainsFor(graph: MoleculeGraph, index: number): number {
   const atom = graph.atoms[index];
   const neighbors = graph.bonds.filter((b) => b.a === index || b.b === index).length;
-  const lonePairs = Math.max(0, Math.ceil((targetValence(atom.element, atom.charge ?? 0) - bondOrderSum(graph, index)) / 2));
-  const domains = neighbors + lonePairs;
+  const valence = VALENCE_ELECTRONS[atom.element] ?? 4;
+  const freeElectrons = Math.max(0, valence - (atom.charge ?? 0) - bondOrderSum(graph, index));
+  const domains = neighbors + Math.floor(freeElectrons / 2);
   if (domains <= 1) return 1;
   if (domains === 2) return 2;
   if (domains === 3) return 3;
@@ -77,8 +72,7 @@ export function layoutMolecule(graph: MoleculeGraph): LayoutResult {
         if (placed.has(edge.to)) return;
         let dir = vectors[index % vectors.length];
         if (index >= vectors.length && domainCount > 4) dir = rotate(dir, [0, 1, 0], twist);
-        const length = bondLength(edge.order);
-        const base = positions[current];
+        const length = bondLength(edge.order); const base = positions[current];
         positions[edge.to] = [base[0] + dir[0]*length, base[1] + dir[1]*length, base[2] + dir[2]*length];
         placed.add(edge.to); queue.push(edge.to);
       });
@@ -87,5 +81,5 @@ export function layoutMolecule(graph: MoleculeGraph): LayoutResult {
   }
   let boundingRadius = 0;
   for (const p of positions) boundingRadius = Math.max(boundingRadius, Math.hypot(p[0], p[1], p[2]));
-  return { positions, boundingRadius };
+  return { positions, boundingRadius: Math.max(1, boundingRadius) };
 }
