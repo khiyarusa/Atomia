@@ -98,7 +98,7 @@ jobs:
       - name: Collect release files
         run: |
           mkdir -p release
-          find dist-assets -type f \( -name "*.AppImage" -o -name "*.deb" -o -name "*.rpm" -o -name "*.msi" -o -name "*.exe" -o -name "*.dmg" \) -exec cp {} release/ \;
+          find dist-assets -type f \( -name "*.AppImage" -o -name "*.deb" -o -name "*.rpm" -o -name "*.msi" -o -name "*.exe" -o -name "*.dmg" \) ! -name "linuxdeploy*" -exec cp {} release/ \;
           tar czf release/atomia-3.0.0-screenshots.tar.gz dist-assets/screenshots
           ls -la release
       - name: Publish GitHub Release 3.0.0

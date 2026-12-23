@@ -367,4 +367,25 @@ bilingual changelog. No inflated counts, no stubs, no P0/P1 bugs known.
   Linux deb/AppImage/rpm, macOS dmg + CI screenshots archive and publishes GitHub Release via
   `softprops/action-gh-release` using `docs/RELEASE-3.0.md`. Signing remains an owner step (stated
   plainly in release notes).
-- CI evidence: commit to be tagged `v3.0.0` — pending verification after push/tag.
+- Tag `v3.0.0` pushed at commit `5026413`: CI green on main
+  ([51325017448](https://github.com/khiyarusa/Atomia/actions/runs/51325017448)), CI green on tag
+  ([51325883558](https://github.com/khiyarusa/Atomia/actions/runs/51325883558)), Release workflow all
+  jobs green ([51325883551](https://github.com/khiyarusa/Atomia/actions/runs/51325883551): quality,
+  screenshots, installers ubuntu/windows/macos-15-intel, publish).
+- Published release: **https://github.com/khiyarusa/Atomia/releases/tag/v3.0.0** with verified assets:
+  `Atomia_3.0.0_amd64.AppImage` (86.8 MB), `Atomia_3.0.0_amd64.deb` (3.38 MB),
+  `Atomia-3.0.0-1.x86_64.rpm` (3.38 MB), `Atomia_3.0.0_x64-setup.exe` (2.22 MB),
+  `Atomia_3.0.0_x64_en-US.msi` (3.19 MB), `Atomia_3.0.0_x64.dmg` (3.87 MB),
+  `atomia-3.0.0-screenshots.tar.gz` (18.8 MB, 54 CI screenshots). Installers unsigned (owner step).
+
+## Milestone v3 — Stages 30–39 complete
+Complete professional 3.0 product verified end-to-end: hostile audit with reproducible counts (118
+elements / 65 compounds / 64 reactions / 17 missions); light+dark design system with full state
+coverage; rich adaptive WebGL lab with 2D fallback and per-tier CI frame budgets; complete element
+data, curated isomers, categorized energy-tagged reactions, pH/titration/stoichiometry tools; every
+mode deepened; converged bundle budgets (initial JS ≈68 KB gzip, total ≈302 KB), TTI/soak budgets,
+offline service worker and corrupt-save/context-loss robustness; 134 tests / 33 files with 98.09%
+engine line coverage, chemistry + state-machine fuzz, Playwright E2E beginner proof en+fa, a11y
+checks on 48 screens/1363 controls, fixed canonical-hash chemistry bug and 15 other defects; Release
+3.0.0 published with Windows exe+msi, Linux deb/AppImage/rpm, macOS dmg and CI screenshots archive.
+No inflated numbers, no stubs, no dead UI, no known crashers.
