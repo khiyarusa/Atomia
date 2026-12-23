@@ -89,6 +89,7 @@ try {
   const wallLoadMs = Date.now() - t0;
   const interactiveMs = wallLoadMs;
   await page.waitForTimeout(150);
+  await page.waitForFunction(() => performance.getEntriesByName("first-contentful-paint").length > 0, { timeout: 5000 }).catch(() => undefined);
   const homeMetrics = await page.evaluate(() => {
     const nav = performance.getEntriesByType("navigation")[0];
     const fcp = performance.getEntriesByName("first-contentful-paint")[0];
