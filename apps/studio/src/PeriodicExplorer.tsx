@@ -56,7 +56,7 @@ function ElementAtom3D({ element, lang }: { element: ElementData; lang: Lang }) 
     let renderer: ReturnType<typeof createMoleculeRenderer> | null = null;
     try {
       const reducedMotion = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      renderer = createMoleculeRenderer(container, { reducedMotion });
+      renderer = createMoleculeRenderer(container, { reducedMotion, onContextLost: () => setFailed(true) });
       renderer.setMolecule({ atoms: [{ element: element.symbol, color: element.color, position: [0, 0, 0], label: element.symbol }], bonds: [] });
     } catch {
       setFailed(true);
@@ -103,7 +103,7 @@ function ElementDetail({ element, lang, onClose, onPrev, onNext, compareZ, onCom
         <ElementAtom3D element={element} lang={lang} />
         <div>
           <div className="row-actions">
-            <h2>{element.name[lang]}</h2>
+            <h1>{element.name[lang]}</h1>
             {element.propertyStatus === "predicted" && <span className="match-badge formula">{t("predictedValues", lang)}</span>}
           </div>
           <p className="muted">{isolateLtr(element.symbol)} · {family}</p>

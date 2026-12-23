@@ -226,15 +226,16 @@ function StoichiometryCard({ reaction, lang }: { reaction: ReactionDataLike; lan
     setProductIndex(0);
   }, [reaction.id, reaction.reactants]);
   if (!balanced) return null;
+  const safeProductIndex = Math.min(Math.max(0, productIndex), Math.max(0, reaction.products.length - 1));
   const currentMoles = reaction.reactants.map((_, index) => { const value = moles[index]; return Number.isFinite(value) ? value : 1; });
   let computed: ReturnType<typeof stoichiometry> | null = null;
   let error: string | null = null;
   try {
-    computed = stoichiometry(balanced, { reactantMoles: currentMoles, productIndex });
+    computed = stoichiometry(balanced, { reactantMoles: currentMoles, productIndex: safeProductIndex });
   } catch (caught) {
     error = humanizeMessage(caught)[lang];
   }
-  const productFormula = reaction.products[productIndex] ?? reaction.products[0];
+  const productFormula = reaction.products[safeProductIndex] ?? reaction.products[0];
   return (
     <div className="stoich-card">
       <h3>{t("stoichiometry", lang)}</h3>
@@ -248,7 +249,7 @@ function StoichiometryCard({ reaction, lang }: { reaction: ReactionDataLike; lan
         ))}
         {reaction.products.length > 1 && (
           <label className="flask-select"><span>{t("theoreticalYield", lang)}</span>
-            <select value={productIndex} onChange={(event) => setProductIndex(Number(event.target.value))}>
+            <select value={safeProductIndex} onChange={(event) => setProductIndex(Number(event.target.value))}>
               {reaction.products.map((product, index) => <option key={`${product}-${index}`} value={index}>{product}</option>)}
             </select>
           </label>

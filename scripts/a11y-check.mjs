@@ -1,0 +1,128 @@
+#!/usr/bin/env node
+// Stage 37 — automated accessibility checks (names, labels, landmarks, headings, RTL, duplicates)
+// across every mode in fa/en and light/dark. Equivalent practical checks to axe-core without a new dependency.
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
+import { chromium } from "playwright";
+
+const root = process.cwd();
+const distDir = path.join(root, "apps", "studio", "dist");
+const PORT = 4176;
+const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".png": "image/png", ".svg": "image/svg+xml", ".json": "application/json" };
+const server = http.createServer((req, res) => {
+  const urlPath = decodeURIComponent((req.url ?? "/").split("?")[0]);
+  let filePath = path.join(distDir, urlPath === "/" ? "index.html" : urlPath);
+  if (!filePath.startsWith(distDir)) { res.writeHead(403); res.end(); return; }
+  if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) filePath = path.join(distDir, "index.html");
+  res.writeHead(200, { "content-type": MIME[path.extname(filePath)] ?? "application/octet-stream" });
+  fs.createReadStream(filePath).pipe(res);
+});
+
+const BASE = `http://127.0.0.1:${PORT}/`;
+const MODES = [
+  ["home", null], ["builder", "builder"], ["reactions", "reactions"], ["periodic", "periodic"],
+  ["states", "states"], ["sandbox", "sandbox"], ["quests", "quests"], ["quiz", "quiz"],
+  ["gallery", "gallery"], ["design", "design"], ["about", "about"]
+];
+const MAIN_CLASS = { builder: "builder", reactions: "reactions", periodic: "explorer", states: "states", sandbox: "states", quests: "quests", quiz: "quiz", gallery: "gallery", design: "design-page", about: "about" };
+
+async function openMode(page, mode) {
+  await page.locator(".brand").click();
+  await page.waitForSelector(".doors");
+  if (!mode) return;
+  if (["builder", "reactions", "periodic"].includes(mode)) await page.locator(`.door[data-mode="${mode}"]`).click();
+  else { await page.locator(".more-menu summary").click(); await page.locator(`.more-item[data-mode="${mode}"]`).click(); }
+  await page.waitForSelector(`main.${MAIN_CLASS[mode]}`);
+  if (mode === "builder") await page.locator(".empty-stage .primary").click().catch(() => undefined);
+  await page.waitForTimeout(120);
+}
+
+async function inspect(page) {
+  return page.evaluate(() => {
+    const issues = [];
+    const visible = (el) => {
+      const style = getComputedStyle(el);
+      if (style.display === "none" || style.visibility === "hidden" || Number(style.opacity) === 0) return false;
+      const rect = el.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0;
+    };
+    if (!document.querySelector("main")) issues.push("missing <main> landmark");
+    const h1s = Array.from(document.querySelectorAll("h1")).filter(visible);
+    if (h1s.length !== 1) issues.push(`expected one h1, found ${h1s.length}`);
+    const skip = document.querySelector(".skip-link");
+    if (!skip || skip.getAttribute("href") !== "#main-content") issues.push("missing skip link to #main-content");
+    if (!document.getElementById("main-content")) issues.push("missing #main-content target");
+    const ids = new Map();
+    for (const el of document.querySelectorAll("[id]")) ids.set(el.id, (ids.get(el.id) ?? 0) + 1);
+    for (const [id, count] of ids) if (count > 1) issues.push(`duplicate id: ${id}`);
+    let controls = 0;
+    const controlsList = document.querySelectorAll("button, a[href], input:not([type=hidden]), select, textarea, [role=button], [role=tab]");
+    for (const el of controlsList) {
+      if (!visible(el)) continue;
+      controls++;
+      const labelledBy = el.getAttribute("aria-labelledby");
+      const labelText = labelledBy ? labelledBy.split(/\s+/).map((id) => document.getElementById(id)?.textContent ?? "").join(" ").trim() : "";
+      const labels = el.labels ? Array.from(el.labels).map((label) => label.textContent ?? "").join(" ").trim() : "";
+      const name = (el.getAttribute("aria-label") ?? "").trim() || (el.getAttribute("title") ?? "").trim() || labelText || labels || (el.innerText ?? "").trim() || (el.getAttribute("alt") ?? "").trim();
+      if (!name) issues.push(`unnamed control: ${el.outerHTML.slice(0, 140)}`);
+      if (el.matches("input:not([type=hidden]), select, textarea")) {
+        const hasLabel = Boolean(el.getAttribute("aria-label") || labelledBy || (el.labels && el.labels.length > 0) || (el.getAttribute("title") ?? "").trim());
+        if (!hasLabel) issues.push(`unlabeled field: ${el.outerHTML.slice(0, 140)}`);
+      }
+    }
+    for (const img of document.querySelectorAll("img")) {
+      if (!img.hasAttribute("alt")) issues.push("img without alt attribute");
+    }
+    const liveRegions = document.querySelectorAll('[aria-live="polite"], [aria-live="assertive"], [role="status"], [role="alert"]');
+    if (liveRegions.length === 0) issues.push("no live/status region on screen");
+    return { issues, controls, title: document.title };
+  });
+}
+
+try {
+  await new Promise((resolve, reject) => { server.once("error", reject); server.listen(PORT, "127.0.0.1", resolve); });
+  const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"] });
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce", serviceWorkers: "block", colorScheme: "dark" });
+  const page = await context.newPage();
+  const failures = [];
+  let screens = 0; let controlsChecked = 0;
+  for (const lang of ["en", "fa"]) {
+    for (const theme of ["dark", "light"]) {
+      await page.goto(BASE, { waitUntil: "networkidle" });
+      await page.waitForSelector(".doors");
+      if ((await page.locator("html").getAttribute("lang")) !== lang) { await page.locator('[data-action="lang"]').click(); await page.waitForTimeout(150); }
+      if ((await page.locator("html").getAttribute("data-theme")) !== theme) { await page.locator('[data-action="theme"]').click(); await page.waitForTimeout(150); }
+      const html = await page.evaluate(() => ({ lang: document.documentElement.lang, dir: document.documentElement.dir }));
+      if (html.lang !== lang) failures.push(`${lang}/${theme}: html lang ${html.lang}`);
+      if (html.dir !== (lang === "fa" ? "rtl" : "ltr")) failures.push(`${lang}/${theme}: dir ${html.dir}`);
+      for (const [name, mode] of MODES) {
+        await openMode(page, mode);
+        const result = await inspect(page);
+        screens++; controlsChecked += result.controls;
+        for (const issue of result.issues) failures.push(`${lang}/${theme}/${name}: ${issue}`);
+      }
+      // Periodic element detail card.
+      await openMode(page, "periodic");
+      await page.locator(".element-tile").first().click();
+      await page.waitForSelector(".element-detail");
+      const detail = await inspect(page);
+      screens++; controlsChecked += detail.controls;
+      for (const issue of detail.issues) failures.push(`${lang}/${theme}/periodic-detail: ${issue}`);
+    }
+  }
+  await browser.close();
+  if (failures.length > 0) {
+    console.error(`A11y check FAILED with ${failures.length} issue(s):`);
+    for (const failure of failures.slice(0, 60)) console.error(" - " + failure);
+    process.exitCode = 1;
+  } else {
+    console.log(`A11y checks PASS across ${screens} screens (fa/en × dark/light), ${controlsChecked} visible controls checked.`);
+  }
+} catch (error) {
+  console.error(error);
+  process.exitCode = 1;
+} finally {
+  try { server.close(); } catch { /* ignore */ }
+  process.exit(process.exitCode ?? 0);
+}

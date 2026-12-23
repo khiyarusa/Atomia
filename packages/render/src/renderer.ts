@@ -105,7 +105,6 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
   renderer.domElement.style.display = "block";
   renderer.domElement.style.width = "100%";
   renderer.domElement.style.height = "100%";
-  renderer.domElement.setAttribute("aria-label", "3D molecule view");
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 200);

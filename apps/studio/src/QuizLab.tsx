@@ -68,7 +68,7 @@ export function QuizLab({ lang }: { lang: Lang }) {
   }
   function advance() { setQuestion(nextQuizQuestion(lang, stats.difficulty)); setSelected(null); setRevealed(false); }
   async function shareScore() {
-    const text = `Atomia — ${t("correctCount", lang)}: ${totals.correct}/${totals.answered} · ${t("bestStreak", lang)}: ${best}`;
+    const text = `Atomia — ${t("correctCount", lang)}: ${formatNumber(totals.correct, lang)}/${formatNumber(totals.answered, lang)} · ${t("bestStreak", lang)}: ${formatNumber(best, lang)}`;
     try { await navigator.clipboard.writeText(text); pushToast(t("copied", lang), "success"); } catch { pushToast(t("copyFailed", lang), "error"); }
   }
   function resetStats() {
@@ -83,11 +83,11 @@ export function QuizLab({ lang }: { lang: Lang }) {
       <div className="explorer-head quests-head">
         <div><h1>{t("quizTitle", lang)}</h1><p className="muted">{t("quizHint", lang)}</p></div>
         <div className="builder-stats">
-          <span className="stat">🔥 {t("streak", lang)}: {stats.streak}</span>
-          <span className="stat">🏆 {t("bestStreak", lang)}: {best}</span>
+          <span className="stat">🔥 {t("streak", lang)}: {formatNumber(stats.streak, lang)}</span>
+          <span className="stat">🏆 {t("bestStreak", lang)}: {formatNumber(best, lang)}</span>
           <span className="stat">{t("difficulty", lang)}: {t(DIFF_KEY[stats.difficulty], lang)}</span>
-          <span className="stat">{t("totalCorrect", lang)}: {totals.correct} / {totals.answered}</span>
-          <span className="stat">{t("dueReviews", lang)}: {dueCount}</span>
+          <span className="stat">{t("totalCorrect", lang)}: {formatNumber(totals.correct, lang)} / {formatNumber(totals.answered, lang)}</span>
+          <span className="stat">{t("dueReviews", lang)}: {formatNumber(dueCount, lang)}</span>
         </div>
       </div>
       <section className="panel-card mastery-card" aria-labelledby="mastery-title">
@@ -107,7 +107,7 @@ export function QuizLab({ lang }: { lang: Lang }) {
         <p className="muted small">{t("srsHint", lang)}</p>
       </section>
       <div className="panel-card quiz-totals">
-        <span className="muted small"><strong>{t("quizTotals", lang)}:</strong> {t("totalAnswered", lang)} {totals.answered} · {t("correctCount", lang)} {totals.correct} · {t("bestStreak", lang)} {best}</span>
+        <span className="muted small"><strong>{t("quizTotals", lang)}:</strong> {t("totalAnswered", lang)} {formatNumber(totals.answered, lang)} · {t("correctCount", lang)} {formatNumber(totals.correct, lang)} · {t("bestStreak", lang)} {formatNumber(best, lang)}</span>
         <div className="row-actions">
           <button className="chip small-chip" onClick={() => void shareScore()}>{t("shareResult", lang)}</button>
           <button className="chip small-chip" onClick={resetStats}>{t("resetStats", lang)}</button>
@@ -154,7 +154,7 @@ export function QuizLab({ lang }: { lang: Lang }) {
               <button className="primary" onClick={advance}>{t("nextQuestion", lang)}</button>
             </div>
           )}
-          <p className="muted small">{t("correctCount", lang)}: {stats.correct} / {stats.answered}</p>
+          <p className="muted small">{t("correctCount", lang)}: {formatNumber(stats.correct, lang)} / {formatNumber(stats.answered, lang)}</p>
         </section>
       )}
     </main>

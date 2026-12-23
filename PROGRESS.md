@@ -315,4 +315,22 @@ bilingual changelog. No inflated counts, no stubs, no P0/P1 bugs known.
   clamp star/total ranges), quota-safe storage everywhere, WebGL context-loss 2D fallback with
   "Try 3D again" recovery, orientationchange resize, app ErrorBoundary and offline/update banners.
 - Tests: corrupt-save recovery, quota failures, malformed import, WebGL loss/unsupported fallbacks,
-  ErrorBoundary, CI budget script assertions. CI evidence: pending this commit.
+  ErrorBoundary, CI budget script assertions.
+- CI evidence: main commit `691ce3b`, all jobs green in
+  [51310911671](https://github.com/khiyarusa/Atomia/actions/runs/51310911671)
+  (perf measured initial JS 67,969 B gzip, total 302,114 B, TTI 1,976 ms, soak 32 switches/30.4 s
+  heap 10 MB growth 0 B; 54 screenshots; quality green).
+
+
+## Stage 37 — Bug sweep & test expansion ✅
+- Added chemistry torture fuzz (formula parser 400 random strings, Hill/empirical round-trips,
+  canonical-hash permutation invariance, balancer atom/charge conservation) and app state-machine
+  fuzz (mission unlocks 200 steps, quiz scheduler 250 steps, gallery/import 270 payloads).
+- Added real-browser CI job `e2e`: Playwright beginner scenario in en+fa (build water → recognize →
+  save → reaction → mission → quiz) and `scripts/a11y-check.mjs` across 48 screens (all modes
+  fa/en × dark/light + periodic detail): landmarks, single h1, skip link, unique ids, accessible
+  names, form labels, live regions, lang/dir.
+- Fixed dead code (comingSoon/patternGenerated/settings), raw digits in Quiz/Quests/Builder units,
+  periodic detail missing h1, hard-coded English canvas aria-label, stoichiometry stale index clamp,
+  periodic 3D atom context-loss fallback. Full list in `docs/bug-sweep-v3.md`.
+- CI evidence: pending this commit.

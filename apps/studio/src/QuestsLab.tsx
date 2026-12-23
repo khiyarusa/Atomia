@@ -137,7 +137,7 @@ export function QuestsLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode:
                     <button className="chip" onClick={() => selectQuest(nextQuest)}>{t("nextGoal", lang)}: {nextQuest.title[lang]}</button>
                   )}
                 </div>
-                {celebrate === selected.id && <p className="detail-fact" role="status">🎉 {t("questComplete", lang)} +{selected.stars} ⭐</p>}
+                {celebrate === selected.id && <p className="detail-fact" role="status">🎉 {t("questComplete", lang)} +{formatNumber(selected.stars, lang)} ⭐</p>}
               </>
             )}
           </section>

@@ -240,7 +240,7 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
             {graph.atoms.length > 0 && (
               <dl className="mini-stats">
                 <div><dt>{t("formula", lang)}</dt><dd dir="ltr">{formula}</dd></div>
-                <div><dt>{t("molarMass", lang)}</dt><dd>{formatNumber(mass, lang, 2)} g/mol</dd></div>
+                <div><dt>{t("molarMass", lang)}</dt><dd>{isolateLtr(`${formatNumber(mass, lang, 2)} g/mol`)}</dd></div>
               </dl>
             )}
             {selectedAtom !== null && graph.atoms[selectedAtom] && (

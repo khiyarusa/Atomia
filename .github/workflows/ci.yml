@@ -102,3 +102,19 @@ jobs:
             perf-report.json
             perf-report.md
             perf-compression.json
+
+  e2e:
+    needs: quality
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci || npm install
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Beginner E2E scenarios (fa + en)
+        run: node scripts/e2e-beginner.mjs
+      - name: Accessibility checks (all modes fa/en dark/light)
+        run: node scripts/a11y-check.mjs
