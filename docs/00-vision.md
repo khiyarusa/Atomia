@@ -1,0 +1,4 @@
+# Vision
+Atomia = chemistry you can touch. Target: a total beginner opens it, builds water in 2 minutes unaided, smiles, and is still exploring days later (quests, reactions, gallery, sandbox). Expert depth: full periodic table data, bond orders, charges, isomers basics, stoichiometry, titration, gas laws, spectra colors, crystal structures.
+Pillars: (1) Beautiful — WebGL glossy atoms, lab ambience, spring motion. (2) Simple — 3-choice home, guided first success. (3) Deep — 8 modes, hundreds of compounds/reactions/experiments. (4) Honest — rules+curated data, limits stated in-app. (5) Fast — instancing, adaptive quality, budgets.
+Non-goals: quantum simulation, unsafe synthesis instructions (no explosives/drugs recipes; hazards shown as safety info only), accounts/cloud requirement (fully offline-capable).

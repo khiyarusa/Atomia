@@ -1,0 +1,5 @@
+# UI/UX Design System (professional, tidy, beginner-first)
+Reference: study https://github.com/21ar/open-ui (AI.md + guides/index.json): pick 2 relevant interaction patterns per screen (trigger, anchor, settle), adapt to our tokens, test touch/keyboard/reduced-motion. Record choices in docs/ui-decisions.md. Do NOT copy assets/code; patterns only.
+Tokens: dark lab theme (deep slate #0B1020, glass panels, one accent per mode), 8pt spacing, radius 16/24, type scale 12/14/16/20/28/40, Vazirmatn (fa) + Inter (en). Motion: springs 180-260ms, no linear easing, reduced-motion mode.
+Rules: home max 3 choices; one primary action per screen; every icon has label; empty states teach; errors in plain language with fix button; progressive disclosure (Advanced collapsed); consistent back/home; creator corner small in About: Amin · Telegram @mozrd · Rubika @angosht0.
+Accessibility: full keyboard, focus rings, contrast AA, screen-reader labels fa/en, colorblind-safe element badges (symbol always shown).
