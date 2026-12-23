@@ -326,7 +326,7 @@ const strings = {
   strongAcid: { en: "Strong acid", fa: "اسید قوی" },
   strongBase: { en: "Strong base", fa: "باز قوی" },
   concentration: { en: "Concentration (mol/L)", fa: "غلظت (مول بر لیتر)" },
-  phValue: { en: "pH", fa: "pH" },
+  phValue: { en: "pH", fa: "پی‌اچ (pH)" },
   phScale: { en: "pH scale (0–14 at 25 °C)", fa: "مقیاس pH (۰ تا ۱۴ در ۲۵ درجه)" },
   acidic: { en: "Acidic", fa: "اسیدی" },
   neutral: { en: "Neutral", fa: "خنثی" },
