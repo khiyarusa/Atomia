@@ -7,7 +7,7 @@ import { saveToGallery } from "./gallery";
 import { useMoleculeStore } from "./store";
 const PALETTE = ["H", "C", "N", "O", "Na", "Cl", "S", "P", "F", "Ca", "Fe", "Mg", "K", "Cu", "Zn", "Ag", "He", "Ne", "Ar", "I"];
 const PROPERTY_KEYS: Record<string, StringKey> = { state: "propState", melting: "propMelting", boiling: "propBoiling", odor: "propOdor" };
-export function MoleculeBuilder({ lang }: { lang: Lang }) {
+export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: { lang: Lang; tutorial?: boolean; onTutorialComplete?: () => void }) {
   const graph = useMoleculeStore((state) => state.graph);
   const selectedAtom = useMoleculeStore((state) => state.selectedAtom);
   const bondOrder = useMoleculeStore((state) => state.bondOrder);
@@ -58,6 +58,10 @@ export function MoleculeBuilder({ lang }: { lang: Lang }) {
   const firstIssue = statuses.find((status) => !status.satisfied);
   const shownStatus = selectedStatus ?? firstIssue;
   const recognition = useMemo(() => recognizeCompound(graph), [graph]);
+  const waterBuilt = Boolean(recognition && recognition.compound.name.en === "Water" && recognition.match === "structure");
+  const oxygenCount = graph.atoms.filter((atom) => atom.element === "O").length;
+  const hydrogenCount = graph.atoms.filter((atom) => atom.element === "H").length;
+  const tourStep = waterBuilt ? 3 : oxygenCount === 0 ? 0 : hydrogenCount < 2 ? 1 : 2;
   useEffect(() => { setSaveMessage(null); }, [graph]);
   function handleSave() {
     if (graph.atoms.length === 0) return;
@@ -74,6 +78,15 @@ export function MoleculeBuilder({ lang }: { lang: Lang }) {
           <span className="stat quality-chip">{t("quality", lang)}: {quality}</span>
         </div>
       </div>
+      {tutorial && (
+        <section className="tutorial-banner" aria-live="polite">
+          {waterBuilt ? (
+            <><div><strong>🎉 {t("tourSuccess", lang)}</strong><p className="small">{t("tourSuccessHint", lang)}</p></div><button className="primary" onClick={() => onTutorialComplete?.()}>{t("tourFinish", lang)}</button></>
+          ) : (
+            <div><strong>{t("tourTitle", lang)}</strong><p className="small">{t(tourStep === 0 ? "tourStep1" : tourStep === 1 ? "tourStep2" : "tourStep3", lang)}{" "}{t(tourStep === 0 ? "tourStep1Hint" : tourStep === 1 ? "tourStep2Hint" : "tourStep3Hint", lang)}</p><div className="tour-dots" aria-hidden="true">{[0,1,2].map((i) => <span key={i} className={i <= tourStep ? "on" : ""} />)}</div></div>
+          )}
+        </section>
+      )}
       <div className="builder-layout">
         <section className="stage-panel" aria-label={t("builderTitle", lang)}>
           <div ref={containerRef} className="molecule-canvas" dir="ltr" />

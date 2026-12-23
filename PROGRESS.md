@@ -35,4 +35,7 @@
 - Flashcards, adaptive quiz, streaks.
 
 ## Stage 11 — Gallery & sharing ✅
-- Saved molecules grid, curated showcase, JSON export/import with validation, PNG share card drawing.
+- Saved molecules, showcase, JSON import/export, PNG share cards.
+
+## Stage 12 — Home & onboarding ✅
+- 3-door home + Continue (last room), more-menu for all modes, 2-minute water tour with live step detection, About/limits page with creator corner and honest chemistry statement.

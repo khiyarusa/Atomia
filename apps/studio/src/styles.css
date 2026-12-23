@@ -223,3 +223,23 @@
 .gallery-card h2 { margin: 0; font-size: var(--text-lg); color: var(--text); }
 .empty-gallery { align-items: center; text-align: center; padding: var(--space-4); gap: 10px; }
 .empty-gallery h2 { margin: 0; color: var(--text); }
+
+.home-extras { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.tour-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; padding: 10px 16px; border-radius: 999px; border: 1px solid var(--border); background: var(--panel); font-size: var(--text-sm); }
+.continue-chip { font-weight: 700; border-color: rgba(56, 189, 248, 0.5); }
+.tutorial-banner { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: 12px 16px; border-radius: var(--radius-md); border: 1px solid rgba(167, 139, 250, 0.45); background: rgba(167, 139, 250, 0.14); }
+.tutorial-banner p { margin: 4px 0 0; }
+.tour-dots { display: flex; gap: 6px; margin-top: 8px; }
+.tour-dots span { width: 24px; height: 5px; border-radius: 999px; background: rgba(148, 163, 184, 0.35); }
+.tour-dots span.on { background: var(--accent-explore); }
+.footer-link { border: 0; background: transparent; color: var(--text-muted); padding: 0; font-size: inherit; }
+.footer-link:hover { color: var(--accent-build); }
+.about { flex: 1; display: flex; justify-content: center; }
+.about-card { max-width: 760px; width: 100%; gap: 10px; }
+.about-card h1 { margin: 0; font-size: var(--text-xl); }
+.about-card h2 { margin: 8px 0 0; font-size: var(--text-md); color: var(--text); }
+.about-card p { margin: 0; }
+.creator-corner { margin-top: 10px; padding: 14px; border-radius: var(--radius-md); background: rgba(255,255,255,0.04); display: flex; flex-direction: column; gap: 4px; }
+.creator-corner h2 { margin: 0 0 4px; }
+.creator-corner a { color: var(--accent-build); }
+@media (max-width: 640px) { .tutorial-banner { flex-direction: column; align-items: flex-start; } }

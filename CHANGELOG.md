@@ -1,7 +1,10 @@
 # Changelog
 
+## [0.13.0] — Stage 12 Home & onboarding
+- Continue button, 2-minute guided water tour, About/limits page with creator corner.
+
 ## [0.12.0] — Stage 11 Gallery & sharing
-- Gallery screen with saved molecules, curated showcase, JSON import/export and PNG share cards.
+- Gallery screen with saved molecules, showcase, JSON import/export and PNG cards.
 
 ## [0.11.0] — Stage 10 Quiz & learn
 - Adaptive quiz engine, flashcards, streaks.
