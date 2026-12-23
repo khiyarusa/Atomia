@@ -1,4 +1,3 @@
-successfully downloaded text file (SHA: 24ee326ea5812e336cd1068e42f2e141be34cb55)
 export type Lang = "fa" | "en";
 export const defaultLang: Lang = "en";
 const strings = {

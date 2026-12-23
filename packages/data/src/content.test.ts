@@ -1,4 +1,3 @@
-successfully downloaded text file (SHA: 326886afcbc3065074efb619f55cfe1ee2419608)
 import { describe, expect, it } from "vitest";
 import { compoundByFormula } from "./compounds";
 import { findReaction, reactions } from "./reactions";
