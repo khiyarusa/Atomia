@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { dirFor, t, type Lang, type ModeId } from "@atomia/ui";
 import { PeriodicExplorer } from "./PeriodicExplorer";
 import { MoleculeBuilder } from "./MoleculeBuilder";
+import { ReactionsLab } from "./ReactionsLab";
 
 export function App() {
   const [lang, setLang] = useState<Lang>(() => { const stored = typeof localStorage !== "undefined" ? localStorage.getItem("atomia.lang") : null; return stored === "fa" ? "fa" : "en"; });
@@ -38,6 +39,8 @@ export function App() {
         <PeriodicExplorer lang={lang} />
       ) : mode === "builder" ? (
         <MoleculeBuilder lang={lang} />
+      ) : mode === "reactions" ? (
+        <ReactionsLab lang={lang} />
       ) : (
         <main className="placeholder">
           <button className="chip" onClick={() => setMode("home")}>← {t("back", lang)}</button>
