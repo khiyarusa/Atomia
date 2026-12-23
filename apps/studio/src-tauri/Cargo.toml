@@ -1,6 +1,6 @@
 [package]
 name = "atomia"
-version = "0.1.0"
+version = "1.0.0"
 description = "Atomia — chemistry you can touch"
 authors = ["Amin"]
 edition = "2021"

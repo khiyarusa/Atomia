@@ -1,0 +1,87 @@
+name: Release
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci || npm install
+      - run: npm run typecheck
+      - run: npm run validate:data
+      - run: npm test
+      - run: npm run build
+      - name: Bundle budget
+        run: |
+          node -e "
+          const fs=require('fs'),path=require('path'),zlib=require('zlib');
+          const dir='apps/studio/dist/assets';
+          let gz=0;
+          for(const f of fs.readdirSync(dir)) if(f.endsWith('.js')) gz+=zlib.gzipSync(fs.readFileSync(path.join(dir,f))).length;
+          console.log('Initial JS gzip bytes:',gz);
+          if(gz>1536*1024){console.error('Initial JS bundle exceeds 1.5MB gzip budget');process.exit(1);}
+          "
+
+  screenshots:
+    needs: quality
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci || npm install
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: node scripts/screenshots.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: docs/screenshots
+      - name: Commit refreshed screenshots
+        continue-on-error: true
+        run: |
+          git config user.name "atomia-ci"
+          git config user.email "ci@atomia.local"
+          git add docs/screenshots
+          if git diff --cached --quiet; then echo "No screenshot changes"; else git commit -m "docs: refresh screenshots (CI)"; git push origin HEAD:main; fi
+
+  installers:
+    needs: quality
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Linux dependencies
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
+      - run: npm ci || npm install
+      - run: node scripts/generate-icon.mjs
+      - name: Generate platform icons
+        working-directory: apps/studio
+        run: npx tauri icon src-tauri/icons/icon.png -o src-tauri/icons
+      - name: Build Tauri bundle
+        working-directory: apps/studio
+        run: npx tauri build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: atomia-${{ matrix.os }}
+          path: apps/studio/src-tauri/target/release/bundle/**/*

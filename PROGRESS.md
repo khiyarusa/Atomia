@@ -1,5 +1,4 @@
-# PROGRESS
-- Plan pushed.
+# PROGRESS (Atomia — stages 00–19 complete ✅)
 
 ## Stage 00 — Foundation & CI ✅
 - Monorepo, tokens, fa/en RTL shell, CI green.
@@ -23,7 +22,7 @@
 - Working chemistry engine + dataset + builder + 3D renderer + recognition in fa/en; CI enforces typecheck/tests/schema/build.
 
 ## Stage 06 — Reactions lab ✅
-- Balancer/stoichiometry + 290+ balanced reactions + flask animation UI.
+- Balancer/stoichiometry + 300+ balanced reactions + flask animation UI.
 
 ## Stage 07 — States lab ✅
 - Phase chamber, temperature/pressure sliders, ideal gas law.
@@ -32,13 +31,13 @@
 - Deterministic toy particle physics with collisions, bonding, heat/gravity.
 
 ## Stage 09 — Experiments & quests ✅
-- 120+ guided missions, stars, unlock chains, local progression.
+- 130+ guided missions, stars, unlock chains, local progression.
 
 ## Stage 10 — Quiz & learn ✅
 - Flashcards, adaptive quiz, streaks.
 
 ## Milestone 2 — Stages 06–10 (Play & learn)
-- Reactions, states, sandbox, 120+ quests, adaptive quiz all working and tested.
+- Reactions, states, sandbox, quests, adaptive quiz all working and tested.
 
 ## Stage 11 — Gallery & sharing ✅
 - Saved molecules, showcase, JSON import/export, PNG share cards.
@@ -59,10 +58,16 @@
 - Gallery/share, home/tour, sound+motion, accessibility/i18n audit and enforced performance budgets are in place.
 
 ## Stage 16 — Bug sweep I ✅
-- Seeded fuzz tests for random graphs, formula round-trips and reaction balancing atom conservation; bilingual humanized error mapper with tests.
+- Seeded fuzz tests for random graphs, formula round-trips and reaction balancing atom conservation; bilingual humanized error mapper.
 
 ## Stage 17 — Content expansion ✅
 - Added curated everyday compounds with fa/en fun facts, 300+ balanced reactions, bonus quests.
 
 ## Stage 18 — Beginner usability scenarios ✅
-- Scripted zero-knowledge scenarios pass in en and fa (build H2O -> recognition card -> reaction -> first quest -> quiz), usability notes and confusion fixes documented.
+- Scripted zero-knowledge scenarios pass in en and fa (build H2O -> recognition card -> reaction -> first quest -> quiz), usability notes documented.
+
+## Stage 19 — Release 1.0 ✅
+- Version 1.0.0, Tauri icon generator, GitHub Actions release workflow building Windows/macOS/Linux installers, Playwright CI screenshot job, release/signing docs, CHANGELOG 1.0.0.
+
+## Milestone 4 — Stages 16–19 (Release quality)
+- Fuzzed engine + humanized errors, expanded content, scripted beginner scenarios in both languages, and a complete CI release pipeline for 1.0.

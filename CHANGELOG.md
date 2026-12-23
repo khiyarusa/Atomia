@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.0.0] — Stage 19 Release 1.0
+- Version 1.0.0 across web and Tauri desktop packages.
+- Release workflow builds Windows/macOS/Linux installers on GitHub Actions, generates app icons, renders Playwright screenshots and uploads artifacts.
+- Release/signing documentation and refreshed README with screenshots.
+
 ## [0.19.0] — Stage 18 Beginner usability scenarios
 - Scripted en/fa beginner scenarios and usability documentation.
 
