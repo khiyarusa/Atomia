@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { elementBySymbol } from "@atomia/data";
-import { addSandboxParticle, createSandbox, particleRadius, resetSandboxState, stepSandbox, type SandboxState } from "@atomia/render";
+import { addSandboxParticle, createSandbox, hasBondBetweenElements, particleRadius, removeLastSandboxParticle, resetSandboxState, stepSandbox, type SandboxState } from "@atomia/render";
+import { markSandboxSolved, sandboxSolved } from "./modeProgress";
 import { formatNumber, t, type Lang } from "@atomia/ui";
 const ADDABLE = ["H", "C", "N", "O", "Cl", "Na"];
 export function SandboxLab({ lang }: { lang: Lang }) {
@@ -12,6 +13,7 @@ export function SandboxLab({ lang }: { lang: Lang }) {
   const [gravity, setGravity] = useState(0.15);
   const [paused, setPaused] = useState(false);
   const [stats, setStats] = useState({ particles: 0, bonds: 0 });
+  const [solved, setSolved] = useState<string[]>(() => sandboxSolved());
   paramsRef.current = { heat, gravity };
   pausedRef.current = paused;
   useEffect(() => {
@@ -50,7 +52,19 @@ export function SandboxLab({ lang }: { lang: Lang }) {
       const dt = (now - last) / 1000; last = now;
       if (!pausedRef.current) stepSandbox(state, dt, paramsRef.current);
       draw();
-      if (now - lastStats > 250) { lastStats = now; setStats({ particles: state.particles.length, bonds: state.bonds.length }); }
+      if (now - lastStats > 250) {
+        lastStats = now;
+        setStats({ particles: state.particles.length, bonds: state.bonds.length });
+        const achieved: string[] = [];
+        if (hasBondBetweenElements(state, "H", "H")) achieved.push("H2");
+        if (hasBondBetweenElements(state, "Na", "Cl")) achieved.push("salt");
+        if (paramsRef.current.heat < 0.3 && state.bonds.length >= 7) achieved.push("cold");
+        if (achieved.length > 0) setSolved((prev) => {
+          let next = prev;
+          for (const goal of achieved) next = markSandboxSolved(goal);
+          return next.length === prev.length ? prev : [...next];
+        });
+      }
       raf = requestAnimationFrame(loop);
     }
     raf = requestAnimationFrame(loop);
@@ -63,6 +77,16 @@ export function SandboxLab({ lang }: { lang: Lang }) {
     return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); };
   }, []);
   function addAtom(element: string) { if (stateRef.current) addSandboxParticle(stateRef.current, element); }
+  function undoAtom() {
+    if (!stateRef.current) return;
+    removeLastSandboxParticle(stateRef.current);
+    setStats({ particles: stateRef.current.particles.length, bonds: stateRef.current.bonds.length });
+  }
+  const goals: Array<[string, string]> = [
+    ["H2", t("sandboxGoalH2", lang)],
+    ["salt", t("sandboxGoalSalt", lang)],
+    ["cold", t("sandboxGoalCold", lang)]
+  ];
   return (
     <main className="states">
       <div className="explorer-head"><div><h1>{t("sandboxTitle", lang)}</h1><p className="muted">{t("sandboxHint", lang)}</p></div></div>
@@ -97,8 +121,16 @@ export function SandboxLab({ lang }: { lang: Lang }) {
             <p className="muted small">{t("sandboxTip", lang)}</p>
             <div className="builder-actions">
               <button className="chip" onClick={() => setPaused((value) => !value)}>{paused ? t("resume", lang) : t("pause", lang)}</button>
+              <button className="chip" onClick={undoAtom} disabled={stats.particles === 0}>{t("undoAdd", lang)}</button>
               <button className="chip" onClick={() => { if (stateRef.current) { resetSandboxState(stateRef.current, 54); setStats({ particles: stateRef.current.particles.length, bonds: 0 }); } }}>{t("resetSim", lang)}</button>
             </div>
+          </section>
+          <section className="panel-card">
+            <h2>{t("sandboxGoals", lang)}</h2>
+            <ul className="compact-list">
+              {goals.map(([id, label]) => <li key={id} className={solved.includes(id) ? "goal-done" : ""}>{solved.includes(id) ? "✅" : "○"} {label}</li>)}
+            </ul>
+            <p className="muted small">{t("modeProgressSaved", lang)}</p>
           </section>
         </aside>
       </div>

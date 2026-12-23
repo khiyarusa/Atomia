@@ -6,19 +6,19 @@ import {
 } from "@atomia/chem";
 
 interface MoleculeState {
-  graph: MoleculeGraph; selectedAtom: number | null; bondOrder: BondOrder; history: MoleculeGraph[];
+  graph: MoleculeGraph; selectedAtom: number | null; bondOrder: BondOrder; history: MoleculeGraph[]; future: MoleculeGraph[];
   addAtom: (element: string) => void; selectAtom: (index: number | null) => void;
   connect: (a: number, b: number) => boolean; changeBondOrder: (a: number, b: number, order: BondOrder) => void;
   removeAtom: (index: number) => void; removeBond: (a: number, b: number) => void;
-  setBondOrderChoice: (order: BondOrder) => void; clear: () => void; undo: () => void;
+  setBondOrderChoice: (order: BondOrder) => void; clear: () => void; undo: () => void; redo: () => void;
   loadGraph: (graph: MoleculeGraph) => void; addAtomsCount: (element: string, count: number) => void;
 }
 const MAX_HISTORY = 40;
 function snapshot(state: MoleculeState, next: MoleculeGraph): Partial<MoleculeState> {
-  return { graph: next, history: [...state.history.slice(-MAX_HISTORY + 1), state.graph] };
+  return { graph: next, history: [...state.history.slice(-MAX_HISTORY + 1), state.graph], future: [] };
 }
 export const useMoleculeStore = create<MoleculeState>((set) => ({
-  graph: createGraph(), selectedAtom: null, bondOrder: 1, history: [],
+  graph: createGraph(), selectedAtom: null, bondOrder: 1, history: [], future: [],
   addAtom: (element) => set((state) => {
     const result = addAtomToGraph(state.graph, element);
     return { ...snapshot(state, result.graph), selectedAtom: result.index };
@@ -49,12 +49,18 @@ export const useMoleculeStore = create<MoleculeState>((set) => ({
   setBondOrderChoice: (order) => set({ bondOrder: order }),
   clear: () => set((state) => ({
     graph: createGraph(), selectedAtom: null,
-    history: state.graph.atoms.length > 0 ? [...state.history.slice(-MAX_HISTORY + 1), state.graph] : state.history
+    history: state.graph.atoms.length > 0 ? [...state.history.slice(-MAX_HISTORY + 1), state.graph] : state.history,
+    future: state.graph.atoms.length > 0 ? [] : state.future
   })),
   undo: () => set((state) => {
     if (state.history.length === 0) return {};
     const previous = state.history[state.history.length - 1];
-    return { graph: previous, history: state.history.slice(0, -1), selectedAtom: null };
+    return { graph: previous, history: state.history.slice(0, -1), future: [state.graph, ...state.future].slice(0, MAX_HISTORY), selectedAtom: null };
+  }),
+  redo: () => set((state) => {
+    if (state.future.length === 0) return {};
+    const next = state.future[0];
+    return { graph: next, future: state.future.slice(1), history: [...state.history.slice(-MAX_HISTORY + 1), state.graph], selectedAtom: null };
   }),
   loadGraph: (graph) => set((state) => ({ ...snapshot(state, graph), selectedAtom: null }))
 }));

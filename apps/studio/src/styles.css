@@ -289,3 +289,9 @@ button:active:not(:disabled) { transform: scale(0.97); }
 .quality-select { flex-wrap: wrap; }
 .quality-select button { min-width: 44px; }
 .chip.active { background: var(--accent-build); color: #06101f; border-color: transparent; font-weight: 700; }
+
+/* Stage 24 — mode depth helpers */
+.goal-done { color: #a7f3d0; font-weight: 600; }
+.quiz-totals { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; max-width: 720px; width: 100%; margin: 0 auto; }
+.chamber-why { margin: 6px 0 0; }
+.builder-actions { flex-wrap: wrap; align-items: center; }

@@ -4,6 +4,8 @@ import { compoundCategoryLabels, elementBySymbol, recognizeCompound } from "@ato
 import { createMoleculeRenderer, layoutMolecule, type MoleculeRenderer, type MoleculeVisual } from "@atomia/render";
 import { formatNumber, isolateLtr, t, type Lang, type StringKey } from "@atomia/ui";
 import { saveToGallery } from "./gallery";
+import { builderDiscovered, markBuilderDiscovered } from "./modeProgress";
+import { downloadShareCardPng } from "./share";
 import { useMoleculeStore } from "./store";
 import { playSound } from "./sounds";
 const PALETTE = ["H", "C", "N", "O", "Na", "Cl", "S", "P", "F", "Ca", "Fe", "Mg", "K", "Cu", "Zn", "Ag", "He", "Ne", "Ar", "I"];
@@ -13,11 +15,13 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
   const selectedAtom = useMoleculeStore((state) => state.selectedAtom);
   const bondOrder = useMoleculeStore((state) => state.bondOrder);
   const history = useMoleculeStore((state) => state.history);
+  const future = useMoleculeStore((state) => state.future);
   const addAtom = useMoleculeStore((state) => state.addAtom);
   const connect = useMoleculeStore((state) => state.connect);
   const removeAtom = useMoleculeStore((state) => state.removeAtom);
   const clear = useMoleculeStore((state) => state.clear);
   const undo = useMoleculeStore((state) => state.undo);
+  const redo = useMoleculeStore((state) => state.redo);
   const setBondOrderChoice = useMoleculeStore((state) => state.setBondOrderChoice);
   const [bondMode, setBondMode] = useState(false);
   const [quality, setQuality] = useState("medium");
@@ -30,6 +34,7 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
   const [showOrbitals, setShowOrbitals] = useState(true);
   const [showParticles, setShowParticles] = useState(true);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
+  const [discoveredCount, setDiscoveredCount] = useState<number>(() => builderDiscovered().length);
   const containerRef = useRef<HTMLDivElement>(null);
   const rendererRef = useRef<MoleculeRenderer | null>(null);
   const bondModeRef = useRef(bondMode);
@@ -82,6 +87,18 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
   const hydrogenCount = graph.atoms.filter((atom) => atom.element === "H").length;
   const tourStep = waterBuilt ? 3 : oxygenCount === 0 ? 0 : hydrogenCount < 2 ? 1 : 2;
   useEffect(() => { setSaveMessage(null); }, [graph]);
+  useEffect(() => {
+    if (recognition?.match === "structure") {
+      const next = markBuilderDiscovered(recognition.compound.id);
+      setDiscoveredCount(next.length);
+    }
+  }, [recognition]);
+  async function handleShare() {
+    if (graph.atoms.length === 0) return;
+    const name = recognition?.compound.name ?? { en: formula, fa: formula };
+    const ok = await downloadShareCardPng({ name, formula: recognition?.compound.formula ?? formula, graph, lang }, `atomia-${formula || "molecule"}.png`);
+    setSaveMessage(ok ? t("shareReady", lang) : t("exportFailed", lang));
+  }
   function handleSave() {
     if (graph.atoms.length === 0) return;
     const result = saveToGallery(graph, recognition?.compound.formula ?? formula, recognition?.compound.name ?? { en: formula, fa: formula });
@@ -97,6 +114,7 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
         <div className="builder-stats">
           <span className="stat">{t("atoms", lang)}: {formatNumber(graph.atoms.length, lang)}</span>
           <span className="stat">{t("bonds", lang)}: {formatNumber(graph.bonds.length, lang)}</span>
+          <span className="stat">{t("progressDiscovered", lang)}: {formatNumber(discoveredCount, lang)}</span>
           <span className="stat quality-chip">{t("quality", lang)}: {qualityMode === "auto" ? `${quality} (${t("autoQuality", lang)})` : quality}</span>
         </div>
       </div>
@@ -209,7 +227,10 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
             ) : (
               <><h2>{t("compoundCard", lang)}</h2><p className="muted small">{t("emptyBuilderHint", lang)}</p></>
             )}
-            <button className="primary save-button" onClick={handleSave} disabled={graph.atoms.length === 0}>{t("saveToGallery", lang)}</button>
+            <div className="builder-actions">
+              <button className="primary save-button" onClick={handleSave} disabled={graph.atoms.length === 0}>{t("saveToGallery", lang)}</button>
+              <button className="chip" onClick={() => void handleShare()} disabled={graph.atoms.length === 0}>{t("shareCard", lang)}</button>
+            </div>
             {saveMessage && <p className="muted small" role="status">{saveMessage}</p>}
           </section>
           <details className="panel-card advanced">
@@ -244,6 +265,7 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
           </details>
           <div className="builder-actions">
             <button className="chip" onClick={undo} disabled={history.length === 0}>{t("undo", lang)}</button>
+            <button className="chip" onClick={redo} disabled={future.length === 0}>{t("redo", lang)}</button>
             <button className="chip" onClick={clear} disabled={graph.atoms.length === 0}>{t("reset", lang)}</button>
           </div>
         </aside>

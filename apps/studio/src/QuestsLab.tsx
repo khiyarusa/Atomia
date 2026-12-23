@@ -12,12 +12,19 @@ export function QuestsLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode:
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [checkedSteps, setCheckedSteps] = useState<Record<string, boolean>>({});
   const [celebrate, setCelebrate] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
   const byCategory = useMemo(() => experiments.filter((experiment) => experiment.id.startsWith(`quest-${category}-`)), [category]);
   const selected = selectedId ? experiments.find((e) => e.id === selectedId) ?? null : byCategory[0] ?? null;
   const selectedUnlocked = selected ? isQuestUnlocked(progress, selected.unlockAfter) : false;
   const completedCount = Object.keys(progress.completed).length;
   const stars = totalStars(progress);
-  function selectQuest(quest: ExperimentData) { setSelectedId(quest.id); setCheckedSteps({}); setCelebrate(null); }
+  function selectQuest(quest: ExperimentData) { setSelectedId(quest.id); setCheckedSteps({}); setCelebrate(null); setCopied(false); }
+  const nextQuest = selected ? byCategory[byCategory.findIndex((item) => item.id === selected.id) + 1] ?? null : null;
+  async function copyProgress() {
+    if (!selected) return;
+    const text = `Atomia — ${selected.title[lang]} · ${t("completedCount", lang)}: ${completedCount} · ⭐ ${stars}`;
+    try { await navigator.clipboard.writeText(text); setCopied(true); } catch { setCopied(false); }
+  }
   function toggleStep(stepKey: string) { setCheckedSteps((prev) => ({ ...prev, [stepKey]: !prev[stepKey] })); }
   function finishQuest() {
     if (!selected) return;
@@ -82,6 +89,10 @@ export function QuestsLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode:
                   <button className="primary" onClick={finishQuest} disabled={Boolean(progress.completed[selected.id]) || !selected.steps.every((step, index) => checkedSteps[`${selected.id}-${step.id}-${index}`])}>
                     {progress.completed[selected.id] ? t("questDone", lang) : t("finishQuest", lang)}
                   </button>
+                  <button className="chip" onClick={() => void copyProgress()}>{copied ? t("copied", lang) : t("copyText", lang)}</button>
+                  {progress.completed[selected.id] && nextQuest && (
+                    <button className="chip" onClick={() => selectQuest(nextQuest)}>{t("nextGoal", lang)}: {nextQuest.title[lang]}</button>
+                  )}
                 </div>
                 {celebrate === selected.id && <p className="detail-fact" role="status">🎉 {t("questComplete", lang)} +{selected.stars} ⭐</p>}
               </>

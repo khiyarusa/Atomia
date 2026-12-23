@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { idealGasVolume, phaseAtTemperature, type Phase } from "@atomia/chem";
 import { elementBySymbol, type LocalizedText } from "@atomia/data";
 import { formatNumber, isolateLtr, t, type Lang, type StringKey } from "@atomia/ui";
+import { markStatesTried, statesTried } from "./modeProgress";
 interface Substance { id: string; name: LocalizedText; symbol: string; color: string; melting: number; boiling: number; }
 function fromElement(symbol: string): Substance | null {
   const el = elementBySymbol(symbol);
@@ -16,12 +17,28 @@ const SUBSTANCES: Substance[] = [
   ...["O","N","H","He","Ne","Ar","Fe","Cu","Hg","Na","Cl","S"].map(fromElement).filter((s): s is Substance => s !== null)
 ];
 const PHASE_KEY: Record<Phase, StringKey> = { solid: "phase_solid", liquid: "phase_liquid", gas: "phase_gas", plasma: "phase_plasma", unknown: "phase_unknown" };
+const WHY_KEY: Record<string, StringKey> = { solid: "whySolid", liquid: "whyLiquid", gas: "whyGas", plasma: "whyPlasma", unknown: "phase_unknown" };
+interface StatePreset { id: string; labelKey: StringKey; substance: string; temperature: number; pressure: number; moles: number; }
+const PRESETS: StatePreset[] = [
+  { id: "water-cycle", labelKey: "presetWaterCycle", substance: "water", temperature: 320, pressure: 1, moles: 1 },
+  { id: "ethanol-boil", labelKey: "presetEthanolBoil", substance: "ethanol", temperature: 370, pressure: 1, moles: 1 },
+  { id: "gas-squeeze", labelKey: "presetGasSqueeze", substance: "water", temperature: 400, pressure: 8, moles: 1 },
+  { id: "helium-chill", labelKey: "presetHeliumChill", substance: "el-He", temperature: 2, pressure: 1, moles: 1 }
+];
 function seeded(i: number, seed: number): number { const x = Math.sin(i * 12.9898 + seed * 78.233) * 43758.5453; return x - Math.floor(x); }
 export function StatesLab({ lang }: { lang: Lang }) {
   const [substanceId, setSubstanceId] = useState("water");
   const [temperature, setTemperature] = useState(298);
   const [pressure, setPressure] = useState(1);
   const [moles, setMoles] = useState(1);
+  const [tried, setTried] = useState<string[]>(() => statesTried());
+  function applyPreset(preset: StatePreset) {
+    setSubstanceId(preset.substance);
+    setTemperature(preset.temperature);
+    setPressure(preset.pressure);
+    setMoles(preset.moles);
+    setTried(markStatesTried(preset.id));
+  }
   const substance = SUBSTANCES.find((s) => s.id === substanceId) ?? SUBSTANCES[0];
   const phase = phaseAtTemperature(substance.melting, substance.boiling, temperature);
   const volume = idealGasVolume(moles, temperature, pressure);
@@ -47,6 +64,7 @@ export function StatesLab({ lang }: { lang: Lang }) {
             ))}
           </div>
           <div className="chamber-bottom"><span>{formatNumber(temperature, lang)} K</span><span>{formatNumber(substance.melting, lang)} K → {formatNumber(substance.boiling, lang)} K</span></div>
+          <p className="muted small chamber-why"><strong>{t("statesWhy", lang)}:</strong> {t(WHY_KEY[phase], lang)}</p>
         </section>
         <aside className="builder-side">
           <section className="panel-card">
@@ -61,6 +79,17 @@ export function StatesLab({ lang }: { lang: Lang }) {
             </label>
             <div className="temp-bar" aria-hidden="true"><span className="temp-mark" style={{ left: `${Math.min(100, (temperature / rangeMax) * 100)}%` }} /></div>
             <p className="muted small">{t("statesNote", lang)}</p>
+          </section>
+          <section className="panel-card">
+            <h2>{t("statesPresets", lang)}</h2>
+            <div className="suggestion-row">
+              {PRESETS.map((preset) => (
+                <button key={preset.id} className={`chip small-chip ${tried.includes(preset.id) ? "active" : ""}`} onClick={() => applyPreset(preset)}>
+                  {tried.includes(preset.id) ? "✓ " : ""}{t(preset.labelKey, lang)}
+                </button>
+              ))}
+            </div>
+            <p className="muted small">{t("modeProgressSaved", lang)}</p>
           </section>
           <section className="panel-card">
             <h2>{t("gasLaw", lang)}</h2>

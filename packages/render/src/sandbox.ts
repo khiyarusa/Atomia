@@ -98,3 +98,21 @@ export function sandboxAverageSpeed(state: SandboxState): number {
   if (state.particles.length === 0) return 0;
   return state.particles.reduce((sum, p) => sum + Math.hypot(p.vx, p.vy), 0) / state.particles.length;
 }
+
+export function removeLastSandboxParticle(state: SandboxState): SandboxParticle | null {
+  const particle = state.particles.pop();
+  if (!particle) return null;
+  for (let i = state.bonds.length - 1; i >= 0; i--) {
+    if (state.bonds[i].a === particle.id || state.bonds[i].b === particle.id) state.bonds.splice(i, 1);
+  }
+  return particle;
+}
+
+export function hasBondBetweenElements(state: SandboxState, first: string, second: string): boolean {
+  const byId = new Map(state.particles.map((p) => [p.id, p]));
+  return state.bonds.some((bond) => {
+    const a = byId.get(bond.a); const b = byId.get(bond.b);
+    if (!a || !b) return false;
+    return (a.element === first && b.element === second) || (a.element === second && b.element === first);
+  });
+}

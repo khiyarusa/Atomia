@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { isolateLtr, t, type Lang, type StringKey } from "@atomia/ui";
 import { createQuizStats, makeFlashcard, nextQuizQuestion, recordAnswer, type QuizQuestion, type QuizStats } from "./quizEngine";
+import { loadQuizTotals, recordQuizTotal, resetAllModeProgress } from "./modeProgress";
 import { playSound } from "./sounds";
 const BEST_KEY = "atomia.quiz.best.v1";
 function loadBest(): number { if (typeof localStorage === "undefined") return 0; try { return Number.parseInt(localStorage.getItem(BEST_KEY) ?? "0", 10) || 0; } catch { return 0; } }
@@ -11,6 +12,7 @@ export function QuizLab({ lang }: { lang: Lang }) {
   const [tab, setTab] = useState<"flashcard" | "quiz">("flashcard");
   const [stats, setStats] = useState<QuizStats>(() => createQuizStats());
   const [best, setBest] = useState<number>(() => loadBest());
+  const [totals, setTotals] = useState(() => loadQuizTotals());
   const [question, setQuestion] = useState<QuizQuestion>(() => makeFlashcard(lang));
   const [revealed, setRevealed] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
@@ -18,6 +20,7 @@ export function QuizLab({ lang }: { lang: Lang }) {
     playSound(correct ? "correct" : "wrong");
     const next = recordAnswer(stats, correct);
     setStats(next);
+    setTotals(recordQuizTotal(correct));
     if (next.bestStreak > best) { setBest(next.bestStreak); saveBest(next.bestStreak); }
     return next;
   }
@@ -32,6 +35,15 @@ export function QuizLab({ lang }: { lang: Lang }) {
     setQuestion(nextTab === "flashcard" ? makeFlashcard(lang) : nextQuizQuestion(lang, stats.difficulty));
   }
   function advance() { setQuestion(nextQuizQuestion(lang, stats.difficulty)); setSelected(null); setRevealed(false); }
+  async function shareScore() {
+    const text = `Atomia — ${t("correctCount", lang)}: ${totals.correct}/${totals.answered} · ${t("bestStreak", lang)}: ${best}`;
+    try { await navigator.clipboard.writeText(text); } catch { /* ignore */ }
+  }
+  function resetStats() {
+    resetAllModeProgress();
+    try { localStorage.removeItem(BEST_KEY); } catch { /* ignore */ }
+    setBest(0); setTotals({ answered: 0, correct: 0, best: 0 }); setStats(createQuizStats());
+  }
   return (
     <main className="quiz">
       <div className="explorer-head quests-head">
@@ -40,6 +52,14 @@ export function QuizLab({ lang }: { lang: Lang }) {
           <span className="stat">🔥 {t("streak", lang)}: {stats.streak}</span>
           <span className="stat">🏆 {t("bestStreak", lang)}: {best}</span>
           <span className="stat">{t("difficulty", lang)}: {t(DIFF_KEY[stats.difficulty], lang)}</span>
+          <span className="stat">{t("totalCorrect", lang)}: {totals.correct} / {totals.answered}</span>
+        </div>
+      </div>
+      <div className="panel-card quiz-totals">
+        <span className="muted small"><strong>{t("quizTotals", lang)}:</strong> {t("totalAnswered", lang)} {totals.answered} · {t("correctCount", lang)} {totals.correct} · {t("bestStreak", lang)} {best}</span>
+        <div className="row-actions">
+          <button className="chip small-chip" onClick={() => void shareScore()}>{t("shareResult", lang)}</button>
+          <button className="chip small-chip" onClick={resetStats}>{t("resetStats", lang)}</button>
         </div>
       </div>
       <div className="chips" role="tablist" aria-label={t("quizTitle", lang)}>

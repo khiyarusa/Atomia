@@ -64,18 +64,21 @@ export function downloadGalleryJson(items: SavedMolecule[], filename = "atomia-g
     URL.revokeObjectURL(url); return true;
   } catch { return false; }
 }
-export function downloadSharePng(item: SavedMolecule, lang: "en" | "fa"): Promise<boolean> {
+export function downloadShareCardPng(card: ShareCardData, filename: string): Promise<boolean> {
   return new Promise((resolve) => {
     if (typeof document === "undefined") { resolve(false); return; }
     try {
       const canvas = document.createElement("canvas");
-      drawShareCard(canvas, { name: item.name, formula: item.formula, graph: item.graph, lang });
+      drawShareCard(canvas, card);
       canvas.toBlob((blob) => {
         if (!blob || typeof URL === "undefined") { resolve(false); return; }
         const url = URL.createObjectURL(blob);
-        const anchor = document.createElement("a"); anchor.href = url; anchor.download = `atomia-${item.formula || "molecule"}.png`; anchor.click();
+        const anchor = document.createElement("a"); anchor.href = url; anchor.download = filename; anchor.click();
         URL.revokeObjectURL(url); resolve(true);
       }, "image/png");
     } catch { resolve(false); }
   });
+}
+export function downloadSharePng(item: SavedMolecule, lang: "en" | "fa"): Promise<boolean> {
+  return downloadShareCardPng({ name: item.name, formula: item.formula, graph: item.graph, lang }, `atomia-${item.formula || "molecule"}.png`);
 }

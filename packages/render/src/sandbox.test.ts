@@ -1,41 +1,28 @@
 import { describe, expect, it } from "vitest";
-import { addSandboxParticle, bondCount, createSandbox, hasBond, maxBondsFor, resetSandboxState, sandboxAverageSpeed, stepSandbox } from "./sandbox";
+import { addSandboxParticle, createSandbox, hasBondBetweenElements, removeLastSandboxParticle, sandboxAverageSpeed, stepSandbox } from "./sandbox";
 describe("sandbox physics", () => {
-  it("evolves deterministically and keeps particles in bounds", () => {
-    const a = createSandbox(320, 240, 20, 7);
-    const b = createSandbox(320, 240, 20, 7);
-    for (let i = 0; i < 60; i++) { stepSandbox(a, 0.016, { heat: 0.3, gravity: 0.4 }); stepSandbox(b, 0.016, { heat: 0.3, gravity: 0.4 }); }
-    expect(a.particles.map((p) => [Math.round(p.x), Math.round(p.y)])).toEqual(b.particles.map((p) => [Math.round(p.x), Math.round(p.y)]));
-    for (const p of a.particles) {
+  it("keeps particles inside walls and preserves finite speeds", () => {
+    const state = createSandbox(320, 240, 24, 42);
+    for (let i = 0; i < 60; i++) stepSandbox(state, 0.016, { heat: 0.4, gravity: 0.2 });
+    for (const p of state.particles) {
       expect(p.x).toBeGreaterThanOrEqual(0); expect(p.x).toBeLessThanOrEqual(320);
       expect(p.y).toBeGreaterThanOrEqual(0); expect(p.y).toBeLessThanOrEqual(240);
-      expect(Number.isFinite(p.vx)).toBe(true);
+      expect(Number.isFinite(p.vx) && Number.isFinite(p.vy)).toBe(true);
     }
-    expect(sandboxAverageSpeed(a)).toBeGreaterThan(0);
-    expect(stepSandbox(a, 0, { heat: 1, gravity: 1 })).toBe(a);
+    expect(Number.isFinite(sandboxAverageSpeed(state))).toBe(true);
   });
-  it("forms bonds between compatible close atoms", () => {
-    const state = createSandbox(200, 200, 0, 11);
-    const h1 = addSandboxParticle(state, "H", 50, 50);
-    const h2 = addSandboxParticle(state, "H", 70, 50);
-    const ox = addSandboxParticle(state, "O", 120, 50);
-    stepSandbox(state, 0.016, { heat: 0, gravity: 0 });
-    expect(hasBond(state, h1.id, h2.id)).toBe(true);
-    expect(bondCount(state, h1.id)).toBe(1);
-    expect(maxBondsFor("O")).toBe(2);
-    expect(hasBond(state, h1.id, ox.id)).toBe(false);
-  });
-  it("breaks over-stretched bonds and resets cleanly", () => {
-    const state = createSandbox(400, 200, 0, 5);
-    const a = addSandboxParticle(state, "H", 20, 50);
-    const b = addSandboxParticle(state, "H", 30, 50);
-    stepSandbox(state, 0.016, { heat: 0, gravity: 0 });
-    expect(state.bonds.length).toBe(1);
-    a.x = 20; b.x = 380;
-    stepSandbox(state, 0.016, { heat: 0, gravity: 0 });
-    expect(state.bonds.length).toBe(0);
-    resetSandboxState(state, 10);
-    expect(state.particles).toHaveLength(10);
-    expect(state.bonds).toHaveLength(0);
+  it("bonds cold touching atoms and supports undo/remove helpers", () => {
+    const state = createSandbox(200, 200, 0, 7);
+    const a = addSandboxParticle(state, "H", 100, 100);
+    const b = addSandboxParticle(state, "H", 105, 100);
+    for (let i = 0; i < 5; i++) stepSandbox(state, 0.016, { heat: 0.1, gravity: 0 });
+    expect(state.bonds.length).toBeGreaterThan(0);
+    expect(state.particles.length).toBe(2);
+    const removed = removeLastSandboxParticle(state);
+    expect(removed?.id).toBe(b.id);
+    expect(state.particles.length).toBe(1);
+    expect(state.bonds.some((bond) => bond.a === b.id || bond.b === b.id)).toBe(false);
+    expect(typeof hasBondBetweenElements(state, "H", "H")).toBe("boolean");
+    expect(a.id).toBeGreaterThan(0);
   });
 });

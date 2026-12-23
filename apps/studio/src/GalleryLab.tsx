@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { compoundByFormula, type CompoundData } from "@atomia/data";
 import { loadGallery, persistGallery, removeFromGallery, type SavedMolecule } from "./gallery";
-import { downloadGalleryJson, downloadSharePng, parseGalleryJson } from "./share";
+import { downloadGalleryJson, downloadShareCardPng, downloadSharePng, parseGalleryJson } from "./share";
 import { useMoleculeStore } from "./store";
 import { t, type Lang, type ModeId } from "@atomia/ui";
 const SHOWCASE_FORMULAS = ["H2O","CH4","NH3","CO2","C2H6O","C6H12O6","C6H6","C8H10N4O2","C9H8O4","C6H8O7","C6H8O6","C5H5N5"];
@@ -9,8 +9,12 @@ export function GalleryLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode
   const [tab, setTab] = useState<"mine" | "showcase">("mine");
   const [items, setItems] = useState<SavedMolecule[]>(() => loadGallery());
   const [message, setMessage] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
   const showcase = useMemo(() => SHOWCASE_FORMULAS.map((formula) => compoundByFormula(formula)).filter((c): c is CompoundData => Boolean(c)), []);
+  const needle = query.trim().toLowerCase();
+  const filteredItems = useMemo(() => items.filter((item) => !needle || item.name[lang].toLowerCase().includes(needle) || item.formula.toLowerCase().includes(needle)), [items, needle, lang]);
+  const filteredShowcase = useMemo(() => showcase.filter((compound) => !needle || compound.name[lang].toLowerCase().includes(needle) || compound.formula.toLowerCase().includes(needle) || compound.name.en.toLowerCase().includes(needle)), [showcase, needle, lang]);
   function handleExport() { const ok = downloadGalleryJson(items); setMessage(ok ? t("exportedGallery", lang) : t("exportFailed", lang)); }
   async function handleImportFile(file: File) {
     try {
@@ -23,6 +27,10 @@ export function GalleryLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode
   }
   function handleDelete(id: string) { setItems(removeFromGallery(id)); }
   async function handleShare(item: SavedMolecule) { const ok = await downloadSharePng(item, lang); setMessage(ok ? t("shareReady", lang) : t("exportFailed", lang)); }
+  async function handleShareCompound(compound: CompoundData) {
+    const ok = await downloadShareCardPng({ name: compound.name, formula: compound.formula, graph: compound.graph, lang }, `atomia-${compound.formula}.png`);
+    setMessage(ok ? t("shareReady", lang) : t("exportFailed", lang));
+  }
   function buildIt(graph: CompoundData["graph"] | SavedMolecule["graph"]) { useMoleculeStore.getState().loadGraph(graph); onNavigate("builder"); }
   return (
     <main className="gallery">
@@ -33,6 +41,7 @@ export function GalleryLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode
           <button role="tab" aria-selected={tab === "showcase"} className={`pill ${tab === "showcase" ? "active" : ""}`} onClick={() => setTab("showcase")}>{t("showcase", lang)}</button>
         </div>
       </div>
+      <input className="search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t("gallerySearch", lang)} aria-label={t("gallerySearch", lang)} />
       {message && <p className="panel-card small" role="status">{message}</p>}
       {tab === "mine" ? (
         <>
@@ -41,11 +50,13 @@ export function GalleryLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode
             <button className="chip" onClick={() => fileRef.current?.click()}>{t("importJson", lang)}</button>
             <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(event) => { const file = event.target.files?.[0]; if (file) void handleImportFile(file); event.target.value = ""; }} />
           </div>
-          {items.length === 0 ? (
+          {filteredItems.length === 0 && items.length > 0 ? (
+            <p className="empty">{t("noElementsFound", lang)}</p>
+          ) : items.length === 0 ? (
             <section className="panel-card empty-gallery"><h2>{t("emptyGallery", lang)}</h2><p className="muted">{t("emptyGalleryHint", lang)}</p><button className="primary" onClick={() => onNavigate("builder")}>{t("build", lang)}</button></section>
           ) : (
             <section className="gallery-grid">
-              {items.map((item) => (
+              {filteredItems.map((item) => (
                 <article key={item.id} className="panel-card gallery-card">
                   <p className="formula-line" dir="ltr">{item.formula || "?"}</p>
                   <h2>{item.name[lang]}</h2>
@@ -62,12 +73,15 @@ export function GalleryLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode
         </>
       ) : (
         <section className="gallery-grid">
-          {showcase.map((compound) => (
+          {filteredShowcase.map((compound) => (
             <article key={compound.id} className="panel-card gallery-card">
               <p className="formula-line" dir="ltr">{compound.formula}</p>
               <h2>{compound.name[lang]}</h2>
               <p className="muted small">{compound.funFact[lang]}</p>
-              {compound.graph.bonds.length > 0 && <button className="chip" onClick={() => buildIt(compound.graph)}>{t("openInBuilder", lang)}</button>}
+              <div className="row-actions">
+                <button className="chip" onClick={() => buildIt(compound.graph)}>{t("openInBuilder", lang)}</button>
+                <button className="chip" onClick={() => void handleShareCompound(compound)}>{t("sharePng", lang)}</button>
+              </div>
             </article>
           ))}
         </section>
