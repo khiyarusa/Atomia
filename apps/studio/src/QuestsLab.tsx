@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { experimentCategories, experiments, type ExperimentData } from "@atomia/data";
 import { formatNumber, t, type Lang, type ModeId, type StringKey } from "@atomia/ui";
 import { completeQuest, isQuestUnlocked, loadProgress, totalStars, type QuestProgress } from "./progress";
+import { playSound } from "./sounds";
 const CATEGORY_KEY: Record<string, StringKey> = { build: "categoryBuild", react: "categoryReact", explore: "categoryExplore", states: "categoryStates", sandbox: "categorySandbox", quiz: "categoryQuiz" };
 const DIFFICULTY_KEY: Record<string, StringKey> = { beginner: "difficultyBeginner", easy: "difficultyEasy", medium: "difficultyMedium", hard: "difficultyHard" };
 const ROOM_FOR_STEP: Record<string, ModeId> = { build: "builder", react: "reactions", explore: "periodic", quiz: "quiz", states: "states", sandbox: "sandbox" };
@@ -22,6 +23,7 @@ export function QuestsLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode:
     if (!selected) return;
     const allDone = selected.steps.every((step, index) => checkedSteps[`${selected.id}-${step.id}-${index}`]);
     if (!allDone) return;
+    playSound("fanfare");
     setProgress(completeQuest(progress, selected.id, selected.stars));
     setCelebrate(selected.id);
   }

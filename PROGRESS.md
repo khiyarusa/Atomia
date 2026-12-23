@@ -19,6 +19,9 @@
 ## Stage 05 — Compound recognition ✅
 - 500+ compounds + structure/formula match card + gallery save.
 
+## Milestone 1 — Stages 00–05 (Core foundation)
+- Working chemistry engine + dataset + builder + 3D renderer + recognition in fa/en; CI enforces typecheck/tests/schema/build.
+
 ## Stage 06 — Reactions lab ✅
 - Balancer/stoichiometry + 290+ balanced reactions + flask animation UI.
 
@@ -34,8 +37,14 @@
 ## Stage 10 — Quiz & learn ✅
 - Flashcards, adaptive quiz, streaks.
 
+## Milestone 2 — Stages 06–10 (Play & learn)
+- Reactions, states, sandbox, 120+ quests, adaptive quiz all working and tested.
+
 ## Stage 11 — Gallery & sharing ✅
 - Saved molecules, showcase, JSON import/export, PNG share cards.
 
 ## Stage 12 — Home & onboarding ✅
-- 3-door home + Continue (last room), more-menu for all modes, 2-minute water tour with live step detection, About/limits page with creator corner and honest chemistry statement.
+- 3-door home + Continue, more menu, 2-minute water tour, About/limits + creator corner.
+
+## Stage 13 — Polish & motion ✅
+- Sound manager (mutable, WebAudio), topbar toggle, micro-interactions, reduced-motion respected, open-ui patterns documented.

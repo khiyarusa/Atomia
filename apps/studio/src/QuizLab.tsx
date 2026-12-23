@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { isolateLtr, t, type Lang, type StringKey } from "@atomia/ui";
 import { createQuizStats, makeFlashcard, nextQuizQuestion, recordAnswer, type QuizQuestion, type QuizStats } from "./quizEngine";
+import { playSound } from "./sounds";
 const BEST_KEY = "atomia.quiz.best.v1";
 function loadBest(): number { if (typeof localStorage === "undefined") return 0; try { return Number.parseInt(localStorage.getItem(BEST_KEY) ?? "0", 10) || 0; } catch { return 0; } }
 function saveBest(value: number): void { if (typeof localStorage === "undefined") return; try { localStorage.setItem(BEST_KEY, String(value)); } catch { /* ignore */ } }
@@ -14,6 +15,7 @@ export function QuizLab({ lang }: { lang: Lang }) {
   const [revealed, setRevealed] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
   function applyAnswer(correct: boolean) {
+    playSound(correct ? "correct" : "wrong");
     const next = recordAnswer(stats, correct);
     setStats(next);
     if (next.bestStreak > best) { setBest(next.bestStreak); saveBest(next.bestStreak); }

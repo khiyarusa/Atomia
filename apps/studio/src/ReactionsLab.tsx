@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { compoundByFormula, findReaction, reactantFormulas, type ReactionDataLike } from "@atomia/data";
 import { isolateLtr, t, type Lang } from "@atomia/ui";
+import { playSound } from "./sounds";
 const SUGGESTIONS: Array<[string, string]> = [["H2", "O2"], ["HCl", "NaOH"], ["Zn", "HCl"], ["AgNO3", "NaCl"]];
 export function ReactionsLab({ lang }: { lang: Lang }) {
   const formulas = useMemo(() => reactantFormulas(), []);
@@ -13,6 +14,7 @@ export function ReactionsLab({ lang }: { lang: Lang }) {
   function mix(a = first, b = second) {
     if (!a || !b) return;
     const found = findReaction([a, b]) ?? null;
+    playSound(found ? "mix" : "soft");
     setResult(found); setTried(true); setAnimationKey((key) => key + 1);
   }
   function pick(a: string, b: string) { setFirst(a); setSecond(b); mix(a, b); }

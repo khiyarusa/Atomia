@@ -1,13 +1,16 @@
 # Changelog
 
+## [0.14.0] — Stage 13 Polish & motion
+- Mutable sound effects, micro-interactions, motion polish.
+
 ## [0.13.0] — Stage 12 Home & onboarding
-- Continue button, 2-minute guided water tour, About/limits page with creator corner.
+- Continue button, 2-minute guided water tour, About/limits page.
 
 ## [0.12.0] — Stage 11 Gallery & sharing
-- Gallery screen with saved molecules, showcase, JSON import/export and PNG cards.
+- Gallery, showcase, JSON import/export, PNG cards.
 
 ## [0.11.0] — Stage 10 Quiz & learn
-- Adaptive quiz engine, flashcards, streaks.
+- Adaptive quiz, flashcards, streaks.
 
 ## [0.10.0] — Stage 09 Experiments & quests
 - 120+ guided missions with stars and progression.

@@ -11,6 +11,7 @@ import { GalleryLab } from "./GalleryLab";
 import { Home, roomTitle } from "./Home";
 import { AboutPanel } from "./AboutPanel";
 import { useMoleculeStore } from "./store";
+import { loadSoundEnabled, playSound, saveSoundEnabled } from "./sounds";
 const MORE_MODES: ModeId[] = ["states", "sandbox", "quests", "quiz", "gallery", "about"];
 const LAST_MODE_KEY = "atomia.lastMode";
 const ONBOARDING_KEY = "atomia.onboarding.v1";
@@ -27,6 +28,7 @@ export function App() {
   const [lastRoom, setLastRoom] = useState<ModeId | null>(() => readLastMode());
   const [tourActive, setTourActive] = useState(false);
   const [tourDone, setTourDone] = useState<boolean>(() => readTourDone());
+  const [soundOn, setSoundOn] = useState<boolean>(() => loadSoundEnabled());
   useEffect(() => { document.documentElement.lang = lang; document.documentElement.dir = dirFor(lang); localStorage.setItem("atomia.lang", lang); }, [lang]);
   useEffect(() => { if (mode !== "home") { setLastRoom(mode); try { localStorage.setItem(LAST_MODE_KEY, mode); } catch { /* ignore */ } } }, [mode]);
   function navigate(next: ModeId) { if (next !== "builder") setTourActive(false); setMode(next); }
@@ -41,6 +43,7 @@ export function App() {
             <div className="more-list">{MORE_MODES.map((id) => <button key={id} className="more-item" onClick={() => navigate(id)}>{roomTitle(id, lang)}</button>)}</div>
           </details>
           <button className="chip" onClick={() => setLang(lang === "en" ? "fa" : "en")} aria-label={t("language", lang)}>{lang === "en" ? t("persian", lang) : t("english", lang)}</button>
+          <button className="chip" aria-pressed={soundOn} aria-label={soundOn ? t("soundOn", lang) : t("soundOff", lang)} onClick={() => { const next = !soundOn; setSoundOn(next); saveSoundEnabled(next); if (next) playSound("pop"); }}>{soundOn ? "🔊" : "🔇"}</button>
         </div>
       </header>
       {mode === "home" ? <Home lang={lang} lastRoom={lastRoom} onNavigate={navigate} onStartTour={startTour} tourDone={tourDone} />

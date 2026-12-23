@@ -178,6 +178,9 @@ const strings = {
   telegram: { en: "Telegram", fa: "تلگرام" },
   rubika: { en: "Rubika", fa: "روبیکا" },
   license: { en: "MIT License · Made with care for curious minds.", fa: "مجوز MIT · با عشق برای ذهن‌های کنجکاو." }
+,
+  soundOn: { en: "Sound on", fa: "صدا روشن" },
+  soundOff: { en: "Sound off", fa: "صدا خاموش" }
 } as const satisfies Record<string, { en: string; fa: string }>;
 export type StringKey = keyof typeof strings;
 export function t(key: StringKey, lang: Lang): string { return strings[key][lang]; }

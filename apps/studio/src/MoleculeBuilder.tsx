@@ -5,6 +5,7 @@ import { createMoleculeRenderer, layoutMolecule, type MoleculeRenderer, type Mol
 import { formatNumber, isolateLtr, t, type Lang, type StringKey } from "@atomia/ui";
 import { saveToGallery } from "./gallery";
 import { useMoleculeStore } from "./store";
+import { playSound } from "./sounds";
 const PALETTE = ["H", "C", "N", "O", "Na", "Cl", "S", "P", "F", "Ca", "Fe", "Mg", "K", "Cu", "Zn", "Ag", "He", "Ne", "Ar", "I"];
 const PROPERTY_KEYS: Record<string, StringKey> = { state: "propState", melting: "propMelting", boiling: "propBoiling", odor: "propOdor" };
 export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: { lang: Lang; tutorial?: boolean; onTutorialComplete?: () => void }) {
@@ -93,7 +94,7 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
           {graph.atoms.length === 0 && (
             <div className="empty-stage">
               <p>{t("emptyBuilderHint", lang)}</p>
-              <button className="primary" onClick={() => { useMoleculeStore.getState().addAtom("O"); }}>{t("startWithO", lang)}</button>
+              <button className="primary" onClick={() => { useMoleculeStore.getState().addAtom("O"); playSound("pop"); }}>{t("startWithO", lang)}</button>
             </div>
           )}
           <p className="canvas-hint">{t("dragBondHint", lang)}</p>
@@ -105,7 +106,7 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
               {PALETTE.map((symbol) => {
                 const info = elementBySymbol(symbol);
                 return (
-                  <button key={symbol} className="atom-button" onClick={() => addAtom(symbol)}
+                  <button key={symbol} className="atom-button" onClick={() => { addAtom(symbol); playSound("pop"); }}
                     aria-label={`${t("addAtom", lang)} ${info?.name[lang] ?? symbol}`} title={info?.name[lang] ?? symbol}>
                     <span className="atom-dot" style={{ background: info?.color ?? "#94a3b8" }}>{symbol}</span>
                     <span className="atom-name">{info?.name[lang] ?? symbol}</span>
