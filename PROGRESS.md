@@ -491,3 +491,16 @@ No inflated numbers, no stubs, no dead UI, no known crashers.
   170 tests / 48 files.
 - CI evidence: all jobs green on `386cb63` in
   [51350523571](https://github.com/khiyarusa/Atomia/actions/runs/51350523571).
+
+## Stage 46 — Texts: human, warm, plain (fa + en) ✅
+- Commits `138fa48`, `04b0ee2`, `2bcd62c`, `58be9ff`; `docs/texts-v4.md` published.
+- Rewrote robotic/jargon strings across the catalog in natural fa + en (schematic → simple 2D model,
+  plain glosses for stoichiometry/limiting reagent/period/group/electronegativity/radius/molar mass,
+  warmer no-reaction/sandbox/quiz/gallery/states copy, error = cause + fix-it for global boundary,
+  invalid molecule, storage failures, gallery/experiment imports and bond failures). Catalog: 589
+  parsed string keys, fa/en parity + Persian-script + placeholder + no-dead-phrase tests.
+- Added dismissible persisted guided hints (8 modes, `GuidedHint.tsx`, `atomia.hints.v1`) with
+  labelled ≥44px dismiss buttons and `role="note"`; readable in RTL and captured in all CI screenshots.
+- Tests: `texts-v4.test.tsx`; 172 tests / 49 files; visual baselines refreshed with hint banners.
+- CI evidence: all jobs green on `58be9ff` in
+  [51354344362](https://github.com/khiyarusa/Atomia/actions/runs/51354344362).
