@@ -29,11 +29,15 @@ export const experimentStepSchema = z.object({
   id: z.string().min(1), title: localizedTextSchema, instruction: localizedTextSchema, hint: localizedTextSchema,
   completion: z.enum(["build", "react", "explore", "quiz", "states", "sandbox"])
 });
+export const learningCheckSchema = z.object({
+  question: localizedTextSchema, options: z.array(localizedTextSchema).min(2), correctIndex: z.number().int().nonnegative()
+});
 export const experimentSchema = z.object({
   id: z.string().min(1), title: localizedTextSchema, summary: localizedTextSchema, goal: localizedTextSchema,
   difficulty: z.enum(["beginner", "easy", "medium", "hard"]), stars: z.number().int().min(1).max(3), target: z.string().optional(),
   steps: z.array(experimentStepSchema).min(1), unlockAfter: z.string().nullable().default(null),
-  curation: z.enum(["curated", "template"]).default("template"), chain: z.string().optional(), story: localizedTextSchema.optional(), reward: localizedTextSchema.optional()
+  curation: z.enum(["curated", "template"]).default("template"), chain: z.string().optional(), story: localizedTextSchema.optional(), reward: localizedTextSchema.optional(),
+  learningCheck: learningCheckSchema.optional()
 });
 export type LocalizedText = z.infer<typeof localizedTextSchema>;
 export type ElementData = z.infer<typeof elementSchema>;
@@ -41,6 +45,7 @@ export type MoleculeGraph = z.infer<typeof moleculeGraphSchema>;
 export type CompoundData = z.infer<typeof compoundSchema>;
 export type ReactionData = z.infer<typeof reactionSchema>;
 export type ExperimentStep = z.infer<typeof experimentStepSchema>;
+export type LearningCheck = z.infer<typeof learningCheckSchema>;
 export type ExperimentData = z.infer<typeof experimentSchema>;
 export const dataVersion = "0.9.0";
 export { elements, elementBySymbol, elementByZ, categoryLabels } from "./elements";
@@ -48,7 +53,7 @@ export { compounds, compoundByFormula, recognizeCompound, compoundCategoryLabels
 export type { RecognitionResult } from "./compounds";
 export { reactions, findReaction, reactantFormulas } from "./reactions";
 export type { ReactionDataLike } from "./reactions";
-export { experiments, experimentById, experimentCategories } from "./experiments";
+export { experiments, experimentById, experimentCategories, experimentChains } from "./experiments";
 export function validateDatasets() {
   return {
     elements: z.array(elementSchema).parse(elements),

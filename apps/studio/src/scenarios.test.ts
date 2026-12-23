@@ -30,6 +30,20 @@ function runBeginnerScenario(lang: "en" | "fa") {
   progress = completeQuest(progress, first.id, first.stars);
   expect(progress.completed[first.id].stars).toBeGreaterThanOrEqual(1);
   expect(isQuestUnlocked(progress, buildQuests[1].unlockAfter)).toBe(true);
+  // Chain 1: every build mission has a learning check that a beginner can answer after the story
+  for (const mission of buildQuests) {
+    expect(mission.curation).toBe("curated");
+    expect(mission.chain).toBe("The Water Lab");
+    expect(mission.story?.[lang].length).toBeGreaterThan(10);
+    expect(mission.learningCheck?.question[lang].length).toBeGreaterThan(5);
+    expect(mission.learningCheck?.options[mission.learningCheck.correctIndex][lang].length).toBeGreaterThan(0);
+  }
+  expect(buildQuests).toHaveLength(4);
+  expect(isQuestUnlocked(progress, buildQuests[1].id)).toBe(true);
+  progress = completeQuest(progress, buildQuests[1].id, buildQuests[1].stars);
+  progress = completeQuest(progress, buildQuests[2].id, buildQuests[2].stars);
+  progress = completeQuest(progress, buildQuests[3].id, buildQuests[3].stars);
+  expect(Object.keys(progress.completed)).toHaveLength(4);
   const question = makeMoleculeQuestion(lang, "easy", () => 0.42);
   expect(question.options).toHaveLength(4);
   expect(question.options[question.correctIndex]).toBe(question.answer);

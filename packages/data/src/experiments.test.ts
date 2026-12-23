@@ -1,16 +1,24 @@
 import { describe, expect, it } from "vitest";
-import { experimentById, experimentCategories, experiments } from "./experiments";
+import { experimentById, experimentCategories, experimentChains, experiments } from "./experiments";
 import { experimentSchema, validateDatasets } from "./index";
-describe("experiments and quests", () => {
-  it("has 100+ valid guided missions with unique ids", () => {
-    expect(experiments.length).toBeGreaterThanOrEqual(100);
+describe("hand-designed mission chains", () => {
+  it("has 17 curated missions across 6 chains with story, reward and learning checks", () => {
+    expect(experiments.length).toBe(17);
     expect(new Set(experiments.map((e) => e.id)).size).toBe(experiments.length);
+    expect(experimentChains().length).toBe(6);
     for (const experiment of experiments) {
       expect(() => experimentSchema.parse(experiment)).not.toThrow();
-      expect(experiment.steps.length).toBeGreaterThan(0);
+      expect(experiment.curation).toBe("curated");
+      expect(experiment.chain).toBeTruthy();
+      expect(experiment.story?.fa.length).toBeGreaterThan(10);
+      expect(experiment.reward?.fa.length).toBeGreaterThan(5);
+      expect(experiment.learningCheck).toBeTruthy();
+      const check = experiment.learningCheck!;
+      expect(check.options.length).toBeGreaterThanOrEqual(2);
+      expect(check.correctIndex).toBeLessThan(check.options.length);
+      expect(check.question.fa.length).toBeGreaterThan(5);
+      expect(experiment.steps.length).toBeGreaterThanOrEqual(2);
       expect(experiment.title.fa.length).toBeGreaterThan(0);
-      expect(experiment.goal.en.length).toBeGreaterThan(0);
-      expect(experiment.stars).toBeGreaterThanOrEqual(1);
       if (experiment.unlockAfter) expect(experimentById(experiment.unlockAfter)).toBeTruthy();
     }
   });
@@ -18,7 +26,11 @@ describe("experiments and quests", () => {
     expect(experimentCategories()).toEqual(["build", "react", "explore", "states", "sandbox", "quiz"]);
     const water = experiments.find((e) => e.target === "H2O" && e.id.startsWith("quest-build"));
     expect(water?.difficulty).toBe("beginner");
-    expect(experiments[0].unlockAfter).toBeNull();
+    expect(water?.unlockAfter).toBeNull();
+    const buildChain = experiments.filter((e) => e.id.startsWith("quest-build-"));
+    expect(buildChain).toHaveLength(4);
+    expect(buildChain[0].unlockAfter).toBeNull();
+    for (let i = 1; i < buildChain.length; i++) expect(buildChain[i].unlockAfter).toBe(buildChain[i - 1].id);
   });
-  it("is part of validated datasets", () => { expect(validateDatasets().experiments.length).toBeGreaterThanOrEqual(100); });
+  it("is part of validated datasets", () => { expect(validateDatasets().experiments.length).toBe(17); });
 });

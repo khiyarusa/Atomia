@@ -13,13 +13,16 @@ export function QuestsLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode:
   const [checkedSteps, setCheckedSteps] = useState<Record<string, boolean>>({});
   const [celebrate, setCelebrate] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [checkAnswer, setCheckAnswer] = useState<number | null>(null);
   const byCategory = useMemo(() => experiments.filter((experiment) => experiment.id.startsWith(`quest-${category}-`)), [category]);
   const selected = selectedId ? experiments.find((e) => e.id === selectedId) ?? null : byCategory[0] ?? null;
   const selectedUnlocked = selected ? isQuestUnlocked(progress, selected.unlockAfter) : false;
   const completedCount = Object.keys(progress.completed).length;
   const stars = totalStars(progress);
-  function selectQuest(quest: ExperimentData) { setSelectedId(quest.id); setCheckedSteps({}); setCelebrate(null); setCopied(false); }
+  function selectQuest(quest: ExperimentData) { setSelectedId(quest.id); setCheckedSteps({}); setCelebrate(null); setCopied(false); setCheckAnswer(null); }
   const nextQuest = selected ? byCategory[byCategory.findIndex((item) => item.id === selected.id) + 1] ?? null : null;
+  const chainMissions = selected ? experiments.filter((item) => item.chain === selected.chain) : [];
+  const chainDoneCount = chainMissions.filter((item) => Boolean(progress.completed[item.id])).length;
   async function copyProgress() {
     if (!selected) return;
     const text = `Atomia — ${selected.title[lang]} · ${t("completedCount", lang)}: ${completedCount} · ⭐ ${stars}`;
@@ -29,7 +32,8 @@ export function QuestsLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode:
   function finishQuest() {
     if (!selected) return;
     const allDone = selected.steps.every((step, index) => checkedSteps[`${selected.id}-${step.id}-${index}`]);
-    if (!allDone) return;
+    const checkOk = !selected.learningCheck || checkAnswer === selected.learningCheck.correctIndex;
+    if (!allDone || !checkOk) return;
     playSound("fanfare");
     setProgress(completeQuest(progress, selected.id, selected.stars));
     setCelebrate(selected.id);
@@ -42,7 +46,7 @@ export function QuestsLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode:
       </div>
       <div className="chips" role="tablist" aria-label={t("questCategories", lang)}>
         {experimentCategories().map((cat) => (
-          <button key={cat} role="tab" aria-selected={category === cat} className={`pill ${category === cat ? "active" : ""}`} onClick={() => { setCategory(cat); setSelectedId(null); setCelebrate(null); setCheckedSteps({}); }}>
+          <button key={cat} role="tab" aria-selected={category === cat} className={`pill ${category === cat ? "active" : ""}`} onClick={() => { setCategory(cat); setSelectedId(null); setCelebrate(null); setCheckedSteps({}); setCheckAnswer(null); }}>
             {t(CATEGORY_KEY[cat] ?? "questsTitle", lang)}
           </button>
         ))}
@@ -62,8 +66,12 @@ export function QuestsLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode:
         </section>
         {selected && (
           <section className="panel-card quest-detail">
-            <span className="match-badge formula">{t(CATEGORY_KEY[category] ?? "questsTitle", lang)}</span>
+            <div className="row-actions">
+              <span className="match-badge formula">{t(CATEGORY_KEY[category] ?? "questsTitle", lang)}</span>
+              {selected.chain && <span className="match-badge structure">{selected.chain} · {formatNumber(chainDoneCount, lang)}/{formatNumber(chainMissions.length, lang)}</span>}
+            </div>
             <h2>{selected.title[lang]}</h2>
+            {selected.story && <p className="detail-fact small">{selected.story[lang]}</p>}
             <p className="muted">{selected.summary[lang]}</p>
             {!selectedUnlocked ? (
               <div className="empty-stage-inline"><p>🔒 {t("lockedHint", lang)}</p></div>
@@ -84,9 +92,28 @@ export function QuestsLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode:
                     );
                   })}
                 </ol>
+                {selected.learningCheck && (
+                  <div className="learning-check">
+                    <h3>{t("learningCheck", lang)}: {selected.learningCheck.question[lang]}</h3>
+                    <div className="quiz-options">
+                      {selected.learningCheck.options.map((option, index) => {
+                        const picked = checkAnswer === index;
+                        const correct = index === selected.learningCheck!.correctIndex;
+                        const cls = checkAnswer === null ? "" : correct ? "correct" : picked ? "wrong" : "dim";
+                        return <button key={index} className={`quiz-option ${cls}`} disabled={checkAnswer !== null} onClick={() => setCheckAnswer(index)} dir="auto">{option[lang]}</button>;
+                      })}
+                    </div>
+                    {checkAnswer !== null && (
+                      <p className={checkAnswer === selected.learningCheck.correctIndex ? "valence-message ok" : "valence-message danger"} role="status">
+                        {checkAnswer === selected.learningCheck.correctIndex ? t("checkCorrect", lang) : t("checkWrong", lang)}
+                      </p>
+                    )}
+                  </div>
+                )}
+                {progress.completed[selected.id] && selected.reward && <p className="detail-fact small"><strong>{t("reward", lang)}:</strong> {selected.reward[lang]}</p>}
                 <div className="builder-actions">
                   <button className="chip" onClick={() => onNavigate(ROOM_FOR_STEP[selected.steps[0].completion] ?? "builder")}>{t("openRoom", lang)}</button>
-                  <button className="primary" onClick={finishQuest} disabled={Boolean(progress.completed[selected.id]) || !selected.steps.every((step, index) => checkedSteps[`${selected.id}-${step.id}-${index}`])}>
+                  <button className="primary" onClick={finishQuest} disabled={Boolean(progress.completed[selected.id]) || !selected.steps.every((step, index) => checkedSteps[`${selected.id}-${step.id}-${index}`]) || (Boolean(selected.learningCheck) && checkAnswer !== selected.learningCheck!.correctIndex)}>
                     {progress.completed[selected.id] ? t("questDone", lang) : t("finishQuest", lang)}
                   </button>
                   <button className="chip" onClick={() => void copyProgress()}>{copied ? t("copied", lang) : t("copyText", lang)}</button>

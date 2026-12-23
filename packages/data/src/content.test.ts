@@ -8,7 +8,7 @@ describe("v2 curated content", () => {
     expect(elements.length).toBe(118);
     expect(compounds.length).toBe(62);
     expect(reactions.length).toBe(62);
-    expect(experiments.length).toBe(138);
+    expect(experiments.length).toBe(17);
     expect(compounds.every((c) => c.curation === "curated")).toBe(true);
     expect(reactions.every((r) => r.curation === "curated")).toBe(true);
     expect(compounds.every((c) => c.sourceNote.en.length > 10 && c.sourceNote.fa.length > 10)).toBe(true);
@@ -20,6 +20,6 @@ describe("v2 curated content", () => {
     expect(baking?.funFact.en).toContain("pancakes");
     expect(compoundByFormula("NaHCO3")?.name.fa.length).toBeGreaterThan(0);
     expect(findReaction(["CuO", "H2SO4"])?.equation).toContain("CuSO4");
-    expect(experiments.some((e) => e.id.includes("bonus") && e.unlockAfter === null)).toBe(true);
+    expect(experiments.every((e) => e.curation === "curated" && Boolean(e.story) && Boolean(e.learningCheck))).toBe(true);
   });
 });
