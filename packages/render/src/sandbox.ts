@@ -81,7 +81,8 @@ export function stepSandbox(state: SandboxState, dt: number, params: SandboxPara
           const impulse = relative * 0.9;
           a.vx += nx * impulse; a.vy += ny * impulse; b.vx -= nx * impulse; b.vy -= ny * impulse;
         }
-      } else if (heat < 0.62 && dist < 34 && !hasBond(state, a.id, b.id)) {
+      }
+      if (heat < 0.62 && dist < 34 && !hasBond(state, a.id, b.id)) {
         if (bondCount(state, a.id) < maxBondsFor(a.element) && bondCount(state, b.id) < maxBondsFor(b.element)) bonds.push({ a: a.id, b: b.id });
       }
     }

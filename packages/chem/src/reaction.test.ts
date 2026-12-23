@@ -28,7 +28,7 @@ describe("stoichiometry", () => {
     const reaction = balanceEquation(["H2", "O2"], ["H2O"]);
     const result = stoichiometry(reaction, { reactantMoles: [4, 1] });
     expect(result.limitingReactantIndex).toBe(1);
-    expect(result.productMoles).toBeCloseTo(1, 6);
+    expect(result.productMoles).toBeCloseTo(2, 6);
     expect(result.theoreticalMoles).toBeCloseTo(2, 6);
     expect(result.productMassGrams).toBeCloseTo(36.03, 1);
   });
@@ -36,7 +36,7 @@ describe("stoichiometry", () => {
     const reaction = balanceEquation(["N2", "H2"], ["NH3"]);
     const result = stoichiometry(reaction, { reactantMoles: [1, 4], yieldPercent: 50 });
     expect(result.limitingReactantIndex).toBe(0);
-    expect(result.productMoles).toBeCloseTo(2, 6);
+    expect(result.productMoles).toBeCloseTo(1, 6);
     expect(() => stoichiometry(reaction, { reactantMoles: [1] })).toThrow();
     expect(() => stoichiometry(reaction, { reactantMoles: [-1, 2] })).toThrow();
     expect(() => stoichiometry(reaction, { reactantMoles: [1, 2], productIndex: 9 })).toThrow();
