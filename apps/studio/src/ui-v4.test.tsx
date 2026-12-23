@@ -32,10 +32,10 @@ describe("v4 first-run, command palette and favorites", () => {
   it("command palette opens from the topbar, filters rooms, and closes with Escape", async () => {
     render(<App />);
     expect(screen.queryByRole("dialog", { name: "Search the lab" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: /Search rooms, elements and compounds/i }));
+    fireEvent.click(document.querySelector('[data-action="palette"]')!);
     const dialog = await screen.findByRole("dialog", { name: "Search the lab" });
     expect(dialog).toBeTruthy();
-    const input = screen.getByLabelText("Search rooms, elements and compounds");
+    const input = screen.getByRole("searchbox", { name: "Search rooms, elements and compounds" });
     fireEvent.change(input, { target: { value: "Periodic" } });
     expect(await screen.findByRole("button", { name: /Periodic Table/ })).toBeTruthy();
     expect(screen.queryByRole("button", { name: /Molecule Builder/ })).toBeNull();
