@@ -403,3 +403,20 @@ No inflated numbers, no stubs, no dead UI, no known crashers.
   queued for Stage 43.
 - CI evidence: all jobs green on `9e91cc1` in
   [51329956861](https://github.com/khiyarusa/Atomia/actions/runs/51329956861).
+
+## Stage 41 — UI/UX 4.0: friendlier, tidier, canvas-first ✅
+- Commits `455f3a5`, `600ef3c`, `a9417bd`, `f168fa1` (visual baselines + hardened FPS probe);
+  `docs/ui-ux-v4.md` published.
+- Design refresh tokens (glass surfaces, elevation-4, slower spring, canvas min-height, strong
+  focus ring) in `packages/ui/src/tokens.css`; canvas-first full-width stage panels with responsive
+  glass card grid for Builder/Reactions/States/Sandbox; mobile single column.
+- First-run “Your first 5 minutes” checklist on Home (skippable/resumable, persisted, real progress
+  from water build / reaction discovered / mission completed); recents + favorites persisted;
+  command palette hidden until invoked (topbar ⌕, Home button, Ctrl/Cmd+K) with lazy data loading,
+  room/action/element/compound search, Esc/backdrop close + focus restore, compound opens in
+  Builder. All existing empty/loading/error/offline/invalid/no-results/update states kept.
+- Tests: `ui-v4.test.tsx` (first-run skip/resume, palette open/filter/Esc, Ctrl+K, recents/favorites);
+  full suite 139 tests / 34 files; 54 CI screenshots refreshed from CI artifact.
+- CI evidence: all jobs green on `f168fa1` in
+  [51334701739](https://github.com/khiyarusa/Atomia/actions/runs/51334701739)
+  (quality, screenshots/visual diff, perf, e2e en+fa, a11y).
