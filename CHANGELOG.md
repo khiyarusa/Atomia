@@ -1,5 +1,8 @@
 # Changelog
 
+## [0.10.0] — Stage 09 Experiments & quests
+- 120+ guided missions, star rewards, unlock chains and local progression UI.
+
 ## [0.9.0] — Stage 08 Sandbox physics
 - Toy particle physics engine with collisions, bonding and heat/gravity controls.
 

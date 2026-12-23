@@ -93,6 +93,29 @@ const strings = {
   pause: { en: "Pause", fa: "توقف" },
   resume: { en: "Resume", fa: "ادامه" },
   resetSim: { en: "Reset", fa: "بازنشانی" }
+,
+  questsHint: { en: "Pick a mission, complete its steps and collect stars.", fa: "یک مأموریت انتخاب کن، مراحلش را کامل کن و ستاره بگیر." },
+  questCategories: { en: "Mission categories", fa: "دسته‌های مأموریت" },
+  questList: { en: "Missions", fa: "مأموریت‌ها" },
+  completedCount: { en: "Done", fa: "انجام‌شده" },
+  locked: { en: "Locked", fa: "قفل" },
+  lockedHint: { en: "Finish the previous mission in this path to unlock it.", fa: "برای باز شدن، مأموریت قبلی این مسیر را تمام کن." },
+  goal: { en: "Goal", fa: "هدف" },
+  hint: { en: "Hint", fa: "راهنما" },
+  openRoom: { en: "Open the room", fa: "باز کردن اتاق" },
+  finishQuest: { en: "Finish mission", fa: "پایان مأموریت" },
+  questDone: { en: "Mission complete", fa: "مأموریت انجام شد" },
+  questComplete: { en: "Great job! Mission complete.", fa: "عالی بود! مأموریت انجام شد." },
+  categoryBuild: { en: "Build", fa: "ساختن" },
+  categoryReact: { en: "React", fa: "واکنش" },
+  categoryExplore: { en: "Explore", fa: "کشف" },
+  categoryStates: { en: "States", fa: "حالت‌ها" },
+  categorySandbox: { en: "Sandbox", fa: "فیزیک آزاد" },
+  categoryQuiz: { en: "Quiz", fa: "آزمون" },
+  difficultyBeginner: { en: "Beginner", fa: "مبتدی" },
+  difficultyEasy: { en: "Easy", fa: "آسان" },
+  difficultyMedium: { en: "Medium", fa: "متوسط" },
+  difficultyHard: { en: "Hard", fa: "سخت" }
 } as const satisfies Record<string, { en: string; fa: string }>;
 export type StringKey = keyof typeof strings;
 export function t(key: StringKey, lang: Lang): string { return strings[key][lang]; }

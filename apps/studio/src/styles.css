@@ -183,3 +183,22 @@
 .sandbox-stats { position: absolute; top: 12px; inset-inline-start: 12px; display: flex; gap: 6px; pointer-events: none; }
 .sandbox-stats .stat { background: rgba(11, 16, 32, 0.72); }
 @media (max-width: 900px) { .sandbox-stage { height: 56vh; } }
+
+.quests { flex: 1; display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.quests-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--space-2); }
+.quest-list { display: flex; flex-direction: column; gap: 6px; max-height: 560px; overflow-y: auto; padding-inline-end: 4px; }
+.quest-item { text-align: start; display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--panel); }
+.quest-item.active { border-color: var(--accent-explore); background: rgba(167,139,250,0.12); }
+.quest-item.done { opacity: 0.85; }
+.quest-item-title { font-weight: 700; font-size: var(--text-sm); }
+.quest-item-meta { font-size: 11px; color: var(--text-muted); }
+.quest-detail { gap: 10px; }
+.quest-detail h2 { margin: 0; font-size: var(--text-lg); color: var(--text); }
+.quest-steps { margin: 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 10px; }
+.quest-steps li { padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,0.03); }
+.quest-steps li.step-done { opacity: 0.7; }
+.step-check { display: flex; gap: 8px; align-items: flex-start; font-size: var(--text-sm); }
+.step-check input { margin-top: 4px; }
+.quest-steps p { margin: 6px 0 0; }
+.empty-stage-inline { padding: var(--space-2); border-radius: var(--radius-md); background: rgba(255,255,255,0.04); text-align: center; }
+@media (max-width: 900px) { .quest-list { max-height: 260px; } }

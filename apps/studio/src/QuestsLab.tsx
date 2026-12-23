@@ -1,0 +1,92 @@
+import { useMemo, useState } from "react";
+import { experimentCategories, experiments, type ExperimentData } from "@atomia/data";
+import { formatNumber, t, type Lang, type ModeId, type StringKey } from "@atomia/ui";
+import { completeQuest, isQuestUnlocked, loadProgress, totalStars, type QuestProgress } from "./progress";
+const CATEGORY_KEY: Record<string, StringKey> = { build: "categoryBuild", react: "categoryReact", explore: "categoryExplore", states: "categoryStates", sandbox: "categorySandbox", quiz: "categoryQuiz" };
+const DIFFICULTY_KEY: Record<string, StringKey> = { beginner: "difficultyBeginner", easy: "difficultyEasy", medium: "difficultyMedium", hard: "difficultyHard" };
+const ROOM_FOR_STEP: Record<string, ModeId> = { build: "builder", react: "reactions", explore: "periodic", quiz: "quiz", states: "states", sandbox: "sandbox" };
+export function QuestsLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode: ModeId) => void }) {
+  const [progress, setProgress] = useState<QuestProgress>(() => loadProgress());
+  const [category, setCategory] = useState("build");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [checkedSteps, setCheckedSteps] = useState<Record<string, boolean>>({});
+  const [celebrate, setCelebrate] = useState<string | null>(null);
+  const byCategory = useMemo(() => experiments.filter((experiment) => experiment.id.startsWith(`quest-${category}-`)), [category]);
+  const selected = selectedId ? experiments.find((e) => e.id === selectedId) ?? null : byCategory[0] ?? null;
+  const selectedUnlocked = selected ? isQuestUnlocked(progress, selected.unlockAfter) : false;
+  const completedCount = Object.keys(progress.completed).length;
+  const stars = totalStars(progress);
+  function selectQuest(quest: ExperimentData) { setSelectedId(quest.id); setCheckedSteps({}); setCelebrate(null); }
+  function toggleStep(stepKey: string) { setCheckedSteps((prev) => ({ ...prev, [stepKey]: !prev[stepKey] })); }
+  function finishQuest() {
+    if (!selected) return;
+    const allDone = selected.steps.every((step, index) => checkedSteps[`${selected.id}-${step.id}-${index}`]);
+    if (!allDone) return;
+    setProgress(completeQuest(progress, selected.id, selected.stars));
+    setCelebrate(selected.id);
+  }
+  return (
+    <main className="quests">
+      <div className="explorer-head quests-head">
+        <div><h1>{t("questsTitle", lang)}</h1><p className="muted">{t("questsHint", lang)}</p></div>
+        <div className="builder-stats"><span className="stat">⭐ {formatNumber(stars, lang)}</span><span className="stat">{t("completedCount", lang)}: {formatNumber(completedCount, lang)}</span></div>
+      </div>
+      <div className="chips" role="tablist" aria-label={t("questCategories", lang)}>
+        {experimentCategories().map((cat) => (
+          <button key={cat} role="tab" aria-selected={category === cat} className={`pill ${category === cat ? "active" : ""}`} onClick={() => { setCategory(cat); setSelectedId(null); setCelebrate(null); setCheckedSteps({}); }}>
+            {t(CATEGORY_KEY[cat] ?? "questsTitle", lang)}
+          </button>
+        ))}
+      </div>
+      <div className="reaction-layout">
+        <section className="quest-list" aria-label={t("questList", lang)}>
+          {byCategory.map((quest) => {
+            const unlocked = isQuestUnlocked(progress, quest.unlockAfter);
+            const done = Boolean(progress.completed[quest.id]);
+            return (
+              <button key={quest.id} className={`quest-item ${selected?.id === quest.id ? "active" : ""} ${done ? "done" : ""}`} onClick={() => selectQuest(quest)}>
+                <span className="quest-item-title">{quest.title[lang]}</span>
+                <span className="quest-item-meta">{!unlocked ? `🔒 ${t("locked", lang)}` : done ? `✅ ${"⭐".repeat(quest.stars)}` : `${t(DIFFICULTY_KEY[quest.difficulty], lang)} · ⭐ ${quest.stars}`}</span>
+              </button>
+            );
+          })}
+        </section>
+        {selected && (
+          <section className="panel-card quest-detail">
+            <span className="match-badge formula">{t(CATEGORY_KEY[category] ?? "questsTitle", lang)}</span>
+            <h2>{selected.title[lang]}</h2>
+            <p className="muted">{selected.summary[lang]}</p>
+            {!selectedUnlocked ? (
+              <div className="empty-stage-inline"><p>🔒 {t("lockedHint", lang)}</p></div>
+            ) : (
+              <>
+                <p className="small"><strong>{t("goal", lang)}:</strong> {selected.goal[lang]}</p>
+                <ol className="quest-steps">
+                  {selected.steps.map((step, index) => {
+                    const key = `${selected.id}-${step.id}-${index}`;
+                    return (
+                      <li key={key} className={checkedSteps[key] ? "step-done" : ""}>
+                        <label className="step-check">
+                          <input type="checkbox" checked={Boolean(checkedSteps[key])} onChange={() => toggleStep(key)} />
+                          <span><strong>{step.title[lang]}</strong><br />{step.instruction[lang]}</span>
+                        </label>
+                        <p className="muted small">{t("hint", lang)}: {step.hint[lang]}</p>
+                      </li>
+                    );
+                  })}
+                </ol>
+                <div className="builder-actions">
+                  <button className="chip" onClick={() => onNavigate(ROOM_FOR_STEP[selected.steps[0].completion] ?? "builder")}>{t("openRoom", lang)}</button>
+                  <button className="primary" onClick={finishQuest} disabled={Boolean(progress.completed[selected.id]) || !selected.steps.every((step, index) => checkedSteps[`${selected.id}-${step.id}-${index}`])}>
+                    {progress.completed[selected.id] ? t("questDone", lang) : t("finishQuest", lang)}
+                  </button>
+                </div>
+                {celebrate === selected.id && <p className="detail-fact" role="status">🎉 {t("questComplete", lang)} +{selected.stars} ⭐</p>}
+              </>
+            )}
+          </section>
+        )}
+      </div>
+    </main>
+  );
+}

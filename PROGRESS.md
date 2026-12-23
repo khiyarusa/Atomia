@@ -26,4 +26,7 @@
 - Phase chamber, temperature/pressure sliders, ideal gas law.
 
 ## Stage 08 — Sandbox physics ✅
-- Deterministic toy particle physics: thermal motion, gravity, wall/particle collisions, valence-limited bond snapping and heat tearing; canvas renderer with heat/gravity controls and atom palette.
+- Deterministic toy particle physics with collisions, bonding, heat/gravity.
+
+## Stage 09 — Experiments & quests ✅
+- 120+ guided missions across build/react/explore/states/sandbox/quiz with prerequisite chains; progress, stars and unlock persistence.
