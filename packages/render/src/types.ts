@@ -17,6 +17,9 @@ export interface MoleculeRenderer {
   setOrbitals(enabled: boolean): void;
   setParticles(enabled: boolean): void;
   setCloud(enabled: boolean): void;
+  setLife(enabled: boolean): void;
+  setTemperature(value: number): void;
+  resetView(): void;
   resize(): void;
   dispose(): void;
 }

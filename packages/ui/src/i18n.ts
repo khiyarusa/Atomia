@@ -431,7 +431,17 @@ const strings = {
   firstRunSkip: { en: "Skip for now", fa: "فعلاً رد کن" },
   firstRunResume: { en: "Resume the tour", fa: "ادامه تور" },
   firstRunDone: { en: "You did it — the whole lab is open to you now. Explore freely!", fa: "انجامش دادی — حالا کل آزمایشگاه باز است. آزادانه بگرد!" },
-  firstRunSkippedHint: { en: "No pressure. Your path stays here whenever you want to continue.", fa: "عجله‌ای نیست. مسیرت هر وقت خواستی همین‌جا منتظر است." }
+  firstRunSkippedHint: { en: "No pressure. Your path stays here whenever you want to continue.", fa: "عجله‌ای نیست. مسیرت هر وقت خواستی همین‌جا منتظر است." },
+  bondFailedHint: { en: "Those atoms cannot take another bond here. Try a different pair or undo one step.", fa: "این دو اتم اینجا جای پیوند بیشتری ندارند. یک جفت دیگر را امتحان کن یا یک قدم را برگردان." },
+  livingAtoms: { en: "Living atoms", fa: "اتم‌های زنده" },
+  motionEnergy: { en: "Motion energy", fa: "انرژی حرکت" },
+  motionEnergyHint: { en: "Only changes how lively the atoms look — it does not change real chemistry.", fa: "فقط شادابی حرکت اتم‌ها را عوض می‌کند — شیمی واقعی را تغییر نمی‌دهد." },
+  resetView: { en: "Reset view", fa: "بازنشانی نما" },
+  labDay: { en: "Switch lab to daytime", fa: "تغییر آزمایشگاه به روز" },
+  labNight: { en: "Switch lab to nighttime", fa: "تغییر آزمایشگاه به شب" },
+  pace_slow: { en: "Slow pace", fa: "سرعت آرام" },
+  pace_steady: { en: "Steady pace", fa: "سرعت متعادل" },
+  pace_fast: { en: "Fast pace", fa: "سرعت تند" }
 } as const satisfies Record<string, { en: string; fa: string }>;
 export type StringKey = keyof typeof strings;
 export function catalogKeys(): StringKey[] { return Object.keys(strings) as StringKey[]; }

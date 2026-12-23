@@ -51,6 +51,14 @@ describe("v4 first-run, command palette and favorites", () => {
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Search the lab" })).toBeNull());
   });
 
+  it("day/night lab theme toggles and persists", async () => {
+    const { container } = render(<App />);
+    await waitFor(() => expect(document.documentElement.dataset.labTheme).toBe("night"));
+    fireEvent.click(container.querySelector('[data-action="labTheme"]')!);
+    await waitFor(() => expect(document.documentElement.dataset.labTheme).toBe("day"));
+    expect(localStorage.getItem("atomia.labTheme")).toBe("day");
+  });
+
   it("recents and favorites persist and stay deduplicated", () => {
     expect(loadRecents()).toEqual([]);
     recordRecent("periodic"); recordRecent("quiz"); recordRecent("periodic");

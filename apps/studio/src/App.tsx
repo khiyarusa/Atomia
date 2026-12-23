@@ -25,6 +25,7 @@ const MORE_MODES: ModeId[] = ["states", "sandbox", "quests", "quiz", "gallery", 
 const LAST_MODE_KEY = "atomia.lastMode";
 const ONBOARDING_KEY = "atomia.onboarding.v1";
 const THEME_KEY = "atomia.theme";
+const LAB_THEME_KEY = "atomia.labTheme";
 
 function readStorage(key: string): string | null {
   if (typeof localStorage === "undefined") return null;
@@ -51,6 +52,7 @@ function readTheme(): ThemeMode {
 export function App() {
   const [lang, setLang] = useState<Lang>(readLang);
   const [theme, setTheme] = useState<ThemeMode>(readTheme);
+  const [labTheme, setLabTheme] = useState<"night" | "day">(() => readStorage(LAB_THEME_KEY) === "day" ? "day" : "night");
   const [mode, setMode] = useState<ModeId>("home");
   const [lastRoom, setLastRoom] = useState<ModeId | null>(() => readLastMode());
   const [tourActive, setTourActive] = useState(false);
@@ -71,6 +73,10 @@ export function App() {
     document.documentElement.dataset.theme = theme;
     writeStorage(THEME_KEY, theme);
   }, [theme]);
+  useEffect(() => {
+    document.documentElement.dataset.labTheme = labTheme;
+    writeStorage(LAB_THEME_KEY, labTheme);
+  }, [labTheme]);
   useEffect(() => {
     if (mode !== "home") { setLastRoom(mode); writeStorage(LAST_MODE_KEY, mode); }
   }, [mode]);
@@ -125,6 +131,7 @@ export function App() {
             <div className="more-list">{MORE_MODES.map((id) => <button key={id} className="more-item" data-mode={id} onClick={(event) => { event.currentTarget.closest("details")?.removeAttribute("open"); navigate(id); }}>{roomTitle(id, lang)}</button>)}</div>
           </details>
           <button className="chip" data-action="palette" onClick={() => setPaletteOpen(true)} aria-label={t("searchEverything", lang)} title={t("searchEverything", lang)}>⌕</button>
+          <button className="chip" data-action="labTheme" onClick={() => setLabTheme(labTheme === "night" ? "day" : "night")} aria-label={t(labTheme === "night" ? "labDay" : "labNight", lang)} title={t(labTheme === "night" ? "labDay" : "labNight", lang)}>{labTheme === "night" ? "🌙" : "🌤"}</button>
           <button className="chip" data-action="theme" onClick={toggleTheme} aria-label={t(theme === "dark" ? "themeToLight" : "themeToDark", lang)} title={t(theme === "dark" ? "themeToLight" : "themeToDark", lang)}>{theme === "dark" ? "☀" : "☾"}</button>
           <button className="chip" data-action="lang" onClick={toggleLang} aria-label={t("language", lang)}>{lang === "en" ? t("persian", lang) : t("english", lang)}</button>
           <button className="chip" data-action="sound" aria-pressed={soundOn} aria-label={soundOn ? t("soundOn", lang) : t("soundOff", lang)} onClick={() => { const next = !soundOn; setSoundOn(next); saveSoundEnabled(next); if (next) playSound("pop"); }}>{soundOn ? "🔊" : "🔇"}</button>

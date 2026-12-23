@@ -1,4 +1,4 @@
-export type SoundName = "pop" | "bond" | "correct" | "wrong" | "mix" | "fanfare" | "soft";
+export type SoundName = "pop" | "bond" | "correct" | "wrong" | "mix" | "fanfare" | "soft" | "break" | "bubble" | "spark";
 const SOUND_KEY = "atomia.sound";
 let audioContext: AudioContext | null = null;
 export function loadSoundEnabled(): boolean {
@@ -12,7 +12,8 @@ export function saveSoundEnabled(enabled: boolean): void {
 const TONES: Record<SoundName, Array<[number, number]>> = {
   pop: [[520, 0.06]], bond: [[380, 0.05], [520, 0.05]], correct: [[660, 0.08], [880, 0.1]],
   wrong: [[260, 0.1], [200, 0.12]], mix: [[420, 0.06], [620, 0.08], [780, 0.1]],
-  fanfare: [[523, 0.08], [659, 0.08], [784, 0.12], [1047, 0.16]], soft: [[440, 0.05]]
+  fanfare: [[523, 0.08], [659, 0.08], [784, 0.12], [1047, 0.16]], soft: [[440, 0.05]],
+  break: [[320, 0.05], [220, 0.09]], bubble: [[600, 0.04], [720, 0.05], [820, 0.06]], spark: [[880, 0.04], [1180, 0.07]]
 };
 export function playSound(name: SoundName): boolean {
   if (!loadSoundEnabled()) return false;

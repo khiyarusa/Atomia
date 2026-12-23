@@ -46,6 +46,12 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
   const [showOrbitals, setShowOrbitals] = useState(true);
   const [showParticles, setShowParticles] = useState(true);
   const [showCloud, setShowCloud] = useState(false);
+  const [lifeEnabled, setLifeEnabled] = useState<boolean>(() => {
+    try { return localStorage.getItem("atomia.life") !== "off"; } catch { return true; }
+  });
+  const [temperature, setTemperature] = useState(45);
+  const [bondError, setBondError] = useState(false);
+  const shakeTimer = useRef<number | null>(null);
   const [renderMode, setRenderMode] = useState<"3d" | "2d">("3d");
   const [fallbackReason, setFallbackReason] = useState<"unsupported" | "lost" | null>(null);
   const [discoveredCount, setDiscoveredCount] = useState<number>(() => builderDiscovered().length);
@@ -83,11 +89,21 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
     }),
     bonds: graph.bonds.map((bond) => ({ a: bond.a, b: bond.b, order: bond.order, aromatic: bond.aromatic }))
   }), [graph, layout]);
+  function reportBondFailed() {
+    playSound("wrong");
+    setBondError(true);
+    pushToast(t("bondFailedHint", lang), "info");
+    if (shakeTimer.current !== null) window.clearTimeout(shakeTimer.current);
+    shakeTimer.current = window.setTimeout(() => setBondError(false), 520);
+  }
   function handleAtomClick(index: number) {
     const state = useMoleculeStore.getState();
-    if (bondModeRef.current && state.selectedAtom !== null && state.selectedAtom !== index) state.connect(state.selectedAtom, index);
-    else state.selectAtom(index);
+    if (bondModeRef.current && state.selectedAtom !== null && state.selectedAtom !== index) {
+      const ok = state.connect(state.selectedAtom, index);
+      if (ok) playSound("bond"); else reportBondFailed();
+    } else state.selectAtom(index);
   }
+  useEffect(() => () => { if (shakeTimer.current !== null) window.clearTimeout(shakeTimer.current); }, []);
   useEffect(() => {
     if (renderMode !== "3d") return;
     const container = containerRef.current; if (!container) return;
@@ -97,7 +113,7 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
       renderer = createMoleculeRenderer(container, {
         reducedMotion, onQualityChange: setQuality,
         onAtomClick: handleAtomClick,
-        onSnapBond: (a, b) => { useMoleculeStore.getState().connect(a, b); },
+        onSnapBond: (a, b) => { const ok = useMoleculeStore.getState().connect(a, b); if (ok) playSound("bond"); else reportBondFailed(); },
         onContextLost: () => { setFallbackReason("lost"); setRenderMode("2d"); }
       });
     } catch {
@@ -108,11 +124,19 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
     rendererRef.current = renderer;
     renderer.setSelected(useMoleculeStore.getState().selectedAtom);
     if (showCloud) renderer.setCloud(true);
+    renderer.setLife?.(lifeEnabled);
+    renderer.setTemperature?.(temperature / 100);
     if (qualityMode !== "auto" && ["low", "medium", "high", "ultra"].includes(qualityMode)) renderer.setQuality(qualityMode as "low" | "medium" | "high" | "ultra", true);
     return () => { renderer?.dispose(); rendererRef.current = null; };
   }, [renderMode]);
   useEffect(() => { rendererRef.current?.setMolecule(visual); }, [visual]);
   useEffect(() => { rendererRef.current?.setSelected(selectedAtom); }, [selectedAtom]);
+  useEffect(() => { rendererRef.current?.setLife?.(lifeEnabled); }, [lifeEnabled]);
+  useEffect(() => { rendererRef.current?.setTemperature?.(temperature / 100); }, [temperature]);
+  function toggleLife(next: boolean) {
+    setLifeEnabled(next);
+    try { localStorage.setItem("atomia.life", next ? "on" : "off"); } catch { /* ignore */ }
+  }
   function changeQuality(value: string) {
     setQualityMode(value);
     try { localStorage.setItem("atomia.quality", value); } catch { /* ignore */ }
@@ -214,6 +238,9 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
             </div>
           )}
           <div className="stage-vignette" aria-hidden="true" />
+          <div className="stage-tools">
+            <button className="chip small-chip" data-action="reset-view" onClick={() => rendererRef.current?.resetView?.()} aria-label={t("resetView", lang)}>{t("resetView", lang)}</button>
+          </div>
           <p className="canvas-hint">{t("dragBondHint", lang)}</p>
         </section>
         <aside className="builder-side">
@@ -232,7 +259,7 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
               })}
             </div>
           </section>
-          <section className="panel-card status-card">
+          <section className={`panel-card status-card ${bondError ? "bond-shake" : ""}`}>
             <h2>{t("valence", lang)}</h2>
             {shownStatus ? (
               <p className={`valence-message ${shownStatus.satisfied ? "ok" : shownStatus.over ? "danger" : "warn"}`}>{shownStatus.message[lang]}</p>
@@ -248,7 +275,7 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
                 <p>{t("selectedAtom", lang)}: <strong>{isolateLtr(graph.atoms[selectedAtom].element)}</strong> · #{formatNumber(selectedAtom + 1, lang)}</p>
                 <div className="row-actions">
                   <button className={`chip ${bondMode ? "active" : ""}`} onClick={() => setBondMode((value) => !value)} aria-pressed={bondMode}>{t("bondMode", lang)}</button>
-                  <button className="chip danger-chip" onClick={() => removeAtom(selectedAtom)}>{t("removeAtom", lang)}</button>
+                  <button className="chip danger-chip" onClick={() => { removeAtom(selectedAtom); playSound("break"); }}>{t("removeAtom", lang)}</button>
                 </div>
                 <div className="charge-row">
                   <span className="muted small">{t("chargeLabel", lang)}: <strong dir="ltr">{formatNumber(graph.atoms[selectedAtom].charge ?? 0, lang)}</strong></span>
@@ -382,8 +409,14 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
                 <button className={`chip ${showOrbitals ? "active" : ""}`} aria-pressed={showOrbitals} onClick={() => toggleOrbitals(!showOrbitals)}>{t("orbitalsToggle", lang)}</button>
                 <button className={`chip ${showParticles ? "active" : ""}`} aria-pressed={showParticles} onClick={() => toggleParticles(!showParticles)}>{t("particlesToggle", lang)}</button>
                 <button className={`chip ${showCloud ? "active" : ""}`} aria-pressed={showCloud} onClick={() => toggleCloud(!showCloud)}>{t("orbitalCloudToggle", lang)}</button>
+                <button className={`chip ${lifeEnabled ? "active" : ""}`} aria-pressed={lifeEnabled} onClick={() => toggleLife(!lifeEnabled)}>{t("livingAtoms", lang)}</button>
               </div>
             </div>
+            <label className="slider-row">
+              <span>{t("motionEnergy", lang)}: <strong>{formatNumber(temperature, lang)}%</strong></span>
+              <input type="range" min={0} max={100} step={5} value={temperature} onChange={(event) => setTemperature(Number(event.target.value))} aria-label={t("motionEnergy", lang)} />
+            </label>
+            <p className="muted small">{t("motionEnergyHint", lang)}</p>
             <div className="bond-order-row">
               <span>{t("newBondOrder", lang)}</span>
               <div className="segmented" role="group" aria-label={t("newBondOrder", lang)}>

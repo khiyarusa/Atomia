@@ -611,3 +611,61 @@ html[data-theme="light"] .panel-card { background: var(--surface-glass); }
   .stage-panel { height: 52vh; min-height: 340px; }
   .palette-kind { display: none; }
 }
+
+/* Stage 42 — Living lab: effects, ambience, day/night lab, bond feedback */
+.stage-tools { position: absolute; top: 12px; inset-inline-end: 12px; z-index: 4; display: flex; gap: 6px; }
+.stage-tools .chip { background: color-mix(in srgb, var(--panel-solid) 82%, transparent); backdrop-filter: blur(8px); }
+@keyframes bondShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px) rotate(-0.4deg); }
+  45% { transform: translateX(4px) rotate(0.4deg); }
+  70% { transform: translateX(-2px); }
+}
+.bond-shake { animation: bondShake 480ms ease-in-out; border-color: color-mix(in srgb, var(--danger) 55%, transparent); }
+
+.reaction-stage { position: relative; overflow: hidden; }
+.reaction-glow {
+  position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(ellipse at 50% 62%, rgba(251, 146, 60, 0.5), transparent 62%);
+  filter: blur(6px);
+  transition: opacity var(--motion-base) ease;
+}
+.reaction-stage[data-fx-rate] .flasks { position: relative; z-index: 2; }
+.color-wave {
+  position: absolute; inset: 0; pointer-events: none; z-index: 1; opacity: 0.55;
+  background: linear-gradient(120deg, transparent 20%, rgba(168, 85, 247, 0.28) 45%, rgba(56, 189, 248, 0.25) 60%, transparent 80%);
+  background-size: 220% 100%;
+  animation: colorWave 1.8s ease-in-out infinite;
+}
+@keyframes colorWave { 0% { background-position: 120% 0; } 50% { background-position: 30% 0; } 100% { background-position: 120% 0; } }
+.steam { position: absolute; bottom: 74%; left: 50%; width: 70px; height: 60px; margin-left: -35px; pointer-events: none; }
+.steam span {
+  position: absolute; bottom: 0; width: 12px; height: 12px; border-radius: 50%;
+  background: rgba(226, 232, 240, 0.35); filter: blur(4px);
+  animation: steamRise 2.6s ease-out infinite;
+}
+@keyframes steamRise { 0% { transform: translateY(8px) scale(0.5); opacity: 0; } 35% { opacity: 0.6; } 100% { transform: translateY(-52px) scale(1.9); opacity: 0; } }
+.pace-badge { background: color-mix(in srgb, var(--accent-explore) 18%, transparent); color: var(--text); }
+
+/* Daytime lab ambience (separate from light/dark UI theme) */
+html[data-lab-theme="day"] .stage-panel {
+  background: radial-gradient(circle at 50% 28%, rgba(255, 247, 214, 0.85), rgba(219, 234, 254, 0.9) 62%, rgba(196, 214, 236, 0.95));
+  border-color: rgba(15, 23, 42, 0.14);
+}
+html[data-lab-theme="day"] .lab-ambience {
+  background:
+    radial-gradient(ellipse at 50% 110%, rgba(251, 191, 36, 0.16), transparent 62%),
+    linear-gradient(180deg, transparent 66%, rgba(148, 163, 184, 0.14) 70%, rgba(100, 116, 139, 0.24) 100%);
+}
+html[data-lab-theme="day"] .glassware,
+html[data-lab-theme="day"] .glassware::before { border-color: rgba(15, 23, 42, 0.24); }
+html[data-lab-theme="day"] .stage-vignette { background: radial-gradient(ellipse at 50% 45%, transparent 56%, rgba(15, 23, 42, 0.12) 100%); }
+html[data-lab-theme="day"] .flask-label,
+html[data-lab-theme="day"] .canvas-hint { color: #334155; }
+html[data-lab-theme="day"] .flask-neck,
+html[data-lab-theme="day"] .flask-body { border-color: rgba(15, 23, 42, 0.35); background: rgba(255, 255, 255, 0.35); }
+html[data-lab-theme="day"] .bubbles span { border-color: rgba(15, 23, 42, 0.45); }
+html[data-lab-theme="day"] .schematic-symbol { fill: #0b1020; }
+@media (prefers-reduced-motion: reduce) {
+  .bond-shake, .color-wave, .steam span { animation: none !important; }
+}

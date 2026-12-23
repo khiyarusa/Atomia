@@ -5,6 +5,7 @@ import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { AdaptiveQuality, deviceTierHint, qualityProfile, type QualityTier } from "./quality";
+import { atomLifeTransform, popEnvelope } from "./life";
 import type { AtomVisual, MoleculeRenderer, MoleculeVisual, RendererOptions } from "./types";
 
 const ELEMENT_COLOR: Record<string, string> = {
@@ -117,8 +118,10 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
   controls.screenSpacePanning = true;
   controls.minDistance = 2.5;
   controls.maxDistance = 26;
-  controls.autoRotate = Boolean(options.autoRotate) && !reducedMotion;
-  controls.autoRotateSpeed = 0.6;
+  const idleRotateAllowed = !reducedMotion && (options.autoRotate ?? true);
+  controls.autoRotate = idleRotateAllowed;
+  controls.autoRotateSpeed = 0.55;
+  controls.addEventListener("start", () => { controls.autoRotate = false; });
 
   const pmrem = new THREE.PMREMGenerator(renderer);
   const room = new RoomEnvironment();
@@ -179,13 +182,99 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
   let disposed = false;
   let lastTime = performance.now();
   let elapsed = 0;
+  let lifeEnabled = true;
+  let temperature = 0.45;
+  let popStartedAt = -1000;
+  const lifeDummy = new THREE.Object3D();
+  let burst: { points: THREE.Points; material: THREE.PointsMaterial; geometry: THREE.BufferGeometry; positions: Float32Array; velocities: Float32Array; life: number; maxLife: number } | null = null;
+
+  function disposeBurst() {
+    if (!burst) return;
+    scene.remove(burst.points);
+    burst.geometry.dispose();
+    burst.material.dispose();
+    burst = null;
+  }
+  function spawnBurst(origins: Array<[number, number, number]>) {
+    if (reducedMotion || origins.length === 0) return;
+    const perAtom = Math.min(10, Math.max(4, Math.round(6 + temperature * 4)));
+    const count = Math.min(30, origins.length * perAtom);
+    if (count === 0) return;
+    disposeBurst();
+    const positions = new Float32Array(count * 3);
+    const velocities = new Float32Array(count * 3);
+    let seed = Math.floor(performance.now()) % 2147483647 || 17;
+    const rand = () => { seed = (seed * 16807) % 2147483647; return (seed & 0x7fffffff) / 2147483647; };
+    for (let i = 0; i < count; i++) {
+      const origin = origins[Math.floor(i / perAtom) % origins.length];
+      positions[i * 3] = origin[0]; positions[i * 3 + 1] = origin[1]; positions[i * 3 + 2] = origin[2];
+      const theta = rand() * Math.PI * 2;
+      const phi = Math.acos(2 * rand() - 1);
+      const speed = 0.7 + rand() * 1.1;
+      velocities[i * 3] = Math.sin(phi) * Math.cos(theta) * speed;
+      velocities[i * 3 + 1] = Math.cos(phi) * speed;
+      velocities[i * 3 + 2] = Math.sin(phi) * Math.sin(theta) * speed;
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    const material = new THREE.PointsMaterial({
+      size: 0.12, map: glowTexture, transparent: true, opacity: 0.85,
+      blending: THREE.AdditiveBlending, depthWrite: false, color: 0x93c5fd
+    });
+    const points = new THREE.Points(geometry, material);
+    points.renderOrder = 6;
+    points.frustumCulled = false;
+    scene.add(points);
+    burst = { points, material, geometry, positions, velocities, life: 0, maxLife: 0.62 };
+  }
+  function animateBurst(deltaSeconds: number) {
+    if (!burst) return;
+    burst.life += deltaSeconds;
+    const dt = Math.min(0.05, Math.max(0, deltaSeconds));
+    for (let i = 0; i < burst.positions.length / 3; i++) {
+      burst.velocities[i * 3 + 1] -= 2.6 * dt;
+      burst.positions[i * 3] += burst.velocities[i * 3] * dt;
+      burst.positions[i * 3 + 1] += burst.velocities[i * 3 + 1] * dt;
+      burst.positions[i * 3 + 2] += burst.velocities[i * 3 + 2] * dt;
+    }
+    (burst.geometry.getAttribute("position") as THREE.BufferAttribute).needsUpdate = true;
+    const fade = Math.max(0, 1 - burst.life / burst.maxLife);
+    burst.material.opacity = 0.85 * fade;
+    if (burst.life >= burst.maxLife) disposeBurst();
+  }
+  function animateLife(time: number) {
+    if (!atomMesh) return;
+    const pop = popEnvelope((performance.now() - popStartedAt) / 1000);
+    const lifeActive = lifeEnabled && !reducedMotion && currentTier !== "low" && currentVisual.atoms.length > 0;
+    if (!lifeActive && pop <= 0.0001) { bondMaterial.emissiveIntensity = 0; return; }
+    const atoms = currentVisual.atoms;
+    atoms.forEach((atom, i) => {
+      const motion = lifeActive ? atomLifeTransform(i, time, temperature, reducedMotion) : { dx: 0, dy: 0, dz: 0, scale: 1 };
+      const selected = selectedIndex === i;
+      const base = atomRadius(atom) * (selected ? 1.14 : 1);
+      const radius = base * motion.scale * (1 + pop * 0.09);
+      lifeDummy.position.set(atom.position[0] + motion.dx, atom.position[1] + motion.dy, atom.position[2] + motion.dz);
+      lifeDummy.rotation.set(0, 0, 0);
+      lifeDummy.scale.setScalar(radius);
+      lifeDummy.updateMatrix();
+      atomMesh!.setMatrixAt(i, lifeDummy.matrix);
+      if (rimMesh) {
+        lifeDummy.scale.setScalar(radius * 1.055);
+        lifeDummy.updateMatrix();
+        rimMesh.setMatrixAt(i, lifeDummy.matrix);
+      }
+    });
+    atomMesh.instanceMatrix.needsUpdate = true;
+    if (rimMesh) rimMesh.instanceMatrix.needsUpdate = true;
+    bondMaterial.emissiveIntensity = pop * 1.6;
+  }
 
   const atomMaterial = new THREE.MeshPhysicalMaterial({
     color: 0xffffff, roughness: 0.18, metalness: 0.06, clearcoat: 1,
     clearcoatRoughness: 0.08, envMapIntensity: 1.25, sheen: 0.45, sheenRoughness: 0.45
   });
   const bondMaterial = new THREE.MeshPhysicalMaterial({
-    color: BOND_COLOR, roughness: 0.3, metalness: 0.14, clearcoat: 0.4, envMapIntensity: 0.85
+    color: BOND_COLOR, emissive: new THREE.Color("#7dd3fc"), emissiveIntensity: 0, roughness: 0.3, metalness: 0.14, clearcoat: 0.4, envMapIntensity: 0.85
   });
   const orbitalMaterial = new THREE.MeshBasicMaterial({
     color: 0x7dd3fc, transparent: true, opacity: 0.26, blending: THREE.AdditiveBlending, depthWrite: false
@@ -706,6 +795,8 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
       material.opacity = 0.28 + Math.sin(elapsed * 1.3) * 0.06;
     }
     if (showOrbitals && orbitalMesh && electronMesh) animateOrbitals(elapsed);
+    animateLife(elapsed);
+    animateBurst(delta / 1000);
     if (selectionRing) {
       const scale = reducedMotion ? 1 : 1 + Math.sin(elapsed * 3.2) * 0.045;
       selectionRing.scale.setScalar(scale);
@@ -719,10 +810,19 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
 
   return {
     setMolecule(visual: MoleculeVisual) {
+      const previous = currentVisual;
+      const removedAtoms = previous.atoms.length > visual.atoms.length
+        ? previous.atoms.slice(visual.atoms.length).map((atom) => atom.position)
+        : previous.atoms.length > 0 && visual.atoms.length === previous.atoms.length && previous.bonds.length > visual.bonds.length
+          ? previous.atoms.slice(0, Math.min(2, previous.atoms.length)).map((atom) => atom.position)
+          : [];
+      const changed = previous.atoms.length !== visual.atoms.length || previous.bonds.length !== visual.bonds.length;
       currentVisual = visual;
       rebuildMeshes();
       rebuildCloud();
       frameMolecule();
+      if (removedAtoms.length > 0) spawnBurst(removedAtoms);
+      if (changed) popStartedAt = performance.now();
     },
     setSelected(index: number | null) {
       if (selectedIndex === index) return;
@@ -748,6 +848,12 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
       showCloud = enabled;
       rebuildCloud();
     },
+    setLife(enabled: boolean) { lifeEnabled = enabled; rebuildMeshes(); },
+    setTemperature(value: number) { temperature = Math.max(0, Math.min(1, value)); },
+    resetView() {
+      frameMolecule();
+      if (idleRotateAllowed) controls.autoRotate = true;
+    },
     resize,
     dispose() {
       disposed = true;
@@ -760,6 +866,7 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
       window.removeEventListener("orientationchange", resize);
       disposeLabels();
       disposeCloud();
+      disposeBurst();
       disposeMesh(atomMesh); disposeMesh(rimMesh); disposeMesh(bondMesh); disposeMesh(bondCapMesh);
       disposeMesh(orbitalMesh); disposeMesh(electronMesh); disposeMesh(lonePairMesh); disposeMesh(selectionRing);
       if (particlePoints) { particlePoints.geometry.dispose(); (particlePoints.material as THREE.PointsMaterial).dispose(); scene.remove(particlePoints); }

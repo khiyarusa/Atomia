@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { balanceEquation, humanizeMessage, stoichiometry } from "@atomia/chem";
 import { compoundByFormula, findReactions, reactantFormulas, reactions, type ReactionDataLike } from "@atomia/data";
 import { formatNumber, isolateLtr, t, type Lang, type StringKey } from "@atomia/ui";
@@ -6,6 +6,7 @@ import { markReactionDiscovered, reactionsDiscovered } from "./modeProgress";
 import { playSound } from "./sounds";
 import { pushToast } from "./toast";
 import { SolutionTools } from "./SolutionTools";
+import { reactionVisuals } from "./reactionEffects";
 const SUGGESTIONS: Array<[string, string]> = [["H2", "O2"], ["HCl", "NaOH"], ["Zn", "HCl"], ["AgNO3", "NaCl"], ["H2O2", ""]];
 export function ReactionsLab({ lang }: { lang: Lang }) {
   const formulas = useMemo(() => reactantFormulas(), []);
@@ -62,6 +63,10 @@ export function ReactionsLab({ lang }: { lang: Lang }) {
   const recent = reactions.filter((reaction) => discovered.includes(reaction.id)).slice(-5).reverse();
   const effect = result?.effects[0] ?? "none";
   const primaryColor = effect === "color" ? "#a855f7" : effect === "precipitate" ? "#fbbf24" : effect === "bubbles" ? "#38bdf8" : effect === "flame" ? "#f97316" : "#60a5fa";
+  const fx = useMemo(() => reactionVisuals({
+    effects: result?.effects ?? [], energyDirection: result?.energyDirection ?? "neutral", temperature, category: result?.category
+  }), [result, temperature]);
+  const fxStyle = { "--fx-rate": fx.rate, "--fx-glow": fx.glow, "--fx-shimmer": fx.shimmer } as CSSProperties;
   return (
     <main className="reactions">
       <div className="explorer-head quests-head">
@@ -72,19 +77,21 @@ export function ReactionsLab({ lang }: { lang: Lang }) {
       </div>
       <div className="ds-progress" aria-label={t("reactionCatalog", lang)}><span style={{ width: `${Math.round((discovered.length / Math.max(1, reactions.length)) * 100)}%` }} /></div>
       <div className="reaction-layout">
-        <section className="stage-panel reaction-stage" aria-label={t("reactionsTitle", lang)}>
+        <section className={`stage-panel reaction-stage phase-${fx.pace}`} style={fxStyle} data-fx-rate={fx.rate} data-fx-glow={fx.glow} aria-label={t("reactionsTitle", lang)}>
+          {result && <div className="reaction-glow" style={{ opacity: fx.glow }} aria-hidden="true" />}
+          {result && fx.colorWave && <div className="color-wave" style={{ animationDuration: `${Math.max(0.5, 1.8 / fx.rate)}s` }} aria-hidden="true" />}
           <div className="flasks" key={animationKey} dir="ltr">
             <div className="flask">
               <div className="flask-neck" />
               <div className="flask-body">
                 <div className="liquid" style={{ background: `linear-gradient(180deg, ${primaryColor}55, ${primaryColor})` }} />
                 {result && result.effects.includes("bubbles") && (
-                  <div className="bubbles" aria-hidden="true">{Array.from({ length: 7 }).map((_, i) => <span key={i} style={{ left: `${12 + i * 11}%`, animationDelay: `${i * 0.16}s` }} />)}</div>
+                  <div className="bubbles" aria-hidden="true">{Array.from({ length: fx.fizzCount }).map((_, i) => <span key={i} style={{ left: `${8 + (i * 84) / Math.max(1, fx.fizzCount)}%`, animationDelay: `${(i * 0.11) / fx.rate}s`, animationDuration: `${fx.bubbleDuration * (0.8 + (i % 4) * 0.12)}s` }} />)}</div>
                 )}
                 {result && result.effects.includes("precipitate") && (
-                  <div className="precipitate" aria-hidden="true">{Array.from({ length: 9 }).map((_, i) => <span key={i} style={{ left: `${8 + i * 10}%`, animationDelay: `${i * 0.18}s` }} />)}</div>
+                  <div className="precipitate" aria-hidden="true">{Array.from({ length: Math.min(14, 8 + Math.round(fx.rate * 3)) }).map((_, i) => <span key={i} style={{ left: `${7 + i * 6.5}%`, animationDelay: `${(i * 0.16) / fx.rate}s`, animationDuration: `${Math.max(0.9, 1.8 / fx.rate)}s` }} />)}</div>
                 )}
-                {result && result.effects.includes("heat") && <div className="heat-shimmer" aria-hidden="true" />}
+                {result && result.effects.includes("heat") && <div className="heat-shimmer" style={{ opacity: fx.shimmer, animationDuration: `${Math.max(0.5, 1.6 / fx.rate)}s` }} aria-hidden="true" />}
               </div>
               <span className="flask-label">{isolateLtr(first)}</span>
             </div>
@@ -93,14 +100,17 @@ export function ReactionsLab({ lang }: { lang: Lang }) {
               <div className="flask-neck" />
               <div className="flask-body">
                 <div className="liquid" style={{ background: `linear-gradient(180deg, ${primaryColor}44, ${primaryColor}cc)` }} />
-                {result && (result.effects.includes("flame") || result.effects.includes("heat")) && <div className="flame" aria-hidden="true" />}
+                {result && (result.effects.includes("flame") || result.effects.includes("heat")) && <div className="flame" style={{ animationDuration: `${Math.max(180, 520 / Math.max(0.5, fx.rate))}ms` }} aria-hidden="true" />}
                 {result && result.effects.includes("bubbles") && (
-                  <div className="bubbles" aria-hidden="true">{Array.from({ length: 5 }).map((_, i) => <span key={i} style={{ left: `${18 + i * 14}%`, animationDelay: `${0.1 + i * 0.2}s` }} />)}</div>
+                  <div className="bubbles" aria-hidden="true">{Array.from({ length: Math.max(3, Math.round(fx.fizzCount * 0.6)) }).map((_, i) => <span key={i} style={{ left: `${14 + (i * 72) / Math.max(1, Math.round(fx.fizzCount * 0.6))}%`, animationDelay: `${(0.1 + i * 0.13) / fx.rate}s`, animationDuration: `${fx.bubbleDuration * (0.85 + (i % 3) * 0.14)}s` }} />)}</div>
                 )}
-                {result && result.effects.includes("heat") && <div className="heat-shimmer" aria-hidden="true" />}
+                {result && result.effects.includes("heat") && <div className="heat-shimmer" style={{ opacity: fx.shimmer, animationDuration: `${Math.max(0.5, 1.6 / fx.rate)}s` }} aria-hidden="true" />}
               </div>
-              {result && (result.effects.includes("smoke") || effect === "color") && (
-                <div className="smoke" aria-hidden="true">{Array.from({ length: 5 }).map((_, i) => <span key={i} style={{ left: `${20 + i * 14}%`, animationDelay: `${i * 0.22}s` }} />)}</div>
+              {result && result.effects.includes("smoke") && (
+                <div className="smoke" aria-hidden="true">{Array.from({ length: 5 }).map((_, i) => <span key={i} style={{ left: `${20 + i * 14}%`, animationDelay: `${(i * 0.22) / fx.rate}s`, animationDuration: `${Math.max(1, 2.4 / fx.rate)}s` }} />)}</div>
+              )}
+              {result && fx.steam && (
+                <div className="steam" aria-hidden="true">{Array.from({ length: 3 }).map((_, i) => <span key={i} style={{ left: `${30 + i * 20}%`, animationDelay: `${(i * 0.3) / fx.rate}s`, animationDuration: `${Math.max(1.1, 2.8 / fx.rate)}s` }} />)}</div>
               )}
               <span className="flask-label">{second ? isolateLtr(second) : "—"}</span>
             </div>
@@ -108,6 +118,7 @@ export function ReactionsLab({ lang }: { lang: Lang }) {
           {result && (
             <div className="effect-badges" aria-hidden="true">
               {result.effects.map((item) => <span key={item} className="effect-badge">{t(`effect_${item}` as StringKey, lang)}</span>)}
+              <span className="effect-badge pace-badge">{t(`pace_${fx.pace}` as StringKey, lang)} · {isolateLtr(`${formatNumber(fx.rate, lang, 1)}×`)}</span>
             </div>
           )}
         </section>

@@ -1,0 +1,28 @@
+// Stage 42 — subtle living-atom motion (pure math, shared with tests).
+export interface AtomLife { dx: number; dy: number; dz: number; scale: number; }
+
+/**
+ * Gentle breathing/wobble per atom. Amplitude and speed grow with temperature
+ * (0..1). Reduced motion always returns a neutral transform.
+ */
+export function atomLifeTransform(index: number, elapsedSeconds: number, temperature: number, reducedMotion: boolean): AtomLife {
+  if (reducedMotion) return { dx: 0, dy: 0, dz: 0, scale: 1 };
+  const warmth = Math.max(0, Math.min(1, temperature));
+  const speed = 0.7 + warmth * 1.9;
+  const wobble = 0.008 + warmth * 0.022;
+  const breathe = 0.012 + warmth * 0.03;
+  const phase = index * 1.7;
+  return {
+    dx: Math.sin(elapsedSeconds * speed + phase) * wobble,
+    dy: Math.cos(elapsedSeconds * speed * 0.83 + phase * 1.3) * wobble * 0.9,
+    dz: Math.sin(elapsedSeconds * speed * 0.61 + phase * 0.7) * wobble * 0.6,
+    scale: 1 + Math.sin(elapsedSeconds * speed * 1.25 + phase) * breathe
+  };
+}
+
+/** Springy pop envelope after a molecule changes (1 → 0 over duration seconds). */
+export function popEnvelope(ageSeconds: number, durationSeconds = 0.42): number {
+  if (ageSeconds < 0 || ageSeconds >= durationSeconds) return 0;
+  const progress = ageSeconds / durationSeconds;
+  return Math.sin(progress * Math.PI) * Math.exp(-progress * 2.4);
+}
