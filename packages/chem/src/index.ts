@@ -8,3 +8,4 @@ export * from "./states";
 export * from "./errors";
 export * from "./solutions";
 export * from "./kinetics";
+export * from "./geometry";

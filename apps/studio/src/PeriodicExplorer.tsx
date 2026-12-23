@@ -161,6 +161,9 @@ export function PeriodicExplorer({ lang }: { lang: Lang }) {
   const [metalFilter, setMetalFilter] = useState("all");
   const [heatmap, setHeatmap] = useState<HeatmapMode>("family");
   const [compareZ, setCompareZ] = useState<number | null>(null);
+  const [chartAxis, setChartAxis] = useState<"period" | "group">("period");
+  const [chartIndex, setChartIndex] = useState(2);
+  const [chartProperty, setChartProperty] = useState<"radius" | "electronegativity" | "ionization" | "melting">("electronegativity");
   const [visited, setVisited] = useState<number[]>(() => periodicVisited());
   const lastTileZ = useRef<number | null>(null);
   useEffect(() => {
@@ -203,6 +206,21 @@ export function PeriodicExplorer({ lang }: { lang: Lang }) {
         el.symbol.toLowerCase().includes(q) || String(el.z) === q;
     });
   }, [category, query, groupFilter, blockFilter, stateFilter, metalFilter]);
+  const trendChart = useMemo(() => {
+    const pool = elements.filter((el) => chartAxis === "period" ? el.period === chartIndex : el.group === chartIndex).sort((a, b) => a.z - b.z);
+    const values = pool.map((el) => ({ symbol: el.symbol, value: heatValue(el, chartProperty) }));
+    const valid = values.filter((item): item is { symbol: string; value: number } => item.value !== null && item.value > 0);
+    const min = valid.length > 0 ? Math.min(...valid.map((item) => item.value)) : 0;
+    const max = valid.length > 0 ? Math.max(...valid.map((item) => item.value)) : 1;
+    const span = Math.max(1e-9, max - min);
+    const step = values.length > 1 ? 280 / (values.length - 1) : 0;
+    const points = values.map((item, index) => item.value === null || item.value <= 0 ? null : {
+      x: 20 + index * step,
+      y: 120 - ((item.value - min) / span) * 100,
+      symbol: item.symbol, value: item.value
+    }).filter((point): point is { x: number; y: number; symbol: string; value: number } => point !== null);
+    return { pool, points, min, max };
+  }, [chartAxis, chartIndex, chartProperty]);
   const selected = selectedZ === null ? null : elements.find((el) => el.z === selectedZ) ?? null;
   const categories = Array.from(new Set(elements.map((el) => el.category)));
   if (selected) {
@@ -321,6 +339,38 @@ export function PeriodicExplorer({ lang }: { lang: Lang }) {
       {heatmap === "ionization" && <p className="muted small">{t("trendsScopeNote", lang)}</p>}
       <section className="panel-card chemistry-depth" aria-labelledby="trends-title">
         <h2 id="trends-title">{t("trendsTitle", lang)}</h2>
+        <h3>{t("trendChartTitle", lang)}</h3>
+        <div className="trend-controls">
+          <label className="flask-select"><span>{t("trendProperty", lang)}</span>
+            <select value={chartProperty} onChange={(event) => setChartProperty(event.target.value as typeof chartProperty)} aria-label={t("trendProperty", lang)}>
+              <option value="electronegativity">{t("electronegativity", lang)}</option>
+              <option value="radius">{t("radius", lang)}</option>
+              <option value="ionization">{t("ionizationEnergy", lang)}</option>
+              <option value="melting">{t("meltingPoint", lang)}</option>
+            </select>
+          </label>
+          <label className="flask-select"><span>{t("trendAxisPeriod", lang)}</span>
+            <select value={chartAxis === "period" ? String(chartIndex) : "p"} onChange={(event) => { setChartAxis("period"); setChartIndex(Number(event.target.value.replace("p", "")) || 1); }} aria-label={t("trendAxisPeriod", lang)}>
+              {[1, 2, 3, 4, 5, 6, 7].map((period) => <option key={period} value={`p${period}`}>{formatNumber(period, lang)}</option>)}
+            </select>
+          </label>
+          <label className="flask-select"><span>{t("trendAxisGroup", lang)}</span>
+            <select value={chartAxis === "group" ? String(chartIndex) : "g"} onChange={(event) => { setChartAxis("group"); setChartIndex(Number(event.target.value.replace("g", "")) || 1); }} aria-label={t("trendAxisGroup", lang)}>
+              {Array.from({ length: 18 }, (_, i) => i + 1).map((group) => <option key={group} value={`g${group}`}>{formatNumber(group, lang)}</option>)}
+            </select>
+          </label>
+        </div>
+        <svg className="trend-chart" viewBox="0 0 320 140" role="img" aria-label={t("trendChartTitle", lang)}>
+          <polyline points={trendChart.points.map((point) => `${point.x},${point.y}`).join(" ")} fill="none" stroke="var(--accent-explore)" strokeWidth="2" />
+          {trendChart.points.map((point) => (
+            <circle key={point.symbol} cx={point.x} cy={point.y} r="3.5" fill="var(--accent-build)">
+              <title>{`${point.symbol}: ${point.value}`}</title>
+            </circle>
+          ))}
+          {trendChart.points.map((point) => (
+            <text key={`label-${point.symbol}`} x={point.x} y={134} textAnchor="middle" fontSize="8" fill="var(--text-muted)">{point.symbol}</text>
+          ))}
+        </svg>
         <div className="depth-grid">
           {periodicTrendNotes.map((note) => (
             <article key={note.id} className="depth-card">

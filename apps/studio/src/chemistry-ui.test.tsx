@@ -30,6 +30,7 @@ describe("chemistry depth UI (stage 44)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Ionization energy heatmap" }));
     expect(container.querySelectorAll(".tile-heat-value").length).toBeGreaterThan(100);
     expect(container.textContent).toContain("Periodic trends explained");
+    expect(container.querySelector(".trend-chart")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Hydrogen/ }));
     expect(screen.getByText("First ionization energy (kJ/mol)")).toBeTruthy();
     expect(container.textContent).toContain("1,312");
@@ -38,5 +39,6 @@ describe("chemistry depth UI (stage 44)", () => {
     const { container } = render(<StatesLab lang="en" />);
     expect(container.textContent).toContain("Boyle's law");
     expect(container.textContent).toContain("Charles's law");
+    expect(container.querySelector(".gas-chart")).toBeTruthy();
   });
 });

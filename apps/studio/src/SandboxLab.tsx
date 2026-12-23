@@ -325,6 +325,26 @@ export function SandboxLab({ lang }: { lang: Lang }) {
     refreshStats();
   }
 
+  function applyQuickMix(elements: Array<[string, number]>) {
+    const state = stateRef.current;
+    if (!state) return;
+    pushHistory();
+    resetSandboxState(state, 0);
+    setPressure(1); setCatalyst(false);
+    const bounds = sandboxBounds(state);
+    let seed = 1;
+    for (const [element, count] of elements) {
+      for (let i = 0; i < count; i++) {
+        const x = bounds.left + 12 + ((seed * 79) % Math.max(20, Math.round(bounds.right - bounds.left - 24)));
+        const y = bounds.top + 12 + ((seed * 47) % Math.max(20, Math.round(bounds.bottom - bounds.top - 24)));
+        addSandboxParticle(state, element, x, y);
+        seed++;
+      }
+    }
+    playSound("bubble");
+    pushToast(t("presetLoaded", lang), "success");
+    refreshStats();
+  }
   function persistSlots(next: SandboxSlot[]) { setSlots(next); saveSlots(next); }
   function saveSnapshot() {
     const payload = buildPayload();
@@ -496,6 +516,16 @@ export function SandboxLab({ lang }: { lang: Lang }) {
               <button className="chip" onClick={resetSim}>{t("resetSim", lang)}</button>
             </div>
             <p className="muted small">{t("sandboxTip", lang)}</p>
+          </section>
+
+          <section className="panel-card">
+            <h2>{t("presetsTitle", lang)}</h2>
+            <div className="suggestion-row">
+              <button className="chip small-chip" onClick={() => applyQuickMix([["N", 8], ["O", 2]])}>{t("presetAir", lang)}</button>
+              <button className="chip small-chip" onClick={() => applyQuickMix([["Na", 3], ["Cl", 3]])}>{t("presetSaltBox", lang)}</button>
+              <button className="chip small-chip" onClick={() => applyQuickMix([["H", 6], ["O", 3]])}>{t("presetWaterBox", lang)}</button>
+              <button className="chip small-chip" onClick={() => applyQuickMix([["H", 12], ["O", 6]])}>{t("presetFizzBox", lang)}</button>
+            </div>
           </section>
 
           <section className="panel-card">

@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { formatNumber, isolateLtr, t, type Lang, type StringKey } from "@atomia/ui";
 import {
-  clearReviewState, createQuizStats, createTopicStats, dueSrsItems, loadSrsQueue, loadTopicStats,
-  makeFlashcard, nextDueFlashcard, nextQuizQuestion, recordAnswer, recordTopicAnswer, saveSrsQueue,
-  saveTopicStats, scheduleFlashcard, srsDueCount, topicMastery, topicOfQuestion,
-  type QuizKind, type QuizQuestion, type QuizStats, type QuizTopic, type SrsQueue, type TopicStats
+  clearReviewState, createQuizStats, createTopicStats, dueSrsItems, loadMistakes, loadSrsQueue, loadTopicStats,
+  makeFlashcard, nextDueFlashcard, nextQuizQuestion, recordAnswer, recordMistake, recordTopicAnswer, removeMistake,
+  saveMistakes, saveSrsQueue, saveTopicStats, scheduleFlashcard, srsDueCount, topicMastery, topicOfQuestion,
+  type MistakeEntry, type QuizKind, type QuizQuestion, type QuizStats, type QuizTopic, type SrsQueue, type TopicStats
 } from "./quizEngine";
 import { loadQuizTotals, recordQuizTotal, resetAllModeProgress } from "./modeProgress";
 import { playSound } from "./sounds";
@@ -28,6 +28,7 @@ export function QuizLab({ lang }: { lang: Lang }) {
   const [selected, setSelected] = useState<number | null>(null);
   const [srsQueue, setSrsQueue] = useState<SrsQueue>(() => loadSrsQueue());
   const [topics, setTopics] = useState<TopicStats>(() => loadTopicStats());
+  const [mistakes, setMistakes] = useState<MistakeEntry[]>(() => loadMistakes());
   const dueCount = srsDueCount(srsQueue);
   function applyAnswer(correct: boolean, kind: QuizKind) {
     playSound(correct ? "correct" : "wrong");
@@ -50,7 +51,22 @@ export function QuizLab({ lang }: { lang: Lang }) {
   function answer(index: number) {
     if (selected !== null) return;
     setSelected(index);
-    applyAnswer(index === question.correctIndex, question.kind);
+    const correct = index === question.correctIndex;
+    applyAnswer(correct, question.kind);
+    if (correct) {
+      if (mistakes.some((entry) => entry.question.id === question.id)) {
+        const next = removeMistake(question.id);
+        setMistakes(next);
+        if (next.length === 0) pushToast(t("mistakesCleared", lang), "success");
+      }
+    } else {
+      setMistakes(recordMistake(question));
+    }
+  }
+  function startMistakeReview() {
+    const first = mistakes[0];
+    if (!first) return;
+    setTab("quiz"); setSelected(null); setRevealed(false); setQuestion(first.question);
   }
   function startDueReview() {
     const due = nextDueFlashcard(lang, srsQueue);
@@ -76,6 +92,7 @@ export function QuizLab({ lang }: { lang: Lang }) {
     clearReviewState();
     try { localStorage.removeItem(BEST_KEY); } catch { /* ignore */ }
     setBest(0); setTotals({ answered: 0, correct: 0, best: 0 }); setStats(createQuizStats());
+    saveMistakes([]); setMistakes([]);
     setSrsQueue([]); setTopics(createTopicStats()); setQuestion(makeFlashcard(lang));
   }
   return (
@@ -88,12 +105,16 @@ export function QuizLab({ lang }: { lang: Lang }) {
           <span className="stat">{t("difficulty", lang)}: {t(DIFF_KEY[stats.difficulty], lang)}</span>
           <span className="stat">{t("totalCorrect", lang)}: {formatNumber(totals.correct, lang)} / {formatNumber(totals.answered, lang)}</span>
           <span className="stat">{t("dueReviews", lang)}: {formatNumber(dueCount, lang)}</span>
+          <span className="stat">{t("mistakeCount", lang)}: {formatNumber(mistakes.length, lang)}</span>
         </div>
       </div>
       <section className="panel-card mastery-card" aria-labelledby="mastery-title">
         <div className="reaction-result-head">
           <h2 id="mastery-title">{t("masteryTitle", lang)}</h2>
-          <button className="chip small-chip" onClick={startDueReview} disabled={dueCount === 0}>{t("reviewDue", lang)}</button>
+          <div className="row-actions">
+            <button className="chip small-chip" onClick={startMistakeReview} disabled={mistakes.length === 0}>{t("reviewMistakes", lang).replace("{count}", formatNumber(mistakes.length, lang))}</button>
+            <button className="chip small-chip" onClick={startDueReview} disabled={dueCount === 0}>{t("reviewDue", lang)}</button>
+          </div>
         </div>
         <div className="mastery-grid">
           {topicMastery(topics).map((entry) => (
@@ -150,7 +171,7 @@ export function QuizLab({ lang }: { lang: Lang }) {
               <p className={selected === question.correctIndex ? "valence-message ok" : "valence-message danger"}>
                 {selected === question.correctIndex ? t("correct", lang) : `${t("tryAgain", lang)} — ${question.answer}`}
               </p>
-              <p className="muted small">{question.explanation[lang]}</p>
+              <p className="muted small"><strong>{t("whyAnswer", lang)}</strong> {question.explanation[lang]}</p>
               <button className="primary" onClick={advance}>{t("nextQuestion", lang)}</button>
             </div>
           )}

@@ -1,14 +1,27 @@
 import { useEffect, useState } from "react";
 import { t, type Lang, type ModeId, type StringKey } from "@atomia/ui";
 import { loadFirstRun, loadFirstRunProgress, saveFirstRun, type FirstRunState } from "./labPrefs";
+import {
+  bumpDailyStreak, computeXp, dailySuggestionFor, evaluateAchievements, evaluateSkins, levelFromXp,
+  loadLabStats, localDayKey, saveLabSkin
+} from "./progression";
 
 const MODE_KEY: Partial<Record<ModeId, StringKey>> = { builder: "build", reactions: "react", periodic: "explore", states: "statesTitle", sandbox: "sandboxTitle", quests: "questsTitle", quiz: "quizTitle", gallery: "galleryTitle", design: "designSystem", about: "about" };
 export function roomTitle(mode: ModeId, lang: Lang): string { const key = MODE_KEY[mode]; return key ? t(key, lang) : t("appName", lang); }
 
-export function Home({ lang, lastRoom, onNavigate, onStartTour, tourDone, onOpenPalette, recents = [], favorites = [], onToggleFavorite }: {
+export function Home({ lang, lastRoom, onNavigate, onStartTour, tourDone, onOpenPalette, recents = [], favorites = [], onToggleFavorite, skin = "night", onSkinChange }: {
   lang: Lang; lastRoom: ModeId | null; onNavigate: (mode: ModeId) => void; onStartTour: () => void; tourDone: boolean;
   onOpenPalette?: () => void; recents?: ModeId[]; favorites?: ModeId[]; onToggleFavorite?: (mode: ModeId) => void;
+  skin?: string; onSkinChange?: (skin: string) => void;
 }) {
+  const [stats] = useState(() => loadLabStats());
+  const [streak] = useState(() => bumpDailyStreak());
+  const levelInfo = levelFromXp(computeXp(stats));
+  const achievements = evaluateAchievements(stats);
+  const skins = evaluateSkins(levelInfo.level);
+  const suggestion = dailySuggestionFor(localDayKey());
+  const unlockedAchievements = achievements.filter((item) => item.unlocked).length;
+  function pickSkin(id: string) { const saved = saveLabSkin(id, levelInfo.level); onSkinChange?.(saved); }
   const [firstRun, setFirstRun] = useState<FirstRunState>(() => loadFirstRun());
   const [progress, setProgress] = useState(() => loadFirstRunProgress());
   useEffect(() => {
@@ -70,6 +83,43 @@ export function Home({ lang, lastRoom, onNavigate, onStartTour, tourDone, onOpen
           </div>
         )}
       </div>
+      <section className="panel-card progress-card" aria-labelledby="progress-title">
+        <div className="reaction-result-head">
+          <h2 id="progress-title">{t("labProgressTitle", lang)}</h2>
+          <span className="match-badge structure">{t("levelLabel", lang).replace("{level}", String(levelInfo.level))}</span>
+        </div>
+        <div className="ds-progress" aria-hidden="true"><span style={{ width: `${levelInfo.progressPercent}%` }} /></div>
+        <p className="muted small">{t("xpProgress", lang).replace("{xp}", String(levelInfo.xp)).replace("{percent}", String(levelInfo.progressPercent))}</p>
+        <p className="muted small">{t("dailyStreak", lang).replace("{days}", String(streak.streak)).replace("{best}", String(streak.best))}</p>
+        <div className="daily-suggestion">
+          <strong>{t("dailySuggestionTitle", lang)}:</strong> <span>{suggestion.title[lang]}</span>
+          <p className="muted small">{suggestion.body[lang]}</p>
+          <button className="chip small-chip" onClick={() => onNavigate(suggestion.room as ModeId)}>{t("trySuggestion", lang)} → {roomTitle(suggestion.room as ModeId, lang)}</button>
+        </div>
+        <h3 className="shelf-title">{t("achievementsTitle", lang)} <span className="muted small">({unlockedAchievements}/{achievements.length})</span></h3>
+        <ul className="achievement-shelf">
+          {achievements.map((item) => (
+            <li key={item.id} className={item.unlocked ? "achievement unlocked" : "achievement"} title={item.hint[lang]}>
+              <span aria-hidden="true">{item.unlocked ? item.icon : "○"}</span>
+              <span>{item.title[lang]}</span>
+              <span className="sr-only">{item.unlocked ? "✓" : item.hint[lang]}</span>
+            </li>
+          ))}
+        </ul>
+        <details className="cosmetic-details">
+          <summary>{t("cosmeticTitle", lang)}</summary>
+          <p className="muted small">{t("cosmeticNote", lang)}</p>
+          <div className="chips">
+            {skins.map((item) => (
+              <button key={item.id} className={`pill ${skin === item.id ? "active" : ""}`} disabled={!item.unlocked}
+                title={item.unlocked ? item.note[lang] : t("skinRequiresLevel", lang).replace("{level}", String(item.requiredLevel))}
+                onClick={() => pickSkin(item.id)}>
+                {item.unlocked ? (skin === item.id ? "✓ " : "") + item.title[lang] : `🔒 ${item.title[lang]} · ${t("skinRequiresLevel", lang).replace("{level}", String(item.requiredLevel))}`}
+              </button>
+            ))}
+          </div>
+        </details>
+      </section>
       <section className="panel-card first-run-card" aria-labelledby="first-run-title">
         <div className="reaction-result-head">
           <h2 id="first-run-title">{t("firstRunTitle", lang)}</h2>

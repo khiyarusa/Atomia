@@ -20,6 +20,7 @@ import { pushToast } from "./toast";
 import { useUpdateAvailable } from "./useUpdateAvailable";
 import { CommandPalette } from "./CommandPalette";
 import { loadFavorites, loadRecents, recordRecent, toggleFavorite } from "./labPrefs";
+import { loadLabSkin } from "./progression";
 
 const MORE_MODES: ModeId[] = ["states", "sandbox", "quests", "quiz", "gallery", "design", "about"];
 const LAST_MODE_KEY = "atomia.lastMode";
@@ -63,6 +64,7 @@ export function App() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [recents, setRecents] = useState<ModeId[]>(() => loadRecents());
   const [favorites, setFavorites] = useState<ModeId[]>(() => loadFavorites());
+  const [labSkin, setLabSkin] = useState<string>(() => loadLabSkin());
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -77,6 +79,9 @@ export function App() {
     document.documentElement.dataset.labTheme = labTheme;
     writeStorage(LAB_THEME_KEY, labTheme);
   }, [labTheme]);
+  useEffect(() => {
+    document.documentElement.dataset.labSkin = labSkin;
+  }, [labSkin]);
   useEffect(() => {
     if (mode !== "home") { setLastRoom(mode); writeStorage(LAST_MODE_KEY, mode); }
   }, [mode]);
@@ -147,7 +152,7 @@ export function App() {
       <div id="main-content" tabIndex={-1}>
         <ErrorBoundary lang={lang} key={`${mode}-${lang}`}>
         <Suspense fallback={<main className="placeholder"><LoadingState label={t("loadingRoom", lang)} /></main>}>
-        {mode === "home" ? <Home lang={lang} lastRoom={lastRoom} onNavigate={navigate} onStartTour={startTour} tourDone={tourDone} onOpenPalette={() => setPaletteOpen(true)} recents={recents} favorites={favorites} onToggleFavorite={handleToggleFavorite} />
+        {mode === "home" ? <Home lang={lang} lastRoom={lastRoom} onNavigate={navigate} onStartTour={startTour} tourDone={tourDone} onOpenPalette={() => setPaletteOpen(true)} recents={recents} favorites={favorites} onToggleFavorite={handleToggleFavorite} skin={labSkin} onSkinChange={setLabSkin} />
           : mode === "periodic" ? <PeriodicExplorer lang={lang} />
           : mode === "builder" ? <MoleculeBuilder lang={lang} tutorial={tourActive} onTutorialComplete={finishTour} />
           : mode === "reactions" ? <ReactionsLab lang={lang} />
@@ -158,7 +163,7 @@ export function App() {
           : mode === "gallery" ? <GalleryLab lang={lang} onNavigate={navigate} />
           : mode === "design" ? <ComponentGallery lang={lang} />
           : mode === "about" ? <AboutPanel lang={lang} onReplayTour={startTour} />
-          : <Home lang={lang} lastRoom={lastRoom} onNavigate={navigate} onStartTour={startTour} tourDone={tourDone} onOpenPalette={() => setPaletteOpen(true)} recents={recents} favorites={favorites} onToggleFavorite={handleToggleFavorite} />}
+          : <Home lang={lang} lastRoom={lastRoom} onNavigate={navigate} onStartTour={startTour} tourDone={tourDone} onOpenPalette={() => setPaletteOpen(true)} recents={recents} favorites={favorites} onToggleFavorite={handleToggleFavorite} skin={labSkin} onSkinChange={setLabSkin} />}
         </Suspense>
         </ErrorBoundary>
       </div>

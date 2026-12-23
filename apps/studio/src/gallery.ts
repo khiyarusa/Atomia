@@ -1,6 +1,6 @@
 import type { MoleculeGraph } from "@atomia/chem";
 import type { LocalizedText } from "@atomia/data";
-export interface SavedMolecule { id: string; graph: MoleculeGraph; formula: string; name: LocalizedText; savedAt: number; }
+export interface SavedMolecule { id: string; graph: MoleculeGraph; formula: string; name: LocalizedText; savedAt: number; collection?: string; }
 const STORAGE_KEY = "atomia.gallery.v1";
 function sanitizeGraph(raw: unknown): MoleculeGraph | null {
   if (!raw || typeof raw !== "object") return null;
@@ -28,7 +28,7 @@ function sanitizeGraph(raw: unknown): MoleculeGraph | null {
 }
 function sanitizeSavedMolecule(entry: unknown): SavedMolecule | null {
   if (!entry || typeof entry !== "object") return null;
-  const raw = entry as { id?: unknown; formula?: unknown; name?: unknown; savedAt?: unknown; graph?: unknown };
+  const raw = entry as { id?: unknown; formula?: unknown; name?: unknown; savedAt?: unknown; graph?: unknown; collection?: unknown };
   if (typeof raw.id !== "string" || raw.id.length === 0) return null;
   const graph = sanitizeGraph(raw.graph);
   if (!graph) return null;
@@ -36,10 +36,12 @@ function sanitizeSavedMolecule(entry: unknown): SavedMolecule | null {
   const en = typeof name.en === "string" && name.en.trim().length > 0 ? name.en : "";
   const fa = typeof name.fa === "string" && name.fa.trim().length > 0 ? name.fa : "";
   if (!en && !fa) return null;
+  const collection = typeof raw.collection === "string" && raw.collection.trim().length > 0 ? raw.collection.trim().slice(0, 40) : undefined;
   return {
     id: raw.id, graph, formula: typeof raw.formula === "string" ? raw.formula : "",
     name: { en: en || fa, fa: fa || en },
-    savedAt: typeof raw.savedAt === "number" && Number.isFinite(raw.savedAt) ? raw.savedAt : Date.now()
+    savedAt: typeof raw.savedAt === "number" && Number.isFinite(raw.savedAt) ? raw.savedAt : Date.now(),
+    ...(collection ? { collection } : {})
   };
 }
 export function loadGallery(): SavedMolecule[] {
@@ -66,6 +68,16 @@ export function saveToGallery(graph: MoleculeGraph, formula: string, name: Local
 export function removeFromGallery(id: string): SavedMolecule[] { const next = loadGallery().filter((item) => item.id !== id); persistGallery(next); return next; }
 export function renameInGallery(id: string, name: LocalizedText): SavedMolecule[] {
   const next = loadGallery().map((item) => item.id === id ? { ...item, name } : item);
+  persistGallery(next);
+  return next;
+}
+export function setMoleculeCollection(id: string, collection: string): SavedMolecule[] {
+  const cleaned = collection.trim().slice(0, 40);
+  const next = loadGallery().map((item) => {
+    if (item.id !== id) return item;
+    if (!cleaned) { const copy = { ...item }; delete copy.collection; return copy; }
+    return { ...item, collection: cleaned };
+  });
   persistGallery(next);
   return next;
 }

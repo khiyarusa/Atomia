@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { experimentCategories, experiments, type ExperimentData } from "@atomia/data";
+import { experimentCategories, experimentChains, experiments, type ExperimentData } from "@atomia/data";
 import { formatNumber, t, type Lang, type ModeId, type StringKey } from "@atomia/ui";
 import { completeQuest, isQuestUnlocked, loadProgress, resetProgress, totalStars, type QuestProgress } from "./progress";
 import { playSound } from "./sounds";
@@ -18,6 +18,12 @@ export function QuestsLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode:
   const [checkAnswer, setCheckAnswer] = useState<number | null>(null);
   const [resetOpen, setResetOpen] = useState(false);
   const byCategory = useMemo(() => experiments.filter((experiment) => experiment.id.startsWith(`quest-${category}-`)), [category]);
+  const chainOverview = useMemo(() => experimentChains().map((chain) => {
+    const missions = experiments.filter((item) => item.chain === chain);
+    const done = missions.filter((item) => Boolean(progress.completed[item.id])).length;
+    const next = missions.find((item) => !progress.completed[item.id]) ?? null;
+    return { chain, missions, done, next };
+  }), [progress]);
   const selected = selectedId ? experiments.find((e) => e.id === selectedId) ?? null : byCategory[0] ?? null;
   const selectedUnlocked = selected ? isQuestUnlocked(progress, selected.unlockAfter) : false;
   const completedCount = Object.keys(progress.completed).length;
@@ -60,6 +66,24 @@ export function QuestsLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode:
           <button className="chip small-chip danger-chip" onClick={() => setResetOpen(true)} disabled={completedCount === 0}>{t("resetProgress", lang)}</button>
         </div>
       </div>
+      <section className="panel-card chain-overview" aria-labelledby="arcs-title">
+        <h2 id="arcs-title">{t("storyArcsTitle", lang)}</h2>
+        <div className="depth-grid">
+          {chainOverview.map((arc) => (
+            <article key={arc.chain} className="depth-card">
+              <h3>{arc.chain} <span className="muted small">({formatNumber(arc.done, lang)}/{formatNumber(arc.missions.length, lang)})</span></h3>
+              <div className="ds-progress" aria-hidden="true"><span style={{ width: `${Math.round((arc.done / Math.max(1, arc.missions.length)) * 100)}%` }} /></div>
+              {arc.next ? (
+                <button className="chip small-chip" onClick={() => { const nextCategory = arc.next!.id.split("-")[1]; setCategory(nextCategory); selectQuest(arc.next!); }}>
+                  {t("continueArc", lang)}: {arc.next.title[lang]}
+                </button>
+              ) : (
+                <p className="muted small">{t("arcComplete", lang)}</p>
+              )}
+            </article>
+          ))}
+        </div>
+      </section>
       <div className="chips" role="tablist" aria-label={t("questCategories", lang)}>
         {experimentCategories().map((cat) => (
           <button key={cat} role="tab" aria-selected={category === cat} className={`pill ${category === cat ? "active" : ""}`} onClick={() => { setCategory(cat); setSelectedId(null); setCelebrate(null); setCheckedSteps({}); setCheckAnswer(null); }}>

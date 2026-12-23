@@ -45,14 +45,29 @@ export function StatesLab({ lang }: { lang: Lang }) {
   const volume = idealGasVolume(moles, temperature, pressure);
   const particleCount = phase === "solid" || phase === "liquid" ? 28 : 34;
   const seed = substance.id.length;
+  const speedFactor = Math.max(0.35, Math.min(2.6, temperature / 298));
   const particles = useMemo(() => Array.from({ length: particleCount }, (_, i) => ({
     left: phase === "solid" ? 12 + (i % 7) * 12 : 8 + seeded(i, seed) * 80,
     top: phase === "solid" ? 58 + Math.floor(i / 7) * 10 : 12 + seeded(i + 99, seed) * 72,
     delay: seeded(i + 7, seed) * 1.6,
-    duration: 1.4 + seeded(i + 3, seed) * 2.2,
+    duration: (1.4 + seeded(i + 3, seed) * 2.2) / speedFactor,
     size: 10 + seeded(i + 11, seed) * 8
-  })), [particleCount, phase, seed]);
+  })), [particleCount, phase, seed, speedFactor]);
   const rangeMax = Math.max(1200, Math.ceil((substance.boiling + 300) / 100) * 100);
+  const gasChart = useMemo(() => {
+    const samples: Array<{ t: number; v: number }> = [];
+    let maxV = 1;
+    for (let i = 0; i <= 20; i++) {
+      const t = 50 + (i / 20) * (rangeMax - 50);
+      const v = idealGasVolume(moles, t, pressure);
+      maxV = Math.max(maxV, v);
+      samples.push({ t, v });
+    }
+    const points = samples.map((sample) => ({ x: 12 + ((sample.t - 50) / Math.max(1, rangeMax - 50)) * 296, y: 108 - (sample.v / maxV) * 96 }));
+    const currentX = 12 + ((Math.min(rangeMax, Math.max(50, temperature)) - 50) / Math.max(1, rangeMax - 50)) * 296;
+    const currentY = 108 - (volume / maxV) * 96;
+    return { points, currentX, currentY };
+  }, [moles, pressure, rangeMax, temperature, volume]);
   return (
     <main className="states">
       <div className="explorer-head"><div><h1>{t("statesTitle", lang)}</h1><p className="muted">{t("statesHint", lang)}</p></div></div>
@@ -109,6 +124,10 @@ export function StatesLab({ lang }: { lang: Lang }) {
               <input type="range" min={0.5} max={5} step={0.5} value={moles} onChange={(event) => setMoles(Number(event.target.value))} aria-label={t("moles", lang)} />
             </label>
             <p className="equation-small" dir="ltr">{isolateLtr("P · V = n · R · T")}</p>
+            <svg className="gas-chart" viewBox="0 0 320 120" role="img" aria-label={t("gasLaw", lang)}>
+              <polyline points={gasChart.points.map((point) => `${point.x},${point.y}`).join(" ")} />
+              <circle cx={gasChart.currentX} cy={gasChart.currentY} r="4" />
+            </svg>
             <p className="muted small">{t("volume", lang)}: <strong>{formatNumber(volume, lang, 1)} L</strong> · R = 0.0821 L·atm/mol·K</p>
             <p className="muted small">{t("gasLawHint", lang)}</p>
             <p className="muted small">{t("boylesLawNote", lang)} {t("charlesLawNote", lang)}</p>

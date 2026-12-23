@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { balanceEquation, humanizeMessage, rateFactor, stoichiometry } from "@atomia/chem";
-import { compoundByFormula, electrochemistryBasics, findReactions, organicFunctionalGroups, reactantFormulas, reactions, solubilityExamples, solubilityRules, hazardStyle, type ReactionDataLike } from "@atomia/data";
+import { compoundByFormula, electrochemistryBasics, findReactions, organicFunctionalGroups, reactantFormulas, reactionCategories, reactions, solubilityExamples, solubilityRules, hazardStyle, type ReactionDataLike } from "@atomia/data";
 import { formatNumber, isolateLtr, t, type Lang, type StringKey } from "@atomia/ui";
 import { markReactionDiscovered, reactionsDiscovered } from "./modeProgress";
 import { playSound } from "./sounds";
@@ -20,6 +20,7 @@ export function ReactionsLab({ lang }: { lang: Lang }) {
   const [copied, setCopied] = useState(false);
   const [prediction, setPrediction] = useState<"yes" | "no" | null>(null);
   const [temperature, setTemperature] = useState(298);
+  const [catalogCategory, setCatalogCategory] = useState("all");
   function nameFor(formula: string): string { return compoundByFormula(formula)?.name[lang] ?? formula; }
   function mix(a = first, b = second) {
     if (!a) return;
@@ -163,6 +164,23 @@ export function ReactionsLab({ lang }: { lang: Lang }) {
               </div>
             </section>
           )}
+          <details className="panel-card">
+            <summary>{t("reactionCatalogTitle", lang)}</summary>
+            <label className="flask-select">
+              <span>{t("filterCategory", lang)}</span>
+              <select value={catalogCategory} onChange={(event) => setCatalogCategory(event.target.value)} aria-label={t("filterCategory", lang)}>
+                <option value="all">{t("allElements", lang)}</option>
+                {reactionCategories().map((category) => <option key={category} value={category}>{t(`category_${category}` as StringKey, lang)}</option>)}
+              </select>
+            </label>
+            <div className="catalog-list">
+              {reactions.filter((reaction) => catalogCategory === "all" || reaction.category === catalogCategory).map((reaction) => (
+                <button key={reaction.id} className="chip small-chip" onClick={() => pick(reaction.reactants[0], reaction.reactants[1] ?? "")} title={reaction.name[lang]}>
+                  <span dir="ltr">{isolateLtr(reaction.equation)}</span>
+                </button>
+              ))}
+            </div>
+          </details>
         </aside>
       </div>
       {result ? (

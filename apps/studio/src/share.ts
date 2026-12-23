@@ -30,7 +30,9 @@ export function parseGalleryJson(text: string): SavedMolecule[] {
         ? { a: bond.a, b: bond.b, order: bond.order as 1 | 2 | 3, aromatic: true }
         : { a: bond.a, b: bond.b, order: bond.order as 1 | 2 | 3 })
     };
-    items.push({ id: entry.id, graph, formula: typeof entry.formula === "string" ? entry.formula : "", name: entry.name as LocalizedText, savedAt: typeof entry.savedAt === "number" && Number.isFinite(entry.savedAt) ? entry.savedAt : Date.now() });
+    const collection = typeof (entry as { collection?: unknown }).collection === "string" && (entry as { collection?: string }).collection!.trim()
+      ? (entry as { collection: string }).collection.trim().slice(0, 40) : undefined;
+    items.push({ id: entry.id, graph, formula: typeof entry.formula === "string" ? entry.formula : "", name: entry.name as LocalizedText, savedAt: typeof entry.savedAt === "number" && Number.isFinite(entry.savedAt) ? entry.savedAt : Date.now(), ...(collection ? { collection } : {}) });
   }
   if (items.length === 0) throw new Error("No valid molecules found in this file.");
   return items;

@@ -697,3 +697,33 @@ html[data-lab-theme="day"] .schematic-symbol { fill: #0b1020; }
 .rate-model h3 { margin: 0; font-size: var(--text-sm); color: var(--text); }
 .rate-model p { margin: 0; }
 .yield-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
+
+/* Stage 45 — progression, achievements, daily suggestion and cosmetic lab skins */
+.progress-card { max-width: 760px; width: 100%; margin: 0 auto; gap: 8px; }
+.progress-card h2 { margin: 0; font-size: var(--text-lg); color: var(--text); }
+.shelf-title { margin: 6px 0 0; font-size: var(--text-sm); color: var(--text-muted); font-weight: 600; }
+.achievement-shelf { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
+.achievement { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 10px; border: 1px dashed var(--border); color: var(--text-muted); font-size: var(--text-xs); }
+.achievement.unlocked { border-style: solid; border-color: color-mix(in srgb, var(--success) 55%, transparent); background: color-mix(in srgb, var(--success) 10%, transparent); color: var(--text); font-weight: 600; }
+.daily-suggestion { padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--accent-explore) 8%, transparent); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.cosmetic-details summary { cursor: pointer; font-size: var(--text-sm); color: var(--text-muted); }
+html[data-lab-skin="sunrise"] .stage-panel { background: radial-gradient(circle at 50% 25%, rgba(254, 215, 170, 0.32), rgba(41, 27, 56, 0.85) 62%, rgba(24, 16, 38, 0.95)); }
+html[data-lab-skin="ocean"] .stage-panel { background: radial-gradient(circle at 50% 25%, rgba(45, 212, 191, 0.22), rgba(8, 47, 73, 0.85) 62%, rgba(5, 26, 46, 0.95)); }
+html[data-lab-skin="aurora"] .stage-panel { background: radial-gradient(circle at 35% 20%, rgba(74, 222, 128, 0.2), transparent 50%), radial-gradient(circle at 65% 30%, rgba(167, 139, 250, 0.24), rgba(11, 16, 32, 0.92) 70%); }
+html[data-lab-skin="sunrise"] .lab-ambience { background: radial-gradient(ellipse at 50% 110%, rgba(251, 146, 60, 0.18), transparent 62%); }
+html[data-lab-skin="ocean"] .lab-ambience { background: radial-gradient(ellipse at 50% 110%, rgba(45, 212, 191, 0.16), transparent 62%); }
+html[data-lab-skin="aurora"] .lab-ambience { background: radial-gradient(ellipse at 40% 110%, rgba(74, 222, 128, 0.12), transparent 60%), radial-gradient(ellipse at 70% 100%, rgba(167, 139, 250, 0.16), transparent 62%); }
+#trends-title, #chemistry-depth-title { margin: 0; font-size: var(--text-lg); color: var(--text); }
+.molecule-compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.compare-pick { font-size: var(--text-xs); }
+.catalog-list { display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto; }
+.catalog-list .chip { text-align: start; justify-content: flex-start; overflow-wrap: anywhere; }
+.trend-chart { width: 100%; height: auto; max-height: 180px; border-radius: 12px; background: color-mix(in srgb, var(--text) 4%, transparent); border: 1px solid var(--border); }
+.trend-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+.trend-controls select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel-solid); color: var(--text); }
+.gas-chart { width: 100%; height: 120px; border-radius: 12px; background: color-mix(in srgb, var(--text) 4%, transparent); border: 1px solid var(--border); }
+.gas-chart polyline { fill: none; stroke: var(--accent-build); stroke-width: 2.5; }
+.gas-chart circle { fill: var(--accent-react); stroke: var(--panel-solid); stroke-width: 2; }
+.chain-overview { gap: 10px; }
+.chain-overview h2 { margin: 0; font-size: var(--text-lg); color: var(--text); }
+.chain-overview .chip { justify-content: flex-start; text-align: start; }

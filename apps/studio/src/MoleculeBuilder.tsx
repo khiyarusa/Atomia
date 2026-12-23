@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { checkValence, formulaOfGraph, molarMassOfGraph, type BondOrder, type MoleculeGraph } from "@atomia/chem";
+import { checkValence, formulaOfGraph, molarMassOfGraph, moleculeGeometry, type BondOrder, type MoleculeGraph } from "@atomia/chem";
 import { compoundCategoryLabels, elementBySymbol, recognizeCompound } from "@atomia/data";
 import { layoutMolecule, type MoleculeRenderer, type MoleculeVisual, type Vec3 } from "@atomia/render";
 import { createMoleculeRenderer } from "@atomia/render/renderer";
@@ -172,6 +172,7 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
   const selectedStatus = selectedAtom !== null ? statuses[selectedAtom] : undefined;
   const firstIssue = statuses.find((status) => !status.satisfied);
   const shownStatus = selectedStatus ?? firstIssue;
+  const geometry = useMemo(() => moleculeGeometry(graph), [graph]);
   const recognition = useMemo(() => recognizeCompound(graph), [graph]);
   const waterBuilt = Boolean(recognition && recognition.compound.name.en === "Water" && recognition.match === "structure");
   const oxygenCount = graph.atoms.filter((atom) => atom.element === "O").length;
@@ -287,8 +288,10 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
               <dl className="mini-stats">
                 <div><dt>{t("formula", lang)}</dt><dd dir="ltr">{formula}</dd></div>
                 <div><dt>{t("molarMass", lang)}</dt><dd>{isolateLtr(`${formatNumber(mass, lang, 2)} g/mol`)}</dd></div>
+                {geometry && <div><dt>{t("geometryTitle", lang)}</dt><dd>{t(`geometry_${geometry.key}` as StringKey, lang)}</dd></div>}
               </dl>
             )}
+            {geometry && <p className="muted small">{t("geometryHint", lang)}</p>}
             {selectedAtom !== null && graph.atoms[selectedAtom] && (
               <div className="selected-info">
                 <p>{t("selectedAtom", lang)}: <strong>{isolateLtr(graph.atoms[selectedAtom].element)}</strong> · #{formatNumber(selectedAtom + 1, lang)}</p>

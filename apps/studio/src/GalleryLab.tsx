@@ -1,11 +1,12 @@
 import { useMemo, useRef, useState } from "react";
 import type { MoleculeGraph } from "@atomia/chem";
+import { molarMassOfGraph } from "@atomia/chem";
 import { compoundByFormula, elementBySymbol, type CompoundData } from "@atomia/data";
 import { layoutMolecule } from "@atomia/render";
-import { loadGallery, persistGallery, removeFromGallery, renameInGallery, type SavedMolecule } from "./gallery";
+import { loadGallery, persistGallery, removeFromGallery, renameInGallery, setMoleculeCollection, type SavedMolecule } from "./gallery";
 import { downloadGalleryJson, downloadShareCardPng, downloadSharePng, parseGalleryJson } from "./share";
 import { useMoleculeStore } from "./store";
-import { formatNumber, t, type Lang, type ModeId } from "@atomia/ui";
+import { formatNumber, isolateLtr, t, type Lang, type ModeId } from "@atomia/ui";
 import { ConfirmDialog, EmptyState } from "./Feedback";
 import { pushToast } from "./toast";
 const SHOWCASE_FORMULAS = ["H2O","CH4","NH3","CO2","C2H6O","C6H12O6","C6H6","C8H10N4O2","C9H8O4","C6H8O7","C6H8O6","C5H5N5"];
@@ -45,14 +46,33 @@ export function GalleryLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode
   const [renameId, setRenameId] = useState<string | null>(null);
   const [renameText, setRenameText] = useState("");
   const [lastDeleted, setLastDeleted] = useState<{ item: SavedMolecule; index: number } | null>(null);
+  const [collectionFilter, setCollectionFilter] = useState("all");
+  const [collectionId, setCollectionId] = useState<string | null>(null);
+  const [collectionText, setCollectionText] = useState("");
+  const [compareIds, setCompareIds] = useState<string[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
   const showcase = useMemo(() => SHOWCASE_FORMULAS.map((formula) => compoundByFormula(formula)).filter((c): c is CompoundData => Boolean(c)), []);
   const needle = query.trim().toLowerCase();
+  const collections = useMemo(() => Array.from(new Set(items.map((item) => item.collection).filter((value): value is string => Boolean(value)))).sort(), [items]);
   const filteredItems = useMemo(() => items.filter((item) => {
     if (filter === "named" && item.name.en === item.formula) return false;
     if (filter === "custom" && item.name.en !== item.formula) return false;
+    if (collectionFilter === "unsorted" && item.collection) return false;
+    if (collectionFilter !== "all" && collectionFilter !== "unsorted" && item.collection !== collectionFilter) return false;
     return !needle || item.name[lang].toLowerCase().includes(needle) || item.formula.toLowerCase().includes(needle);
-  }), [items, needle, lang, filter]);
+  }), [items, needle, lang, filter, collectionFilter]);
+  const compareEntries = useMemo(() => compareIds.map((id) => {
+    if (id.startsWith("showcase-")) {
+      const compound = showcase.find((item) => `showcase-${item.id}` === id);
+      return compound ? { key: id, name: compound.name, formula: compound.formula, graph: compound.graph, compound } : null;
+    }
+    const item = items.find((entry) => entry.id === id);
+    if (!item) return null;
+    return { key: id, name: item.name, formula: item.formula, graph: item.graph, compound: compoundByFormula(item.formula) };
+  }).filter((entry): entry is { key: string; name: { en: string; fa: string }; formula: string; graph: MoleculeGraph; compound: CompoundData | undefined } => entry !== null), [compareIds, items, showcase]);
+  function toggleCompare(id: string) {
+    setCompareIds((prev) => prev.includes(id) ? prev.filter((key) => key !== id) : [...prev.slice(-1), id]);
+  }
   const filteredShowcase = useMemo(() => showcase.filter((compound) => !needle || compound.name[lang].toLowerCase().includes(needle) || compound.formula.toLowerCase().includes(needle) || compound.name.en.toLowerCase().includes(needle)), [showcase, needle, lang]);
   function handleExport() {
     const ok = downloadGalleryJson(items);
@@ -80,6 +100,12 @@ export function GalleryLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode
     setItems(renameInGallery(renameId, { en: trimmed, fa: trimmed }));
     setRenameId(null); setRenameText("");
     pushToast(t("renamedMolecule", lang), "success");
+  }
+  function startCollection(item: SavedMolecule) { setCollectionId(item.id); setCollectionText(item.collection ?? ""); }
+  function confirmCollection() {
+    if (!collectionId) return;
+    setItems(setMoleculeCollection(collectionId, collectionText));
+    setCollectionId(null); setCollectionText("");
   }
   function confirmDelete() {
     if (!pendingDelete) return;
@@ -130,6 +156,36 @@ export function GalleryLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode
               <button key={value} className={`pill ${filter === value ? "active" : ""}`} aria-pressed={filter === value} onClick={() => setFilter(value)}>{t(key, lang)}</button>
             ))}
           </div>
+          {collections.length > 0 && (
+            <div className="chips" role="group" aria-label={t("collectionLabel", lang)}>
+              <button className={`pill ${collectionFilter === "all" ? "active" : ""}`} aria-pressed={collectionFilter === "all"} onClick={() => setCollectionFilter("all")}>{t("allCollections", lang)}</button>
+              {collections.map((name) => (
+                <button key={name} className={`pill ${collectionFilter === name ? "active" : ""}`} aria-pressed={collectionFilter === name} onClick={() => setCollectionFilter(name)}>{name}</button>
+              ))}
+              <button className={`pill ${collectionFilter === "unsorted" ? "active" : ""}`} aria-pressed={collectionFilter === "unsorted"} onClick={() => setCollectionFilter("unsorted")}>{t("unsortedCollection", lang)}</button>
+            </div>
+          )}
+          {compareEntries.length > 0 && (
+            <section className="panel-card" aria-labelledby="compare-molecules-title">
+              <div className="reaction-result-head">
+                <h2 id="compare-molecules-title">{t("compareTitle", lang)}</h2>
+                <button className="chip small-chip" onClick={() => setCompareIds([])}>{t("compareClear", lang)}</button>
+              </div>
+              {compareEntries.length < 2 && <p className="muted small">{t("compareHint", lang)}</p>}
+              <div className="molecule-compare">
+                {compareEntries.map((entry) => (
+                  <article key={entry.key} className="panel-card gallery-card">
+                    <MoleculeThumb graph={entry.graph} />
+                    <p className="formula-line" dir="ltr">{entry.formula || "?"}</p>
+                    <h3>{entry.name[lang]}</h3>
+                    <p className="muted small">{formatNumber(entry.graph.atoms.length, lang)} {t("atoms", lang)} · {formatNumber(entry.graph.bonds.length, lang)} {t("bonds", lang)} · {isolateLtr(`${formatNumber(molarMassOfGraph(entry.graph), lang, 2)} g/mol`)}</p>
+                    {entry.compound && <p className="muted small">{entry.compound.funFact[lang]}</p>}
+                    {entry.compound && <div className="compound-props"><h3>{t("properties", lang)}</h3>{Object.entries(entry.compound.properties).map(([key, value]) => <p key={key} className="small"><strong>{key}:</strong> {value[lang]}</p>)}</div>}
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
           {filteredItems.length === 0 && items.length > 0 ? (
             <EmptyState title={t("noResults", lang)} />
           ) : items.length === 0 ? (
@@ -149,11 +205,23 @@ export function GalleryLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode
                       </div>
                     </div>
                   ) : <h2>{item.name[lang]}</h2>}
+                  {item.collection && <span className="match-badge formula">{item.collection}</span>}
                   <p className="muted small">{formatNumber(item.graph.atoms.length, lang)} {t("atoms", lang)} · {formatNumber(item.graph.bonds.length, lang)} {t("bonds", lang)}</p>
+                  {collectionId === item.id && (
+                    <div className="rename-row">
+                      <input className="search" value={collectionText} onChange={(event) => setCollectionText(event.target.value)} aria-label={t("collectionLabel", lang)} placeholder={t("collectionLabel", lang)} />
+                      <div className="row-actions">
+                        <button className="chip small-chip" onClick={confirmCollection}>{t("collectionSave", lang)}</button>
+                        <button className="chip small-chip" onClick={() => { setCollectionId(null); setCollectionText(""); }}>{t("dialogCancel", lang)}</button>
+                      </div>
+                    </div>
+                  )}
                   <div className="row-actions">
                     <button className="chip" onClick={() => buildIt(item.graph)}>{t("openInBuilder", lang)}</button>
                     <button className="chip" onClick={() => void handleShare(item)}>{t("sharePng", lang)}</button>
                     <button className="chip" onClick={() => startRename(item)}>{t("renameMolecule", lang)}</button>
+                    <button className="chip" onClick={() => startCollection(item)}>{t("collectionLabel", lang)}</button>
+                    <button className={`chip ${compareIds.includes(item.id) ? "active" : ""}`} aria-pressed={compareIds.includes(item.id)} onClick={() => toggleCompare(item.id)}>{t("compareAdd", lang)}</button>
                     <button className="chip danger-chip" onClick={() => setPendingDelete(item)}>{t("deleteMolecule", lang)}</button>
                   </div>
                 </article>
@@ -174,6 +242,7 @@ export function GalleryLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode
               <div className="row-actions">
                 <button className="chip" onClick={() => buildIt(compound.graph)}>{t("openInBuilder", lang)}</button>
                 <button className="chip" onClick={() => void handleShareCompound(compound)}>{t("sharePng", lang)}</button>
+                <button className={`chip ${compareIds.includes(`showcase-${compound.id}`) ? "active" : ""}`} aria-pressed={compareIds.includes(`showcase-${compound.id}`)} onClick={() => toggleCompare(`showcase-${compound.id}`)}>{t("compareAdd", lang)}</button>
               </div>
             </article>
           ))}

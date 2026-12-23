@@ -221,5 +221,57 @@ export function loadTopicStats(): TopicStats {
 export function saveTopicStats(stats: TopicStats): void { safeWrite(TOPIC_KEY, JSON.stringify(stats)); }
 export function clearReviewState(): void {
   if (typeof localStorage === "undefined") return;
-  try { localStorage.removeItem(SRS_KEY); localStorage.removeItem(TOPIC_KEY); } catch { /* ignore */ }
+  try { localStorage.removeItem(SRS_KEY); localStorage.removeItem(TOPIC_KEY); localStorage.removeItem(MISTAKE_KEY); } catch { /* ignore */ }
+}
+
+// --- Stage 45 — mistake review queue ---
+export interface MistakeEntry { question: QuizQuestion; missedAt: number; wrongCount: number; }
+const MISTAKE_KEY = "atomia.quiz.mistakes.v1";
+function isQuestionLike(raw: unknown): raw is QuizQuestion {
+  if (!raw || typeof raw !== "object") return false;
+  const q = raw as Partial<QuizQuestion>;
+  return typeof q.id === "string" && typeof q.kind === "string" && typeof q.prompt === "string" &&
+    Array.isArray(q.options) && typeof q.correctIndex === "number" && q.correctIndex >= 0 && q.correctIndex < q.options.length &&
+    q.options.every((option) => typeof option === "string") && Boolean(q.explanation && typeof q.explanation.en === "string" && typeof q.explanation.fa === "string") &&
+    typeof q.answer === "string";
+}
+export function loadMistakes(): MistakeEntry[] {
+  const raw = safeRead(MISTAKE_KEY);
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    const result: MistakeEntry[] = [];
+    for (const item of parsed) {
+      if (!item || typeof item !== "object") continue;
+      const entry = item as Partial<MistakeEntry>;
+      if (!isQuestionLike(entry.question)) continue;
+      result.push({
+        question: entry.question,
+        missedAt: typeof entry.missedAt === "number" && Number.isFinite(entry.missedAt) ? entry.missedAt : 0,
+        wrongCount: typeof entry.wrongCount === "number" && Number.isFinite(entry.wrongCount) ? Math.max(1, Math.round(entry.wrongCount)) : 1
+      });
+    }
+    return result.slice(-25);
+  } catch { return []; }
+}
+export function saveMistakes(entries: MistakeEntry[]): void { safeWrite(MISTAKE_KEY, JSON.stringify(entries.slice(-25))); }
+export function recordMistake(question: QuizQuestion, now = Date.now()): MistakeEntry[] {
+  if (question.options.length === 0) return loadMistakes();
+  const current = loadMistakes();
+  const existing = current.find((entry) => entry.question.id === question.id);
+  const next: MistakeEntry[] = existing
+    ? current.map((entry) => entry.question.id === question.id ? { ...entry, question, missedAt: now, wrongCount: entry.wrongCount + 1 } : entry)
+    : [...current, { question, missedAt: now, wrongCount: 1 }].slice(-25);
+  saveMistakes(next);
+  return next;
+}
+export function removeMistake(id: string): MistakeEntry[] {
+  const next = loadMistakes().filter((entry) => entry.question.id !== id);
+  saveMistakes(next);
+  return next;
+}
+export function clearMistakes(): void {
+  if (typeof localStorage === "undefined") return;
+  try { localStorage.removeItem(MISTAKE_KEY); } catch { /* ignore */ }
 }
