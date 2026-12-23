@@ -1,6 +1,11 @@
 import { useState } from "react";
-import { isolateLtr, t, type Lang, type StringKey } from "@atomia/ui";
-import { createQuizStats, makeFlashcard, nextQuizQuestion, recordAnswer, type QuizQuestion, type QuizStats } from "./quizEngine";
+import { formatNumber, isolateLtr, t, type Lang, type StringKey } from "@atomia/ui";
+import {
+  clearReviewState, createQuizStats, createTopicStats, dueSrsItems, loadSrsQueue, loadTopicStats,
+  makeFlashcard, nextDueFlashcard, nextQuizQuestion, recordAnswer, recordTopicAnswer, saveSrsQueue,
+  saveTopicStats, scheduleFlashcard, srsDueCount, topicMastery, topicOfQuestion,
+  type QuizKind, type QuizQuestion, type QuizStats, type QuizTopic, type SrsQueue, type TopicStats
+} from "./quizEngine";
 import { loadQuizTotals, recordQuizTotal, resetAllModeProgress } from "./modeProgress";
 import { playSound } from "./sounds";
 import { pushToast } from "./toast";
@@ -9,31 +14,57 @@ function loadBest(): number { if (typeof localStorage === "undefined") return 0;
 function saveBest(value: number): void { if (typeof localStorage === "undefined") return; try { localStorage.setItem(BEST_KEY, String(value)); } catch { /* ignore */ } }
 const KIND_KEY: Record<string, StringKey> = { molecule: "questionMolecule", element: "questionElement", balance: "questionBalance", flashcard: "questionFlashcard" };
 const DIFF_KEY: Record<string, StringKey> = { easy: "difficultyEasy", medium: "difficultyMedium", hard: "difficultyHard" };
+const TOPIC_KEY: Record<QuizTopic, StringKey> = { molecules: "topicMolecules", elements: "topicElements", equations: "topicEquations", memory: "topicMemory" };
 export function QuizLab({ lang }: { lang: Lang }) {
   const [tab, setTab] = useState<"flashcard" | "quiz">("flashcard");
   const [stats, setStats] = useState<QuizStats>(() => createQuizStats());
   const [best, setBest] = useState<number>(() => loadBest());
   const [totals, setTotals] = useState(() => loadQuizTotals());
-  const [question, setQuestion] = useState<QuizQuestion>(() => makeFlashcard(lang));
+  const [question, setQuestion] = useState<QuizQuestion>(() => {
+    const due = nextDueFlashcard(lang, loadSrsQueue());
+    return due ?? makeFlashcard(lang);
+  });
   const [revealed, setRevealed] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
-  function applyAnswer(correct: boolean) {
+  const [srsQueue, setSrsQueue] = useState<SrsQueue>(() => loadSrsQueue());
+  const [topics, setTopics] = useState<TopicStats>(() => loadTopicStats());
+  const dueCount = srsDueCount(srsQueue);
+  function applyAnswer(correct: boolean, kind: QuizKind) {
     playSound(correct ? "correct" : "wrong");
     const next = recordAnswer(stats, correct);
     setStats(next);
     setTotals(recordQuizTotal(correct));
+    const nextTopics = recordTopicAnswer(topics, topicOfQuestion(kind), correct);
+    setTopics(nextTopics); saveTopicStats(nextTopics);
     if (next.bestStreak > best) { setBest(next.bestStreak); saveBest(next.bestStreak); }
     return next;
   }
-  function flashResult(knew: boolean) { applyAnswer(knew); setQuestion(makeFlashcard(lang)); setRevealed(false); }
+  function flashResult(knew: boolean) {
+    applyAnswer(knew, question.kind);
+    const nextQueue = scheduleFlashcard(srsQueue, question, knew);
+    setSrsQueue(nextQueue); saveSrsQueue(nextQueue);
+    const due = nextDueFlashcard(lang, nextQueue);
+    setQuestion(due ?? makeFlashcard(lang));
+    setRevealed(false);
+  }
   function answer(index: number) {
     if (selected !== null) return;
     setSelected(index);
-    applyAnswer(index === question.correctIndex);
+    applyAnswer(index === question.correctIndex, question.kind);
+  }
+  function startDueReview() {
+    const due = nextDueFlashcard(lang, srsQueue);
+    if (!due) return;
+    setTab("flashcard"); setSelected(null); setRevealed(false); setQuestion(due);
   }
   function switchTab(nextTab: "flashcard" | "quiz") {
     setTab(nextTab); setSelected(null); setRevealed(false);
-    setQuestion(nextTab === "flashcard" ? makeFlashcard(lang) : nextQuizQuestion(lang, stats.difficulty));
+    if (nextTab === "flashcard") {
+      const due = nextDueFlashcard(lang, srsQueue);
+      setQuestion(due ?? makeFlashcard(lang));
+    } else {
+      setQuestion(nextQuizQuestion(lang, stats.difficulty));
+    }
   }
   function advance() { setQuestion(nextQuizQuestion(lang, stats.difficulty)); setSelected(null); setRevealed(false); }
   async function shareScore() {
@@ -42,8 +73,10 @@ export function QuizLab({ lang }: { lang: Lang }) {
   }
   function resetStats() {
     resetAllModeProgress();
+    clearReviewState();
     try { localStorage.removeItem(BEST_KEY); } catch { /* ignore */ }
     setBest(0); setTotals({ answered: 0, correct: 0, best: 0 }); setStats(createQuizStats());
+    setSrsQueue([]); setTopics(createTopicStats()); setQuestion(makeFlashcard(lang));
   }
   return (
     <main className="quiz">
@@ -54,8 +87,25 @@ export function QuizLab({ lang }: { lang: Lang }) {
           <span className="stat">🏆 {t("bestStreak", lang)}: {best}</span>
           <span className="stat">{t("difficulty", lang)}: {t(DIFF_KEY[stats.difficulty], lang)}</span>
           <span className="stat">{t("totalCorrect", lang)}: {totals.correct} / {totals.answered}</span>
+          <span className="stat">{t("dueReviews", lang)}: {dueCount}</span>
         </div>
       </div>
+      <section className="panel-card mastery-card" aria-labelledby="mastery-title">
+        <div className="reaction-result-head">
+          <h2 id="mastery-title">{t("masteryTitle", lang)}</h2>
+          <button className="chip small-chip" onClick={startDueReview} disabled={dueCount === 0}>{t("reviewDue", lang)}</button>
+        </div>
+        <div className="mastery-grid">
+          {topicMastery(topics).map((entry) => (
+            <div key={entry.topic} className="mastery-row">
+              <span className="mastery-label">{t(TOPIC_KEY[entry.topic], lang)}</span>
+              <div className="ds-progress"><span style={{ width: `${entry.percent}%` }} /></div>
+              <span className="muted small">{formatNumber(entry.percent, lang)}% · {formatNumber(entry.correct, lang)}/{formatNumber(entry.answered, lang)}</span>
+            </div>
+          ))}
+        </div>
+        <p className="muted small">{t("srsHint", lang)}</p>
+      </section>
       <div className="panel-card quiz-totals">
         <span className="muted small"><strong>{t("quizTotals", lang)}:</strong> {t("totalAnswered", lang)} {totals.answered} · {t("correctCount", lang)} {totals.correct} · {t("bestStreak", lang)} {best}</span>
         <div className="row-actions">

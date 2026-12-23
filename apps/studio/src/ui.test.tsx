@@ -117,6 +117,7 @@ describe("UI interactions", () => {
     fireEvent.click(screen.getByRole("button", { name: "Reveal answer" }));
     fireEvent.click(await screen.findByRole("button", { name: "I knew it" }));
     expect(await screen.findByText(/Answered 1/)).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Topic mastery" })).toBeTruthy();
   });
 
   it("More menu closes after navigating to a room", async () => {
@@ -179,6 +180,35 @@ describe("UI interactions", () => {
     fireEvent.change(compareSelect, { target: { value: "6" } });
     expect(container.querySelector(".compare-table")?.textContent).toContain("Carbon");
     expect(screen.getByRole("heading", { name: "Compare two elements" })).toBeTruthy();
+  });
+
+  it("missions reset progress only after confirmation", async () => {
+    localStorage.setItem("atomia.progress.v1", JSON.stringify({ completed: { "quest-build-1": { stars: 1, completedAt: 1 } } }));
+    const { container } = render(<QuestsLab lang="en" onNavigate={vi.fn()} />);
+    const resetButtons = screen.getAllByRole("button", { name: "Reset progress" });
+    fireEvent.click(resetButtons[0]);
+    expect(screen.getByRole("dialog")).toBeTruthy();
+    const confirmButtons = screen.getAllByRole("button", { name: "Reset progress" });
+    fireEvent.click(confirmButtons[confirmButtons.length - 1]);
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(JSON.parse(localStorage.getItem("atomia.progress.v1") ?? '{"completed":{}}').completed).toEqual({});
+    expect((container.querySelector(".quest-detail .builder-actions .primary") as HTMLButtonElement | null)?.disabled ?? true).toBe(true);
+  });
+
+  it("gallery supports thumbnails, rename and filters", async () => {
+    localStorage.setItem("atomia.gallery.v1", JSON.stringify([
+      { id: "m1", graph: { atoms: [{ element: "O" }, { element: "H" }, { element: "H" }], bonds: [{ a: 0, b: 1, order: 1 }, { a: 0, b: 2, order: 1 }] }, formula: "H2O", name: { en: "Water", fa: "آب" }, savedAt: 1 },
+      { id: "m2", graph: { atoms: [{ element: "H" }, { element: "H" }], bonds: [{ a: 0, b: 1, order: 1 }] }, formula: "H2", name: { en: "H2", fa: "H2" }, savedAt: 2 }
+    ]));
+    render(<GalleryLab lang="en" onNavigate={vi.fn()} />);
+    expect(document.querySelectorAll(".molecule-thumb").length).toBe(2);
+    fireEvent.click(screen.getAllByRole("button", { name: "Rename" })[0]);
+    fireEvent.change(screen.getByLabelText("Rename"), { target: { value: "My water" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save name" }));
+    expect(screen.getByRole("heading", { name: "My water" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Custom builds" }));
+    expect(screen.queryByRole("heading", { name: "My water" })).toBeNull();
+    expect(screen.getByRole("heading", { name: "H2" })).toBeTruthy();
   });
 
   it("gallery delete asks for confirmation in a dialog before removing", async () => {

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { elementBySymbol } from "@atomia/data";
-import { addSandboxParticle, createSandbox, hasBondBetweenElements, particleRadius, removeLastSandboxParticle, resetSandboxState, stepSandbox, type SandboxState } from "@atomia/render";
+import { addSandboxParticle, createSandbox, hasBondBetweenElements, particleRadius, removeLastSandboxParticle, resetSandboxState, SANDBOX_MAX_PARTICLES, sandboxQualityLevel, stepSandbox, type SandboxState } from "@atomia/render";
 import { markSandboxSolved, sandboxSolved } from "./modeProgress";
+import { pushToast } from "./toast";
 import { formatNumber, t, type Lang } from "@atomia/ui";
 const ADDABLE = ["H", "C", "N", "O", "Cl", "Na"];
 export function SandboxLab({ lang }: { lang: Lang }) {
@@ -79,12 +80,29 @@ export function SandboxLab({ lang }: { lang: Lang }) {
     window.addEventListener("resize", resize);
     return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); };
   }, []);
-  function addAtom(element: string) { if (stateRef.current) addSandboxParticle(stateRef.current, element); }
+  function addAtom(element: string) {
+    const state = stateRef.current;
+    if (!state) return;
+    if (state.particles.length >= SANDBOX_MAX_PARTICLES) {
+      pushToast(t("particleCapReached", lang).replace("{max}", formatNumber(SANDBOX_MAX_PARTICLES, lang)), "info");
+      return;
+    }
+    addSandboxParticle(state, element);
+    setStats({ particles: state.particles.length, bonds: state.bonds.length });
+  }
+  function stepOnce() {
+    const state = stateRef.current;
+    if (!state) return;
+    stepSandbox(state, 1 / 60, paramsRef.current);
+    setStats({ particles: state.particles.length, bonds: state.bonds.length });
+  }
   function undoAtom() {
     if (!stateRef.current) return;
     removeLastSandboxParticle(stateRef.current);
     setStats({ particles: stateRef.current.particles.length, bonds: stateRef.current.bonds.length });
   }
+  const quality = stateRef.current ? sandboxQualityLevel(stateRef.current) : "full";
+  const qualityLabel = quality === "full" ? t("sandboxQualityFull", lang) : quality === "reduced" ? t("sandboxQualityReduced", lang) : t("sandboxQualityMinimal", lang);
   const goals: Array<[string, string]> = [
     ["H2", t("sandboxGoalH2", lang)],
     ["salt", t("sandboxGoalSalt", lang)],
@@ -99,6 +117,7 @@ export function SandboxLab({ lang }: { lang: Lang }) {
           <div className="sandbox-stats">
             <span className="stat">{t("particlesLabel", lang)}: {formatNumber(stats.particles, lang)}</span>
             <span className="stat">{t("bondsLabel", lang)}: {formatNumber(stats.bonds, lang)}</span>
+            <span className="stat">{t("sandboxLoad", lang)}: {qualityLabel}</span>
           </div>
         </section>
         <aside className="builder-side">
@@ -124,6 +143,7 @@ export function SandboxLab({ lang }: { lang: Lang }) {
             <p className="muted small">{t("sandboxTip", lang)}</p>
             <div className="builder-actions">
               <button className="chip" onClick={() => setPaused((value) => !value)}>{paused ? t("resume", lang) : t("pause", lang)}</button>
+              <button className="chip" onClick={stepOnce} disabled={stats.particles === 0}>{t("stepSim", lang)}</button>
               <button className="chip" onClick={undoAtom} disabled={stats.particles === 0}>{t("undoAdd", lang)}</button>
               <button className="chip" onClick={() => { if (stateRef.current) { resetSandboxState(stateRef.current, 54); setStats({ particles: stateRef.current.particles.length, bonds: 0 }); } }}>{t("resetSim", lang)}</button>
             </div>

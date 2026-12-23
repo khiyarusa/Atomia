@@ -4,6 +4,7 @@ export type QuizKind = "molecule" | "element" | "balance" | "flashcard";
 export interface QuizQuestion {
   id: string; kind: QuizKind; prompt: string; helper: LocalizedText; options: string[]; correctIndex: number;
   answer: string; explanation: LocalizedText; difficulty: QuizDifficulty; front: string; back: string;
+  flashRef?: { kind: "element" | "compound"; id: string };
 }
 export type RandomFn = () => number;
 function pick<T>(items: T[], random: RandomFn): T { return items[Math.floor(random() * items.length) % items.length]; }
@@ -85,13 +86,15 @@ export function makeFlashcard(lang: "en" | "fa", random: RandomFn = Math.random)
     return { id: `flash-el-${element.z}-${Math.floor(random() * 1e6)}`, kind: "flashcard", prompt: element.symbol,
       helper: { en: "Do you know this element?", fa: "این عنصر را می‌شناسی؟" }, options: [], correctIndex: -1,
       answer: element.name[lang], explanation: { en: element.funFact.en, fa: element.funFact.fa }, difficulty: "easy",
-      front: `${element.symbol} (Z=${element.z})`, back: `${element.name[lang]} — ${element.funFact[lang]}` };
+      front: `${element.symbol} (Z=${element.z})`, back: `${element.name[lang]} — ${element.funFact[lang]}`,
+      flashRef: { kind: "element", id: element.symbol } };
   }
   const compound = pick(compounds, random);
   return { id: `flash-cmp-${compound.id}-${Math.floor(random() * 1e6)}`, kind: "flashcard", prompt: compound.formula,
     helper: { en: "Do you know this compound?", fa: "این ترکیب را می‌شناسی؟" }, options: [], correctIndex: -1,
     answer: compound.name[lang], explanation: { en: compound.funFact.en, fa: compound.funFact.fa }, difficulty: "easy",
-    front: compound.formula, back: `${compound.name[lang]} — ${compound.funFact[lang]}` };
+    front: compound.formula, back: `${compound.name[lang]} — ${compound.funFact[lang]}`,
+    flashRef: { kind: "compound", id: compound.id } };
 }
 export function nextQuizQuestion(lang: "en" | "fa", difficulty: QuizDifficulty, kind?: QuizKind, random: RandomFn = Math.random): QuizQuestion {
   const chosen = kind ?? pick<QuizKind>(["molecule", "element", "balance", "molecule", "element"], random);
@@ -99,4 +102,124 @@ export function nextQuizQuestion(lang: "en" | "fa", difficulty: QuizDifficulty, 
   if (chosen === "element") return makeElementQuestion(lang, difficulty, random);
   if (chosen === "balance") return makeBalanceQuestion(difficulty, random);
   return makeFlashcard(lang, random);
+}
+
+
+// --- Stage 35 — spaced repetition basics, per-topic mastery and local persistence ---
+export interface SrsItem {
+  key: string; kind: "element" | "compound"; ref: string; box: number; dueAt: number; lastReviewedAt: number;
+}
+export type SrsQueue = SrsItem[];
+export type QuizTopic = "molecules" | "elements" | "equations" | "memory";
+export interface TopicStat { answered: number; correct: number; }
+export type TopicStats = Record<QuizTopic, TopicStat>;
+const SRS_KEY = "atomia.quiz.srs.v1";
+const TOPIC_KEY = "atomia.quiz.topics.v1";
+const SRS_INTERVALS_MINUTES = [0, 10, 24 * 60, 3 * 24 * 60, 7 * 24 * 60, 21 * 24 * 60];
+export const QUIZ_TOPICS: QuizTopic[] = ["molecules", "elements", "equations", "memory"];
+
+export function flashRefKey(question: QuizQuestion): string | null {
+  return question.flashRef ? `${question.flashRef.kind}:${question.flashRef.id}` : null;
+}
+export function scheduleFlashcard(queue: SrsQueue, question: QuizQuestion, knew: boolean, now = Date.now()): SrsQueue {
+  const ref = question.flashRef;
+  if (!ref) return queue;
+  const key = `${ref.kind}:${ref.id}`;
+  const existing = queue.find((item) => item.key === key);
+  const box = knew ? Math.min(5, (existing?.box ?? 0) + 1) : 0;
+  const intervalMinutes = SRS_INTERVALS_MINUTES[box] ?? 0;
+  const nextItem: SrsItem = { key, kind: ref.kind, ref: ref.id, box, dueAt: now + intervalMinutes * 60000, lastReviewedAt: now };
+  return [...queue.filter((item) => item.key !== key), nextItem];
+}
+export function dueSrsItems(queue: SrsQueue, now = Date.now()): SrsItem[] {
+  return queue.filter((item) => item.dueAt <= now).sort((a, b) => a.dueAt - b.dueAt);
+}
+export function srsDueCount(queue: SrsQueue, now = Date.now()): number { return dueSrsItems(queue, now).length; }
+export function makeReviewQuestion(lang: "en" | "fa", item: SrsItem, difficulty: QuizDifficulty = "easy", random: RandomFn = Math.random): QuizQuestion | null {
+  if (item.kind === "element") {
+    const element = elements.find((candidate) => candidate.symbol === item.ref);
+    if (!element) return null;
+    return {
+      id: `review-el-${element.z}-${Math.floor(random() * 1e6)}`, kind: "flashcard", prompt: element.symbol,
+      helper: { en: "Do you remember this element?", fa: "این عنصر را یادت هست؟" }, options: [], correctIndex: -1,
+      answer: element.name[lang], explanation: { en: element.funFact.en, fa: element.funFact.fa }, difficulty,
+      front: `${element.symbol} (Z=${element.z})`, back: `${element.name[lang]} — ${element.funFact[lang]}`,
+      flashRef: { kind: "element", id: element.symbol }
+    };
+  }
+  const compound = compounds.find((candidate) => candidate.id === item.ref);
+  if (!compound) return null;
+  return {
+    id: `review-cmp-${compound.id}-${Math.floor(random() * 1e6)}`, kind: "flashcard", prompt: compound.formula,
+    helper: { en: "Do you remember this compound?", fa: "این ترکیب را یادت هست؟" }, options: [], correctIndex: -1,
+    answer: compound.name[lang], explanation: { en: compound.funFact.en, fa: compound.funFact.fa }, difficulty,
+    front: compound.formula, back: `${compound.name[lang]} — ${compound.funFact[lang]}`,
+    flashRef: { kind: "compound", id: compound.id }
+  };
+}
+export function nextDueFlashcard(lang: "en" | "fa", queue: SrsQueue, now = Date.now(), random: RandomFn = Math.random): QuizQuestion | null {
+  for (const item of dueSrsItems(queue, now)) {
+    const question = makeReviewQuestion(lang, item, "easy", random);
+    if (question) return question;
+  }
+  return null;
+}
+export function topicOfQuestion(kind: QuizKind): QuizTopic {
+  if (kind === "molecule") return "molecules";
+  if (kind === "element") return "elements";
+  if (kind === "balance") return "equations";
+  return "memory";
+}
+export function createTopicStats(): TopicStats {
+  return { molecules: { answered: 0, correct: 0 }, elements: { answered: 0, correct: 0 }, equations: { answered: 0, correct: 0 }, memory: { answered: 0, correct: 0 } };
+}
+export function recordTopicAnswer(stats: TopicStats, topic: QuizTopic, correct: boolean): TopicStats {
+  const current = stats[topic] ?? { answered: 0, correct: 0 };
+  return { ...stats, [topic]: { answered: current.answered + 1, correct: current.correct + (correct ? 1 : 0) } };
+}
+export function topicMastery(stats: TopicStats): Array<{ topic: QuizTopic; answered: number; correct: number; percent: number }> {
+  return QUIZ_TOPICS.map((topic) => {
+    const entry = stats[topic] ?? { answered: 0, correct: 0 };
+    return { topic, answered: entry.answered, correct: entry.correct, percent: entry.answered > 0 ? Math.round((entry.correct / entry.answered) * 100) : 0 };
+  });
+}
+function safeRead(key: string): string | null {
+  if (typeof localStorage === "undefined") return null;
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+function safeWrite(key: string, value: string): void {
+  if (typeof localStorage === "undefined") return;
+  try { localStorage.setItem(key, value); } catch { /* ignore */ }
+}
+export function loadSrsQueue(): SrsQueue {
+  const raw = safeRead(SRS_KEY);
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((item): item is SrsItem => Boolean(item) && typeof item.key === "string" &&
+      (item.kind === "element" || item.kind === "compound") && typeof item.ref === "string" &&
+      Number.isFinite(item.box) && Number.isFinite(item.dueAt));
+  } catch { return []; }
+}
+export function saveSrsQueue(queue: SrsQueue): void { safeWrite(SRS_KEY, JSON.stringify(queue.slice(-200))); }
+export function loadTopicStats(): TopicStats {
+  const base = createTopicStats();
+  const raw = safeRead(TOPIC_KEY);
+  if (!raw) return base;
+  try {
+    const parsed = JSON.parse(raw) as Partial<TopicStats>;
+    for (const topic of QUIZ_TOPICS) {
+      const entry = parsed?.[topic];
+      if (entry && Number.isFinite(entry.answered) && Number.isFinite(entry.correct)) {
+        base[topic] = { answered: Math.max(0, entry.answered), correct: Math.max(0, Math.min(entry.answered, entry.correct)) };
+      }
+    }
+    return base;
+  } catch { return base; }
+}
+export function saveTopicStats(stats: TopicStats): void { safeWrite(TOPIC_KEY, JSON.stringify(stats)); }
+export function clearReviewState(): void {
+  if (typeof localStorage === "undefined") return;
+  try { localStorage.removeItem(SRS_KEY); localStorage.removeItem(TOPIC_KEY); } catch { /* ignore */ }
 }

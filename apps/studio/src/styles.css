@@ -503,3 +503,15 @@ html[data-theme="light"] .glassware, html[data-theme="light"] .glassware::before
 .compare-table thead th { color: var(--text-muted); font-size: var(--text-xs); }
 .compare-table tbody th { color: var(--text-muted); font-weight: 600; }
 @media (max-width: 900px) { .filter-grid { grid-template-columns: 1fr 1fr; } }
+
+/* Stage 35 — modes depth II */
+.molecule-thumb { width: 100%; height: 110px; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--text) 4%, transparent); border: 1px solid var(--border); }
+.molecule-thumb line { stroke: var(--text-muted); opacity: 0.7; }
+.molecule-thumb .thumb-symbol { fill: #0b1020; font-size: 8px; font-weight: 800; font-family: Inter, system-ui, sans-serif; pointer-events: none; }
+.rename-row { display: flex; flex-direction: column; gap: 6px; }
+.mastery-card { gap: 10px; }
+.mastery-card h2 { margin: 0; font-size: var(--text-md); color: var(--text); }
+.mastery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; }
+.mastery-row { display: flex; flex-direction: column; gap: 4px; padding: 8px; border-radius: 10px; background: color-mix(in srgb, var(--text) 4%, transparent); }
+.mastery-label { font-size: var(--text-sm); font-weight: 600; }
+.temp-tick { position: absolute; top: -2px; width: 2px; height: 10px; background: rgba(255, 255, 255, 0.7); border-radius: 2px; }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { balanceEquation } from "@atomia/chem";
-import { createQuizStats, difficultyFromStreak, makeBalanceQuestion, makeElementQuestion, makeFlashcard, makeMoleculeQuestion, nextQuizQuestion, recordAnswer } from "./quizEngine";
+import { createQuizStats, createTopicStats, difficultyFromStreak, dueSrsItems, makeBalanceQuestion, makeElementQuestion, makeFlashcard, makeMoleculeQuestion, makeReviewQuestion, nextQuizQuestion, recordAnswer, recordTopicAnswer, scheduleFlashcard, topicMastery } from "./quizEngine";
 function seeded(seed: number): () => number { let value = seed; return () => { value = (value * 1664525 + 1013904223) % 4294967296; return value / 4294967296; }; }
 describe("quiz engine", () => {
   it("creates molecule questions with 4 unique options", () => {
@@ -29,6 +29,27 @@ describe("quiz engine", () => {
       const right = parts[1].split(" + ").map((term) => term.replace(/^\d+/, ""));
       expect(balanceEquation(left, right).equation).toBe(q.answer);
     }
+  });
+  it("schedules spaced repetition and tracks per-topic mastery", () => {
+    const question = makeFlashcard("en", seeded(2));
+    expect(question.flashRef).toBeTruthy();
+    let queue = scheduleFlashcard([], question, false, 1000);
+    expect(queue).toHaveLength(1);
+    expect(queue[0].box).toBe(0);
+    expect(dueSrsItems(queue, 1000)).toHaveLength(1);
+    queue = scheduleFlashcard(queue, question, true, 1000);
+    expect(queue[0].box).toBe(1);
+    expect(dueSrsItems(queue, 1000)).toHaveLength(0);
+    expect(dueSrsItems(queue, 1000 + 10 * 60000 + 1)).toHaveLength(1);
+    const review = makeReviewQuestion("fa", queue[0], "easy", seeded(4));
+    expect(review?.kind).toBe("flashcard");
+    expect(review?.flashRef?.id).toBe(queue[0].ref);
+    let topics = createTopicStats();
+    topics = recordTopicAnswer(topics, "elements", true);
+    topics = recordTopicAnswer(topics, "elements", false);
+    const mastery = topicMastery(topics);
+    expect(mastery.find((entry) => entry.topic === "elements")).toMatchObject({ answered: 2, correct: 1, percent: 50 });
+    expect(mastery.find((entry) => entry.topic === "equations")?.percent).toBe(0);
   });
   it("adapts difficulty and tracks streaks", () => {
     expect(difficultyFromStreak(0, 0)).toBe("easy"); expect(difficultyFromStreak(3, 0)).toBe("medium");

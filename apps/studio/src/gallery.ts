@@ -24,4 +24,9 @@ export function saveToGallery(graph: MoleculeGraph, formula: string, name: Local
   return { saved, items: saved ? next : items };
 }
 export function removeFromGallery(id: string): SavedMolecule[] { const next = loadGallery().filter((item) => item.id !== id); persistGallery(next); return next; }
+export function renameInGallery(id: string, name: LocalizedText): SavedMolecule[] {
+  const next = loadGallery().map((item) => item.id === id ? { ...item, name } : item);
+  persistGallery(next);
+  return next;
+}
 export function clearGallery(): void { if (typeof localStorage === "undefined") return; try { localStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ } }

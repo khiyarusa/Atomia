@@ -18,6 +18,7 @@ const SUBSTANCES: Substance[] = [
 ];
 const PHASE_KEY: Record<Phase, StringKey> = { solid: "phase_solid", liquid: "phase_liquid", gas: "phase_gas", plasma: "phase_plasma", unknown: "phase_unknown" };
 const WHY_KEY: Record<string, StringKey> = { solid: "whySolid", liquid: "whyLiquid", gas: "whyGas", plasma: "whyPlasma", unknown: "phase_unknown" };
+const OBS_KEY: Record<Phase, StringKey> = { solid: "phaseObs_solid", liquid: "phaseObs_liquid", gas: "phaseObs_gas", plasma: "phaseObs_plasma", unknown: "phaseObs_unknown" };
 interface StatePreset { id: string; labelKey: StringKey; substance: string; temperature: number; pressure: number; moles: number; }
 const PRESETS: StatePreset[] = [
   { id: "water-cycle", labelKey: "presetWaterCycle", substance: "water", temperature: 320, pressure: 1, moles: 1 },
@@ -63,8 +64,11 @@ export function StatesLab({ lang }: { lang: Lang }) {
               <span key={`${phase}-${i}`} className="particle" style={{ left: `${p.left}%`, top: `${p.top}%`, width: p.size, height: p.size, animationDelay: `${p.delay}s`, animationDuration: `${p.duration}s` }} />
             ))}
           </div>
-          <div className="chamber-bottom"><span>{formatNumber(temperature, lang)} K</span><span>{formatNumber(substance.melting, lang)} K → {formatNumber(substance.boiling, lang)} K</span></div>
-          <p className="muted small chamber-why"><strong>{t("statesWhy", lang)}:</strong> {t(WHY_KEY[phase], lang)}</p>
+          <div className="chamber-bottom">
+            <span>{formatNumber(temperature, lang)} K · {formatNumber(temperature - 273.15, lang, 1)} °C</span>
+            <span>{formatNumber(substance.melting, lang)} K → {formatNumber(substance.boiling, lang)} K</span>
+          </div>
+          <p className="muted small chamber-why"><strong>{t("statesWhy", lang)}:</strong> {t(WHY_KEY[phase], lang)} {t(OBS_KEY[phase], lang)}</p>
         </section>
         <aside className="builder-side">
           <section className="panel-card">
@@ -77,8 +81,13 @@ export function StatesLab({ lang }: { lang: Lang }) {
             <label className="slider-row"><span>{t("temperature", lang)}: <strong>{formatNumber(temperature, lang)} K</strong></span>
               <input type="range" min={1} max={rangeMax} step={1} value={Math.min(temperature, rangeMax)} onChange={(event) => setTemperature(Number(event.target.value))} aria-label={t("temperature", lang)} />
             </label>
-            <div className="temp-bar" aria-hidden="true"><span className="temp-mark" style={{ left: `${Math.min(100, (temperature / rangeMax) * 100)}%` }} /></div>
+            <div className="temp-bar" aria-hidden="true">
+              <span className="temp-tick" style={{ left: `${(substance.melting / rangeMax) * 100}%` }} title={t("meltingPoint", lang)} />
+              <span className="temp-tick" style={{ left: `${(substance.boiling / rangeMax) * 100}%` }} title={t("boilingPoint", lang)} />
+              <span className="temp-mark" style={{ left: `${Math.min(100, (temperature / rangeMax) * 100)}%` }} />
+            </div>
             <p className="muted small">{t("statesNote", lang)}</p>
+            <p className="muted small">{t("pressurePhaseNote", lang)}</p>
           </section>
           <section className="panel-card">
             <h2>{t("statesPresets", lang)}</h2>

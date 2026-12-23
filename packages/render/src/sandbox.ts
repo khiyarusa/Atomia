@@ -5,6 +5,14 @@ export interface SandboxState { width: number; height: number; particles: Sandbo
 export interface SandboxParams { heat: number; gravity: number; }
 const ELEMENT_RADIUS: Record<string, number> = { H: 7, C: 10, N: 9, O: 9, Cl: 11, Na: 11 };
 const ELEMENTS = ["H", "C", "N", "O", "Cl", "Na"];
+export const SANDBOX_MAX_PARTICLES = 220;
+export const SANDBOX_DEGRADE_AT = 120;
+export const SANDBOX_MINIMAL_AT = 180;
+export function sandboxQualityLevel(state: SandboxState): "full" | "reduced" | "minimal" {
+  if (state.particles.length >= SANDBOX_MINIMAL_AT) return "minimal";
+  if (state.particles.length > SANDBOX_DEGRADE_AT) return "reduced";
+  return "full";
+}
 function rand(state: SandboxState): number {
   state.seed = (state.seed + 0x6d2b79f5) | 0;
   let t = state.seed;
@@ -84,9 +92,11 @@ export function stepSandbox(state: SandboxState, dt: number, params: SandboxPara
   }
   const maxBonds = new Map<number, number>();
   for (const p of particles) maxBonds.set(p.id, maxBondsFor(p.element));
+  // Graceful degradation: above the degrade threshold, check every other pair with a deterministic stride.
+  const pairStride = particles.length > SANDBOX_MINIMAL_AT ? 2 : 1;
   for (let i = 0; i < particles.length; i++) {
     const a = particles[i]; const ra = particleRadius(a.element);
-    for (let j = i + 1; j < particles.length; j++) {
+    for (let j = i + 1; j < particles.length; j += (i % 2 === 0 ? 1 : pairStride)) {
       const b = particles[j]; const rb = particleRadius(b.element);
       const dx = b.x - a.x; const dy = b.y - a.y;
       const minDist = ra + rb; const dist = Math.hypot(dx, dy) || 0.001;

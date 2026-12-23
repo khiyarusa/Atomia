@@ -1,9 +1,10 @@
 import { useMemo, useState } from "react";
 import { experimentCategories, experiments, type ExperimentData } from "@atomia/data";
 import { formatNumber, t, type Lang, type ModeId, type StringKey } from "@atomia/ui";
-import { completeQuest, isQuestUnlocked, loadProgress, totalStars, type QuestProgress } from "./progress";
+import { completeQuest, isQuestUnlocked, loadProgress, resetProgress, totalStars, type QuestProgress } from "./progress";
 import { playSound } from "./sounds";
 import { pushToast } from "./toast";
+import { ConfirmDialog } from "./Feedback";
 const CATEGORY_KEY: Record<string, StringKey> = { build: "categoryBuild", react: "categoryReact", explore: "categoryExplore", states: "categoryStates", sandbox: "categorySandbox", quiz: "categoryQuiz" };
 const DIFFICULTY_KEY: Record<string, StringKey> = { beginner: "difficultyBeginner", easy: "difficultyEasy", medium: "difficultyMedium", hard: "difficultyHard" };
 const ROOM_FOR_STEP: Record<string, ModeId> = { build: "builder", react: "reactions", explore: "periodic", quiz: "quiz", states: "states", sandbox: "sandbox" };
@@ -15,6 +16,7 @@ export function QuestsLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode:
   const [celebrate, setCelebrate] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [checkAnswer, setCheckAnswer] = useState<number | null>(null);
+  const [resetOpen, setResetOpen] = useState(false);
   const byCategory = useMemo(() => experiments.filter((experiment) => experiment.id.startsWith(`quest-${category}-`)), [category]);
   const selected = selectedId ? experiments.find((e) => e.id === selectedId) ?? null : byCategory[0] ?? null;
   const selectedUnlocked = selected ? isQuestUnlocked(progress, selected.unlockAfter) : false;
@@ -30,6 +32,15 @@ export function QuestsLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode:
     try { await navigator.clipboard.writeText(text); setCopied(true); pushToast(t("copied", lang), "success"); } catch { setCopied(false); pushToast(t("copyFailed", lang), "error"); }
   }
   function toggleStep(stepKey: string) { setCheckedSteps((prev) => ({ ...prev, [stepKey]: !prev[stepKey] })); }
+  function confirmResetProgress() {
+    setProgress(resetProgress());
+    setResetOpen(false);
+    setCheckedSteps({});
+    setCheckAnswer(null);
+    setCelebrate(null);
+    setSelectedId(null);
+    pushToast(t("progressReset", lang), "success");
+  }
   function finishQuest() {
     if (!selected) return;
     const allDone = selected.steps.every((step, index) => checkedSteps[`${selected.id}-${step.id}-${index}`]);
@@ -43,7 +54,11 @@ export function QuestsLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode:
     <main className="quests">
       <div className="explorer-head quests-head">
         <div><h1>{t("questsTitle", lang)}</h1><p className="muted">{t("questsHint", lang)}</p></div>
-        <div className="builder-stats"><span className="stat">⭐ {formatNumber(stars, lang)}</span><span className="stat">{t("completedCount", lang)}: {formatNumber(completedCount, lang)}</span></div>
+        <div className="builder-stats">
+          <span className="stat">⭐ {formatNumber(stars, lang)}</span>
+          <span className="stat">{t("completedCount", lang)}: {formatNumber(completedCount, lang)}</span>
+          <button className="chip small-chip danger-chip" onClick={() => setResetOpen(true)} disabled={completedCount === 0}>{t("resetProgress", lang)}</button>
+        </div>
       </div>
       <div className="chips" role="tablist" aria-label={t("questCategories", lang)}>
         {experimentCategories().map((cat) => (
@@ -128,6 +143,16 @@ export function QuestsLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode:
           </section>
         )}
       </div>
+      <ConfirmDialog
+        open={resetOpen}
+        lang={lang}
+        title={t("resetQuestConfirmTitle", lang)}
+        body={t("resetQuestConfirmBody", lang)}
+        confirmLabel={t("resetProgress", lang)}
+        danger
+        onConfirm={confirmResetProgress}
+        onCancel={() => setResetOpen(false)}
+      />
     </main>
   );
 }

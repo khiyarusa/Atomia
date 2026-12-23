@@ -279,4 +279,23 @@ bilingual changelog. No inflated counts, no stubs, no P0/P1 bugs known.
   (electronegativity, radius, melting point) with legend + honest missing-value hatching and values on
   tiles, 3D atom view (WebGL via shared renderer with CSS fallback), compare-two-elements table.
 - Tests added for builder charge/bond editing, reactions prediction/replay/temperature, periodic
-  filters/heatmap/compare. CI evidence: pending this commit.
+  filters/heatmap/compare.
+- CI evidence: main commit `505a9af`, all jobs green in
+  [51305274769](https://github.com/khiyarusa/Atomia/actions/runs/51305274769)
+  (quality + 54 screenshots + perf).
+
+
+## Stage 35 — Modes depth II (Quests, Quiz, Gallery, Sandbox, States) ✅
+- Quests: visible reset-progress control with accessible confirm dialog (uses previously-dead
+  resetProgress), clears checks/learning state and persists; existing chains/stars/unlocks retained.
+- Quiz: spaced-repetition flashcard queue persisted in localStorage (Leitner-style boxes 0–5 with
+  intervals 0/10 min/1/3/7/21 days), due-count stat + "Review due cards" action, per-topic mastery
+  (molecules/elements/equations/memory) persisted with progress bars, reset clears review state.
+- Gallery: SVG molecule thumbnails from real layout, inline rename persisted, filter pills
+  (all/named compounds/custom builds) with search, existing delete confirm/JSON/PNG/empty states.
+- Sandbox: particle cap 220 with clear toast, deterministic graceful-degradation of pair checks at
+  120/180 particles, load indicator (Full/Reduced/Minimal), single-frame Step control when paused.
+- States: phase-change observation sentences (solid/liquid/gas/plasma), °C alongside K, melting/boiling
+  ticks on temperature bar, explicit honest note that pressure shifts real boiling points.
+- Tests: spaced-repetition/mastery, sandbox cap/degradation, quests reset confirm, gallery
+  thumbnails/rename/filter. CI evidence: pending this commit.
