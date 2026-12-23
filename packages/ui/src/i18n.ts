@@ -589,7 +589,7 @@ const strings = {
   presetSaltBox: { en: "Salt pair (Na + Cl)", fa: "جفت نمک (Na + Cl)" },
   presetWaterBox: { en: "Water pieces (H + O)", fa: "قطعه‌های آب (H + O)" },
   presetFizzBox: { en: "Fizzy mix (H + O)", fa: "مخلوط گاز (H + O)" },
-  presetLoaded: { en: "Loaded a fresh quick mixture.", fa: "مخلوط سریع تازه بار شد." }
+  presetLoaded: { en: "Loaded a fresh quick mixture.", fa: "مخلوط سریع تازه بار شد." },
   gotItDismiss: { en: "Got it", fa: "فهمیدم" },
   hintBuilder: { en: "Tip: tap an atom, then use Bond mode and tap a second atom — no dragging needed. Every step can be undone.", fa: "نکته: روی یک اتم بزن، بعد حالت پیوند را بزن و روی اتم دوم بزن — لازم نیست بکشی. هر قدمی برگشت‌پذیر است." },
   hintReactions: { en: "Tip: guess Yes or No before pressing Mix. Reading the short explanation is how the idea sticks.", fa: "نکته: قبل از زدن مخلوط کن، بله یا نه را حدس بزن. خواندن توضیح کوتاه باعث می‌شود مطلب در ذهن بماند." },
