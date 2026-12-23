@@ -1,0 +1,133 @@
+{
+  "generatedAt": "2026-12-23T07:24:50.407Z",
+  "profile": "CPU 4x throttle + 4 Mbps network + slow WebGL software rasterizer",
+  "budgets": {
+    "initialJsGzipBytes": 307200,
+    "totalJsGzipBytes": 1572864,
+    "fcpMs": 3500,
+    "domContentLoadedMs": 5000,
+    "jsHeapBytes": 188743680,
+    "lowTierFpsFloor": 1
+  },
+  "bundle": {
+    "initialGzip": 61642,
+    "totalGzip": 278221,
+    "totalRaw": 974491,
+    "chunks": [
+      {
+        "file": "three-DA-Ptah2.js",
+        "rawBytes": 524357,
+        "gzipBytes": 131160,
+        "initial": false
+      },
+      {
+        "file": "index-B_Vq1Aih.js",
+        "rawBytes": 175904,
+        "gzipBytes": 52214,
+        "initial": false
+      },
+      {
+        "file": "react-vendor-C-kUpZi6.js",
+        "rawBytes": 145432,
+        "gzipBytes": 46897,
+        "initial": true
+      },
+      {
+        "file": "index-CH0Ek4iS.js",
+        "rawBytes": 39864,
+        "gzipBytes": 14745,
+        "initial": true
+      },
+      {
+        "file": "MoleculeBuilder-C9NgEih0.js",
+        "rawBytes": 26898,
+        "gzipBytes": 10056,
+        "initial": false
+      },
+      {
+        "file": "SandboxLab-CyKgh6gG.js",
+        "rawBytes": 8377,
+        "gzipBytes": 3377,
+        "initial": false
+      },
+      {
+        "file": "QuizLab-NQGnD7pn.js",
+        "rawBytes": 8881,
+        "gzipBytes": 2978,
+        "initial": false
+      },
+      {
+        "file": "share-DsntbgyM.js",
+        "rawBytes": 6156,
+        "gzipBytes": 2792,
+        "initial": false
+      },
+      {
+        "file": "QuestsLab-BVFSBUyi.js",
+        "rawBytes": 6096,
+        "gzipBytes": 2279,
+        "initial": false
+      },
+      {
+        "file": "StatesLab-lo-uaEXJ.js",
+        "rawBytes": 5846,
+        "gzipBytes": 2233,
+        "initial": false
+      },
+      {
+        "file": "ReactionsLab-Dzy7V_Ir.js",
+        "rawBytes": 6402,
+        "gzipBytes": 2056,
+        "initial": false
+      },
+      {
+        "file": "PeriodicExplorer-ycS8w6LE.js",
+        "rawBytes": 4918,
+        "gzipBytes": 1870,
+        "initial": false
+      },
+      {
+        "file": "ComponentGallery-DQHAaBpu.js",
+        "rawBytes": 5481,
+        "gzipBytes": 1571,
+        "initial": false
+      },
+      {
+        "file": "GalleryLab-B1imZCP-.js",
+        "rawBytes": 4348,
+        "gzipBytes": 1483,
+        "initial": false
+      },
+      {
+        "file": "layout.worker-D17oEG1L.js",
+        "rawBytes": 2644,
+        "gzipBytes": 1328,
+        "initial": false
+      },
+      {
+        "file": "modeProgress-aUGp43fX.js",
+        "rawBytes": 1648,
+        "gzipBytes": 617,
+        "initial": false
+      },
+      {
+        "file": "AboutPanel-BhbbUXEQ.js",
+        "rawBytes": 1239,
+        "gzipBytes": 565,
+        "initial": false
+      }
+    ]
+  },
+  "runtime": {
+    "wallLoadMs": 1529,
+    "fcpMs": 768,
+    "domContentLoadedMs": 622.1999999999971,
+    "loadEventMs": 622.3000000000029,
+    "usedJSHeapBytes": 10000000,
+    "domNodes": 55,
+    "lowTierFpsMeasured": 7,
+    "initialChunkCount": 2,
+    "totalChunkCount": 17
+  },
+  "violations": []
+}

@@ -17,8 +17,17 @@
 
 ممیزی صادقانه نسخه ۱ در `docs/audit-v2.md` آمده است.
 
-## تصاویر (ساخته‌شده در CI)
-![خانه اتومیا](docs/screenshots/home-fa.png)
+
+
+## گالری — تصاویر واقعی CI (مرحله ۲۸)
+| انگلیسی | فارسی (راست‌به‌چپ) |
+| --- | --- |
+| <img src="docs/screenshots/home-en.png" width="400" alt="Home English"> | <img src="docs/screenshots/home-fa.png" width="400" alt="خانه فارسی"> |
+| <img src="docs/screenshots/builder-en.png" width="400" alt="Builder English"> | <img src="docs/screenshots/builder-fa.png" width="400" alt="مولکول‌ساز فارسی"> |
+| <img src="docs/screenshots/quests-en.png" width="400" alt="Missions English"> | <img src="docs/screenshots/quests-fa.png" width="400" alt="مأموریت‌ها فارسی"> |
+| <img src="docs/screenshots/reactions-en.png" width="400" alt="Reactions English"> | <img src="docs/screenshots/reactions-fa.png" width="400" alt="واکنش‌ها فارسی"> |
+
+گزارش بصری: [`docs/reports/visual-diff-report.md`](docs/reports/visual-diff-report.md) · گزارش کارایی: [`docs/reports/perf-report.md`](docs/reports/perf-report.md)
 
 ## سازنده
 - **امین (Amin)**
