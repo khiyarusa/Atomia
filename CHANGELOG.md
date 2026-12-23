@@ -1,5 +1,8 @@
 # Changelog
 
+## [0.4.0] — Stage 03 WebGL renderer
+- Instanced glossy atom/bond renderer, orbit camera, adaptive quality tiers.
+
 ## [0.3.0] — Stage 02 Elements + periodic table
 - 118-element dataset with fa/en names, properties, shells, discovery, fun facts.
 - Periodic table explorer: search, family filters, element detail with atom model.

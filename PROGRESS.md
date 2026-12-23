@@ -13,3 +13,8 @@
 ## Stage 02 — Elements + periodic table ✅
 - 118 elements with fa/en names, masses, groups, periods, blocks, categories, CPK colors, properties, shells, oxidation states, discovery, fun facts.
 - Periodic table explorer UI: search, category filter, element detail with animated atom model.
+
+## Stage 03 — WebGL renderer ✅
+- Instanced glossy atoms/bonds with MeshPhysicalMaterial, environment lighting, soft shadows, orbit camera with damping.
+- Adaptive quality tiers (low/medium/high/ultra) from FPS probe with hysteresis, pixel ratio caps, shadow toggles.
+- Canvas symbol labels; unit tests for quality controller.
