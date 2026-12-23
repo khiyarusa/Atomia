@@ -16,14 +16,14 @@ export const moleculeGraphSchema = z.object({ atoms: z.array(z.object({ element:
 export const compoundSchema = z.object({
   id: z.string().min(1), formula: z.string().min(1), name: localizedTextSchema, graph: moleculeGraphSchema, category: z.string().min(1),
   properties: z.record(z.string(), localizedTextSchema).default({}), uses: z.array(localizedTextSchema).default([]), hazards: z.array(localizedTextSchema).default([]), funFact: localizedTextSchema,
-  curation: z.enum(["curated", "template"]).default("curated"), sourceNote: localizedTextSchema.optional()
+  curation: z.enum(["curated", "template"]).default("curated"), sourceNote: localizedTextSchema
 });
 export const reactionSchema = z.object({
-  id: z.string().min(1), reactants: z.array(z.string().min(1)).min(1), products: z.array(z.string().min(1)).min(1), equation: z.string().min(1),
+  id: z.string().min(1), name: localizedTextSchema, reactants: z.array(z.string().min(1)).min(1), products: z.array(z.string().min(1)).min(1), equation: z.string().min(1),
   conditions: localizedTextSchema, observations: z.array(localizedTextSchema).min(1), explanation: localizedTextSchema, safety: localizedTextSchema,
   hazardLevel: z.enum(["none", "low", "medium", "high"]).default("none"),
   effects: z.array(z.enum(["bubbles", "color", "precipitate", "flame", "heat", "smoke"])).default([]),
-  curation: z.enum(["curated", "template"]).default("curated"), sourceNote: localizedTextSchema.optional()
+  curation: z.enum(["curated", "template"]).default("curated"), sourceNote: localizedTextSchema
 });
 export const experimentStepSchema = z.object({
   id: z.string().min(1), title: localizedTextSchema, instruction: localizedTextSchema, hint: localizedTextSchema,

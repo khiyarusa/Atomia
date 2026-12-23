@@ -7,7 +7,19 @@ export const compoundCategoryLabels: Record<string, LocalizedText> = {
   acid: loc("Acid", "اسید"), base: loc("Base", "باز"), gas: loc("Gas", "گاز"), oxide: loc("Oxide", "اکسید"),
   "ionic-salt": loc("Ionic salt", "نمک یونی"), biomolecule: loc("Biomolecule", "زیست‌مولکول"), inorganic: loc("Inorganic compound", "ترکیب معدنی")
 };
-interface CompoundSpec { en: string; fa: string; smiles?: string; formula?: string; category: string; properties?: Record<string, LocalizedText>; uses?: LocalizedText[]; hazards?: LocalizedText[]; funFact?: LocalizedText; curation?: "curated" | "template"; }
+export const COMPOUND_SOURCE_STANDARD: LocalizedText = loc(
+  "Standard educational chemistry values (PubChem / CRC Handbook style), rounded for learning.",
+  "مقادیر استاندارد شیمی آموزشی (سبک PubChem / CRC Handbook)، گردشده برای یادگیری."
+);
+const COMPOUND_SOURCE_ELEMENTARY: LocalizedText = loc(
+  "Elementary chemistry textbook data; phase points at 1 atm.",
+  "داده کتاب شیمی مقدماتی؛ نقاط تغییر حالت در فشار ۱ اتمسفر."
+);
+interface CompoundSpec {
+  en: string; fa: string; smiles?: string; formula?: string; category: string;
+  properties?: Record<string, LocalizedText>; uses?: LocalizedText[]; hazards?: LocalizedText[];
+  funFact?: LocalizedText; sourceNote?: LocalizedText;
+}
 const list: CompoundData[] = [];
 const idCounts = new Map<string, number>();
 const exactHashIndex = new Map<string, CompoundData>();
@@ -30,7 +42,8 @@ function addCompound(spec: CompoundSpec): CompoundData {
     id, formula: displayFormula, name: loc(spec.en, spec.fa), graph, category: spec.category,
     properties: spec.properties ?? {}, uses: spec.uses ?? [], hazards: spec.hazards ?? [],
     funFact: spec.funFact ?? loc(`${spec.en} has the formula ${displayFormula}.`, `${spec.fa} فرمول ${displayFormula} را دارد.`),
-    curation: spec.curation ?? "curated"
+    curation: "curated",
+    sourceNote: spec.sourceNote ?? COMPOUND_SOURCE_STANDARD
   };
   list.push(compound);
   if (spec.smiles) { const hash = canonicalHash(graph); if (!exactHashIndex.has(hash)) exactHashIndex.set(hash, compound); }
@@ -38,198 +51,269 @@ function addCompound(spec: CompoundSpec): CompoundData {
   if (!formulaIndex.has(formulaKey)) formulaIndex.set(formulaKey, compound);
   return compound;
 }
+
+// --- Core molecules & gases (hand-curated) ---
 addCompound({ en: "Water", fa: "آب", smiles: "O", category: "water",
-  properties: { state: loc("Liquid at room temperature", "مایع در دمای اتاق"), melting: loc("0 °C", "۰ درجه سانتی‌گراد"), boiling: loc("100 °C", "۱۰۰ درجه سانتی‌گراد") },
+  properties: { state: loc("Liquid at room temperature", "مایع در دمای اتاق"), melting: loc("0 °C (273 K)", "۰ درجه سانتی‌گراد (۲۷۳ کلوین)"), boiling: loc("100 °C (373 K)", "۱۰۰ درجه سانتی‌گراد (۳۷۳ کلوین)") },
   uses: [loc("Drinking, cooking and every known living cell", "نوشیدن، آشپزی و همه سلول‌های زنده شناخته‌شده")],
-  funFact: loc("A water molecule is bent — that shape makes ice float.", "مولکول آب خمیده است — همین شکل باعث می‌شود یخ روی آب شناور بماند.") });
-addCompound({ en: "Methane", fa: "متان", smiles: "C", category: "organic", funFact: loc("The main gas in natural gas, made of one carbon and four hydrogens.", "گاز اصلی گاز طبیعی، ساخته‌شده از یک کربن و چهار هیدروژن.") });
-addCompound({ en: "Ammonia", fa: "آمونیاک", smiles: "N", category: "base", properties: { odor: loc("Sharp, pungent smell", "بوی تند و زننده") }, uses: [loc("Fertilisers", "کودها")] });
-addCompound({ en: "Oxygen gas", fa: "گاز اکسیژن", smiles: "O=O", category: "gas", funFact: loc("Two oxygen atoms share a double bond.", "دو اتم اکسیژن یک پیوند دوگانه را به اشتراک می‌گذارند.") });
-addCompound({ en: "Nitrogen gas", fa: "گاز نیتروژن", smiles: "N#N", category: "gas", funFact: loc("A very strong triple bond makes nitrogen gas calm and unreactive.", "پیوند سه‌گانه بسیار قوی باعث می‌شود گاز نیتروژن آرام و کم‌واکنش باشد.") });
-addCompound({ en: "Hydrogen gas", fa: "گاز هیدروژن", smiles: "[H][H]", category: "gas" });
-addCompound({ en: "Carbon dioxide", fa: "کربن دی‌اکسید", smiles: "O=C=O", category: "oxide", funFact: loc("Plants turn carbon dioxide and water into sugar using sunlight.", "گیاهان با نور خورشید کربن دی‌اکسید و آب را به قند تبدیل می‌کنند.") });
-addCompound({ en: "Carbon monoxide", fa: "کربن مونوکسید", smiles: "[C-]#[O+]", category: "gas", hazards: [loc("Toxic — never breathe it.", "سمی — هرگز آن را تنفس نکنید.")] });
-addCompound({ en: "Hydrogen chloride", fa: "هیدروژن کلرید", smiles: "Cl", category: "acid", hazards: [loc("Corrosive gas.", "گاز خورنده.")] });
-addCompound({ en: "Hydrogen sulfide", fa: "هیدروژن سولفید", smiles: "S", category: "gas", hazards: [loc("Toxic and smells of rotten eggs.", "سمی است و بوی تخم‌مرغ فاسد می‌دهد.")] });
-addCompound({ en: "Sulfur dioxide", fa: "سولفور دی‌اکسید", smiles: "O=S=O", category: "oxide", hazards: [loc("Irritating gas.", "گاز محرک.")] });
-addCompound({ en: "Sulfur trioxide", fa: "سولفور تری‌اکسید", smiles: "O=S(=O)=O", category: "oxide", hazards: [loc("Reacts violently with water.", "با آب به‌شدت واکنش می‌دهد.")] });
-addCompound({ en: "Nitric oxide", fa: "نیتریک اکسید", smiles: "[N]=O", category: "gas" });
-addCompound({ en: "Nitrogen dioxide", fa: "نیتروژن دی‌اکسید", smiles: "O=[N]=O", category: "gas", hazards: [loc("Toxic brown gas.", "گاز قهوه‌ای سمی.")] });
-addCompound({ en: "Nitrous oxide", fa: "نیتروز اکسید", smiles: "[N-]=[N+]=O", category: "gas" });
-addCompound({ en: "Ozone", fa: "اوزون", smiles: "[O-][O+]=O", category: "gas" });
-addCompound({ en: "Hydrogen peroxide", fa: "هیدروژن پراکسید", smiles: "OO", category: "oxide", hazards: [loc("Irritating to skin and eyes.", "برای پوست و چشم محرک است.")] });
-addCompound({ en: "Hydrazine", fa: "هیدرازین", smiles: "NN", category: "base", hazards: [loc("Toxic and reactive.", "سمی و واکنش‌گر است.")] });
-addCompound({ en: "Phosphoric acid", fa: "فسفریک اسید", smiles: "OP(=O)(O)O", category: "acid" });
-addCompound({ en: "Sulfuric acid", fa: "سولفوریک اسید", smiles: "OS(=O)(=O)O", category: "acid", hazards: [loc("Strongly corrosive.", "به‌شدت خورنده.")] });
-addCompound({ en: "Nitric acid", fa: "نیتریک اسید", smiles: "O[N+](=O)[O-]", category: "acid", hazards: [loc("Corrosive and oxidising.", "خورنده و اکسیدکننده.")] });
-addCompound({ en: "Carbonic acid", fa: "کربنیک اسید", smiles: "OC(=O)O", category: "acid" });
-addCompound({ en: "Hydrofluoric acid", fa: "هیدروفلوئوریک اسید", smiles: "F", category: "acid", hazards: [loc("Very dangerous — etches glass and burns skin.", "بسیار خطرناک — شیشه را می‌خورد و پوست را می‌سوزاند.")] });
-addCompound({ en: "Hydrobromic acid", fa: "هیدروبرومیک اسید", smiles: "Br", category: "acid" });
-addCompound({ en: "Hydroiodic acid", fa: "هیدرویودیک اسید", smiles: "I", category: "acid" });
-const STEMS = ["", "meth", "eth", "prop", "but", "pent", "hex", "hept", "oct", "non", "dec", "undec", "dodec", "tridec", "tetradec", "pentadec", "hexadec", "heptadec", "octadec", "nonadec", "icos"];
-const ALKANE_FA = ["", "متان", "اتان", "پروپان", "بوتان", "پنتان", "هکسان", "هپتان", "اکتان", "نونان", "دکان", "اوندکان", "دودکان", "تریدکان", "تترادکان", "پنتادکان", "هگزادکان", "هپتادکان", "اکتادکان", "نونادکان", "ایکوزان"];
-const ALKENE_FA = ["", "", "اتن", "پروپن", "بوتن", "پنتن", "هکسن", "هپتن", "اکتن", "نونن", "دکن", "اوندکن", "دودکن", "تریدکن", "تترادکن", "پنتادکن"];
-const ALKYNE_FA = ["", "", "اتین", "پروپین", "بوتین", "پنتین", "هگزین", "هپتین", "اکتین", "نونین", "دکین"];
-const ALKYL_FA = ["", "متیل", "اتیل", "پروپیل", "بوتیل", "پنتیل", "هگزیل", "هپتیل", "اکتیل", "نونیل", "دسیل"];
-for (let n = 1; n <= 20; n++) addCompound({ en: n === 1 ? "Methane" : n === 2 ? "Ethane" : `${STEMS[n]}ane`, fa: ALKANE_FA[n], smiles: "C".repeat(n), category: "organic", curation: "template" });
-for (let n = 2; n <= 15; n++) addCompound({ en: n === 2 ? "Ethene" : n === 3 ? "Propene" : `${STEMS[n]}ene`, fa: ALKENE_FA[n], smiles: `${"C".repeat(n - 1)}=C`, category: "organic", curation: "template" });
-for (let n = 2; n <= 10; n++) addCompound({ en: n === 2 ? "Ethyne" : n === 3 ? "Propyne" : `${STEMS[n]}yne`, fa: ALKYNE_FA[n], smiles: `${"C".repeat(n - 1)}#C`, category: "organic", curation: "template" });
-for (let n = 1; n <= 12; n++) addCompound({ en: n === 1 ? "Methanol" : n === 2 ? "Ethanol" : `${STEMS[n]}an-1-ol`, fa: `${ALKANE_FA[n]}ول`, smiles: `${"C".repeat(n)}O`, category: "organic", curation: "template" });
-for (let n = 1; n <= 12; n++) addCompound({ en: `${STEMS[n]}anoic acid`, fa: `اسید ${ALKANE_FA[n].replace(/ان$/, "انوئیک")}`, smiles: n === 1 ? "OC=O" : `${"C".repeat(n - 1)}C(=O)O`, category: "acid", curation: "template" });
-for (let n = 1; n <= 10; n++) addCompound({ en: `${STEMS[n]}anal`, fa: `${ALKANE_FA[n]}‌آل`, smiles: `${"C".repeat(n - 1)}C=O`, category: "organic", curation: "template" });
-for (let n = 3; n <= 12; n++) addCompound({ en: `${STEMS[n]}anone`, fa: `${ALKANE_FA[n]}ون`, smiles: `${"C".repeat(n - 2)}C(=O)C`, category: "organic", curation: "template" });
-for (let n = 1; n <= 12; n++) addCompound({ en: `${STEMS[n]}anamine`, fa: `${ALKANE_FA[n]}‌آمین`, smiles: `${"C".repeat(n)}N`, category: "base", curation: "template" });
-for (let n = 2; n <= 12; n++) addCompound({ en: `${STEMS[n]}anenitrile`, fa: `${ALKANE_FA[n]}نیتریل`, smiles: `${"C".repeat(n - 1)}C#N`, category: "organic", curation: "template" });
-for (let m = 1; m <= 10; m++) addCompound({ en: `${STEMS[m]}oxy${STEMS[m]}ane`, fa: `دی${ALKYL_FA[m]} اتر`, smiles: `${"C".repeat(m)}O${"C".repeat(m)}`, category: "organic", curation: "template" });
-for (let n = 2; n <= 12; n++) addCompound({ en: `${STEMS[n]}ane-1,${n}-diol`, fa: `${ALKANE_FA[n]}‌دی‌ال`, smiles: `OC${"C".repeat(n - 2)}CO`, category: "organic", curation: "template" });
-for (let n = 1; n <= 10; n++) addCompound({ en: `${STEMS[n]}anethiol`, fa: `${ALKANE_FA[n]}‌تیول`, smiles: `${"C".repeat(n)}S`, category: "organic", curation: "template" });
-for (let n = 1; n <= 8; n++) {
-  const alkane = n === 1 ? "methane" : n === 2 ? "ethane" : `${STEMS[n]}ane`;
-  for (const [symbol, prefix, faPrefix] of [["Cl", "chloro", "کلرو"], ["Br", "bromo", "برومو"]] as const) {
-    addCompound({ en: n === 1 ? `${prefix}methane` : `1-${prefix}${alkane}`, fa: `${faPrefix}${ALKANE_FA[n]}`, smiles: `${"C".repeat(n)}${symbol}`, category: "organic", curation: "template" });
-  }
-}
-const AMINO_ACIDS: Array<[string, string, string?]> = [
-  ["Glycine", "گلیسین", "NCC(=O)O"], ["Alanine", "آلانین", "CC(N)C(=O)O"], ["Valine", "والین", "CC(C)C(N)C(=O)O"],
-  ["Leucine", "لوسین", "CC(C)CC(N)C(=O)O"], ["Isoleucine", "ایزولوسین", "CCC(C)C(N)C(=O)O"], ["Serine", "سرین", "OCC(N)C(=O)O"],
-  ["Threonine", "ترئونین", "CC(O)C(N)C(=O)O"], ["Cysteine", "سیستئین", "SCC(N)C(=O)O"], ["Methionine", "متیونین", "CSCCC(N)C(=O)O"],
-  ["Aspartic acid", "آسپارتیک اسید", "OC(=O)CC(N)C(=O)O"], ["Glutamic acid", "گلوتامیک اسید", "OC(=O)CCC(N)C(=O)O"],
-  ["Asparagine", "آسپاراژین", "NC(=O)CC(N)C(=O)O"], ["Glutamine", "گلوتامین", "NC(=O)CCC(N)C(=O)O"],
-  ["Lysine", "لیزین", "NCCCCC(N)C(=O)O"], ["Arginine", "آرژینین", "NC(=N)NCCCC(N)C(=O)O"],
-  ["Phenylalanine", "فنیل‌آلانین", "NC(CC1=CC=CC=C1)C(=O)O"], ["Tyrosine", "تیروزین", "NC(CC1=CC=C(O)C=C1)C(=O)O"], ["Proline", "پرولین", "OC(=O)C1CCCN1"]
-];
-for (const [en, fa, smiles] of AMINO_ACIDS) addCompound({ en, fa, smiles, category: "biomolecule" });
-addCompound({ en: "Histidine", fa: "هیستیدین", formula: "C6H9N3O2", category: "biomolecule" });
-addCompound({ en: "Tryptophan", fa: "تریپتوفان", formula: "C11H12N2O2", category: "biomolecule" });
-const CURATED_FORMULA: Array<[string, string, string, string]> = [
-  ["Benzene", "بنزن", "C6H6", "aromatic"], ["Toluene", "تولوئن", "C7H8", "aromatic"], ["Phenol", "فنل", "C6H6O", "aromatic"],
-  ["Aniline", "آنیلین", "C6H7N", "base"], ["Benzoic acid", "بنزوئیک اسید", "C7H6O2", "acid"], ["Salicylic acid", "سالیسیلیک اسید", "C7H6O3", "acid"],
-  ["Naphthalene", "نفتالن", "C10H8", "aromatic"], ["Anthracene", "آنتراسن", "C14H10", "aromatic"], ["Pyridine", "پیریدین", "C5H5N", "aromatic"],
-  ["Furan", "فوران", "C4H4O", "aromatic"], ["Thiophene", "تیوفن", "C4H4S", "aromatic"], ["Pyrrole", "پیرول", "C4H5N", "aromatic"],
-  ["Imidazole", "ایمیدازول", "C3H4N2", "aromatic"], ["Pyrimidine", "پیریمیدین", "C4H4N2", "aromatic"], ["Purine", "پورین", "C5H4N4", "aromatic"],
-  ["Indole", "ایندول", "C8H7N", "aromatic"], ["Quinoline", "کینولین", "C9H7N", "aromatic"], ["Isoquinoline", "ایزوکینولین", "C9H7N", "aromatic"],
-  ["Biphenyl", "بی‌فنیل", "C12H10", "aromatic"], ["Styrene", "استایرن", "C8H8", "aromatic"], ["Anisole", "آنیزول", "C7H8O", "aromatic"],
-  ["Benzaldehyde", "بنزآلدهید", "C7H6O", "aromatic"], ["Acetophenone", "استوفنون", "C8H8O", "aromatic"],
-  ["o-Xylene", "اورتو‌زایلن", "C8H10", "aromatic"], ["m-Xylene", "متا‌زایلن", "C8H10", "aromatic"], ["p-Xylene", "پارا‌زایلن", "C8H10", "aromatic"],
-  ["Cresol", "کرسول", "C7H8O", "aromatic"], ["Caffeine", "کافئین", "C8H10N4O2", "biomolecule"], ["Aspirin", "آسپیرین", "C9H8O4", "biomolecule"],
-  ["Paracetamol", "استامینوفن", "C8H9NO2", "biomolecule"], ["Ibuprofen", "ایبوپروفن", "C13H18O2", "biomolecule"], ["Vitamin C", "ویتامین ث", "C6H8O6", "biomolecule"],
-  ["Adenine", "آدنین", "C5H5N5", "biomolecule"], ["Guanine", "گوانین", "C5H5N5O", "biomolecule"], ["Cytosine", "سیتوزین", "C4H5N3O", "biomolecule"],
-  ["Thymine", "تیمین", "C5H6N2O2", "biomolecule"], ["Uracil", "اوراسیل", "C4H4N2O2", "biomolecule"], ["Sucrose", "ساکارز", "C12H22O11", "biomolecule"],
-  ["Lactose", "لاکتوز", "C12H22O11", "biomolecule"], ["Urea", "اوره", "CH4N2O", "biomolecule"],
-  ["Calcium oxide", "کلسیم اکسید", "CaO", "oxide"], ["Magnesium oxide", "منیزیم اکسید", "MgO", "oxide"], ["Aluminium oxide", "آلومینیوم اکسید", "Al2O3", "oxide"],
-  ["Iron(III) oxide", "آهن(III) اکسید", "Fe2O3", "oxide"], ["Iron(II,III) oxide", "آهن(II,III) اکسید", "Fe3O4", "oxide"], ["Copper(II) oxide", "مس(II) اکسید", "CuO", "oxide"],
-  ["Zinc oxide", "روی اکسید", "ZnO", "oxide"], ["Titanium dioxide", "تیتانیوم دی‌اکسید", "TiO2", "oxide"], ["Silicon dioxide", "سیلیسیم دی‌اکسید", "SiO2", "oxide"],
-  ["Sodium oxide", "سدیم اکسید", "Na2O", "oxide"], ["Potassium oxide", "پتاسیم اکسید", "K2O", "oxide"], ["Phosphorus pentoxide", "فسفر پنتاکسید", "P4O10", "oxide"]
-];
-for (const [en, fa, formula, category] of CURATED_FORMULA) addCompound({ en, fa, formula, category });
-const CURATED_SMILES: Array<[string, string, string, string]> = [
-  ["Acetic acid", "استیک اسید", "CC(=O)O", "acid"], ["Formic acid", "فرمیک اسید", "OC=O", "acid"], ["Propionic acid", "پروپیونیک اسید", "CCC(=O)O", "acid"],
-  ["Lactic acid", "لاکتیک اسید", "CC(O)C(=O)O", "acid"], ["Citric acid", "سیتریک اسید", "OC(=O)CC(O)(C(=O)O)CC(=O)O", "acid"], ["Oxalic acid", "اگزالیک اسید", "OC(=O)C(=O)O", "acid"],
-  ["Acetone", "استون", "CC(=O)C", "organic"], ["Formaldehyde", "فرمالدهید", "C=O", "organic"], ["Acetaldehyde", "استالدهید", "CC=O", "organic"],
-  ["Glucose", "گلوکز", "OCC1OC(O)C(O)C(O)C1O", "biomolecule"], ["Fructose", "فروکتوز", "OCC(=O)C(O)C(O)C(O)CO", "biomolecule"],
-  ["Benzene ring", "حلقه بنزن", "C1=CC=CC=C1", "aromatic"], ["Toluene ring", "حلقه تولوئن", "CC1=CC=CC=C1", "aromatic"],
-  ["Phenol ring", "حلقه فنل", "OC1=CC=CC=C1", "aromatic"], ["Aniline ring", "حلقه آنیلین", "NC1=CC=CC=C1", "aromatic"],
-  ["Benzoic acid ring", "حلقه بنزوئیک اسید", "OC(=O)C1=CC=CC=C1", "aromatic"], ["Salicylic acid ring", "حلقه سالیسیلیک اسید", "OC(=O)C1=CC=CC=C1O", "aromatic"],
-  ["Benzaldehyde ring", "حلقه بنزآلدهید", "O=CC1=CC=CC=C1", "aromatic"], ["Acetophenone ring", "حلقه استوفنون", "CC(=O)C1=CC=CC=C1", "aromatic"],
-  ["Anisole ring", "حلقه آنیزول", "COC1=CC=CC=C1", "aromatic"], ["Styrene ring", "حلقه استایرن", "C=CC1=CC=CC=C1", "aromatic"],
-  ["Naphthalene ring", "حلقه نفتالن", "C1=CC=C2C=CC=CC2=C1", "aromatic"], ["Pyridine ring", "حلقه پیریدین", "C1=CC=NC=C1", "aromatic"],
-  ["Furan ring", "حلقه فوران", "C1=COC=C1", "aromatic"], ["Thiophene ring", "حلقه تیوفن", "C1=CSC=C1", "aromatic"], ["Pyrrole ring", "حلقه پیرول", "C1=CNC=C1", "aromatic"]
-];
-for (const [en, fa, smiles, category] of CURATED_SMILES) addCompound({ en, fa, smiles, category });
-interface Ion { en: string; fa: string; formula: string; charge: number; }
-const CATIONS: Ion[] = [
-  { en: "Ammonium", fa: "آمونیوم", formula: "NH4", charge: 1 }, { en: "Lithium", fa: "لیتیوم", formula: "Li", charge: 1 }, { en: "Sodium", fa: "سدیم", formula: "Na", charge: 1 },
-  { en: "Potassium", fa: "پتاسیم", formula: "K", charge: 1 }, { en: "Rubidium", fa: "روبیدیم", formula: "Rb", charge: 1 }, { en: "Caesium", fa: "سزیم", formula: "Cs", charge: 1 },
-  { en: "Silver", fa: "نقره", formula: "Ag", charge: 1 }, { en: "Copper(I)", fa: "مس(I)", formula: "Cu", charge: 1 }, { en: "Magnesium", fa: "منیزیم", formula: "Mg", charge: 2 },
-  { en: "Calcium", fa: "کلسیم", formula: "Ca", charge: 2 }, { en: "Strontium", fa: "استرانسیم", formula: "Sr", charge: 2 }, { en: "Barium", fa: "باریم", formula: "Ba", charge: 2 },
-  { en: "Zinc", fa: "روی", formula: "Zn", charge: 2 }, { en: "Iron(II)", fa: "آهن(II)", formula: "Fe", charge: 2 }, { en: "Copper(II)", fa: "مس(II)", formula: "Cu", charge: 2 },
-  { en: "Lead(II)", fa: "سرب(II)", formula: "Pb", charge: 2 }, { en: "Tin(II)", fa: "قلع(II)", formula: "Sn", charge: 2 }, { en: "Manganese(II)", fa: "منگنز(II)", formula: "Mn", charge: 2 },
-  { en: "Cobalt(II)", fa: "کبالت(II)", formula: "Co", charge: 2 }, { en: "Nickel(II)", fa: "نیکل(II)", formula: "Ni", charge: 2 }, { en: "Cadmium", fa: "کادمیم", formula: "Cd", charge: 2 },
-  { en: "Mercury(II)", fa: "جیوه(II)", formula: "Hg", charge: 2 }, { en: "Iron(III)", fa: "آهن(III)", formula: "Fe", charge: 3 }, { en: "Aluminium", fa: "آلومینیوم", formula: "Al", charge: 3 },
-  { en: "Chromium(III)", fa: "کروم(III)", formula: "Cr", charge: 3 }, { en: "Bismuth(III)", fa: "بیسموت(III)", formula: "Bi", charge: 3 }, { en: "Gold(III)", fa: "طلا(III)", formula: "Au", charge: 3 }
-];
-const ANIONS: Ion[] = [
-  { en: "fluoride", fa: "فلورید", formula: "F", charge: -1 }, { en: "chloride", fa: "کلرید", formula: "Cl", charge: -1 }, { en: "bromide", fa: "برومید", formula: "Br", charge: -1 },
-  { en: "iodide", fa: "یدید", formula: "I", charge: -1 }, { en: "hydroxide", fa: "هیدروکسید", formula: "OH", charge: -1 }, { en: "nitrate", fa: "نیترات", formula: "NO3", charge: -1 },
-  { en: "nitrite", fa: "نیتریت", formula: "NO2", charge: -1 }, { en: "hydrogen carbonate", fa: "هیدروژن‌کربنات", formula: "HCO3", charge: -1 }, { en: "acetate", fa: "استات", formula: "CH3COO", charge: -1 },
-  { en: "chlorate", fa: "کلرات", formula: "ClO3", charge: -1 }, { en: "perchlorate", fa: "پرکلرات", formula: "ClO4", charge: -1 }, { en: "cyanide", fa: "سیانید", formula: "CN", charge: -1 },
-  { en: "thiocyanate", fa: "تیوسیانات", formula: "SCN", charge: -1 }, { en: "permanganate", fa: "پرمنگنات", formula: "MnO4", charge: -1 }, { en: "dihydrogen phosphate", fa: "دی‌هیدروژن‌فسفات", formula: "H2PO4", charge: -1 },
-  { en: "oxide", fa: "اکسید", formula: "O", charge: -2 }, { en: "sulfide", fa: "سولفید", formula: "S", charge: -2 }, { en: "sulfate", fa: "سولفات", formula: "SO4", charge: -2 },
-  { en: "sulfite", fa: "سولفیت", formula: "SO3", charge: -2 }, { en: "carbonate", fa: "کربنات", formula: "CO3", charge: -2 }, { en: "oxalate", fa: "اگزالات", formula: "C2O4", charge: -2 },
-  { en: "chromate", fa: "کرومات", formula: "CrO4", charge: -2 }, { en: "hydrogen phosphate", fa: "هیدروژن‌فسفات", formula: "HPO4", charge: -2 }, { en: "phosphate", fa: "فسفات", formula: "PO4", charge: -3 }
-];
-function gcd(a: number, b: number): number { let x = Math.abs(a); let y = Math.abs(b); while (y) [x, y] = [y, x % y]; return x || 1; }
-function ionGroup(formula: string, count: number): string {
-  const counts = parseFormula(formula);
-  const polyatomic = Object.keys(counts).length > 1;
-  const base = polyatomic && count > 1 ? `(${formula})` : formula;
-  return count > 1 ? `${base}${count}` : base;
-}
-for (const cation of CATIONS) {
-  for (const anion of ANIONS) {
-    const common = gcd(cation.charge, Math.abs(anion.charge));
-    const cationCount = Math.abs(anion.charge) / common;
-    const anionCount = cation.charge / common;
-    const formula = `${ionGroup(cation.formula, cationCount)}${ionGroup(anion.formula, anionCount)}`;
-    const counts = parseFormula(formula);
-    const totalAtoms = Object.values(counts).reduce((sum, value) => sum + value, 0);
-    if (totalAtoms > 18) continue;
-    addCompound({ en: `${cation.en} ${anion.en}`, fa: `${cation.fa} ${anion.fa}`, formula, category: "ionic-salt", curation: "template" });
-  }
-}
-const EXTRA_FUN_FACTS: Record<string, LocalizedText> = {
-  H2O: loc("A water molecule is bent — that shape makes ice float.", "مولکول آب خمیده است — همین شکل باعث می‌شود یخ روی آب شناور بماند."),
-  CH4: loc("Natural gas is mostly methane — one carbon holding four hydrogens.", "گاز طبیعی بیشتر متان است — یک کربن که چهار هیدروژن را نگه داشته."),
-  NH3: loc("Ammonia is made industrially by the Haber process.", "آمونیاک در صنعت با فرایند هابر ساخته می‌شود."),
-  CO2: loc("Carbon dioxide is a greenhouse gas and the fizz in soda.", "کربن دی‌اکسید یک گاز گلخانه‌ای و حباب‌ساز نوشابه است."),
-  O2: loc("Oxygen gas has a double bond between two oxygen atoms.", "گاز اکسیژن یک پیوند دوگانه بین دو اتم اکسیژن دارد."),
-  N2: loc("Nitrogen gas has a very strong triple bond.", "گاز نیتروژن یک پیوند سه‌گانه بسیار قوی دارد."),
-  C2H6O: loc("Ethanol is the alcohol in fermentation and hand sanitisers.", "اتانول الکل تخمیر و ضدعفونی‌کننده‌های دست است."),
-  C2H4O2: loc("Acetic acid gives vinegar its sour taste.", "استیک اسید طعم ترش سرکه را می‌سازد."),
-  C6H12O6: loc("Glucose is the sugar cells burn for energy.", "گلوکز قندی است که سلول‌ها برای انرژی می‌سوزانند."),
-  C6H6: loc("Benzene has a flat hexagonal ring of six carbons.", "بنزن یک حلقه شش‌گوش مسطح از شش کربن دارد."),
-  C8H10N4O2: loc("Caffeine is the wake-up molecule in coffee and tea.", "کافئین مولکول بیدارکننده قهوه و چای است."),
-  C9H8O4: loc("Aspirin comes from a compound once found in willow bark.", "آسپیرین از ترکیبی می‌آید که زمانی در پوست بید پیدا می‌شد."),
-  C6H8O7: loc("Citric acid gives lemons and oranges their tartness.", "سیتریک اسید ترشی لیمو و پرتقال را می‌سازد."),
-  C6H8O6: loc("Vitamin C helps the body build healthy collagen.", "ویتامین ث به بدن برای ساخت کلاژن سالم کمک می‌کند."),
-  C8H18: loc("Octane is a common reference for petrol quality.", "اکتان معیار رایجی برای کیفیت بنزین است."),
-  NaCl: loc("Table salt is an ionic crystal of sodium and chloride.", "نمک خوراکی بلور یونی سدیم و کلرید است."),
-  NaHCO3: loc("Baking soda releases carbon dioxide bubbles in cakes.", "جوش شیرین در کیک حباب‌های کربن دی‌اکسید آزاد می‌کند.")
-};
-for (const compound of list) {
-  if (compound.funFact.en.includes("has the formula") && EXTRA_FUN_FACTS[compound.formula]) {
-    compound.funFact = EXTRA_FUN_FACTS[compound.formula];
-  }
-}
-const EXPANSION_COMPOUNDS: Array<[string, string, string, string, LocalizedText]> = [
-  ["Baking soda", "جوش شیرین", "NaHCO3", "ionic-salt", loc("Baking soda releases bubbles when it meets acid — that is how pancakes rise.", "جوش شیرین با اسید حباب آزاد می‌کند — پنکیک این‌طور پف می‌کند.")],
-  ["Washing soda", "کربنات سدیم", "Na2CO3", "ionic-salt", loc("Used in glass making and water softening.", "در شیشه‌سازی و نرم کردن آب استفاده می‌شود.")],
-  ["Bleach", "سفیدکننده", "NaClO", "ionic-salt", loc("Household bleach oxidises stains; never mix it with acids or ammonia.", "سفیدکننده خانگی لکه‌ها را اکسید می‌کند؛ هرگز آن را با اسید یا آمونیاک مخلوط نکنید.")],
-  ["Slaked lime", "آهک هیدراته", "Ca(OH)2", "base", loc("Slaked lime is used to make mortar and adjust soil acidity.", "آهک هیدراته برای ساختن ملات و تنظیم اسیدیته خاک استفاده می‌شود.")],
-  ["Gypsum", "گچ", "CaSO4", "ionic-salt", loc("Gypsum is the mineral used to make plasterboard.", "گچ همان کانی است که برای ساخت دیوار گچی استفاده می‌شود.")],
-  ["Epsom salt", "نمک اپسوم", "MgSO4", "ionic-salt", loc("Epsom salt is a hydrated magnesium sulfate crystal.", "نمک اپسوم بلور منیزیم سولفات آبدار است.")],
-  ["Blue vitriol", "کات کبود", "CuSO4", "ionic-salt", loc("Copper sulfate is bright blue when hydrated and white when dry.", "سولفات مس وقتی آبدار است آبی روشن و وقتی خشک است سفید است.")],
-  ["Green vitriol", "زاج سبز", "FeSO4", "ionic-salt", loc("Iron sulfate was used in inks and dyes for centuries.", "سولفات آهن قرن‌ها در جوهر و رنگ استفاده می‌شد.")],
-  ["Saltpetre", "شوره", "KNO3", "ionic-salt", loc("Potassium nitrate is an oxidiser used in fertilisers and fireworks.", "پتاسیم نیترات اکسیدکننده‌ای است که در کود و آتش‌بازی استفاده می‌شود.")],
-  ["Permanganate", "پرمنگنات پتاسیم", "KMnO4", "ionic-salt", loc("Potassium permanganate is a deep purple oxidising crystal.", "پتاسیم پرمنگنات بلور اکسیدکننده بنفش تیره است.")],
-  ["Dichromate", "دیکرومات پتاسیم", "K2Cr2O7", "ionic-salt", loc("Orange dichromate is a strong oxidiser and a hazardous waste.", "دیکرومات نارنجی اکسیدکننده قوی و پسماند خطرناک است.")],
-  ["Lunar caustic", "نیترات نقره", "AgNO3", "ionic-salt", loc("Silver nitrate darkens in light and tests for chloride ions.", "نقره نیترات در نور تیره می‌شود و برای آزمایش یون کلرید است.")],
-  ["Barite", "باریم سولفات", "BaSO4", "ionic-salt", loc("Barite is very insoluble — it blocks X-rays in medical scans.", "باریم سولفات بسیار نامحلول است — در تصویربرداری پزشکی پرتو ایکس را مسدود می‌کند.")],
-  ["Bone phosphate", "کلسیم فسفات", "Ca3(PO4)2", "ionic-salt", loc("Calcium phosphate is the mineral part of bones and teeth.", "کلسیم فسفات بخش معدنی استخوان و دندان است.")],
-  ["Ammonium nitrate", "آمونیوم نیترات", "NH4NO3", "ionic-salt", loc("A common nitrogen fertiliser that must be stored and handled safely.", "کود نیتروژنی رایجی که باید ایمن نگهداری و استفاده شود.")],
-  ["Sal ammoniac", "آمونیوم کلرید", "NH4Cl", "ionic-salt", loc("Ammonium chloride is used in dry cells and salty-sweet sweets.", "آمونیوم کلرید در باتری خشک و شیرینی‌های شور‌وشیرین استفاده می‌شود.")],
-  ["White vitriol", "روی سولفات", "ZnSO4", "ionic-salt", loc("Zinc sulfate is used in skin lotions and zinc plating.", "روی سولفات در لوسیون پوست و آبکاری روی استفاده می‌شود.")],
-  ["Hypo", "تیوسولفات سدیم", "Na2S2O3", "ionic-salt", loc("Photographers used sodium thiosulfate as a fixer for film.", "عکاسان از سدیم تیوسولفات به عنوان ثبوت‌کننده فیلم استفاده می‌کردند.")],
-  ["Sodium peroxide", "سدیم پراکسید", "Na2O2", "oxide", loc("Sodium peroxide releases oxygen and reacts vigorously with water.", "سدیم پراکسید اکسیژن آزاد می‌کند و با آب شدید واکنش می‌دهد.")],
-  ["Alum", "آلوم", "Al2(SO4)3", "ionic-salt", loc("Aluminium sulfate helps purify drinking water.", "آلومینیوم سولفات به تصفیه آب آشامیدنی کمک می‌کند.")],
-  ["Borax", "بوراکس", "Na2B4O7", "ionic-salt", loc("Borax is a borax mineral used in glass, detergents and slime.", "بوراکس کانی‌ای است که در شیشه، شوینده و لجن‌بازی استفاده می‌شود.")],
-  ["Caustic potash", "پتاسیم هیدروکسید", "KOH", "base", loc("Potassium hydroxide is a strong base used to make soap.", "پتاسیم هیدروکسید باز قوی است که برای ساخت صابون استفاده می‌شود.")],
-  ["Limewater", "آب آهک", "CaO", "oxide", loc("Quicklime reacts with water releasing heat to form slaked lime.", "آهک زنده با آب واکنش می‌دهد و با آزاد کردن گرما آهک هیدراته می‌سازد.")],
-  ["Alum crystal", "کریستال آلوم", "KAl(SO4)2", "ionic-salt", loc("Potassium alum has been used to clarify water for centuries.", "آلوم پتاسیم قرن‌ها برای شفاف کردن آب استفاده شده است.")],
-  ["Milk of magnesia", "شیر منیزیم", "Mg(OH)2", "base", loc("Magnesium hydroxide neutralises stomach acid gently.", "منیزیم هیدروکسید اسید معده را آرام خنثی می‌کند.")],
-  ["Stearic acid", "استئاریک اسید", "C18H36O2", "acid", loc("Stearic acid is a long-chain fatty acid used in soaps and candles.", "استئاریک اسید یک اسید چرب زنجیره‌بلند است که در صابون و شمع استفاده می‌شود.")]
-];
-for (const [en, fa, formula, category, funFact] of EXPANSION_COMPOUNDS) addCompound({ en, fa, formula, category, funFact });
+  hazards: [loc("Not hazardous in normal amounts.", "در مقدار معمولی خطرناک نیست.")],
+  funFact: loc("A water molecule is bent — that shape makes ice float.", "مولکول آب خمیده است — همین شکل باعث می‌شود یخ روی آب شناور بماند."), sourceNote: COMPOUND_SOURCE_ELEMENTARY });
+addCompound({ en: "Methane", fa: "متان", smiles: "C", category: "organic",
+  properties: { state: loc("Gas at room temperature", "گاز در دمای اتاق"), melting: loc("-182 °C", "منفی ۱۸۲ درجه"), boiling: loc("-161 °C", "منفی ۱۶۱ درجه") },
+  uses: [loc("Natural gas for heating and cooking", "گاز طبیعی برای گرمایش و آشپزی")],
+  hazards: [loc("Flammable gas — keep away from flames.", "گاز قابل اشتعال — از شعله دور نگه دارید.")],
+  funFact: loc("Natural gas is mostly methane — one carbon holding four hydrogens.", "گاز طبیعی بیشتر متان است — یک کربن که چهار هیدروژن را نگه داشته.") });
+addCompound({ en: "Ammonia", fa: "آمونیاک", smiles: "N", category: "base",
+  properties: { state: loc("Gas at room temperature", "گاز در دمای اتاق"), odor: loc("Sharp, pungent smell", "بوی تند و زننده"), boiling: loc("-33 °C", "منفی ۳۳ درجه") },
+  uses: [loc("Fertilisers and cleaning products", "کودها و محصولات تمیزکننده")],
+  hazards: [loc("Irritating gas — use ventilation.", "گاز محرک — با تهویه کار کنید.")],
+  funFact: loc("Ammonia is made industrially by the Haber process.", "آمونیاک در صنعت با فرایند هابر ساخته می‌شود.") });
+addCompound({ en: "Oxygen gas", fa: "گاز اکسیژن", smiles: "O=O", category: "gas",
+  properties: { state: loc("Gas at room temperature", "گاز در دمای اتاق"), boiling: loc("-183 °C", "منفی ۱۸۳ درجه") },
+  uses: [loc("Breathing and medical oxygen", "تنفس و اکسیژن پزشکی")],
+  funFact: loc("Two oxygen atoms share a double bond.", "دو اتم اکسیژن یک پیوند دوگانه را به اشتراک می‌گذارند."), sourceNote: COMPOUND_SOURCE_ELEMENTARY });
+addCompound({ en: "Nitrogen gas", fa: "گاز نیتروژن", smiles: "N#N", category: "gas",
+  properties: { state: loc("Gas at room temperature", "گاز در دمای اتاق"), boiling: loc("-196 °C", "منفی ۱۹۶ درجه") },
+  uses: [loc("Inert atmosphere for food packaging and labs", "فضای بی‌اثر برای بسته‌بندی غذا و آزمایشگاه")],
+  funFact: loc("A very strong triple bond makes nitrogen gas calm and unreactive.", "پیوند سه‌گانه بسیار قوی باعث می‌شود گاز نیتروژن آرام و کم‌واکنش باشد."), sourceNote: COMPOUND_SOURCE_ELEMENTARY });
+addCompound({ en: "Hydrogen gas", fa: "گاز هیدروژن", smiles: "[H][H]", category: "gas",
+  properties: { state: loc("Gas at room temperature", "گاز در دمای اتاق"), boiling: loc("-253 °C", "منفی ۲۵۳ درجه") },
+  uses: [loc("Rocket fuel and making ammonia", "سوخت موشک و ساخت آمونیاک")],
+  hazards: [loc("Highly flammable — ignites very easily.", "به‌شدت قابل اشتعال — خیلی راحت مشتعل می‌شود.")],
+  funFact: loc("Hydrogen is the lightest element and the most common in stars.", "هیدروژن سبک‌ترین عنصر و فراوان‌ترین عنصر در ستاره‌هاست.") });
+addCompound({ en: "Carbon dioxide", fa: "کربن دی‌اکسید", smiles: "O=C=O", category: "oxide",
+  properties: { state: loc("Gas at room temperature", "گاز در دمای اتاق"), boiling: loc("Sublimes at -78.5 °C", "تصعید در منفی ۷۸٫۵ درجه") },
+  uses: [loc("Fizzy drinks, fire extinguishers and plant growth", "نوشابه، کپسول آتش‌نشانی و رشد گیاه")],
+  funFact: loc("Plants turn carbon dioxide and water into sugar using sunlight.", "گیاهان با نور خورشید کربن دی‌اکسید و آب را به قند تبدیل می‌کنند."), sourceNote: COMPOUND_SOURCE_ELEMENTARY });
+addCompound({ en: "Carbon monoxide", fa: "کربن مونوکسید", smiles: "[C-]#[O+]", category: "oxide",
+  properties: { state: loc("Colorless, odorless gas", "گاز بی‌رنگ و بی‌بو"), boiling: loc("-191 °C", "منفی ۱۹۱ درجه") },
+  hazards: [loc("Toxic — never breathe it; it blocks oxygen in blood.", "سمی — هرگز تنفس نکنید؛ اکسیژن خون را مسدود می‌کند.")],
+  funFact: loc("Carbon monoxide binds to hemoglobin much more strongly than oxygen.", "کربن مونوکسید خیلی محکم‌تر از اکسیژن به هموگلوبین می‌چسبد.") });
+addCompound({ en: "Hydrogen chloride", fa: "هیدروژن کلرید", smiles: "Cl", category: "acid",
+  properties: { state: loc("Gas at room temperature", "گاز در دمای اتاق"), odor: loc("Pungent, sharp smell", "بوی تند و تیز") },
+  uses: [loc("Dissolved in water it makes hydrochloric acid", "در آب حل شود اسید کلریدریک می‌سازد")],
+  hazards: [loc("Corrosive gas — irritates lungs and eyes.", "گاز خورنده — ریه و چشم را تحریک می‌کند.")],
+  funFact: loc("Your stomach makes hydrochloric acid to digest food.", "معده تو اسید کلریدریک می‌سازد تا غذا را هضم کند.") });
+addCompound({ en: "Hydrogen sulfide", fa: "هیدروژن سولفید", smiles: "S", category: "gas",
+  properties: { state: loc("Gas at room temperature", "گاز در دمای اتاق"), odor: loc("Rotten eggs", "تخم‌مرغ فاسد") },
+  hazards: [loc("Toxic and smells of rotten eggs.", "سمی است و بوی تخم‌مرغ فاسد می‌دهد.")],
+  funFact: loc("Volcanoes and hot springs often release hydrogen sulfide.", "آتشفشان‌ها و چشمه‌های آب گرم اغلب هیدروژن سولفید آزاد می‌کنند.") });
+addCompound({ en: "Sulfur dioxide", fa: "سولفور دی‌اکسید", smiles: "O=S=O", category: "oxide",
+  properties: { state: loc("Gas at room temperature", "گاز در دمای اتاق"), odor: loc("Sharp, burnt-match smell", "بوی تند کبریت سوخته") },
+  hazards: [loc("Irritating gas; a cause of acid rain.", "گاز محرک؛ عامل باران اسیدی.")],
+  uses: [loc("Making sulfuric acid and preserving dried fruit", "ساخت سولفوریک اسید و نگهداری میوه خشک")],
+  funFact: loc("Burning sulfur in air makes sulfur dioxide.", "سوزاندن گوگرد در هوا سولفور دی‌اکسید می‌سازد.") });
+addCompound({ en: "Sulfur trioxide", fa: "سولفور تری‌اکسید", smiles: "O=S(=O)=O", category: "oxide",
+  properties: { state: loc("Liquid/gas that fumes in air", "مایع/گازی که در هوا دود می‌کند") },
+  hazards: [loc("Reacts violently with water.", "با آب به‌شدت واکنش می‌دهد.")],
+  funFact: loc("Sulfur trioxide plus water is how factories make sulfuric acid.", "سولفور تری‌اکسید به‌علاوه آب روش ساخت سولفوریک اسید در کارخانه‌هاست.") });
+addCompound({ en: "Nitric oxide", fa: "نیتریک اکسید", formula: "NO", category: "gas",
+  properties: { state: loc("Colorless gas", "گاز بی‌رنگ") },
+  uses: [loc("Signaling molecule in the human body", "مولکول پیام‌رسان در بدن انسان")],
+  funFact: loc("Your blood vessels release nitric oxide to relax and widen.", "رگ‌های خونی برای شل شدن و گشاد شدن نیتریک اکسید آزاد می‌کنند.") });
+addCompound({ en: "Nitrogen dioxide", fa: "نیتروژن دی‌اکسید", formula: "NO2", category: "gas",
+  properties: { state: loc("Red-brown gas", "گاز قهوه‌ای مایل به قرمز"), odor: loc("Sharp, choking smell", "بوی تند و خفه‌کننده") },
+  hazards: [loc("Toxic brown gas — avoid breathing it.", "گاز قهوه‌ای سمی — از تنفس آن دوری کنید.")],
+  funFact: loc("Nitrogen dioxide gives smog its brownish haze.", "نیتروژن دی‌اکسید به مه دود رنگ قهوه‌ای می‌دهد.") });
+addCompound({ en: "Ozone", fa: "اوزون", formula: "O3", category: "gas",
+  properties: { state: loc("Pale blue gas", "گاز آبی کم‌رنگ"), odor: loc("Fresh, sharp smell after lightning", "بوی تازه و تند بعد از رعدوبرق") },
+  uses: [loc("High atmosphere layer that blocks UV light", "لایه بالای جو که پرتو فرابنفش را مسدود می‌کند")],
+  hazards: [loc("Irritates lungs at ground level.", "در سطح زمین ریه را تحریک می‌کند.")],
+  funFact: loc("The ozone layer absorbs most of the Sun's harmful ultraviolet light.", "لایه اوزون بیشتر نور فرابنفش مضر خورشید را جذب می‌کند.") });
+addCompound({ en: "Hydrogen peroxide", fa: "هیدروژن پراکسید", smiles: "OO", category: "oxide",
+  properties: { state: loc("Colorless liquid", "مایع بی‌رنگ") },
+  uses: [loc("Antiseptic and hair bleach (dilute solutions)", "ضدعفونی‌کننده و سفیدکننده مو (محلول رقیق)")],
+  hazards: [loc("Irritating to skin and eyes; strong solutions burn.", "برای پوست و چشم محرک است؛ محلول غلیظ می‌سوزاند.")],
+  funFact: loc("Catalase in blood breaks peroxide into water and oxygen bubbles.", "کاتالاز خون پراکسید را به آب و حباب‌های اکسیژن تبدیل می‌کند.") });
+
+// --- Acids & bases ---
+addCompound({ en: "Sulfuric acid", fa: "سولفوریک اسید", smiles: "OS(=O)(=O)O", category: "acid",
+  properties: { state: loc("Oily, colorless liquid", "مایع بی‌رنگ و روغنی"), density: loc("1.83 g/cm³", "۱٫۸۳ گرم بر سانتی‌متر مکعب") },
+  uses: [loc("Car batteries, fertilisers and metal cleaning", "باتری خودرو، کود و تمیز کردن فلز")],
+  hazards: [loc("Strongly corrosive — always add acid to water, never water to acid.", "به‌شدت خورنده — همیشه اسید را به آب اضافه کنید، هرگز آب به اسید.")],
+  funFact: loc("Sulfuric acid is the most produced industrial chemical in the world.", "سولفوریک اسید پرمحصول‌ترین ماده شیمیایی صنعتی جهان است.") });
+addCompound({ en: "Nitric acid", fa: "نیتریک اسید", smiles: "O[N+](=O)[O-]", category: "acid",
+  properties: { state: loc("Colorless liquid that yellows in light", "مایع بی‌رنگ که در نور زرد می‌شود") },
+  uses: [loc("Fertilisers and metal etching", "کود و حکاکی فلز")],
+  hazards: [loc("Corrosive and oxidising; stains skin yellow.", "خورنده و اکسیدکننده؛ پوست را زرد می‌کند.")],
+  funFact: loc("Nitric acid is one of the few acids that can dissolve copper.", "نیتریک اسید یکی از معدود اسیدهایی است که مس را حل می‌کند.") });
+addCompound({ en: "Hydrochloric acid", fa: "اسید کلریدریک", formula: "HCl", category: "acid",
+  properties: { state: loc("Gas dissolved in water (aqueous solution)", "گاز حل‌شده در آب (محلول آبی)") },
+  uses: [loc("Cleaning steel, lab tests and stomach digestion", "تمیز کردن فولاد، آزمایش‌های شیمی و هضم معده")],
+  hazards: [loc("Corrosive solution — wear goggles and gloves.", "محلول خورنده — از عینک و دستکش استفاده کنید.")],
+  funFact: loc("A dilute solution of hydrogen chloride in water is called hydrochloric acid.", "محلول رقیق هیدروژن کلرید در آب را اسید کلریدریک می‌نامند.") });
+addCompound({ en: "Phosphoric acid", fa: "فسفریک اسید", smiles: "OP(=O)(O)O", category: "acid",
+  properties: { state: loc("Colorless syrupy liquid", "مایع بی‌رنگ شربتی") },
+  uses: [loc("Soft drinks, rust removers and fertilisers", "نوشابه، زنگ‌زدا و کود")],
+  hazards: [loc("Irritating to skin and eyes in concentrated form.", "در شکل غلیظ پوست و چشم را تحریک می‌کند.")],
+  funFact: loc("The sharp tang of cola drinks comes partly from phosphoric acid.", "طعم تند نوشابه‌های کولا تا حدی از فسفریک اسید است.") });
+addCompound({ en: "Carbonic acid", fa: "کربنیک اسید", smiles: "OC(=O)O", category: "acid",
+  properties: { state: loc("Exists only in water solution", "فقط در محلول آبی وجود دارد") },
+  funFact: loc("Carbon dioxide dissolved in water forms weak carbonic acid — that is what makes rain slightly acidic.", "کربن دی‌اکسید حل‌شده در آب کربنیک اسید ضعیف می‌سازد — باران را کمی اسیدی می‌کند.") });
+addCompound({ en: "Hydrofluoric acid", fa: "هیدروفلوئوریک اسید", formula: "HF", category: "acid",
+  hazards: [loc("Very dangerous — etches glass and burns skin deeply.", "بسیار خطرناک — شیشه را می‌خورد و پوست را عمیق می‌سوزاند.")],
+  funFact: loc("Hydrofluoric acid is the only common acid that dissolves glass.", "هیدروفلوئوریک اسید تنها اسید رایجی است که شیشه را حل می‌کند.") });
+addCompound({ en: "Acetic acid", fa: "استیک اسید", smiles: "CC(=O)O", category: "acid",
+  properties: { state: loc("Colorless liquid with sharp vinegar smell", "مایع بی‌رنگ با بوی تند سرکه"), boiling: loc("118 °C", "۱۱۸ درجه سانتی‌گراد") },
+  uses: [loc("Vinegar, food preservative and plastics", "سرکه، نگه‌دارنده غذا و پلاستیک")],
+  hazards: [loc("Concentrated acid irritates skin and eyes; household vinegar is dilute.", "اسید غلیظ پوست و چشم را تحریک می‌کند؛ سرکه خانگی رقیق است.")],
+  funFact: loc("Acetic acid gives vinegar its sour taste.", "استیک اسید طعم ترش سرکه را می‌سازد.") });
+addCompound({ en: "Formic acid", fa: "فرمیک اسید", smiles: "OC=O", category: "acid",
+  properties: { state: loc("Colorless pungent liquid", "مایع بی‌رنگ با بوی تند") },
+  uses: [loc("Leather treatment and preserving feed", "پرداخت چرم و نگهداری خوراک دام")],
+  hazards: [loc("Corrosive and irritating to skin.", "خورنده و محرک پوست.")],
+  funFact: loc("Ants and nettles use formic acid as a defense.", "مورچه‌ها و گزنه‌ها از فرمیک اسید برای دفاع استفاده می‌کنند.") });
+addCompound({ en: "Citric acid", fa: "سیتریک اسید", formula: "C6H8O7", category: "acid",
+  properties: { state: loc("White crystalline solid", "جامد بلوری سفید") },
+  uses: [loc("Fizzy sweets, cleaning and preserving fruit", "شیرینی‌های گازدار، تمیزکننده و نگه‌دارنده میوه")],
+  funFact: loc("Citric acid gives lemons and oranges their tartness.", "سیتریک اسید ترشی لیمو و پرتقال را می‌سازد.") });
+addCompound({ en: "Lactic acid", fa: "لاکتیک اسید", smiles: "CC(O)C(=O)O", category: "acid",
+  properties: { state: loc("Colorless syrupy liquid", "مایع بی‌رنگ شربتی") },
+  uses: [loc("Yogurt, pickles and skin care", "ماست، ترشی و مراقبت از پوست")],
+  funFact: loc("Yogurt turns sour because bacteria make lactic acid from milk sugar.", "ماست ترش می‌شود چون باکتری‌ها از قند شیر لاکتیک اسید می‌سازند.") });
+addCompound({ en: "Sodium hydroxide", fa: "سدیم هیدروکسید", formula: "NaOH", category: "base",
+  properties: { state: loc("White solid that dissolves in water", "جامد سفید که در آب حل می‌شود") },
+  uses: [loc("Soap making, drain cleaners and paper making", "صابون‌سازی، بازکننده لوله و کاغذسازی")],
+  hazards: [loc("Strongly caustic — causes severe skin burns.", "به‌شدت سوزاننده — سوختگی شدید پوست ایجاد می‌کند.")],
+  funFact: loc("Sodium hydroxide is also called caustic soda.", "سدیم هیدروکسید را سود سوزآور هم می‌نامند.") });
+addCompound({ en: "Potassium hydroxide", fa: "پتاسیم هیدروکسید", formula: "KOH", category: "base",
+  properties: { state: loc("White deliquescent solid", "جامد سفید جذب‌کننده رطوبت") },
+  uses: [loc("Liquid soap and alkaline batteries", "صابون مایع و باتری‌های قلیایی")],
+  hazards: [loc("Strongly caustic — wear gloves and goggles.", "به‌شدت سوزاننده — دستکش و عینک بپوشید.")],
+  funFact: loc("Potassium hydroxide is called caustic potash.", "پتاسیم هیدروکسید را پتاس سوزآور می‌نامند.") });
+
+// --- Organic & biomolecules ---
+addCompound({ en: "Ethanol", fa: "اتانول", smiles: "CCO", category: "organic",
+  properties: { state: loc("Colorless liquid", "مایع بی‌رنگ"), boiling: loc("78 °C", "۷۸ درجه سانتی‌گراد") },
+  uses: [loc("Hand sanitiser, fuel and solvent", "ضدعفونی‌کننده دست، سوخت و حلال")],
+  hazards: [loc("Flammable; drinking large amounts is toxic.", "قابل اشتعال؛ نوشیدن مقدار زیاد آن سمی است.")],
+  funFact: loc("Ethanol is the alcohol in fermentation and hand sanitisers.", "اتانول الکل تخمیر و ضدعفونی‌کننده‌های دست است.") });
+addCompound({ en: "Acetone", fa: "استون", smiles: "CC(=O)C", category: "organic",
+  properties: { state: loc("Colorless volatile liquid", "مایع بی‌رنگ فرار") },
+  uses: [loc("Nail polish remover and paint thinner", "پاک‌کننده لاک ناخن و رقیق‌کننده رنگ")],
+  hazards: [loc("Highly flammable — keep away from sparks.", "به‌شدت قابل اشتعال — از جرقه دور نگه دارید.")],
+  funFact: loc("Acetone evaporates quickly, which helps it carry away nail polish.", "استون سریع تبخیر می‌شود و به همین دلیل لاک را پاک می‌کند.") });
+addCompound({ en: "Formaldehyde", fa: "فرمالدهید", smiles: "C=O", category: "organic",
+  hazards: [loc("Toxic and irritating gas; strong solutions are corrosive.", "گاز سمی و محرک؛ محلول غلیظ خورنده است.")],
+  uses: [loc("Making resins and preserving biological specimens", "ساخت رزین و نگهداری نمونه‌های زیستی")],
+  funFact: loc("Formaldehyde is the simplest aldehyde — one carbon, two hydrogens and an oxygen.", "فرمالدهید ساده‌ترین آلدهید است — یک کربن، دو هیدروژن و یک اکسیژن.") });
+addCompound({ en: "Benzene", fa: "بنزن", smiles: "C1=CC=CC=C1", category: "aromatic",
+  properties: { state: loc("Colorless liquid with sweet smell", "مایع بی‌رنگ با بوی شیرین"), boiling: loc("80 °C", "۸۰ درجه سانتی‌گراد") },
+  hazards: [loc("Carcinogenic — never use indoors.", "سرطان‌زا — هرگز در محیط بسته استفاده نکنید.")],
+  funFact: loc("Benzene has a flat hexagonal ring of six carbons.", "بنزن یک حلقه شش‌گوش مسطح از شش کربن دارد.") });
+addCompound({ en: "Toluene", fa: "تولوئن", smiles: "CC1=CC=CC=C1", category: "aromatic",
+  properties: { state: loc("Colorless liquid", "مایع بی‌رنگ") },
+  uses: [loc("Paint thinner and making plastics", "رقیق‌کننده رنگ و ساخت پلاستیک")],
+  hazards: [loc("Flammable and harmful if inhaled.", "قابل اشتعال و در صورت تنفس مضر است.")],
+  funFact: loc("Toluene is a benzene ring with one methyl group attached.", "تولوئن یک حلقه بنزن با یک گروه متیل است.") });
+addCompound({ en: "Phenol", fa: "فنل", smiles: "OC1=CC=CC=C1", category: "aromatic",
+  properties: { state: loc("Colorless crystals turning pink in air", "بلور بی‌رنگ که در هوا صورتی می‌شود") },
+  uses: [loc("Antiseptics, plastics and resins", "ضدعفونی‌کننده، پلاستیک و رزین")],
+  hazards: [loc("Corrosive to skin and toxic if swallowed.", "خورنده پوست و در صورت بلع سمی است.")],
+  funFact: loc("Phenol was once used as a surgical antiseptic.", "فنل زمانی به عنوان ضدعفونی‌کننده جراحی استفاده می‌شد.") });
+addCompound({ en: "Benzoic acid", fa: "بنزوئیک اسید", smiles: "OC(=O)C1=CC=CC=C1", category: "acid",
+  uses: [loc("Food preservative and making dyes", "نگه‌دارنده غذا و ساخت رنگ")],
+  funFact: loc("Benzoic acid occurs naturally in many berries and is used as a preservative.", "بنزوئیک اسید به‌طور طبیعی در بسیاری از توت‌ها وجود دارد و به عنوان نگه‌دارنده استفاده می‌شود.") });
+addCompound({ en: "Glucose", fa: "گلوکز", formula: "C6H12O6", category: "biomolecule",
+  properties: { state: loc("White crystalline solid", "جامد بلوری سفید") },
+  uses: [loc("Main energy sugar in cells and food", "قند اصلی انرژی در سلول‌ها و غذا")],
+  funFact: loc("Glucose is the sugar cells burn for energy.", "گلوکز قندی است که سلول‌ها برای انرژی می‌سوزانند.") });
+addCompound({ en: "Sucrose", fa: "ساکارز", formula: "C12H22O11", category: "biomolecule",
+  properties: { state: loc("White crystalline solid (table sugar)", "جامد بلوری سفید (شکر خوراکی)") },
+  uses: [loc("Sweetening food and baking", "شیرین کردن غذا و شیرینی‌پزی")],
+  funFact: loc("Sucrose is made of one glucose unit joined to one fructose unit.", "ساکارز از یک واحد گلوکز و یک واحد فروکتوز ساخته شده است.") });
+addCompound({ en: "Aspirin", fa: "آسپیرین", formula: "C9H8O4", category: "biomolecule",
+  uses: [loc("Pain relief and fever reduction (take as directed)", "تسکین درد و پایین‌آوردن تب (طبق دستور مصرف کنید)")],
+  hazards: [loc("Medicine — follow a doctor's or label's directions.", "دارو — طبق دستور پزشک یا برچسب مصرف کنید.")],
+  funFact: loc("Aspirin comes from a compound once found in willow bark.", "آسپیرین از ترکیبی می‌آید که زمانی در پوست بید پیدا می‌شد.") });
+addCompound({ en: "Caffeine", fa: "کافئین", formula: "C8H10N4O2", category: "biomolecule",
+  uses: [loc("Natural stimulant in coffee, tea and cocoa", "محرک طبیعی در قهوه، چای و کاکائو")],
+  hazards: [loc("Large doses cause jitters and trouble sleeping.", "دوز زیاد باعث بی‌قراری و بی‌خوابی می‌شود.")],
+  funFact: loc("Caffeine is the wake-up molecule in coffee and tea.", "کافئین مولکول بیدارکننده قهوه و چای است.") });
+addCompound({ en: "Vitamin C", fa: "ویتامین ث", formula: "C6H8O6", category: "biomolecule",
+  uses: [loc("Immune support and healthy skin (from fruits)", "پشتیبانی ایمنی و پوست سالم (از میوه‌ها)")],
+  funFact: loc("Vitamin C helps the body build healthy collagen.", "ویتامین ث به بدن برای ساخت کلاژن سالم کمک می‌کند.") });
+addCompound({ en: "Glycine", fa: "گلیسین", smiles: "NCC(=O)O", category: "biomolecule",
+  uses: [loc("Building block of proteins; the simplest amino acid", "واحد ساخت پروتئین‌ها؛ ساده‌ترین آمینواسید")],
+  funFact: loc("Glycine is the only amino acid with no side chain beyond hydrogen.", "گلیسین تنها آمینواسیدی است که زنجیره جانبی‌اش فقط یک هیدروژن است.") });
+addCompound({ en: "Alanine", fa: "آلانین", smiles: "CC(N)C(=O)O", category: "biomolecule",
+  uses: [loc("Protein building block used by muscle and liver", "واحد ساخت پروتئین مورد استفاده عضله و کبد")],
+  funFact: loc("Alanine has a small methyl side chain.", "آلانین یک زنجیره جانبی متیل کوچک دارد.") });
+addCompound({ en: "Cysteine", fa: "سیستئین", smiles: "SCC(N)C(=O)O", category: "biomolecule",
+  uses: [loc("Helps proteins hold their 3D shape with sulfur bridges", "به پروتئین‌ها کمک می‌کند با پل‌های گوگردی شکل سه‌بعدی بگیرند")],
+  funFact: loc("Cysteine contains sulfur, which is why some hair smells when burned.", "سیستئین گوگرد دارد و به همین دلیل بوی سوختن مو بلند می‌شود.") });
+addCompound({ en: "Glutamic acid", fa: "گلوتامیک اسید", smiles: "OC(=O)CCC(N)C(=O)O", category: "biomolecule",
+  uses: [loc("Protein building block and flavor enhancer (as a salt)", "واحد ساخت پروتئین و تقویت‌کننده طعم (به شکل نمک)")],
+  funFact: loc("Glutamate gives tomatoes and cheese their savory taste.", "گلوتامات طعم خوش‌مزه گوجه و پنیر را می‌سازد.") });
+
+// --- Ionic salts & everyday substances ---
+addCompound({ en: "Sodium chloride", fa: "سدیم کلرید", formula: "NaCl", category: "ionic-salt",
+  properties: { state: loc("White crystalline solid", "جامد بلوری سفید"), melting: loc("801 °C", "۸۰۱ درجه سانتی‌گراد") },
+  uses: [loc("Table salt, seasoning and food preservation", "نمک خوراکی، چاشنی و نگهداری غذا")],
+  funFact: loc("Table salt is an ionic crystal of sodium and chloride.", "نمک خوراکی بلور یونی سدیم و کلرید است.") });
+addCompound({ en: "Baking soda", fa: "جوش شیرین", formula: "NaHCO3", category: "ionic-salt",
+  uses: [loc("Baking, deodorising and gentle cleanup", "شیرینی‌پزی، خوشبوکننده و تمیزکاری ملایم")],
+  funFact: loc("Baking soda releases bubbles when it meets acid — that is how pancakes rise.", "جوش شیرین با اسید حباب آزاد می‌کند — پنکیک این‌طور پف می‌کند.") });
+addCompound({ en: "Washing soda", fa: "کربنات سدیم", formula: "Na2CO3", category: "ionic-salt",
+  uses: [loc("Glass making and water softening", "شیشه‌سازی و نرم کردن آب")],
+  funFact: loc("Washing soda feels slippery in water because it is alkaline.", "کربنات سدیم در آب لیز است چون قلیایی است.") });
+addCompound({ en: "Bleach", fa: "سفیدکننده", formula: "NaClO", category: "ionic-salt",
+  uses: [loc("Laundry whitening and disinfecting hard surfaces", "سفید کردن لباس و ضدعفونی سطوح سخت")],
+  hazards: [loc("Never mix with acids or ammonia — toxic gases form.", "هرگز با اسید یا آمونیاک مخلوط نکنید — گاز سمی تشکیل می‌شود.")],
+  funFact: loc("Household bleach oxidises stains and kills many germs.", "سفیدکننده خانگی لکه‌ها را اکسید می‌کند و بسیاری از میکروب‌ها را از بین می‌برد.") });
+addCompound({ en: "Calcium carbonate", fa: "کلسیم کربنات", formula: "CaCO3", category: "ionic-salt",
+  properties: { state: loc("White solid (chalk, limestone)", "جامد سفید (گچ، سنگ آهک)") },
+  uses: [loc("Chalk, cement, antacids and limestone buildings", "گچ، سیمان، آنتی‌اسید و ساختمان‌های سنگی")],
+  funFact: loc("Sea shells and limestone are mostly calcium carbonate.", "صدف‌های دریایی و سنگ آهک بیشتر کلسیم کربنات هستند.") });
+addCompound({ en: "Calcium oxide", fa: "کلسیم اکسید", formula: "CaO", category: "oxide",
+  uses: [loc("Making mortar, steel and drying gases", "ساخت ملات، فولاد و خشک کردن گازها")],
+  hazards: [loc("Reacts with water releasing lots of heat.", "با آب واکنش می‌دهد و گرمای زیادی آزاد می‌کند.")],
+  funFact: loc("Quicklime glows when water is added because the reaction is so exothermic.", "آهک زنده با افزودن آب می‌درخشد چون واکنش بسیار گرمازاست.") });
+addCompound({ en: "Slaked lime", fa: "آهک هیدراته", formula: "Ca(OH)2", category: "base",
+  uses: [loc("Mortar, plaster and adjusting soil acidity", "ملات، گچ‌کاری و تنظیم اسیدیته خاک")],
+  funFact: loc("Slaked lime is used to make mortar and adjust soil acidity.", "آهک هیدراته برای ساختن ملات و تنظیم اسیدیته خاک استفاده می‌شود.") });
+addCompound({ en: "Gypsum", fa: "گچ", formula: "CaSO4", category: "ionic-salt",
+  uses: [loc("Plasterboard, plaster casts and cement", "دیوار گچی، گچ پزشکی و سیمان")],
+  funFact: loc("Gypsum is the mineral used to make plasterboard.", "گچ همان کانی است که برای ساخت دیوار گچی استفاده می‌شود.") });
+addCompound({ en: "Epsom salt", fa: "نمک اپسوم", formula: "MgSO4", category: "ionic-salt",
+  uses: [loc("Warm bath soaks and plant magnesium", "حمام گرم و منیزیم گیاه")],
+  funFact: loc("Epsom salt is a magnesium sulfate crystal that easily dissolves in warm water.", "نمک اپسوم بلور منیزیم سولفات است که در آب گرم راحت حل می‌شود.") });
+addCompound({ en: "Copper sulfate", fa: "مس سولفات", formula: "CuSO4", category: "ionic-salt",
+  properties: { state: loc("Bright blue crystals when hydrated", "بلور آبی روشن وقتی آبدار است") },
+  uses: [loc("Swimming pool algae control and crystal growing", "کنترل جلبک استخر و رشد بلور")],
+  hazards: [loc("Harmful if swallowed and toxic to aquatic life.", "در صورت بلع مضر و برای آبزیان سمی است.")],
+  funFact: loc("Copper sulfate is bright blue when hydrated and white when dry.", "سولفات مس وقتی آبدار است آبی روشن و وقتی خشک است سفید است.") });
+addCompound({ en: "Potassium nitrate", fa: "پتاسیم نیترات", formula: "KNO3", category: "ionic-salt",
+  uses: [loc("Fertilisers and some fireworks", "کود و برخی آتش‌بازی‌ها")],
+  hazards: [loc("Strong oxidiser — keep away from heat and fuels.", "اکسیدکننده قوی — از گرما و سوخت دور نگه دارید.")],
+  funFact: loc("Potassium nitrate is an oxidiser used in fertilisers and fireworks.", "پتاسیم نیترات اکسیدکننده‌ای است که در کود و آتش‌بازی استفاده می‌شود.") });
+addCompound({ en: "Ammonium nitrate", fa: "آمونیوم نیترات", formula: "NH4NO3", category: "ionic-salt",
+  uses: [loc("Nitrogen fertiliser", "کود نیتروژنی")],
+  hazards: [loc("Oxidiser that can explode if heated or contaminated — handle safely.", "اکسیدکننده‌ای که با گرما یا آلودگی می‌تواند منفجر شود — ایمن نگه دارید.")],
+  funFact: loc("A common nitrogen fertiliser that must be stored and handled safely.", "کود نیتروژنی رایجی که باید ایمن نگهداری و استفاده شود.") });
+addCompound({ en: "Potassium permanganate", fa: "پتاسیم پرمنگنات", formula: "KMnO4", category: "ionic-salt",
+  properties: { state: loc("Deep purple crystals", "بلور بنفش تیره") },
+  uses: [loc("Water treatment and teaching oxidation reactions", "تصفیه آب و آموزش واکنش‌های اکسایش")],
+  hazards: [loc("Strong oxidiser; stains skin and clothes brown.", "اکسیدکننده قوی؛ پوست و لباس را قهوه‌ای می‌کند.")],
+  funFact: loc("Potassium permanganate is a deep purple oxidising crystal.", "پتاسیم پرمنگنات بلور اکسیدکننده بنفش تیره است.") });
+addCompound({ en: "Silver nitrate", fa: "نقره نیترات", formula: "AgNO3", category: "ionic-salt",
+  uses: [loc("Testing for halide ions and classic photography", "آزمایش یون‌های هالید و عکاسی کلاسیک")],
+  hazards: [loc("Stains skin and can burn; light-sensitive.", "پوست را لکه‌دار می‌کند و می‌تواند بسوزاند؛ حساس به نور.")],
+  funFact: loc("Silver nitrate darkens in light and tests for chloride ions.", "نقره نیترات در نور تیره می‌شود و برای آزمایش یون کلرید است.") });
+addCompound({ en: "Iron(III) oxide", fa: "آهن(III) اکسید", formula: "Fe2O3", category: "oxide",
+  properties: { state: loc("Red-brown solid (rust)", "جامد قهوه‌ای مایل به قرمز (زنگ)") },
+  uses: [loc("Rust pigment and polishing powders", "رنگ زنگ و پودر پرداخت")],
+  funFact: loc("Rust on iron is mainly hydrated iron(III) oxide.", "زنگ آهن بیشتر آهن(III) اکسید آبدار است.") });
+addCompound({ en: "Titanium dioxide", fa: "تیتانیوم دی‌اکسید", formula: "TiO2", category: "oxide",
+  uses: [loc("White pigment in paints, sunscreen and paper", "رنگدانه سفید در رنگ، ضدآفتاب و کاغذ")],
+  funFact: loc("Titanium dioxide is one of the brightest white pigments ever made.", "تیتانیوم دی‌اکسید یکی از روشن‌ترین رنگدانه‌های سفید ساخته‌شده است.") });
+addCompound({ en: "Silicon dioxide", fa: "سیلیسیم دی‌اکسید", formula: "SiO2", category: "oxide",
+  properties: { state: loc("Hard glassy solid (sand, quartz)", "جامد سخت شیشه‌ای (ماسه، کوارتز)") },
+  uses: [loc("Glass making, sand and electronics", "شیشه‌سازی، ماسه و الکترونیک")],
+  funFact: loc("Ordinary sand is mostly silicon dioxide.", "ماسه معمولی بیشتر سیلیسیم دی‌اکسید است.") });
+addCompound({ en: "Magnesium oxide", fa: "منیزیم اکسید", formula: "MgO", category: "oxide",
+  uses: [loc("Heat-resistant bricks and antacids", "آجرهای مقاوم به حرارت و آنتی‌اسید")],
+  funFact: loc("Magnesium oxide has a very high melting point and is used in furnace linings.", "منیزیم اکسید نقطه ذوب بسیار بالایی دارد و در آستر کوره‌ها استفاده می‌شود.") });
 
 export const compounds: CompoundData[] = list;
 export function compoundByFormula(formula: string): CompoundData | undefined {

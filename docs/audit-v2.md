@@ -58,3 +58,7 @@ All datasets now carry an explicit `curation` field (`"curated" | "template"`), 
 
 `packages/data/src/content.test.ts` asserts the exact counts above (118 / 933 / 331 / 140)
 and that generated entries are labeled `template`, so the numbers in README cannot drift.
+
+## v2 progress log
+- Stage 23 replaced all template compounds/reactions: curated counts are now 62 compounds
+  and 62 reactions (see `docs/content-v2.md`). Quests replacement lands in Stage 25.

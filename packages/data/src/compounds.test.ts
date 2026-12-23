@@ -1,15 +1,35 @@
 import { describe, expect, it } from "vitest";
-import { addAtom, addBond, createGraph } from "@atomia/chem";
+import { addAtom, addBond, bondOrderSum, createGraph, netFormalCharge, targetValence } from "@atomia/chem";
 import { compounds, compoundByFormula, compoundCategoryLabels, recognizeCompound } from "./compounds";
 import { compoundSchema, validateDatasets } from "./index";
-describe("compound database", () => {
-  it("has 500+ compounds with unique ids and valid schemas", () => {
-    expect(compounds.length).toBeGreaterThanOrEqual(500);
+const EXPANDED_MAX: Record<string, number> = { S: 6, P: 5, Cl: 7, N: 4 };
+describe("curated compound database", () => {
+  it("has 62 hand-curated compounds with unique ids, sources and valid schemas", () => {
+    expect(compounds.length).toBe(62);
     expect(new Set(compounds.map((c) => c.id)).size).toBe(compounds.length);
-    for (const compound of compounds) expect(() => compoundSchema.parse(compound)).not.toThrow();
+    for (const compound of compounds) {
+      expect(() => compoundSchema.parse(compound)).not.toThrow();
+      expect(compound.curation).toBe("curated");
+      expect(compound.sourceNote.en.length).toBeGreaterThan(10);
+      expect(compound.sourceNote.fa.length).toBeGreaterThan(10);
+      expect(compound.funFact.fa.length).toBeGreaterThan(5);
+    }
   });
   it("validates all datasets together", () => {
-    expect(validateDatasets().compounds.length).toBeGreaterThanOrEqual(500);
+    expect(validateDatasets().compounds.length).toBe(62);
+  });
+  it("balances formal charge and valence for structured molecules", () => {
+    for (const compound of compounds) {
+      expect(netFormalCharge(compound.graph), `${compound.name.en} charge`).toBe(0);
+      if (compound.graph.bonds.length === 0) continue;
+      for (let i = 0; i < compound.graph.atoms.length; i++) {
+        const atom = compound.graph.atoms[i];
+        const actual = bondOrderSum(compound.graph, i);
+        const max = EXPANDED_MAX[atom.element] ?? targetValence(atom.element, atom.charge ?? 0);
+        expect(actual, `${compound.name.en} atom ${i} ${atom.element}`).toBeLessThanOrEqual(max);
+        expect(actual, `${compound.name.en} atom ${i} ${atom.element}`).toBeGreaterThan(0);
+      }
+    }
   });
   it("recognizes water by exact structure and by formula", () => {
     let water = createGraph();
@@ -32,7 +52,7 @@ describe("compound database", () => {
     ethanol = addBond(ethanol, 1, 6); ethanol = addBond(ethanol, 1, 7); ethanol = addBond(ethanol, 2, 8);
     expect(recognizeCompound(ethanol)?.compound.name.en.toLowerCase()).toContain("ethanol");
     expect(compoundByFormula("C8H10N4O2")?.name.en).toBe("Caffeine");
-    expect(compoundByFormula("C6H12O6")?.name.en).toBeTruthy();
+    expect(compoundByFormula("C6H12O6")?.name.en).toBe("Glucose");
     expect(recognizeCompound(createGraph())).toBeNull();
     expect(compoundByFormula("not-a-formula")).toBeUndefined();
     expect(recognizeCompound(addAtom(createGraph(), "Og").graph)).toBeNull();

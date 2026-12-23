@@ -212,7 +212,9 @@ const strings = {
   autoQuality: { en: "Auto", fa: "خودکار" },
   visualEffects: { en: "Visual effects", fa: "جلوه‌های تصویری" },
   orbitalsToggle: { en: "Electron shells", fa: "لایه‌های الکترونی" },
-  particlesToggle: { en: "Ambient particles", fa: "ذرات محیطی" }
+  particlesToggle: { en: "Ambient particles", fa: "ذرات محیطی" },
+  sourceNote: { en: "Source note", fa: "یادداشت منبع" },
+  patternGenerated: { en: "Template-generated — being replaced", fa: "تولیدشده با الگو — در حال جایگزینی" }
 } as const satisfies Record<string, { en: string; fa: string }>;
 export type StringKey = keyof typeof strings;
 export function catalogKeys(): StringKey[] { return Object.keys(strings) as StringKey[]; }

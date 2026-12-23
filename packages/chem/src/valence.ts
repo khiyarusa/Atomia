@@ -94,3 +94,15 @@ export function graphIsSatisfied(graph: MoleculeGraph): boolean {
     return valenceStatus(graph, i).satisfied;
   });
 }
+
+/** Sum of formal charges on every atom in a graph (charge balance check). */
+export function netFormalCharge(graph: MoleculeGraph): number {
+  return graph.atoms.reduce((sum, atom) => sum + (atom.charge ?? 0), 0);
+}
+
+/** Charge is conserved when total reactant charge equals total product charge. */
+export function chargesConserved(reactantCharges: number[], productCharges: number[]): boolean {
+  const left = reactantCharges.reduce((sum, charge) => sum + charge, 0);
+  const right = productCharges.reduce((sum, charge) => sum + charge, 0);
+  return left === right;
+}

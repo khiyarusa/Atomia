@@ -81,7 +81,7 @@ export function ReactionsLab({ lang }: { lang: Lang }) {
       {result ? (
         <section className="panel-card reaction-result" aria-live="polite">
           <div className="reaction-result-head">
-            <h2>{t("reactionHappened", lang)}</h2>
+            <h2>{result.name[lang]}</h2>
             <span className={`hazard-chip ${result.hazardLevel}`}>{t(`hazard_${result.hazardLevel}` as Parameters<typeof t>[0], lang)}</span>
           </div>
           <p className="equation" dir="ltr">{isolateLtr(result.equation)}</p>
@@ -91,6 +91,7 @@ export function ReactionsLab({ lang }: { lang: Lang }) {
             <div><h3>{t("explanation", lang)}</h3><p>{result.explanation[lang]}</p></div>
           </div>
           <div className="compound-props hazard-box"><h3>{t("safetyInfo", lang)}</h3><p>{result.safety[lang]}</p></div>
+          <p className="muted small"><strong>{t("sourceNote", lang)}:</strong> {result.sourceNote[lang]}</p>
         </section>
       ) : tried ? (
         <section className="panel-card reaction-result" role="status"><h2>{t("noReaction", lang)}</h2><p className="muted">{t("noReactionHint", lang)}</p></section>

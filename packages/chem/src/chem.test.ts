@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   addAtom, addBond, bondBetween, bondOrderSum, canonicalHash, checkValence,
   createGraph, graphComponents, graphIsSatisfied, graphWarnings, removeAtom,
-  removeBond, setBondOrder, targetValence, valenceStatus, type MoleculeGraph
+  removeBond, setBondOrder, targetValence, valenceStatus, chargesConserved, netFormalCharge, type MoleculeGraph
 } from "./index";
 
 function water(): MoleculeGraph {
@@ -140,5 +140,14 @@ describe("graph operations", () => {
     g = addAtom(g, "He").graph;
     const comps = graphComponents(g);
     expect(comps).toEqual([[0, 1, 2], [3]]);
+  });
+});
+
+describe("charge balance helpers", () => {
+  it("sums formal charges and checks conservation", () => {
+    const graph = { atoms: [{ element: "N", charge: 1 }, { element: "H" }, { element: "H" }], bonds: [] };
+    expect(netFormalCharge(graph)).toBe(1);
+    expect(chargesConserved([1, -1], [0])).toBe(true);
+    expect(chargesConserved([1], [0])).toBe(false);
   });
 });

@@ -202,6 +202,7 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
                   </div>
                 )}
                 <p className="detail-fact small">{recognition.compound.funFact[lang]}</p>
+                {recognition.compound.sourceNote && <p className="muted small"><strong>{t("sourceNote", lang)}:</strong> {recognition.compound.sourceNote[lang]}</p>}
               </>
             ) : graph.atoms.length > 0 ? (
               <><h2>{isolateLtr(formula)}</h2><p className="muted small">{t("notInDatabase", lang)}</p><p className="muted small">{t("notInDatabaseHint", lang)}</p></>
