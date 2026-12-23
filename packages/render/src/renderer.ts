@@ -712,7 +712,8 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
       selectionRing.quaternion.copy(camera.quaternion);
     }
     controls.update();
-    if (bloomComposer && bloomPass && qualityProfile(currentTier).bloom) bloomComposer.render();
+    const lightTheme = typeof document !== "undefined" && document.documentElement.dataset.theme === "light";
+    if (bloomComposer && bloomPass && qualityProfile(currentTier).bloom && !lightTheme) bloomComposer.render();
     else renderer.render(scene, camera);
   });
 
