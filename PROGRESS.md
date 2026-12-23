@@ -15,3 +15,8 @@
 
 ## Stage 04 — Molecule builder ✅
 - Snap-bond drag + click/connect + keyboard selects, live valence feedback, formula/mass, VSEPR-ish 3D auto-layout, undo/reset, bond order advanced.
+
+## Stage 05 — Compound recognition ✅
+- 500+ compound database generated from curated compounds, homologous series, amino acids and charge-balanced ionic salts; SMILES subset parser with implicit H.
+- Structure hash match + formula fallback card with fa/en names, properties, uses, safety, fun fact; unknown molecules show formula only.
+- Save to gallery (localStorage).

@@ -2,13 +2,12 @@ export type Lang = "fa" | "en";
 export const defaultLang: Lang = "en";
 const strings = {
   appName: { en: "Atomia", fa: "اتومیا" }, tagline: { en: "Chemistry you can touch.", fa: "شیمی‌ای که می‌توانی لمسش کنی." },
-  choosePath: { en: "What do you want to do?", fa: "چه کاری می‌خواهی انجام بدهی؟" },
-  build: { en: "Build a molecule", fa: "ساختن مولکول" }, buildHint: { en: "Snap atoms together and see what you made.", fa: "اتم‌ها را کنار هم بگذار و ببین چه ساختی." },
-  react: { en: "Mix reactants", fa: "ترکیب واکنش‌ها" }, reactHint: { en: "Watch reactions happen safely.", fa: "واکنش‌ها را با خیال راحت تماشا کن." },
-  explore: { en: "Explore elements", fa: "کشف عناصر" }, exploreHint: { en: "Meet all 118 building blocks.", fa: "با هر ۱۱۸ عنصر آشنا شو." },
-  continue: { en: "Continue", fa: "ادامه" }, language: { en: "Language", fa: "زبان" }, english: { en: "English", fa: "English" }, persian: { en: "فارسی", fa: "فارسی" },
-  comingSoon: { en: "This room opens in the next stage.", fa: "این بخش در مرحله بعد باز می‌شود." }, creator: { en: "Creator", fa: "سازنده" }, about: { en: "About", fa: "درباره" },
-  back: { en: "Back", fa: "بازگشت" }, home: { en: "Home", fa: "خانه" },
+  choosePath: { en: "What do you want to do?", fa: "چه کاری می‌خواهی انجام بدهی؟" }, build: { en: "Build a molecule", fa: "ساختن مولکول" },
+  buildHint: { en: "Snap atoms together and see what you made.", fa: "اتم‌ها را کنار هم بگذار و ببین چه ساختی." }, react: { en: "Mix reactants", fa: "ترکیب واکنش‌ها" },
+  reactHint: { en: "Watch reactions happen safely.", fa: "واکنش‌ها را با خیال راحت تماشا کن." }, explore: { en: "Explore elements", fa: "کشف عناصر" },
+  exploreHint: { en: "Meet all 118 building blocks.", fa: "با هر ۱۱۸ عنصر آشنا شو." }, continue: { en: "Continue", fa: "ادامه" }, language: { en: "Language", fa: "زبان" },
+  english: { en: "English", fa: "English" }, persian: { en: "فارسی", fa: "فارسی" }, comingSoon: { en: "This room opens in the next stage.", fa: "این بخش در مرحله بعد باز می‌شود." },
+  creator: { en: "Creator", fa: "سازنده" }, about: { en: "About", fa: "درباره" }, back: { en: "Back", fa: "بازگشت" }, home: { en: "Home", fa: "خانه" },
   limits: { en: "Built on clear chemistry rules and curated data — not quantum simulation.", fa: "بر پایه قواعد روشن شیمی و داده‌های گردآوری‌شده — نه شبیه‌سازی کوانتومی." },
   periodicTitle: { en: "Periodic Table", fa: "جدول تناوبی" }, periodicHint: { en: "Tap any element to meet it.", fa: "روی هر عنصر بزن تا با آن آشنا شوی." },
   searchElements: { en: "Search element or symbol...", fa: "جستجوی عنصر یا نماد..." }, allElements: { en: "All", fa: "همه" }, close: { en: "Close", fa: "بستن" },
@@ -27,7 +26,13 @@ const strings = {
   connectTo: { en: "Connect selected atom to", fa: "اتصال اتم انتخابی به" }, connectAtoms: { en: "Connect two atoms", fa: "اتصال دو اتم" },
   firstAtom: { en: "First atom", fa: "اتم اول" }, secondAtom: { en: "Second atom", fa: "اتم دوم" }, bond: { en: "Bond", fa: "پیوند" },
   advanced: { en: "Advanced", fa: "پیشرفته" }, newBondOrder: { en: "New bond order", fa: "مرتبه پیوند جدید" }, singleBond: { en: "Single", fa: "یگانه" },
-  doubleBond: { en: "Double", fa: "دوگانه" }, tripleBond: { en: "Triple", fa: "سه‌گانه" }, undo: { en: "Undo", fa: "بازگشت" }, reset: { en: "Clear", fa: "پاک کردن" }
+  doubleBond: { en: "Double", fa: "دوگانه" }, tripleBond: { en: "Triple", fa: "سه‌گانه" }, undo: { en: "Undo", fa: "بازگشت" }, reset: { en: "Clear", fa: "پاک کردن" },
+  compoundCard: { en: "What did you make?", fa: "چه ساختی؟" }, structureMatch: { en: "Structure matched", fa: "ساختار تطبیق داده شد" },
+  formulaMatch: { en: "Formula matched (structure not verified)", fa: "فرمول تطبیق داده شد (ساختار بررسی نشد)" }, notInDatabase: { en: "Not in the database yet.", fa: "هنوز در پایگاه داده نیست." },
+  notInDatabaseHint: { en: "You built something new! Its formula is shown, but no invented name or properties.", fa: "چیز جدیدی ساختی! فرمولش نمایش داده می‌شود، اما نام یا خاصیت ساختگی اضافه نمی‌کنیم." },
+  saveToGallery: { en: "Save to gallery", fa: "ذخیره در گالری" }, savedToGallery: { en: "Saved! {count} molecules in your gallery.", fa: "ذخیره شد! {count} مولکول در گالری تو هست." },
+  saveFailed: { en: "Could not save on this device.", fa: "ذخیره روی این دستگاه ممکن نشد." }, properties: { en: "Properties", fa: "خواص" }, uses: { en: "Uses", fa: "کاربردها" }, hazards: { en: "Safety", fa: "ایمنی" },
+  propState: { en: "State", fa: "حالت" }, propMelting: { en: "Melting point", fa: "نقطه ذوب" }, propBoiling: { en: "Boiling point", fa: "نقطه جوش" }, propOdor: { en: "Odor", fa: "بو" }
 } as const satisfies Record<string, { en: string; fa: string }>;
 export type StringKey = keyof typeof strings;
 export function t(key: StringKey, lang: Lang): string { return strings[key][lang]; }

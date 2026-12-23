@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { checkValence, formulaOfGraph, molarMassOfGraph, type BondOrder } from "@atomia/chem";
-import { elementBySymbol } from "@atomia/data";
+import { compoundCategoryLabels, elementBySymbol, recognizeCompound } from "@atomia/data";
 import { createMoleculeRenderer, layoutMolecule, type MoleculeRenderer, type MoleculeVisual } from "@atomia/render";
-import { formatNumber, isolateLtr, t, type Lang } from "@atomia/ui";
+import { formatNumber, isolateLtr, t, type Lang, type StringKey } from "@atomia/ui";
+import { saveToGallery } from "./gallery";
 import { useMoleculeStore } from "./store";
 const PALETTE = ["H", "C", "N", "O", "Na", "Cl", "S", "P", "F", "Ca", "Fe", "Mg", "K", "Cu", "Zn", "Ag", "He", "Ne", "Ar", "I"];
+const PROPERTY_KEYS: Record<string, StringKey> = { state: "propState", melting: "propMelting", boiling: "propBoiling", odor: "propOdor" };
 export function MoleculeBuilder({ lang }: { lang: Lang }) {
   const graph = useMoleculeStore((state) => state.graph);
   const selectedAtom = useMoleculeStore((state) => state.selectedAtom);
@@ -18,6 +20,7 @@ export function MoleculeBuilder({ lang }: { lang: Lang }) {
   const setBondOrderChoice = useMoleculeStore((state) => state.setBondOrderChoice);
   const [bondMode, setBondMode] = useState(false);
   const [quality, setQuality] = useState("medium");
+  const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const rendererRef = useRef<MoleculeRenderer | null>(null);
   const bondModeRef = useRef(bondMode);
@@ -54,6 +57,13 @@ export function MoleculeBuilder({ lang }: { lang: Lang }) {
   const selectedStatus = selectedAtom !== null ? statuses[selectedAtom] : undefined;
   const firstIssue = statuses.find((status) => !status.satisfied);
   const shownStatus = selectedStatus ?? firstIssue;
+  const recognition = useMemo(() => recognizeCompound(graph), [graph]);
+  useEffect(() => { setSaveMessage(null); }, [graph]);
+  function handleSave() {
+    if (graph.atoms.length === 0) return;
+    const result = saveToGallery(graph, recognition?.compound.formula ?? formula, recognition?.compound.name ?? { en: formula, fa: formula });
+    setSaveMessage(t(result.saved ? "savedToGallery" : "saveFailed", lang).replace("{count}", formatNumber(result.items.length, lang)));
+  }
   return (
     <main className="builder">
       <div className="builder-head">
@@ -112,15 +122,9 @@ export function MoleculeBuilder({ lang }: { lang: Lang }) {
                 {graph.atoms.length >= 2 && (
                   <div className="keyboard-connect">
                     <label><span>{t("connectTo", lang)}</span>
-                      <select value="" onChange={(event) => {
-                        const other = Number.parseInt(event.target.value, 10);
-                        if (!Number.isNaN(other)) connect(selectedAtom, other);
-                        event.target.value = "";
-                      }}>
+                      <select value="" onChange={(event) => { const other = Number.parseInt(event.target.value, 10); if (!Number.isNaN(other)) connect(selectedAtom, other); event.target.value = ""; }}>
                         <option value="">—</option>
-                        {graph.atoms.map((atom, index) => index === selectedAtom ? null : (
-                          <option key={index} value={index}>#{index + 1} {atom.element}</option>
-                        ))}
+                        {graph.atoms.map((atom, index) => index === selectedAtom ? null : <option key={index} value={index}>#{index + 1} {atom.element}</option>)}
                       </select>
                     </label>
                   </div>
@@ -134,6 +138,42 @@ export function MoleculeBuilder({ lang }: { lang: Lang }) {
                 </label>
               </div>
             )}
+          </section>
+          <section className="panel-card compound-card">
+            {recognition ? (
+              <>
+                <span className={`match-badge ${recognition.match}`}>{t(recognition.match === "structure" ? "structureMatch" : "formulaMatch", lang)}</span>
+                <h2>{recognition.compound.name[lang]}</h2>
+                <p className="formula-line" dir="ltr">{isolateLtr(recognition.compound.formula)}</p>
+                <p className="muted small">{compoundCategoryLabels[recognition.compound.category]?.[lang] ?? recognition.compound.category}</p>
+                {Object.keys(recognition.compound.properties).length > 0 && (
+                  <div className="compound-props">
+                    <h3>{t("properties", lang)}</h3>
+                    {Object.entries(recognition.compound.properties).map(([key, value]) => {
+                      const labelKey = PROPERTY_KEYS[key];
+                      return <p key={key} className="small"><strong>{labelKey ? t(labelKey, lang) : key}:</strong> {value[lang]}</p>;
+                    })}
+                  </div>
+                )}
+                {recognition.compound.uses.length > 0 && (
+                  <div className="compound-props"><h3>{t("uses", lang)}</h3>
+                    <ul className="compact-list">{recognition.compound.uses.map((use, index) => <li key={index}>{use[lang]}</li>)}</ul>
+                  </div>
+                )}
+                {recognition.compound.hazards.length > 0 && (
+                  <div className="compound-props hazard-box"><h3>{t("hazards", lang)}</h3>
+                    <ul className="compact-list">{recognition.compound.hazards.map((hazard, index) => <li key={index}>{hazard[lang]}</li>)}</ul>
+                  </div>
+                )}
+                <p className="detail-fact small">{recognition.compound.funFact[lang]}</p>
+              </>
+            ) : graph.atoms.length > 0 ? (
+              <><h2>{isolateLtr(formula)}</h2><p className="muted small">{t("notInDatabase", lang)}</p><p className="muted small">{t("notInDatabaseHint", lang)}</p></>
+            ) : (
+              <><h2>{t("compoundCard", lang)}</h2><p className="muted small">{t("emptyBuilderHint", lang)}</p></>
+            )}
+            <button className="primary save-button" onClick={handleSave} disabled={graph.atoms.length === 0}>{t("saveToGallery", lang)}</button>
+            {saveMessage && <p className="muted small" role="status">{saveMessage}</p>}
           </section>
           <details className="panel-card advanced">
             <summary>{t("advanced", lang)}</summary>
@@ -162,12 +202,10 @@ function ConnectPair({ lang, atoms, onConnect }: { lang: Lang; atoms: string[]; 
   return (
     <span className="pair-select">
       <select value={a} onChange={(event) => setA(event.target.value)} aria-label={t("firstAtom", lang)}>
-        <option value="">1</option>
-        {atoms.map((element, index) => <option key={index} value={index}>#{index + 1} {element}</option>)}
+        <option value="">1</option>{atoms.map((element, index) => <option key={index} value={index}>#{index + 1} {element}</option>)}
       </select>
       <select value={b} onChange={(event) => setB(event.target.value)} aria-label={t("secondAtom", lang)}>
-        <option value="">2</option>
-        {atoms.map((element, index) => <option key={index} value={index}>#{index + 1} {element}</option>)}
+        <option value="">2</option>{atoms.map((element, index) => <option key={index} value={index}>#{index + 1} {element}</option>)}
       </select>
       <button className="chip" disabled={a === "" || b === "" || a === b} onClick={() => {
         const first = Number.parseInt(a, 10); const second = Number.parseInt(b, 10);
