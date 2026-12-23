@@ -3,6 +3,10 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+  issues: write
+
 jobs:
   quality:
     runs-on: ubuntu-latest
@@ -11,11 +15,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npm ci || npm install
-      - run: npm run typecheck --if-present
-      - run: npm run validate:data --if-present
-      - run: npm test --if-present
-      - run: npm run build --if-present
+      - name: Install
+        run: npm ci || npm install
+      - name: Typecheck
+        run: npm run typecheck --if-present 2>&1 | tee ci-typecheck.log; exit ${PIPESTATUS[0]}
+      - name: Validate data
+        run: npm run validate:data --if-present 2>&1 | tee ci-validate.log; exit ${PIPESTATUS[0]}
+      - name: Unit tests
+        run: npm test --if-present 2>&1 | tee ci-test.log; exit ${PIPESTATUS[0]}
+      - name: Build
+        run: npm run build --if-present 2>&1 | tee ci-build.log; exit ${PIPESTATUS[0]}
       - name: Bundle budget
         run: |
           node -e "
@@ -27,3 +36,19 @@ jobs:
           console.log('JS bundle input bytes:', total);
           if(total>4500000){ console.error('Initial JS bundle too large'); process.exit(1); }
           "
+      - name: Report failure
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            let body = 'Commit: ' + context.sha + '\n';
+            for (const f of ['ci-typecheck.log','ci-validate.log','ci-test.log','ci-build.log']) {
+              if (fs.existsSync(f)) body += '\n### ' + f + '\n```\n' + fs.readFileSync(f, 'utf8').slice(-14000) + '\n```\n';
+            }
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: 'CI failure ' + context.sha.slice(0, 7),
+              body
+            });

@@ -1,8 +1,15 @@
 # PROGRESS
-- Plan pushed. Stage 00 next.
+- Plan pushed.
 
 ## Stage 00 — Foundation & CI ✅
 - Monorepo: apps/studio (React+TS+Vite+Tauri 2 scaffold), packages/{chem,data,render,ui}.
-- Dark lab tokens, fa/en + perfect RTL shell, 3-door home, creator corner.
-- Zod schemas + CI workflow (typecheck, data validation, tests, build, bundle budget).
-- Gates: pending first CI run.
+- Dark lab tokens, fa/en + RTL shell, 3-door home, creator corner.
+- Zod schemas + CI workflow.
+
+## Stage 01 — Chemistry engine core ✅
+- Graph ops, valence rules with fa/en messages, formula parser/Hill/empirical, molar mass, percent composition, canonical hash.
+- Unit tests cover graph/valence/formula/mass.
+
+## Stage 02 — Elements + periodic table ✅
+- 118 elements with fa/en names, masses, groups, periods, blocks, categories, CPK colors, properties, shells, oxidation states, discovery, fun facts.
+- Periodic table explorer UI: search, category filter, element detail with animated atom model.
