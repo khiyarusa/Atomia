@@ -597,7 +597,7 @@ const strings = {
   hintQuiz: { en: "Tip: a wrong answer is useful — it waits for you in Review mistakes so you can try it again later.", fa: "نکته: پاسخ اشتباه هم مفید است — در «مرور اشتباه‌ها» منتظرت می‌ماند تا بعداً دوباره امتحانش کنی." },
   hintGallery: { en: "Tip: press Compare on two molecules to see them side by side, and sort saves into collections.", fa: "نکته: روی «مقایسه» دو مولکول بزن تا کنار هم ببینی‌شان، و ذخیره‌ها را در مجموعه‌ها مرتب کن." },
   hintQuests: { en: "Tip: pick a story arc, tick each step honestly, then pass the learning check to earn your stars.", fa: "نکته: یک کمان داستانی انتخاب کن، هر مرحله را صادقانه تیک بزن، بعد بررسی یادگیری را رد کن تا ستاره بگیری." },
-  hintStates: { en: "Tip: drag temperature past the melting and boiling marks and read the “Why this phase?” line.", fa: "نکته: دما را از خط ذوب و جوش عبور بده و خط «چرا این حالت؟» را بخوان." },
+  hintStates: { en: "Tip: drag temperature past the melting and boiling marks and read the short explanation line under the chamber.", fa: "نکته: دما را از خط ذوب و جوش عبور بده و خط توضیح کوتاه زیر اتاقک را بخوان." },
   hintSandbox: { en: "Tip: nothing here can break permanently — every action can be undone and you can save a snapshot anytime.", fa: "نکته: اینجا هیچ چیز برای همیشه خراب نمی‌شود — هر کاری برگشت‌پذیر است و هر وقت خواستی می‌توانی عکس‌برداری ذخیره کنی." }
 } as const satisfies Record<string, { en: string; fa: string }>;
 export type StringKey = keyof typeof strings;
