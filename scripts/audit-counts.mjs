@@ -87,6 +87,36 @@ const loc = Object.fromEntries(Object.entries(modeFiles).map(([mode, files]) => 
 const screenshotDir = path.join(root, "docs", "screenshots");
 const screenshots = fs.existsSync(screenshotDir) ? fs.readdirSync(screenshotDir).filter((f) => f.endsWith(".png")) : [];
 
+// --- v4 inventory: reaction effects, categories, i18n depth ---
+const effectNames = ["bubbles", "color", "precipitate", "flame", "heat", "smoke"];
+const effectUsage = Object.fromEntries(effectNames.map((effect) => [effect, 0]));
+const typeCategoryFallback = {
+  combustion: "combustion", neutralization: "acid-base", "metal-acid": "displacement",
+  "metal-oxygen": "redox", halogen: "synthesis", precipitation: "precipitation",
+  displacement: "displacement", synthesis: "synthesis", decomposition: "decomposition",
+  carbonate: "gas-evolution", redox: "redox", biological: "redox", organic: "synthesis"
+};
+const typeEffectsFallback = {};
+const typePresetsSection = reactionsSrc.match(/const TYPE_PRESETS[\s\S]*?\n\};/)?.[0] ?? "";
+for (const preset of typePresetsSection.matchAll(/(?:"([a-z-]+)"|([a-z]+)): \{[\s\S]*?effects: \[([^\]]*)\]/g)) {
+  const type = preset[1] ?? preset[2];
+  typeEffectsFallback[type] = effectNames.filter((effect) => preset[3].includes(`"${effect}"`));
+}
+const reactionBlocks = reactionsSrc.split(/^addReaction\(/m).slice(1);
+const reactionCategories = {};
+for (const block of reactionBlocks) {
+  const explicitEffects = block.match(/effects: \[([^\]]*)\]/);
+  const type = block.match(/type: "([^"]+)"/)?.[1] ?? "";
+  const effects = explicitEffects ? effectNames.filter((effect) => explicitEffects[1].includes(`"${effect}"`)) : (typeEffectsFallback[type] ?? []);
+  for (const effect of effects) effectUsage[effect]++;
+  const category = block.match(/category: "([^"]+)"/)?.[1] ?? typeCategoryFallback[type] ?? "synthesis";
+  reactionCategories[category] = (reactionCategories[category] ?? 0) + 1;
+}
+const i18nEntries = matchAll(i18nSrc, /\b([A-Za-z_][A-Za-z0-9_]*):\s*\{\s*en: "([^"]*)",\s*fa: "([^"]*)"\s*\}/g)
+  .map((m) => ({ key: m[1], en: m[2], fa: m[3] }));
+const i18nLongestEn = i18nEntries.slice().sort((a, b) => b.en.length - a.en.length)[0] ?? { key: "", en: "" };
+const i18nLongestFa = i18nEntries.slice().sort((a, b) => b.fa.length - a.fa.length)[0] ?? { key: "", fa: "" };
+
 const report = {
   elements: {
     count: elementRows.length,
@@ -113,7 +143,9 @@ const report = {
     pools: { compounds: compoundCalls, elements: elementRows.length, balancedEquations: effectiveReactions },
     fixedItemBank: 0
   },
-  strings: { catalogKeys: stringKeys.length },
+  strings: { catalogKeys: stringKeys.length, parsedEntries: i18nEntries.length, longestEn: i18nLongestEn, longestFa: i18nLongestFa },
+  effects: effectUsage,
+  reactionCategories,
   tests: { files: testFiles.length, cases: testCases },
   locPerMode: loc,
   screenshots: { count: screenshots.length, files: screenshots.sort() }
