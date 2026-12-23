@@ -572,3 +572,17 @@ weak-system optimization (dynamic resolution, idle throttling, visibility pause,
 and installer budgets); **195 tests / 50 files**, E2E beginner fa+en, **52-screen a11y** (2468 controls)
 and 54-image visual QA all green; Release **v4.0.0** published with Windows exe+msi, Linux
 deb/AppImage/rpm, macOS dmg and screenshots archive. No inflated counts, no stubs, no known crashers.
+
+## Stage 50 — Visual truth audit ✅
+- Commit `30caf1d`; `docs/audit-v5.md` + `docs/audit-v5-metrics.json` published with baseline
+  metrics for all 54 v4 CI screenshots and the deliberate flat fixture (fails assertions as expected).
+- Root causes ranked with file:line evidence: Home had no 3D scene; 6/8 modes bypassed Three.js
+  (CSS div flasks, DOM span particles, SVG gallery thumbs, 2D canvas sandbox, text-only quiz/quests,
+  CSS periodic tiles); builder had a silent flat SVG `SchematicMolecule` fallback; CI screenshots used
+  `reducedMotion: "reduce"` and captured a single O atom, suppressing all animation; canvas had no
+  lab backdrop (transparent + CSS radial/white panels); weak tier disabled atom life; no anti-paper
+  pixel test existed. False "living WebGL lab" README claims corrected in both languages.
+- Added committed `scripts/visual-assert.mjs` (distinct colors, luminance range, specular/shadow,
+  edge density, backdrop not near-white, flat-fixture negative test) used as the v5 gate.
+- CI evidence: all jobs green on `30caf1d` in
+  [51418650673](https://github.com/khiyarusa/Atomia/actions/runs/51418650673).
