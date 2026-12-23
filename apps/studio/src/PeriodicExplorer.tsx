@@ -1,22 +1,35 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { categoryLabels, elements, type ElementData } from "@atomia/data";
+import { createMoleculeRenderer } from "@atomia/render/renderer";
 import { formatNumber, isolateLtr, t, type Lang, type StringKey } from "@atomia/ui";
 import { markPeriodicVisited, periodicVisited } from "./modeProgress";
+
 const STATE_KEY: Record<string, StringKey> = { solid: "phase_solid", liquid: "phase_liquid", gas: "phase_gas", unknown: "phase_unknown" };
+const METAL_KEY: Record<string, StringKey> = { metal: "metalTypeMetal", metalloid: "metalTypeMetalloid", nonmetal: "metalTypeNonmetal", "noble-gas": "metalTypeNobleGas" };
+type HeatmapMode = "family" | "electronegativity" | "radius" | "melting";
+type MetalType = "metal" | "metalloid" | "nonmetal" | "noble-gas";
 
 function num(value: number | null, lang: Lang, digits = 0): string {
   if (value === null || value === 0) return t("unknownValue", lang);
   return formatNumber(value, lang, digits);
 }
 
-function ElementDetail({ element, lang, onClose, onPrev, onNext }: { element: ElementData; lang: Lang; onClose: () => void; onPrev: () => void; onNext: () => void; }) {
-  const [copied, setCopied] = useState(false);
-  async function copyFact() {
-    const text = `${element.name[lang]} (${element.symbol}) — ${element.funFact[lang]}`;
-    try { await navigator.clipboard.writeText(text); setCopied(true); } catch { setCopied(false); }
-  }
+function metalTypeOf(element: ElementData): MetalType {
+  if (element.category === "noble-gas") return "noble-gas";
+  if (element.category === "metalloid") return "metalloid";
+  if (element.category === "nonmetal" || element.category === "halogen") return "nonmetal";
+  return "metal";
+}
+
+function heatValue(element: ElementData, mode: Exclude<HeatmapMode, "family">): number | null {
+  if (mode === "electronegativity") return element.electronegativity;
+  if (mode === "radius") return element.radius > 0 ? element.radius : null;
+  return element.melting;
+}
+
+function baseRows(element: ElementData, lang: Lang): Array<[string, string]> {
   const family = categoryLabels[element.category]?.[lang] ?? element.category;
-  const rows: Array<[string, string]> = [
+  return [
     [t("atomicNumber", lang), formatNumber(element.z, lang)],
     [t("atomicMass", lang), formatNumber(element.mass, lang, 3)],
     [t("category", lang), family],
@@ -32,7 +45,52 @@ function ElementDetail({ element, lang, onClose, onPrev, onNext }: { element: El
     [t("electronConfiguration", lang), isolateLtr(element.electronConfiguration)],
     [t("standardState", lang), t(STATE_KEY[element.standardState] ?? "phase_unknown", lang)]
   ];
-  const rings = Math.max(1, Math.min(element.shells.length, 7));
+}
+
+function ElementAtom3D({ element, lang }: { element: ElementData; lang: Lang }) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container || failed) return;
+    let renderer: ReturnType<typeof createMoleculeRenderer> | null = null;
+    try {
+      const reducedMotion = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      renderer = createMoleculeRenderer(container, { reducedMotion });
+      renderer.setMolecule({ atoms: [{ element: element.symbol, color: element.color, position: [0, 0, 0], label: element.symbol }], bonds: [] });
+    } catch {
+      setFailed(true);
+      return;
+    }
+    return () => { renderer?.dispose(); };
+  }, [element.symbol, element.color, failed]);
+  if (failed) {
+    const rings = Math.max(1, Math.min(element.shells.length, 7));
+    return (
+      <div className="atom-model" dir="ltr" aria-label={t("atom3dView", lang)} role="img">
+        {Array.from({ length: rings }).map((_, i) => (
+          <span key={i} className="orbit" style={{ width: `${46 + i * 26}px`, height: `${46 + i * 26}px` }} />
+        ))}
+        <span className="nucleus" style={{ background: element.color }}>{element.symbol}</span>
+      </div>
+    );
+  }
+  return <div ref={containerRef} className="atom-3d" dir="ltr" role="img" aria-label={t("atom3dView", lang)} />;
+}
+
+function ElementDetail({ element, lang, onClose, onPrev, onNext, compareZ, onCompareChange }: {
+  element: ElementData; lang: Lang; onClose: () => void; onPrev: () => void; onNext: () => void;
+  compareZ: number | null; onCompareChange: (z: number | null) => void;
+}) {
+  const [copied, setCopied] = useState(false);
+  async function copyFact() {
+    const text = `${element.name[lang]} (${element.symbol}) — ${element.funFact[lang]}`;
+    try { await navigator.clipboard.writeText(text); setCopied(true); } catch { setCopied(false); }
+  }
+  const family = categoryLabels[element.category]?.[lang] ?? element.category;
+  const rows = baseRows(element, lang);
+  const other = compareZ === null ? null : elements.find((item) => item.z === compareZ) ?? null;
+  const otherRows = other ? baseRows(other, lang) : [];
   return (
     <section className="element-detail" aria-label={element.name[lang]}>
       <div className="builder-actions">
@@ -42,12 +100,7 @@ function ElementDetail({ element, lang, onClose, onPrev, onNext }: { element: El
         <button className="chip" onClick={() => void copyFact()}>{copied ? t("copied", lang) : t("copyText", lang)}</button>
       </div>
       <div className="element-hero">
-        <div className="atom-model" dir="ltr" aria-hidden="true">
-          {Array.from({ length: rings }).map((_, i) => (
-            <span key={i} className="orbit" style={{ width: `${46 + i * 26}px`, height: `${46 + i * 26}px` }} />
-          ))}
-          <span className="nucleus" style={{ background: element.color }}>{element.symbol}</span>
-        </div>
+        <ElementAtom3D element={element} lang={lang} />
         <div>
           <div className="row-actions">
             <h2>{element.name[lang]}</h2>
@@ -68,6 +121,30 @@ function ElementDetail({ element, lang, onClose, onPrev, onNext }: { element: El
       </div>
       <p className="detail-fact"><strong>{t("funFact", lang)}:</strong> {element.funFact[lang]}</p>
       <p className="muted small"><strong>{t("discovery", lang)}:</strong> {element.discovery[lang]}</p>
+      <section className="compare-section" aria-labelledby="compare-title">
+        <h3 id="compare-title">{t("compareElements", lang)}</h3>
+        <label className="flask-select compare-select">
+          <span>{t("compareWith", lang)}</span>
+          <select value={compareZ ?? ""} onChange={(event) => onCompareChange(event.target.value ? Number(event.target.value) : null)} aria-label={t("compareWith", lang)}>
+            <option value="">{t("chooseElement", lang)}</option>
+            {elements.filter((item) => item.z !== element.z).map((item) => (
+              <option key={item.z} value={item.z}>{item.symbol} — {item.name[lang]}</option>
+            ))}
+          </select>
+        </label>
+        {other && (
+          <div className="compare-wrap">
+            <table className="compare-table">
+              <thead><tr><th>{t("propertyColumn", lang)}</th><th>{element.name[lang]}</th><th>{other.name[lang]}</th></tr></thead>
+              <tbody>
+                {rows.map(([label, value], index) => (
+                  <tr key={label}><th>{label}</th><td>{value}</td><td>{otherRows[index]?.[1] ?? t("unknownValue", lang)}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
     </section>
   );
 }
@@ -76,6 +153,12 @@ export function PeriodicExplorer({ lang }: { lang: Lang }) {
   const [selectedZ, setSelectedZ] = useState<number | null>(null);
   const [category, setCategory] = useState<string>("all");
   const [query, setQuery] = useState("");
+  const [groupFilter, setGroupFilter] = useState("all");
+  const [blockFilter, setBlockFilter] = useState("all");
+  const [stateFilter, setStateFilter] = useState("all");
+  const [metalFilter, setMetalFilter] = useState("all");
+  const [heatmap, setHeatmap] = useState<HeatmapMode>("family");
+  const [compareZ, setCompareZ] = useState<number | null>(null);
   const [visited, setVisited] = useState<number[]>(() => periodicVisited());
   useEffect(() => {
     if (selectedZ !== null) setVisited(markPeriodicVisited(selectedZ));
@@ -84,22 +167,40 @@ export function PeriodicExplorer({ lang }: { lang: Lang }) {
     if (selectedZ === null) return;
     const index = elements.findIndex((el) => el.z === selectedZ);
     const next = (index + delta + elements.length) % elements.length;
+    setCompareZ(null);
     setSelectedZ(elements[next].z);
   }
+  const heatRange = useMemo(() => {
+    if (heatmap === "family") return { min: 0, max: 1 };
+    const values = elements.map((el) => heatValue(el, heatmap)).filter((value): value is number => value !== null && value > 0);
+    if (values.length === 0) return { min: 0, max: 1 };
+    return { min: Math.min(...values), max: Math.max(...values) };
+  }, [heatmap]);
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return elements.filter((el) => {
       if (category !== "all" && el.category !== category) return false;
+      if (groupFilter !== "all" && el.group !== Number(groupFilter)) return false;
+      if (blockFilter !== "all" && el.block !== blockFilter) return false;
+      if (stateFilter !== "all" && el.standardState !== stateFilter) return false;
+      if (metalFilter !== "all" && metalTypeOf(el) !== metalFilter) return false;
       if (!q) return true;
       return el.name.en.toLowerCase().includes(q) || el.name.fa.includes(query.trim()) ||
         el.symbol.toLowerCase().includes(q) || String(el.z) === q;
     });
-  }, [category, query]);
+  }, [category, query, groupFilter, blockFilter, stateFilter, metalFilter]);
   const selected = selectedZ === null ? null : elements.find((el) => el.z === selectedZ) ?? null;
   const categories = Array.from(new Set(elements.map((el) => el.category)));
   if (selected) {
     return (
-      <main className="explorer"><ElementDetail element={selected} lang={lang} onClose={() => setSelectedZ(null)} onPrev={() => stepSelection(-1)} onNext={() => stepSelection(1)} /></main>
+      <main className="explorer">
+        <ElementDetail
+          element={selected} lang={lang}
+          onClose={() => { setCompareZ(null); setSelectedZ(null); }}
+          onPrev={() => stepSelection(-1)} onNext={() => stepSelection(1)}
+          compareZ={compareZ} onCompareChange={setCompareZ}
+        />
+      </main>
     );
   }
   return (
@@ -112,15 +213,63 @@ export function PeriodicExplorer({ lang }: { lang: Lang }) {
       <div className="explorer-controls">
         <input className="search" type="search" value={query} onChange={(event) => setQuery(event.target.value)}
           placeholder={t("searchElements", lang)} aria-label={t("searchElements", lang)} />
-        <div className="chips" role="group" aria-label={t("category", lang)}>
-          <button className={`pill ${category === "all" ? "active" : ""}`} onClick={() => setCategory("all")}>{t("allElements", lang)}</button>
-          {categories.map((cat) => (
-            <button key={cat} className={`pill ${category === cat ? "active" : ""}`} onClick={() => setCategory(cat)}>
-              {categoryLabels[cat]?.[lang] ?? cat}
+        <div className="filter-grid">
+          <label className="flask-select"><span>{t("filterGroup", lang)}</span>
+            <select value={groupFilter} onChange={(event) => setGroupFilter(event.target.value)} aria-label={t("filterGroup", lang)}>
+              <option value="all">{t("allElements", lang)}</option>
+              {Array.from({ length: 18 }, (_, index) => index + 1).map((group) => <option key={group} value={group}>{formatNumber(group, lang)}</option>)}
+            </select>
+          </label>
+          <label className="flask-select"><span>{t("filterBlock", lang)}</span>
+            <select value={blockFilter} onChange={(event) => setBlockFilter(event.target.value)} aria-label={t("filterBlock", lang)}>
+              <option value="all">{t("allElements", lang)}</option>
+              {["s", "p", "d", "f"].map((block) => <option key={block} value={block}>{isolateLtr(block)}</option>)}
+            </select>
+          </label>
+          <label className="flask-select"><span>{t("filterState", lang)}</span>
+            <select value={stateFilter} onChange={(event) => setStateFilter(event.target.value)} aria-label={t("filterState", lang)}>
+              <option value="all">{t("allElements", lang)}</option>
+              {["solid", "liquid", "gas", "unknown"].map((state) => <option key={state} value={state}>{t(STATE_KEY[state] ?? "phase_unknown", lang)}</option>)}
+            </select>
+          </label>
+          <label className="flask-select"><span>{t("filterMetalType", lang)}</span>
+            <select value={metalFilter} onChange={(event) => setMetalFilter(event.target.value)} aria-label={t("filterMetalType", lang)}>
+              <option value="all">{t("allElements", lang)}</option>
+              {(["metal", "metalloid", "nonmetal", "noble-gas"] as MetalType[]).map((metal) => <option key={metal} value={metal}>{t(METAL_KEY[metal] ?? "filterMetalType", lang)}</option>)}
+            </select>
+          </label>
+        </div>
+      </div>
+      <div className="chips" role="group" aria-label={t("category", lang)}>
+        <button className={`pill ${category === "all" ? "active" : ""}`} onClick={() => setCategory("all")}>{t("allElements", lang)}</button>
+        {categories.map((cat) => (
+          <button key={cat} className={`pill ${category === cat ? "active" : ""}`} onClick={() => setCategory(cat)}>
+            {categoryLabels[cat]?.[lang] ?? cat}
+          </button>
+        ))}
+      </div>
+      <div className="heatmap-controls">
+        <span className="muted small">{t("heatmap", lang)}:</span>
+        <div className="segmented" role="group" aria-label={t("heatmap", lang)}>
+          {([
+            ["family", "heatmapFamily"],
+            ["electronegativity", "electronegativity"],
+            ["radius", "radius"],
+            ["melting", "meltingPoint"]
+          ] as Array<[HeatmapMode, StringKey]>).map(([mode, key]) => (
+            <button key={mode} className={heatmap === mode ? "active" : ""} aria-pressed={heatmap === mode} onClick={() => setHeatmap(mode)}>
+              {t(key, lang)}
             </button>
           ))}
         </div>
       </div>
+      {heatmap !== "family" && (
+        <div className="heat-legend" aria-hidden="true">
+          <span>{t("heatmapLegendLow", lang)} {formatNumber(heatRange.min, lang, heatmap === "electronegativity" ? 2 : 0)}</span>
+          <div className="heat-gradient" />
+          <span>{t("heatmapLegendHigh", lang)} {formatNumber(heatRange.max, lang, heatmap === "electronegativity" ? 2 : 0)}</span>
+        </div>
+      )}
       {filtered.length === 0 ? (
         <p className="empty">{t("noElementsFound", lang)}</p>
       ) : (
@@ -129,12 +278,25 @@ export function PeriodicExplorer({ lang }: { lang: Lang }) {
             {filtered.map((el) => {
               const col = el.group ?? (el.z <= 71 ? el.z - 54 : el.z - 86);
               const row = el.group === null ? (el.z <= 71 ? 8 : 9) : el.period;
+              const rawHeat = heatmap === "family" ? null : heatValue(el, heatmap);
+              const intensity = rawHeat === null || rawHeat <= 0 ? null : Math.max(0, Math.min(1, (rawHeat - heatRange.min) / Math.max(1e-9, heatRange.max - heatRange.min)));
+              const tileStyle: CSSProperties = {
+                gridColumn: col, gridRow: row, borderColor: el.color,
+                ...(heatmap !== "family" ? {
+                  background: intensity === null
+                    ? "repeating-linear-gradient(45deg, var(--panel), var(--panel) 6px, color-mix(in srgb, var(--text) 10%, var(--panel)) 6px, color-mix(in srgb, var(--text) 10%, var(--panel)) 12px)"
+                    : `color-mix(in srgb, var(--accent-explore) ${Math.round(14 + intensity * 66)}%, var(--panel))`
+                } : {})
+              };
               return (
-                <button key={el.z} className="element-tile" style={{ gridColumn: col, gridRow: row, borderColor: el.color }}
-                  onClick={() => setSelectedZ(el.z)} aria-label={`${el.name.en} ${el.name.fa} ${el.symbol}`} title={`${el.name.en} · ${el.name.fa}`}>
-                  <span className="tile-z">{el.z}</span>
-                  <span className="tile-symbol" style={{ color: el.color }}>{el.symbol}</span>
+                <button key={el.z} className={`element-tile ${heatmap !== "family" ? "heat-tile" : ""}`} style={tileStyle}
+                  onClick={() => { setCompareZ(null); setSelectedZ(el.z); }} aria-label={`${el.name.en} ${el.name.fa} ${el.symbol}`} title={`${el.name.en} · ${el.name.fa}`}>
+                  <span className="tile-z">{formatNumber(el.z, lang)}</span>
+                  <span className="tile-symbol" style={heatmap === "family" ? { color: el.color } : undefined}>{el.symbol}</span>
                   <span className="tile-name">{el.name[lang]}</span>
+                  {heatmap !== "family" && (
+                    <span className="tile-heat-value">{rawHeat === null || rawHeat <= 0 ? "—" : formatNumber(rawHeat, lang, heatmap === "electronegativity" ? 2 : 0)}</span>
+                  )}
                 </button>
               );
             })}

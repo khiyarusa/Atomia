@@ -17,6 +17,8 @@ export function ReactionsLab({ lang }: { lang: Lang }) {
   const [animationKey, setAnimationKey] = useState(0);
   const [discovered, setDiscovered] = useState<string[]>(() => reactionsDiscovered().filter((id) => reactions.some((reaction) => reaction.id === id)));
   const [copied, setCopied] = useState(false);
+  const [prediction, setPrediction] = useState<"yes" | "no" | null>(null);
+  const [temperature, setTemperature] = useState(298);
   function nameFor(formula: string): string { return compoundByFormula(formula)?.name[lang] ?? formula; }
   function mix(a = first, b = second) {
     if (!a) return;
@@ -26,7 +28,12 @@ export function ReactionsLab({ lang }: { lang: Lang }) {
     setResult(found); setPathways(candidates); setTried(true); setAnimationKey((key) => key + 1); setCopied(false);
     if (found) setDiscovered(markReactionDiscovered(found.id).filter((id) => reactions.some((reaction) => reaction.id === id)));
   }
-  function pick(a: string, b: string) { setFirst(a); setSecond(b); mix(a, b); }
+  function pick(a: string, b: string) { setFirst(a); setSecond(b); setPrediction(null); mix(a, b); }
+  function replayAnimation() {
+    if (!result) return;
+    playSound("mix");
+    setAnimationKey((key) => key + 1);
+  }
   function choosePathway(reaction: ReactionDataLike) {
     setResult(reaction);
     setAnimationKey((key) => key + 1);
@@ -108,16 +115,23 @@ export function ReactionsLab({ lang }: { lang: Lang }) {
           <section className="panel-card">
             <h2>{t("pickReactants", lang)}</h2>
             <label className="flask-select"><span>{t("flaskA", lang)}</span>
-              <select value={first} onChange={(event) => { setFirst(event.target.value); setResult(null); setPathways([]); setTried(false); }}>
+              <select value={first} onChange={(event) => { setFirst(event.target.value); setResult(null); setPathways([]); setTried(false); setPrediction(null); }}>
                 {formulas.map((formula) => <option key={formula} value={formula}>{formula} — {nameFor(formula)}</option>)}
               </select>
             </label>
             <label className="flask-select"><span>{t("flaskB", lang)}</span>
-              <select value={second} onChange={(event) => { setSecond(event.target.value); setResult(null); setPathways([]); setTried(false); }}>
+              <select value={second} onChange={(event) => { setSecond(event.target.value); setResult(null); setPathways([]); setTried(false); setPrediction(null); }}>
                 <option value="">{t("singleSubstance", lang)}</option>
                 {formulas.map((formula) => <option key={formula} value={formula}>{formula} — {nameFor(formula)}</option>)}
               </select>
             </label>
+            <div className="predict-box">
+              <span className="muted small">{t("predictTitle", lang)}</span>
+              <div className="chips" role="group" aria-label={t("predictTitle", lang)}>
+                <button className={`pill ${prediction === "yes" ? "active" : ""}`} aria-pressed={prediction === "yes"} onClick={() => setPrediction("yes")}>{t("predictYes", lang)}</button>
+                <button className={`pill ${prediction === "no" ? "active" : ""}`} aria-pressed={prediction === "no"} onClick={() => setPrediction("no")}>{t("predictNo", lang)}</button>
+              </div>
+            </div>
             <div className="builder-actions">
               <button className="primary" onClick={() => mix()} disabled={!first}>{t("mix", lang)}</button>
               <button className="chip" onClick={surprise}>{t("surpriseMe", lang)}</button>
@@ -145,12 +159,18 @@ export function ReactionsLab({ lang }: { lang: Lang }) {
           <div className="reaction-result-head">
             <h2>{result.name[lang]}</h2>
             <div className="row-actions">
+              <button className="chip small-chip" onClick={replayAnimation}>{t("replay", lang)}</button>
               <button className="chip small-chip" onClick={() => void copySummary()}>{copied ? t("copied", lang) : t("copyText", lang)}</button>
               <span className="match-badge formula">{t(`category_${result.category}` as StringKey, lang)}</span>
               <span className="match-badge structure">{t(`energy_${result.energyDirection}` as StringKey, lang)}</span>
               <span className={`hazard-chip ${result.hazardLevel}`}>{t(`hazard_${result.hazardLevel}` as StringKey, lang)}</span>
             </div>
           </div>
+          {tried && prediction !== null && (
+            <p className={`prediction-result ${prediction === (result ? "yes" : "no") ? "ok" : "warn"}`} role="status">
+              {prediction === (result ? "yes" : "no") ? t("predictionCorrect", lang) : t("predictionWrong", lang)}
+            </p>
+          )}
           {pathways.length > 1 && (
             <div className="pathway-row" role="group" aria-label={t("reactionPathways", lang)}>
               <span className="muted small">{t("reactionPathways", lang)}:</span>
@@ -168,11 +188,25 @@ export function ReactionsLab({ lang }: { lang: Lang }) {
             <div><h3>{t("explanation", lang)}</h3><p>{result.explanation[lang]}</p></div>
           </div>
           <StoichiometryCard reaction={result} lang={lang} />
+          <div className="temperature-effect">
+            <label className="slider-row">
+              <span>{t("temperatureEffect", lang)}: <strong>{isolateLtr(formatNumber(temperature, lang))} K</strong></span>
+              <input type="range" min={200} max={1000} step={5} value={temperature} onChange={(event) => setTemperature(Number(event.target.value))} aria-label={t("temperature", lang)} />
+            </label>
+            <p className="muted small">{t(result.energyDirection === "exothermic" ? "tempEffectExo" : result.energyDirection === "endothermic" ? "tempEffectEndo" : "tempEffectNeutral", lang)} {t("reactionRateHint", lang)}</p>
+          </div>
           <div className="compound-props hazard-box"><h3>{t("safetyInfo", lang)}</h3><p>{result.safety[lang]}</p></div>
           <p className="muted small"><strong>{t("sourceNote", lang)}:</strong> {result.sourceNote[lang]}</p>
         </section>
       ) : tried ? (
-        <section className="panel-card reaction-result" role="status"><h2>{t("noReaction", lang)}</h2><p className="muted">{t("noReactionHint", lang)}</p></section>
+        <section className="panel-card reaction-result" role="status">
+          {prediction !== null && (
+            <p className={`prediction-result ${prediction === "no" ? "ok" : "warn"}`}>
+              {prediction === "no" ? t("predictionCorrect", lang) : t("predictionWrong", lang)}
+            </p>
+          )}
+          <h2>{t("noReaction", lang)}</h2><p className="muted">{t("noReactionHint", lang)}</p>
+        </section>
       ) : (
         <p className="empty">{t("mixHint", lang)}</p>
       )}

@@ -10,7 +10,8 @@ interface MoleculeState {
   addAtom: (element: string) => void; selectAtom: (index: number | null) => void;
   connect: (a: number, b: number) => boolean; changeBondOrder: (a: number, b: number, order: BondOrder) => void;
   removeAtom: (index: number) => void; removeBond: (a: number, b: number) => void;
-  setBondOrderChoice: (order: BondOrder) => void; clear: () => void; undo: () => void; redo: () => void;
+  setBondOrderChoice: (order: BondOrder) => void; setAtomCharge: (index: number, charge: number) => void;
+  clear: () => void; undo: () => void; redo: () => void;
   loadGraph: (graph: MoleculeGraph) => void; addAtomsCount: (element: string, count: number) => void;
 }
 const MAX_HISTORY = 40;
@@ -47,6 +48,18 @@ export const useMoleculeStore = create<MoleculeState>((set) => ({
   removeAtom: (index) => set((state) => ({ ...snapshot(state, removeAtomFromGraph(state.graph, index)), selectedAtom: null })),
   removeBond: (a, b) => set((state) => snapshot(state, removeBondFromGraph(state.graph, a, b))),
   setBondOrderChoice: (order) => set({ bondOrder: order }),
+  setAtomCharge: (index, charge) => set((state) => {
+    if (index < 0 || index >= state.graph.atoms.length) return {};
+    const clamped = Math.max(-3, Math.min(3, Math.round(charge)));
+    const next = {
+      atoms: state.graph.atoms.map((atom, i) => {
+        if (i !== index) return { ...atom };
+        return clamped === 0 ? { element: atom.element } : { ...atom, charge: clamped };
+      }),
+      bonds: state.graph.bonds.map((bond) => ({ ...bond }))
+    };
+    return snapshot(state, next);
+  }),
   clear: () => set((state) => ({
     graph: createGraph(), selectedAtom: null,
     history: state.graph.atoms.length > 0 ? [...state.history.slice(-MAX_HISTORY + 1), state.graph] : state.history,

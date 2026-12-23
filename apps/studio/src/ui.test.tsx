@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { createGraph } from "@atomia/chem";
 import { MoleculeBuilder } from "./MoleculeBuilder";
 import { ReactionsLab } from "./ReactionsLab";
@@ -137,6 +137,48 @@ describe("UI interactions", () => {
     expect(localStorage.getItem("atomia.theme")).toBe("light");
     fireEvent.click(container.querySelector('[data-action="theme"]')!);
     await waitFor(() => expect(document.documentElement.dataset.theme).toBe("dark"));
+  });
+
+  it("builder edits atom charge and existing bond order/removal", async () => {
+    const { container } = render(<MoleculeBuilder lang="en" />);
+    fireEvent.click(screen.getByRole("button", { name: /Start with Oxygen/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Add Hydrogen/i }));
+    fireEvent.click(screen.getByRole("button", { name: "+1" }));
+    expect(useMoleculeStore.getState().graph.atoms[1].charge).toBe(1);
+    act(() => { useMoleculeStore.getState().connect(0, 1); });
+    await waitFor(() => expect(container.querySelector(".bond-row")).toBeTruthy());
+    const orderButtons = container.querySelectorAll<HTMLButtonElement>(".bond-row .segmented button");
+    fireEvent.click(orderButtons[1]);
+    expect(useMoleculeStore.getState().graph.bonds[0].order).toBe(2);
+    fireEvent.click(screen.getByRole("button", { name: /Remove bond O–H/ }));
+    expect(useMoleculeStore.getState().graph.bonds).toHaveLength(0);
+  });
+
+  it("reactions prediction, replay and temperature effect work", async () => {
+    const { container } = render(<ReactionsLab lang="en" />);
+    fireEvent.click(screen.getByRole("button", { name: "Yes, they react" }));
+    fireEvent.click(screen.getByRole("button", { name: "Mix!" }));
+    await waitFor(() => expect(container.textContent).toContain("Your prediction was right!"));
+    expect(screen.getByRole("button", { name: "Replay animation" })).toBeTruthy();
+    const tempSlider = screen.getByRole("slider", { name: "Temperature" });
+    fireEvent.change(tempSlider, { target: { value: "500" } });
+    expect(container.textContent).toContain("500");
+    expect(container.textContent).toContain("Temperature effect");
+  });
+
+  it("periodic filters, heatmap and compare work", async () => {
+    const { container } = render(<PeriodicExplorer lang="en" />);
+    fireEvent.change(screen.getByLabelText("State"), { target: { value: "gas" } });
+    expect(screen.getByRole("button", { name: /Oxygen/ })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Iron/ })).toBeNull();
+    fireEvent.change(screen.getByLabelText("State"), { target: { value: "all" } });
+    fireEvent.click(screen.getByRole("button", { name: "Electronegativity heatmap" }));
+    expect(container.querySelectorAll(".tile-heat-value").length).toBeGreaterThan(100);
+    fireEvent.click(screen.getByRole("button", { name: /Oxygen/ }));
+    const compareSelect = screen.getByLabelText("Compare with");
+    fireEvent.change(compareSelect, { target: { value: "6" } });
+    expect(container.querySelector(".compare-table")?.textContent).toContain("Carbon");
+    expect(screen.getByRole("heading", { name: "Compare two elements" })).toBeTruthy();
   });
 
   it("gallery delete asks for confirmation in a dialog before removing", async () => {

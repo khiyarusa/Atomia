@@ -6,7 +6,7 @@ import { createMoleculeRenderer } from "@atomia/render/renderer";
 import { formatNumber, isolateLtr, t, type Lang, type StringKey } from "@atomia/ui";
 import { saveToGallery } from "./gallery";
 import { builderDiscovered, markBuilderDiscovered } from "./modeProgress";
-import { downloadShareCardPng } from "./share";
+import { downloadGalleryJson, downloadShareCardPng, parseGalleryJson } from "./share";
 import { useMoleculeStore } from "./store";
 import { playSound } from "./sounds";
 import { ErrorState } from "./Feedback";
@@ -31,6 +31,10 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
   const undo = useMoleculeStore((state) => state.undo);
   const redo = useMoleculeStore((state) => state.redo);
   const setBondOrderChoice = useMoleculeStore((state) => state.setBondOrderChoice);
+  const setAtomCharge = useMoleculeStore((state) => state.setAtomCharge);
+  const changeBondOrder = useMoleculeStore((state) => state.changeBondOrder);
+  const removeBond = useMoleculeStore((state) => state.removeBond);
+  const loadGraph = useMoleculeStore((state) => state.loadGraph);
   const [bondMode, setBondMode] = useState(false);
   const [quality, setQuality] = useState("medium");
   const [qualityMode, setQualityMode] = useState<string>(() => {
@@ -46,6 +50,7 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
   const [fallbackReason, setFallbackReason] = useState<"unsupported" | "lost" | null>(null);
   const [discoveredCount, setDiscoveredCount] = useState<number>(() => builderDiscovered().length);
   const containerRef = useRef<HTMLDivElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
   const rendererRef = useRef<MoleculeRenderer | null>(null);
   const bondModeRef = useRef(bondMode);
   bondModeRef.current = bondMode;
@@ -146,6 +151,24 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
     const result = saveToGallery(graph, recognition?.compound.formula ?? formula, recognition?.compound.name ?? { en: formula, fa: formula });
     pushToast(t(result.saved ? "savedToGallery" : "saveFailed", lang).replace("{count}", formatNumber(result.items.length, lang)), result.saved ? "success" : "error");
   }
+  function handleExportJson() {
+    if (graph.atoms.length === 0) return;
+    const ok = downloadGalleryJson([{
+      id: `builder-${Date.now().toString(36)}`, graph, formula: recognition?.compound.formula ?? formula,
+      name: recognition?.compound.name ?? { en: formula, fa: formula }, savedAt: Date.now()
+    }], `atomia-${formula || "molecule"}.json`);
+    pushToast(ok ? t("moleculeExported", lang) : t("exportFailed", lang), ok ? "success" : "error");
+  }
+  async function handleImportJson(file: File) {
+    try {
+      const items = parseGalleryJson(await file.text());
+      if (items.length === 0) throw new Error("empty");
+      loadGraph(items[0].graph);
+      pushToast(t("moleculeImported", lang), "success");
+    } catch {
+      pushToast(t("importFailed", lang), "error");
+    }
+  }
   return (
     <main className="builder">
       <p className="sr-only" role="status" aria-live="polite">
@@ -224,6 +247,15 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
                   <button className={`chip ${bondMode ? "active" : ""}`} onClick={() => setBondMode((value) => !value)} aria-pressed={bondMode}>{t("bondMode", lang)}</button>
                   <button className="chip danger-chip" onClick={() => removeAtom(selectedAtom)}>{t("removeAtom", lang)}</button>
                 </div>
+                <div className="charge-row">
+                  <span className="muted small">{t("chargeLabel", lang)}: <strong dir="ltr">{formatNumber(graph.atoms[selectedAtom].charge ?? 0, lang)}</strong></span>
+                  <div className="segmented" role="group" aria-label={t("chargeLabel", lang)}>
+                    {[-2, -1, 0, 1, 2].map((value) => (
+                      <button key={value} className={(graph.atoms[selectedAtom].charge ?? 0) === value ? "active" : ""} aria-pressed={(graph.atoms[selectedAtom].charge ?? 0) === value}
+                        onClick={() => setAtomCharge(selectedAtom, value)}>{value > 0 ? `+${value}` : value < 0 ? `−${Math.abs(value)}` : "0"}</button>
+                    ))}
+                  </div>
+                </div>
                 {graph.atoms.length >= 2 && (
                   <div className="keyboard-connect">
                     <label><span>{t("connectTo", lang)}</span>
@@ -297,7 +329,38 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
               <button className="primary save-button" onClick={handleSave} disabled={graph.atoms.length === 0}>{t("saveToGallery", lang)}</button>
               <button className="chip" onClick={() => void handleShare()} disabled={graph.atoms.length === 0}>{t("shareCard", lang)}</button>
             </div>
+            <div className="builder-actions">
+              <button className="chip small-chip" onClick={handleExportJson} disabled={graph.atoms.length === 0}>{t("exportJson", lang)}</button>
+              <button className="chip small-chip" onClick={() => fileRef.current?.click()}>{t("importJson", lang)}</button>
+              <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(event) => { const file = event.target.files?.[0]; if (file) void handleImportJson(file); event.target.value = ""; }} />
+            </div>
           </section>
+          {graph.bonds.length > 0 && (
+            <section className="panel-card bond-list-card">
+              <h2>{t("bondsList", lang)}</h2>
+              <div className="bond-list">
+                {graph.bonds.map((bond, index) => {
+                  const atomA = graph.atoms[bond.a]; const atomB = graph.atoms[bond.b];
+                  if (!atomA || !atomB) return null;
+                  const label = `${atomA.element}–${atomB.element}`;
+                  return (
+                    <div key={`${bond.a}-${bond.b}-${index}`} className="bond-row">
+                      <span dir="ltr" className="bond-label">{isolateLtr(label)}</span>
+                      <div className="segmented" role="group" aria-label={`${t("newBondOrder", lang)} ${label}`}>
+                        {([1, 2, 3] as BondOrder[]).map((order) => (
+                          <button key={order} className={bond.order === order ? "active" : ""} aria-pressed={bond.order === order}
+                            onClick={() => changeBondOrder(bond.a, bond.b, order)}>
+                            {order === 1 ? t("singleBond", lang) : order === 2 ? t("doubleBond", lang) : t("tripleBond", lang)}
+                          </button>
+                        ))}
+                      </div>
+                      <button className="chip small-chip danger-chip" onClick={() => removeBond(bond.a, bond.b)} aria-label={`${t("removeBond", lang)} ${label}`}>{t("removeBond", lang)}</button>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
           <details className="panel-card advanced">
             <summary>{t("advanced", lang)}</summary>
             <div className="bond-order-row">

@@ -266,3 +266,17 @@ bilingual changelog. No inflated counts, no stubs, no P0/P1 bugs known.
 - CI evidence: quality/tests + deterministic 54-image screenshots + perf green on main commit
   `d5638cf` (includes renderer light-theme bloom transparency fix and fixed-quality screenshot probe)
   in [51302139803](https://github.com/khiyarusa/Atomia/actions/runs/51302139803).
+
+## Stage 34 — Modes depth I (Builder, Reactions, Periodic Table) ✅
+- Builder: atom charge editor (−2…+2) wired with undo/redo history, existing-bond order editor
+  (single/double/triple) and bond removal, per-molecule JSON export/import (uses gallery format),
+  keeping drag/snap bonding, VSEPR-ish auto-layout, live valence/formula/mass/name, save + PNG share,
+  keyboard path. Lone-pair/charge visuals update from real charge.
+- Reactions Lab: predict-first control with feedback, multi-pathway selector, replay animation,
+  temperature effect slider with qualitative Le Chatelier/rate explanation, stoichiometry/limiting
+  reagent card, category/energy/hazard badges, pH & titration tools (from Stage 33).
+- Periodic Table: combined filters (search, family, group, block, state, metal type), trend heatmaps
+  (electronegativity, radius, melting point) with legend + honest missing-value hatching and values on
+  tiles, 3D atom view (WebGL via shared renderer with CSS fallback), compare-two-elements table.
+- Tests added for builder charge/bond editing, reactions prediction/replay/temperature, periodic
+  filters/heatmap/compare. CI evidence: pending this commit.
