@@ -224,6 +224,7 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
             showParticles={showParticles}
             showCloud={showCloud}
             lifeEnabled={lifeEnabled}
+            narrate={false}
             temperature={temperature / 100}
             onAtomClick={handleAtomClick}
             onSnapBond={(a, b) => { const ok = useMoleculeStore.getState().connect(a, b); if (ok) playSound("bond"); else reportBondFailed(); }}

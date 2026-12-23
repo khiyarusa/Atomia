@@ -18,6 +18,11 @@ export interface LabRendererOptions {
 
 export interface LabStats { drawCalls: number; triangles: number; geometries: number; textures: number; }
 
+let fxSeed = 0x9e3779b9;
+function resetFxRandom(seed = 20241223) { fxSeed = seed >>> 0; }
+function fxRand(): number { fxSeed = (Math.imul(fxSeed, 1664525) + 1013904223) >>> 0; return fxSeed / 4294967296; }
+const DETERMINISTIC = typeof window !== "undefined" && Boolean((window as unknown as { __ATOMIA_DETERMINISTIC__?: boolean }).__ATOMIA_DETERMINISTIC__);
+
 const ELEMENT_COLORS: Record<string, string> = {
   H: "#f8fafc", He: "#d9ffff", Li: "#cc80ff", Be: "#c2ff00", B: "#ffb5b5", C: "#5c6470",
   N: "#3050f8", O: "#ff3b30", F: "#90e050", Ne: "#b3e3f5", Na: "#ab5cf2", Mg: "#8aff00",
@@ -179,6 +184,7 @@ interface StageCore {
 
 function createStageCore(container: HTMLElement, options: LabRendererOptions, cameraPosition: [number, number, number], target: [number, number, number]): StageCore {
   const reducedMotion = Boolean(options.reducedMotion);
+  resetFxRandom();
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.24;
@@ -259,11 +265,12 @@ function createStageCore(container: HTMLElement, options: LabRendererOptions, ca
   renderer.setAnimationLoop(() => {
     if (stopped) return;
     const now = performance.now();
-    const deltaMs = now - lastTime;
+    const rawDeltaMs = now - lastTime;
+    const deltaMs = DETERMINISTIC ? 1000 / 60 : rawDeltaMs;
     lastTime = now;
     const dt = Math.min(0.1, deltaMs / 1000);
     elapsed += dt;
-    if (manualTier === null) {
+    if (manualTier === null && !DETERMINISTIC) {
       const nextTier = adaptive.recordFrame(deltaMs);
       if (nextTier !== currentTier) {
         currentTier = nextTier;
@@ -276,7 +283,7 @@ function createStageCore(container: HTMLElement, options: LabRendererOptions, ca
       }
     }
     sampleFrames++; sampleTotalMs += deltaMs;
-    if (sampleFrames >= 45) {
+    if (!DETERMINISTIC && sampleFrames >= 45) {
       const avg = sampleTotalMs / sampleFrames; sampleFrames = 0; sampleTotalMs = 0;
       const profile = qualityProfile(currentTier);
       const next = nextRenderScale(renderScale, avg, profile.frameBudgetMs);
@@ -464,42 +471,42 @@ export function createReactionRenderer(container: HTMLElement, options: LabRende
         const vx = vesselPick === 0 ? -1.95 : vesselPick === 1 ? 1.95 : 0;
         const baseY = vesselPick === 2 ? -0.05 : -0.2;
         if (reaction.effects.includes("bubbles")) {
-          pool.spawn(vx + (Math.random() - 0.5) * 0.6, baseY + Math.random() * 0.35, (Math.random() - 0.5) * 0.4,
-            (Math.random() - 0.5) * 0.1, 0.55 + rate * 0.35 + Math.random() * 0.25, (Math.random() - 0.5) * 0.1,
-            0.9 + Math.random() * 0.8, 8 + Math.random() * 10, 0.75, 0.95, 1.0);
+          pool.spawn(vx + (fxRand() - 0.5) * 0.6, baseY + fxRand() * 0.35, (fxRand() - 0.5) * 0.4,
+            (fxRand() - 0.5) * 0.1, 0.55 + rate * 0.35 + fxRand() * 0.25, (fxRand() - 0.5) * 0.1,
+            0.9 + fxRand() * 0.8, 8 + fxRand() * 10, 0.75, 0.95, 1.0);
         }
         if (reaction.steam || reaction.effects.includes("heat") || reaction.effects.includes("smoke")) {
           const smoke = reaction.effects.includes("smoke") || reaction.effects.includes("heat");
-          pool.spawn(vx + (Math.random() - 0.5) * 0.5, baseY + 0.65 + Math.random() * 0.3, (Math.random() - 0.5) * 0.4,
-            (Math.random() - 0.5) * 0.25, 0.7 + rate * 0.3, (Math.random() - 0.5) * 0.2,
-            1.3 + Math.random() * 0.9, 14 + Math.random() * 10, smoke ? 0.72 : 0.92, smoke ? 0.76 : 0.96, smoke ? 0.84 : 1.0);
+          pool.spawn(vx + (fxRand() - 0.5) * 0.5, baseY + 0.65 + fxRand() * 0.3, (fxRand() - 0.5) * 0.4,
+            (fxRand() - 0.5) * 0.25, 0.7 + rate * 0.3, (fxRand() - 0.5) * 0.2,
+            1.3 + fxRand() * 0.9, 14 + fxRand() * 10, smoke ? 0.72 : 0.92, smoke ? 0.76 : 0.96, smoke ? 0.84 : 1.0);
         }
         if (reaction.effects.includes("precipitate")) {
-          pool.spawn(vx + (Math.random() - 0.5) * 0.75, baseY + 0.35 + Math.random() * 0.3, (Math.random() - 0.5) * 0.45,
-            (Math.random() - 0.5) * 0.08, -0.28 - Math.random() * 0.25, (Math.random() - 0.5) * 0.08,
-            1.4 + Math.random() * 0.8, 10 + Math.random() * 8, 0.98, 0.82, 0.35);
+          pool.spawn(vx + (fxRand() - 0.5) * 0.75, baseY + 0.35 + fxRand() * 0.3, (fxRand() - 0.5) * 0.45,
+            (fxRand() - 0.5) * 0.08, -0.28 - fxRand() * 0.25, (fxRand() - 0.5) * 0.08,
+            1.4 + fxRand() * 0.8, 10 + fxRand() * 8, 0.98, 0.82, 0.35);
         }
         if (reaction.effects.includes("flame") || reaction.effects.includes("heat")) {
-          pool.spawn((Math.random() - 0.5) * 0.5, 0.15 + Math.random() * 0.35, (Math.random() - 0.5) * 0.4,
-            (Math.random() - 0.5) * 0.35, 0.9 + Math.random() * 0.8, (Math.random() - 0.5) * 0.3,
-            0.5 + Math.random() * 0.45, 14 + Math.random() * 10, 1.0, 0.55 + Math.random() * 0.25, 0.2);
+          pool.spawn((fxRand() - 0.5) * 0.5, 0.15 + fxRand() * 0.35, (fxRand() - 0.5) * 0.4,
+            (fxRand() - 0.5) * 0.35, 0.9 + fxRand() * 0.8, (fxRand() - 0.5) * 0.3,
+            0.5 + fxRand() * 0.45, 14 + fxRand() * 10, 1.0, 0.55 + fxRand() * 0.25, 0.2);
         }
         if (reaction.effects.includes("color")) {
-          pool.spawn((Math.random() - 0.5) * 2.6, baseY + Math.random() * 0.5, (Math.random() - 0.5) * 0.5,
-            0, 0.22 + rate * 0.15, 0, 1.2 + Math.random(), 12 + Math.random() * 10, tmpColor.r, tmpColor.g, tmpColor.b);
+          pool.spawn((fxRand() - 0.5) * 2.6, baseY + fxRand() * 0.5, (fxRand() - 0.5) * 0.5,
+            0, 0.22 + rate * 0.15, 0, 1.2 + fxRand(), 12 + fxRand() * 10, tmpColor.r, tmpColor.g, tmpColor.b);
         }
         if (!reaction.effects.length && reaction.glow > 0.3) {
-          pool.spawn(vx + (Math.random() - 0.5) * 0.5, baseY + Math.random() * 0.4, (Math.random() - 0.5) * 0.3,
-            (Math.random() - 0.5) * 0.1, 0.35 + Math.random() * 0.3, (Math.random() - 0.5) * 0.1,
-            1.0 + Math.random() * 0.7, 7 + Math.random() * 8, 0.7, 0.9, 1.0);
+          pool.spawn(vx + (fxRand() - 0.5) * 0.5, baseY + fxRand() * 0.4, (fxRand() - 0.5) * 0.3,
+            (fxRand() - 0.5) * 0.1, 0.35 + fxRand() * 0.3, (fxRand() - 0.5) * 0.1,
+            1.0 + fxRand() * 0.7, 7 + fxRand() * 8, 0.7, 0.9, 1.0);
         }
       }
     } else if (!reaction.active && spawns > 0 && reaction.glow > 0.3) {
       // Gentle idle shimmer so a fresh reactions screen is alive before mixing.
       for (let s = 0; s < spawns; s++) {
         const pick = s % 2 === 0 ? -1.95 : 1.95;
-        pool.spawn(pick + (Math.random() - 0.5) * 0.5, -0.15 + Math.random() * 0.3, (Math.random() - 0.5) * 0.3,
-          0, 0.3 + Math.random() * 0.2, 0, 1.1 + Math.random() * 0.6, 6 + Math.random() * 6, 0.65, 0.9, 1.0);
+        pool.spawn(pick + (fxRand() - 0.5) * 0.5, -0.15 + fxRand() * 0.3, (fxRand() - 0.5) * 0.3,
+          0, 0.3 + fxRand() * 0.2, 0, 1.1 + fxRand() * 0.6, 6 + fxRand() * 6, 0.65, 0.9, 1.0);
       }
     }
     pool.update(dt);
@@ -631,8 +638,8 @@ export function createStatesRenderer(container: HTMLElement, options: LabRendere
       phaseFlashStart = elapsed;
       for (let s = 0; s < 14; s++) {
         const a = (s / 14) * Math.PI * 2;
-        pool.spawn(Math.cos(a) * 1.6, -0.9, Math.sin(a) * 1.6, Math.cos(a) * 0.4, 0.9 + Math.random() * 0.7, Math.sin(a) * 0.4,
-          0.8 + Math.random() * 0.5, 14 + Math.random() * 12, currentVisualColor.r, currentVisualColor.g, currentVisualColor.b);
+        pool.spawn(Math.cos(a) * 1.6, -0.9, Math.sin(a) * 1.6, Math.cos(a) * 0.4, 0.9 + fxRand() * 0.7, Math.sin(a) * 0.4,
+          0.8 + fxRand() * 0.5, 14 + fxRand() * 12, currentVisualColor.r, currentVisualColor.g, currentVisualColor.b);
       }
     }
     const squeeze = 1 / Math.sqrt(smoothedPressure);
@@ -695,10 +702,10 @@ export function createStatesRenderer(container: HTMLElement, options: LabRendere
     stateLight.intensity = 4 + smoothedEnergy * 9 + Math.sin(elapsed * 2.2) * 0.6;
     if (state.phase === "gas" || state.phase === "plasma") {
       const emit = dt * (10 + smoothedEnergy * 14);
-      if (Math.random() < emit) {
-        pool.spawn((Math.random() - 0.5) * 2.8, 0.9 + Math.random() * 0.6, (Math.random() - 0.5) * 1.8,
-          (Math.random() - 0.5) * 0.3, 0.5 + Math.random() * 0.5, (Math.random() - 0.5) * 0.3,
-          1.1 + Math.random(), 8 + Math.random() * 8, currentVisualColor.r, currentVisualColor.g, currentVisualColor.b);
+      if (fxRand() < emit) {
+        pool.spawn((fxRand() - 0.5) * 2.8, 0.9 + fxRand() * 0.6, (fxRand() - 0.5) * 1.8,
+          (fxRand() - 0.5) * 0.3, 0.5 + fxRand() * 0.5, (fxRand() - 0.5) * 0.3,
+          1.1 + fxRand(), 8 + fxRand() * 8, currentVisualColor.r, currentVisualColor.g, currentVisualColor.b);
       }
     }
     pool.update(dt);
@@ -863,10 +870,10 @@ export function createSandboxRenderer(container: HTMLElement, options: LabRender
       const heatNorm = Math.max(0, Math.min(1, avgSpeed / 160));
       env.fill.color.setHSL(0.56 - heatNorm * 0.5, 0.75, 0.55);
       env.fill.intensity = 10 + heatNorm * 12;
-      if (avgSpeed > 70 && Math.random() < Math.min(0.7, avgSpeed / 400)) {
-        pool.spawn((Math.random() - 0.5) * 4.5, -2.2 + Math.random() * 1.2, (Math.random() - 0.5) * 1.6,
-          (Math.random() - 0.5) * 0.4, 0.8 + Math.random() * 0.7, (Math.random() - 0.5) * 0.3,
-          0.8 + Math.random() * 0.8, 12 + Math.random() * 10, 1.0, 0.55, 0.2);
+      if (avgSpeed > 70 && fxRand() < Math.min(0.7, avgSpeed / 400)) {
+        pool.spawn((fxRand() - 0.5) * 4.5, -2.2 + fxRand() * 1.2, (fxRand() - 0.5) * 1.6,
+          (fxRand() - 0.5) * 0.4, 0.8 + fxRand() * 0.7, (fxRand() - 0.5) * 0.3,
+          0.8 + fxRand() * 0.8, 12 + fxRand() * 10, 1.0, 0.55, 0.2);
       }
       pool.update(1 / 60);
       stage.controls.update(1 / 60);

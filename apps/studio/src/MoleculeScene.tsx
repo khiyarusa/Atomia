@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import type { MoleculeRenderer, MoleculeVisual } from "@atomia/render";
 import { elementBySymbol } from "@atomia/data";
 import { t, type Lang } from "@atomia/ui";
@@ -60,6 +60,7 @@ export interface MoleculeSceneProps {
   onQualityChange?: (tier: string) => void;
   deferMs?: number;
   accentColor?: string;
+  narrate?: boolean;
   rendererRef?: { current: MoleculeRenderer | null };
   onReady?: (renderer: MoleculeRenderer) => void;
 }
@@ -74,7 +75,7 @@ export function MoleculeScene({
   visual, selectedAtom = null, lang, className, ariaLabel, autoRotate = true, interactive = true, showLabels = true,
   showOrbitals = true, showParticles = true, showCloud = false, lifeEnabled = true, temperature = 0.45,
   quality = "auto", reducedMotion, onAtomClick, onSnapBond, onHoverAtom, onContextLost,
-  onQualityChange, deferMs = 0, accentColor, rendererRef, onReady
+  onQualityChange, deferMs = 0, accentColor, narrate = true, rendererRef, onReady
 }: MoleculeSceneProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const localRendererRef = useRef<MoleculeRenderer | null>(null);
@@ -197,6 +198,21 @@ export function MoleculeScene({
     const rect = event.currentTarget.getBoundingClientRect();
     pointerRef.current = { x: event.clientX - rect.left, y: event.clientY - rect.top };
   }
+  function handleKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
+    const renderer = ref.current;
+    if (!renderer) return;
+    const step = 0.16;
+    switch (event.key) {
+      case "ArrowLeft": event.preventDefault(); renderer.orbit?.(step, 0); break;
+      case "ArrowRight": event.preventDefault(); renderer.orbit?.(-step, 0); break;
+      case "ArrowUp": event.preventDefault(); renderer.orbit?.(0, step); break;
+      case "ArrowDown": event.preventDefault(); renderer.orbit?.(0, -step); break;
+      case "+": case "=": event.preventDefault(); renderer.zoom?.(0.88); break;
+      case "-": case "_": event.preventDefault(); renderer.zoom?.(1.14); break;
+      case "0": case "Home": event.preventDefault(); renderer.resetView?.(); break;
+      default: break;
+    }
+  }
   const hoveredAtom = hovered ? visual.atoms[hovered.index] : null;
   const hoveredInfo = hoveredAtom ? elementBySymbol(hoveredAtom.element) : null;
   return (
@@ -210,7 +226,10 @@ export function MoleculeScene({
       tabIndex={0}
       onPointerMove={handlePointerMove}
       onPointerLeave={() => setHovered(null)}
+      onKeyDown={handleKeyDown}
+      aria-description={t("sceneKeyboardHint", lang)}
     >
+      {narrate && <span className="sr-only" role="status" aria-live="polite">{description}</span>}
       {hovered && hoveredAtom && (
         <div className="scene-hover-badge" style={{ left: hovered.x + 14, top: hovered.y - 30 }} aria-hidden="true">
           <strong dir="ltr">{hoveredAtom.element}</strong>

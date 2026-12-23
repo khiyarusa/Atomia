@@ -4,7 +4,7 @@ on:
   pull_request:
 
 permissions:
-  contents: read
+  contents: write
   issues: write
 
 jobs:
@@ -76,6 +76,21 @@ jobs:
         env:
           SCREENSHOT_OUT: screenshots-current
         run: node scripts/visual-diff.mjs
+      - name: Refresh docs/screenshots from CI (main only)
+        if: success() && github.ref == 'refs/heads/main' && github.event_name == 'push'
+        continue-on-error: true
+        run: |
+          cp screenshots-current/*.png docs/screenshots/
+          rm -f docs/screenshots/manifest.json
+          git config user.name "atomia-ci"
+          git config user.email "ci@atomia.local"
+          git add docs/screenshots
+          if git diff --cached --quiet; then
+            echo "No screenshot baseline changes"
+          else
+            git commit -m "docs: refresh CI screenshots [skip ci]"
+            git push origin HEAD:main
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:

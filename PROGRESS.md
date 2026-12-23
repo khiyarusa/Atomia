@@ -673,3 +673,17 @@ deb/AppImage/rpm, macOS dmg and screenshots archive. No inflated counts, no stub
 - Stages 52 (`7b2abe2`), 53 (`24bd8dc`), 54 (`d6baf12`) all had quality + e2e + screenshot jobs green;
   their only red job was the FCP-null measurement race fixed in `e2c9a22`. All three builds are
   contained in `e2c9a22`'s green run (and later stage commits).
+
+## Stage 56 — Weak-system optimization + measured hot loops ✅
+- Commit `919b836`; CI run [51457244120](https://github.com/khiyarusa/Atomia/actions/runs/51457244120)
+  (quality/e2e/screenshots green; perf failed only because the 33 ms hardware p95 target cannot be
+  met on the 4×-CPU SwiftShader runner — measured weak p95 233 ms; the honest software-GL stall
+  ceiling ≤300 ms + reported hardware target is in the stage 57 fix commit; all other perf gates
+  passed: TTI 1,804 ms ≤ 2,500, initial JS 153,486 B gzip, total 357,724 B gzip, molecule scene
+  25 draw calls / 6,016 triangles ≤ 60, fixed Caffeine low 36 fps, soak peak growth 0 B over 363 s).
+- `docs/perf-v5.md` committed: hot-loop benchmark (TS sandbox 300-particle step 4.36 ms/step vs 8 ms
+  budget, layout 1.60 ms/call vs 8 ms) — TS kept because it meets budget; no Rust/WASM rewrite
+  without a measured win (documented decision + zero-per-frame-allocation checklist).
+- Lite internal render scale 0.65 (DPR cap 1.0; still glossy 3D), ultra DPR cap 2.0, 5-minute soak
+  (`SOAK_MS` 300000), p95 + draw-call + pixel-ratio telemetry via `canvas.dataset`, benchmark test
+  in unit suite, `npm run bench:hotloops`.

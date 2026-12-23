@@ -123,7 +123,7 @@ try {
   const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"] });
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, reducedMotion: "no-preference", colorScheme: "dark" });
   // Deterministic UI captures: fix the auto quality probe to Balanced unless a tier shot overrides it.
-  await context.addInitScript(() => { try { if (!localStorage.getItem("atomia.quality")) localStorage.setItem("atomia.quality", "medium"); } catch { /* ignore */ } });
+  await context.addInitScript(() => { try { if (!localStorage.getItem("atomia.quality")) localStorage.setItem("atomia.quality", "medium"); window.__ATOMIA_DETERMINISTIC__ = true; } catch { /* ignore */ } });
   const page = await context.newPage();
   const modes = [
     ["home", null], ["builder", "builder"], ["reactions", "reactions"], ["periodic", "periodic"],

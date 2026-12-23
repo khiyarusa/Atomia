@@ -315,6 +315,7 @@ const strings = {
   missionTarget3d: { en: "3D mission target ghost", fa: "هدف شبح‌گونه سه‌بعدی مأموریت" },
   quizMolecule3d: { en: "3D molecule clue", fa: "سرنخ سه‌بعدی مولکول" },
   quizMoleculeHint: { en: "Orbit the 3D model to inspect its atoms and bonds.", fa: "مدل سه‌بعدی را بچرخان تا اتم‌ها و پیوندهایش را ببینی." },
+  sceneKeyboardHint: { en: "Keyboard: arrow keys orbit, plus and minus zoom, 0 or Home resets the view. Drag with mouse or touch to orbit.", fa: "صفحه‌کلید: کلیدهای جهت بچرخانند، بعلاوه و منفی بزرگ‌نمایی می‌کنند، ۰ یا Home نما را بازنشانی می‌کند. با ماوس یا لمس بکش تا بچرخد." },
   schematicLabel: { en: "Simple 2D model", fa: "مدل ساده دوبعدی" },
   electronConfiguration: { en: "Electron configuration", fa: "آرایش الکترونی" },
   standardState: { en: "State at room temperature", fa: "حالت در دمای اتاق" },

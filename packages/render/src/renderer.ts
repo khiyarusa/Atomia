@@ -98,6 +98,7 @@ function labelText(atom: AtomVisual): string {
 
 export function createMoleculeRenderer(container: HTMLElement, options: RendererOptions = {}): MoleculeRenderer {
   const reducedMotion = Boolean(options.reducedMotion);
+  const deterministic = typeof window !== "undefined" && Boolean((window as unknown as { __ATOMIA_DETERMINISTIC__?: boolean }).__ATOMIA_DETERMINISTIC__);
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.28;
@@ -131,7 +132,7 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
   const env = createLabEnvironment(renderer, scene, initialTheme, qualityHint !== "low");
   let currentTheme: LabTheme = initialTheme;
   const key = env.key;
-  const specLight = new THREE.DirectionalLight(0xffffff, 14);
+  const specLight = new THREE.DirectionalLight(0xffffff, 26);
   specLight.position.set(2, 3, 5);
   specLight.visible = false;
   scene.add(specLight);
@@ -207,6 +208,8 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
   const lifeDummy = new THREE.Object3D();
   const lifeOut: AtomLife = { dx: 0, dy: 0, dz: 0, scale: 1 };
   const orbitDummy = new THREE.Object3D();
+  const orbitOffset = new THREE.Vector3();
+  const orbitSpherical = new THREE.Spherical();
   const orbitEuler = new THREE.Euler();
   const orbitWorld = new THREE.Vector3();
   let burst: { points: THREE.Points; material: THREE.PointsMaterial; geometry: THREE.BufferGeometry; positions: Float32Array; velocities: Float32Array; life: number; maxLife: number } | null = null;
@@ -226,7 +229,7 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
     disposeBurst();
     const positions = new Float32Array(count * 3);
     const velocities = new Float32Array(count * 3);
-    let seed = Math.floor(performance.now()) % 2147483647 || 17;
+    let seed = deterministic ? 17 : (Math.floor(performance.now()) % 2147483647 || 17);
     const rand = () => { seed = (seed * 16807) % 2147483647; return (seed & 0x7fffffff) / 2147483647; };
     for (let i = 0; i < count; i++) {
       const origin = origins[Math.floor(i / perAtom) % origins.length];
@@ -349,8 +352,8 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
   }
 
   const atomMaterial = new THREE.MeshPhysicalMaterial({
-    color: 0xffffff, roughness: 0.18, metalness: 0.06, clearcoat: 1,
-    clearcoatRoughness: 0.07, envMapIntensity: 1.35
+    color: 0xffffff, roughness: 0.12, metalness: 0.07, clearcoat: 1,
+    clearcoatRoughness: 0.03, envMapIntensity: 2.4
   });
   const ghostMaterial = new THREE.MeshBasicMaterial({
     color: 0xffffff, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false
@@ -377,6 +380,13 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
   const glowTexture = makeGlowTexture();
   const contactTexture = makeContactShadowTexture();
 
+  const pedestalGeo = new THREE.CircleGeometry(1, 36);
+  const pedestalMat = new THREE.MeshBasicMaterial({ color: 0x050a1a, transparent: true, opacity: 0.9, depthWrite: false });
+  const pedestal = new THREE.Mesh(pedestalGeo, pedestalMat);
+  pedestal.rotation.x = -Math.PI / 2;
+  pedestal.renderOrder = -1;
+  pedestal.visible = false;
+  scene.add(pedestal);
   const shadowPlaneGeometry = new THREE.PlaneGeometry(1, 1);
   const shadowPlaneMaterial = new THREE.MeshBasicMaterial({ map: contactTexture, transparent: true, opacity: 0.62, depthWrite: false });
   contactShadow = new THREE.Mesh(shadowPlaneGeometry, shadowPlaneMaterial);
@@ -815,7 +825,8 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
   let camAnim: { fromPos: THREE.Vector3; toPos: THREE.Vector3; fromTarget: THREE.Vector3; toTarget: THREE.Vector3; start: number; duration: number } | null = null;
   function frameMolecule() {
     const atoms = currentVisual.atoms;
-    specLight.visible = atoms.length > 0 && atoms.length <= 1;
+    const singleAtomScene = atoms.length > 0 && atoms.length <= 1;
+    specLight.visible = singleAtomScene;
     if (contactShadow) contactShadow.visible = atoms.length > 0 && qualityProfile(currentTier).contactShadow;
     if (atoms.length === 0) return;
     const box = new THREE.Box3();
@@ -827,6 +838,11 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
     const center = box.getCenter(new THREE.Vector3());
     const size = box.getSize(new THREE.Vector3());
     const extent = Math.max(size.x, size.y, size.z, 1.2);
+    pedestal.visible = singleAtomScene && qualityProfile(currentTier).contactShadow;
+    if (pedestal.visible) {
+      pedestal.position.set(0, -extent * 0.5, 0);
+      pedestal.scale.setScalar(Math.max(1.2, extent * 1.7));
+    }
     rootBasePosition.set(-center.x, -center.y, -center.z);
     root.position.copy(rootBasePosition);
     labels.position.copy(root.position);
@@ -994,16 +1010,17 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
   function renderFrame() {
     if (disposed) return;
     const now = performance.now();
-    const delta = now - lastTime;
+    const rawDelta = now - lastTime;
+    const delta = deterministic ? 1000 / 60 : rawDelta;
     lastTime = now;
     elapsed += delta / 1000;
-    if (manualTier === null) {
+    if (manualTier === null && !deterministic) {
       const nextTier = adaptive.recordFrame(delta);
       if (nextTier !== currentTier) applyQuality(nextTier);
     }
     // Stage 47 — dynamic resolution scaling from a rolling 45-frame sample (weak GPUs stay fluid).
     sampleFrames++; sampleTotalMs += delta;
-    if (sampleFrames >= 45) {
+    if (!deterministic && sampleFrames >= 45) {
       const avgMs = sampleTotalMs / sampleFrames;
       sampleFrames = 0; sampleTotalMs = 0;
       const profile = qualityProfile(currentTier);
@@ -1015,7 +1032,7 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
       }
     }
     // Stage 47 — idle frame throttling (at most ~25 fps after 1.8 s without input).
-    if (!shouldRenderFrame(now, lastRendered, lastInteraction)) return;
+    if (!deterministic && !shouldRenderFrame(now, lastRendered, lastInteraction)) return;
     lastRendered = now;
     if (camAnim) {
       const t = Math.min(1, (now - camAnim.start) / camAnim.duration);
@@ -1109,6 +1126,26 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
     setTemperature(value: number) { temperature = Math.max(0, Math.min(1, value)); },
     setHover(index: number | null) { setHovered(index); },
     setAccent(color: string | null) { applyAccent(color); },
+    orbit(deltaAzimuth: number, deltaPolar: number) {
+      orbitOffset.copy(camera.position).sub(controls.target);
+      orbitSpherical.setFromVector3(orbitOffset);
+      orbitSpherical.theta += deltaAzimuth;
+      orbitSpherical.phi = Math.max(0.18, Math.min(Math.PI - 0.18, orbitSpherical.phi + deltaPolar));
+      orbitOffset.setFromSpherical(orbitSpherical);
+      camera.position.copy(controls.target).add(orbitOffset);
+      controls.autoRotate = false;
+      controls.update();
+      markInteraction();
+    },
+    zoom(factor: number) {
+      orbitOffset.copy(camera.position).sub(controls.target);
+      const distance = Math.max(controls.minDistance, Math.min(controls.maxDistance, orbitOffset.length() * factor));
+      orbitOffset.setLength(distance);
+      camera.position.copy(controls.target).add(orbitOffset);
+      controls.autoRotate = false;
+      controls.update();
+      markInteraction();
+    },
     shake() { shakeStartedAt = performance.now(); markInteraction(); },
     resetView() {
       markInteraction();
@@ -1147,6 +1184,7 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
       ghostBondGeometry?.dispose(); ghostBondMaterial?.dispose();
       if (particlePoints) { particlePoints.geometry.dispose(); (particlePoints.material as THREE.PointsMaterial).dispose(); scene.remove(particlePoints); }
       scene.remove(specLight);
+      scene.remove(pedestal); pedestalGeo.dispose(); pedestalMat.dispose();
       if (contactShadow) { scene.remove(contactShadow); shadowPlaneGeometry.dispose(); shadowPlaneMaterial.dispose(); }
       contactTexture.dispose();
       atomGeometry?.dispose(); bondGeometry?.dispose(); capGeometry?.dispose();

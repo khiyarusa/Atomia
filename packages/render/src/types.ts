@@ -27,6 +27,8 @@ export interface MoleculeRenderer {
   resize(): void;
   setHover?(index: number | null): void;
   setAccent?(color: string | null): void;
+  orbit?(deltaAzimuth: number, deltaPolar: number): void;
+  zoom?(factor: number): void;
   shake?(): void;
   getStats?(): RendererStats;
   captureImage?(): string;

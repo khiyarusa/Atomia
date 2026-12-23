@@ -45,7 +45,7 @@ export function formulaOrSymbolVisual(text: string, ghost = false): FormulaPrevi
     if (element) {
       return {
         visual: {
-          atoms: [{ element: element.symbol, color: element.color, position: [0, 0, 0], radius: 0.55, label: element.symbol, charge: 0, lonePairs: 0, ghost }],
+          atoms: [{ element: element.symbol, color: element.color, position: [0, 0, 0], radius: 0.85, label: element.symbol, charge: 0, lonePairs: 0, ghost }],
           bonds: []
         },
         label: element.symbol, kind: "element"
