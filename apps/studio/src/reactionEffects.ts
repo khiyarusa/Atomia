@@ -44,6 +44,6 @@ export function reactionVisuals(input: ReactionVisualInput): ReactionVisuals {
   const bubbleDuration = Math.round((1.9 / rate) * 100) / 100;
   const steam = (effects.has("heat") || effects.has("smoke")) && (warmth > 0.35 || effects.has("smoke"));
   const shimmer = hot ? Math.round(clamp(0.35 + warmth * 0.65, 0, 1) * 100) / 100 : 0;
-  const pace = rate < 0.85 ? "slow" : rate > 1.45 ? "fast" : "steady";
+  const pace = rate < 0.64 ? "slow" : rate > 1.45 ? "fast" : "steady";
   return { rate, glow, fizzCount, bubbleDuration, steam, colorWave: effects.has("color"), shimmer, pace };
 }
