@@ -20,3 +20,29 @@ Hard gates from docs/06-rendering.md:
 - Three.js is imported once through @atomia/render; chemistry/data/render/ui packages add no extra runtime dependencies.
 - Datasets are generated at module load from compact templates instead of shipping huge JSON payloads.
 - Local verification runs typecheck/tests; production build and budget checks run on GitHub Actions.
+
+## Stage 26 — v2 performance gates (weak systems)
+
+- **Code splitting**: every mode is a `React.lazy` chunk; `App` ships only the shell + Home.
+  Three.js is isolated in its own chunk and loaded only when the builder (or share-card)
+  needs `@atomia/render/renderer`.
+- **Worker offloading**: molecule 3D layout for graphs with > 8 atoms runs in a dedicated
+  module Web Worker (`layout.worker.ts`) so large molecules never block the main thread;
+  small molecules use the synchronous fast path.
+- **Asset compression**: CI runs `scripts/compress-dist.mjs` to emit `.gz` and `.br`
+  sidecars and report raw/gzip/brotli totals (`perf-compression.json`).
+- **Throttled CI perf report**: job `perf` runs `scripts/perf-report.mjs` with CPU 4×
+  throttling, 4 Mbps/80 ms network emulation and software WebGL (SwiftShader), asserting:
+  | Budget | Limit |
+  | --- | ---: |
+  | Initial JS (gzip) | ≤ 300 KB |
+  | Total JS (gzip) | ≤ 1.5 MB |
+  | First contentful paint | ≤ 3500 ms |
+  | DOMContentLoaded | ≤ 5000 ms |
+  | JS heap after load | ≤ 180 MB |
+  | Low-tier measured FPS (software WebGL floor) | ≥ 12 fps |
+  | Eager `three.js` chunk | forbidden |
+
+  Real hardware still targets ~60 fps at low tier; the CI floor is deliberately modest
+  because GitHub runners use a software rasterizer (the report records the real number
+  honestly and uploads `perf-report.md` / `perf-report.json` as artifacts).

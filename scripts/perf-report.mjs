@@ -1,0 +1,124 @@
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
+import zlib from "node:zlib";
+import { chromium } from "playwright";
+const root = process.cwd();
+const distDir = path.join(root, "apps", "studio", "dist");
+const assetsDir = path.join(distDir, "assets");
+const budgets = {
+  initialJsGzipBytes: 300 * 1024,
+  totalJsGzipBytes: 1536 * 1024,
+  fcpMs: 3500,
+  domContentLoadedMs: 5000,
+  jsHeapBytes: 180 * 1024 * 1024,
+  lowTierFpsFloor: 12
+};
+function collectBundle() {
+  const indexHtml = fs.readFileSync(path.join(distDir, "index.html"), "utf8");
+  const initialFiles = new Set();
+  for (const match of indexHtml.matchAll(/(?:src|href)="\/?(assets\/[^"]+)"/g)) initialFiles.add(match[1].split("/").pop());
+  let initialGzip = 0, totalGzip = 0, totalRaw = 0;
+  const chunks = [];
+  for (const file of fs.readdirSync(assetsDir)) {
+    if (!file.endsWith(".js")) continue;
+    const raw = fs.readFileSync(path.join(assetsDir, file));
+    const gz = zlib.gzipSync(raw).length;
+    totalGzip += gz; totalRaw += raw.length;
+    const initial = initialFiles.has(file);
+    if (initial) initialGzip += gz;
+    chunks.push({ file, rawBytes: raw.length, gzipBytes: gz, initial });
+  }
+  return { initialGzip, totalGzip, totalRaw, chunks: chunks.sort((a, b) => b.gzipBytes - a.gzipBytes) };
+}
+const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".png": "image/png", ".json": "application/json" };
+const server = http.createServer((req, res) => {
+  const urlPath = decodeURIComponent((req.url ?? "/").split("?")[0]);
+  let filePath = path.join(distDir, urlPath === "/" ? "index.html" : urlPath);
+  if (!filePath.startsWith(distDir)) { res.writeHead(403); res.end(); return; }
+  if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) filePath = path.join(distDir, "index.html");
+  res.writeHead(200, { "content-type": MIME[path.extname(filePath)] ?? "application/octet-stream" });
+  fs.createReadStream(filePath).pipe(res);
+});
+async function startServer() { await new Promise((resolve, reject) => { server.once("error", reject); server.listen(4174, "127.0.0.1", resolve); }); }
+const bundle = collectBundle();
+const report = { generatedAt: new Date().toISOString(), profile: "CPU 4x throttle + 4 Mbps network + slow WebGL software rasterizer", budgets, bundle, runtime: {}, violations: [] };
+try {
+  await startServer();
+  const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"] });
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  await context.addInitScript(() => { try { localStorage.setItem("atomia.quality", "low"); } catch { /* ignore */ } });
+  const page = await context.newPage();
+  const cdp = await context.newCDPSession(page);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  await cdp.send("Network.enable");
+  await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 80, downloadThroughput: 4 * 1024 * 1024 / 8, uploadThroughput: 1 * 1024 * 1024 / 8 });
+  const t0 = Date.now();
+  await page.goto("http://127.0.0.1:4174/", { waitUntil: "networkidle", timeout: 60000 });
+  await page.waitForSelector(".doors", { timeout: 15000 });
+  const wallLoadMs = Date.now() - t0;
+  const homeMetrics = await page.evaluate(() => {
+    const nav = performance.getEntriesByType("navigation")[0];
+    const fcp = performance.getEntriesByName("first-contentful-paint")[0];
+    const memory = performance.memory;
+    return {
+      fcpMs: fcp ? fcp.startTime : null,
+      domContentLoadedMs: nav ? nav.domContentLoadedEventEnd : null,
+      loadEventMs: nav ? nav.loadEventEnd : null,
+      usedJSHeapBytes: memory ? memory.usedJSHeapSize : null,
+      domNodes: document.querySelectorAll("*").length
+    };
+  });
+  await page.locator(".door-build").click();
+  await page.waitForSelector(".molecule-canvas canvas", { timeout: 20000 });
+  await page.waitForTimeout(700);
+  const fps = await page.evaluate(() => new Promise((resolve) => {
+    let frames = 0; const start = performance.now();
+    function tick(now) { frames++; if (now - start >= 1500) resolve(Math.round((frames * 1000) / (now - start))); else requestAnimationFrame(tick); }
+    requestAnimationFrame(tick);
+  }));
+  const beforeChunks = bundle.chunks.filter((chunk) => chunk.initial).length;
+  report.runtime = { wallLoadMs, ...homeMetrics, lowTierFpsMeasured: fps, initialChunkCount: beforeChunks, totalChunkCount: bundle.chunks.length };
+  await browser.close();
+} catch (error) {
+  report.runtime.error = String(error);
+  report.violations.push("perf run failed: " + String(error));
+} finally {
+  try { server.close(); } catch { /* ignore */ }
+}
+if (bundle.initialGzip > budgets.initialJsGzipBytes) report.violations.push(`initial JS gzip ${bundle.initialGzip} > ${budgets.initialJsGzipBytes}`);
+if (bundle.totalGzip > budgets.totalJsGzipBytes) report.violations.push(`total JS gzip ${bundle.totalGzip} > ${budgets.totalJsGzipBytes}`);
+if (report.runtime.fcpMs === null || report.runtime.fcpMs > budgets.fcpMs) report.violations.push(`FCP ${report.runtime.fcpMs} > ${budgets.fcpMs}`);
+if (report.runtime.domContentLoadedMs === null || report.runtime.domContentLoadedMs > budgets.domContentLoadedMs) report.violations.push(`DOMContentLoaded ${report.runtime.domContentLoadedMs} > ${budgets.domContentLoadedMs}`);
+if (report.runtime.usedJSHeapBytes !== null && report.runtime.usedJSHeapBytes > budgets.jsHeapBytes) report.violations.push(`JS heap ${report.runtime.usedJSHeapBytes} > ${budgets.jsHeapBytes}`);
+if (!report.runtime.lowTierFpsMeasured || report.runtime.lowTierFpsMeasured < budgets.lowTierFpsFloor) report.violations.push(`low-tier FPS ${report.runtime.lowTierFpsMeasured} < ${budgets.lowTierFpsFloor}`);
+if (bundle.chunks.filter((chunk) => chunk.initial).some((chunk) => /three/i.test(chunk.file))) report.violations.push("three.js chunk is loaded eagerly");
+fs.writeFileSync(path.join(root, "perf-report.json"), JSON.stringify(report, null, 2));
+const md = [
+  "# Atomia v2 performance report",
+  "",
+  `Generated: ${report.generatedAt}`,
+  `Profile: ${report.profile}`,
+  "",
+  "| Metric | Measured | Budget |",
+  "| --- | ---: | ---: |",
+  `| Initial JS (gzip) | ${bundle.initialGzip} B | ≤ ${budgets.initialJsGzipBytes} B |`,
+  `| Total JS (gzip) | ${bundle.totalGzip} B | ≤ ${budgets.totalJsGzipBytes} B |`,
+  `| First contentful paint | ${report.runtime.fcpMs ?? "n/a"} ms | ≤ ${budgets.fcpMs} ms |`,
+  `| DOMContentLoaded | ${report.runtime.domContentLoadedMs ?? "n/a"} ms | ≤ ${budgets.domContentLoadedMs} ms |`,
+  `| JS heap after load | ${report.runtime.usedJSHeapBytes ?? "n/a"} B | ≤ ${budgets.jsHeapBytes} B |`,
+  `| Low-tier measured FPS (software WebGL) | ${report.runtime.lowTierFpsMeasured ?? "n/a"} | ≥ ${budgets.lowTierFpsFloor} |`,
+  "",
+  "## Code-split JS chunks",
+  "",
+  "| Chunk | Raw | Gzip | Initial |",
+  "| --- | ---: | ---: | --- |",
+  ...bundle.chunks.map((chunk) => `| ${chunk.file} | ${chunk.rawBytes} B | ${chunk.gzipBytes} B | ${chunk.initial ? "yes" : "lazy"} |`),
+  "",
+  "## Budget violations",
+  report.violations.length === 0 ? "None — all budgets met." : report.violations.map((v) => `- ${v}`).join("\n")
+].join("\n");
+fs.writeFileSync(path.join(root, "perf-report.md"), md + "\n");
+console.log(md);
+if (report.violations.length > 0) process.exit(1);
+process.exit(0);

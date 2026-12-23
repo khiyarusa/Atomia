@@ -259,7 +259,8 @@ const strings = {
   checkCorrect: { en: "Exactly right — finish mission when your steps are done.", fa: "دقیقاً درست — وقتی مرحله‌ها تمام شد مأموریت را تمام کن." },
   checkWrong: { en: "Not quite. Look back at the story or the room and try again.", fa: "دقیق نبود. به داستان یا اتاق برگرد و دوباره تلاش کن." },
   reward: { en: "Reward", fa: "جایزه" },
-  resetProgress: { en: "Reset progress", fa: "بازنشانی پیشرفت" }
+  resetProgress: { en: "Reset progress", fa: "بازنشانی پیشرفت" },
+  loadingRoom: { en: "Loading room…", fa: "در حال بارگذاری اتاق…" }
 } as const satisfies Record<string, { en: string; fa: string }>;
 export type StringKey = keyof typeof strings;
 export function catalogKeys(): StringKey[] { return Object.keys(strings) as StringKey[]; }

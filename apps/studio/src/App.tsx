@@ -1,17 +1,17 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { dirFor, t, type Lang, type ModeId } from "@atomia/ui";
-import { PeriodicExplorer } from "./PeriodicExplorer";
-import { MoleculeBuilder } from "./MoleculeBuilder";
-import { ReactionsLab } from "./ReactionsLab";
-import { StatesLab } from "./StatesLab";
-import { SandboxLab } from "./SandboxLab";
-import { QuestsLab } from "./QuestsLab";
-import { QuizLab } from "./QuizLab";
-import { GalleryLab } from "./GalleryLab";
 import { Home, roomTitle } from "./Home";
-import { AboutPanel } from "./AboutPanel";
-import { ComponentGallery } from "./ComponentGallery";
 import { useMoleculeStore } from "./store";
+const MoleculeBuilder = lazy(() => import("./MoleculeBuilder").then((module) => ({ default: module.MoleculeBuilder })));
+const ReactionsLab = lazy(() => import("./ReactionsLab").then((module) => ({ default: module.ReactionsLab })));
+const PeriodicExplorer = lazy(() => import("./PeriodicExplorer").then((module) => ({ default: module.PeriodicExplorer })));
+const StatesLab = lazy(() => import("./StatesLab").then((module) => ({ default: module.StatesLab })));
+const SandboxLab = lazy(() => import("./SandboxLab").then((module) => ({ default: module.SandboxLab })));
+const QuestsLab = lazy(() => import("./QuestsLab").then((module) => ({ default: module.QuestsLab })));
+const QuizLab = lazy(() => import("./QuizLab").then((module) => ({ default: module.QuizLab })));
+const GalleryLab = lazy(() => import("./GalleryLab").then((module) => ({ default: module.GalleryLab })));
+const AboutPanel = lazy(() => import("./AboutPanel").then((module) => ({ default: module.AboutPanel })));
+const ComponentGallery = lazy(() => import("./ComponentGallery").then((module) => ({ default: module.ComponentGallery })));
 import { loadSoundEnabled, playSound, saveSoundEnabled } from "./sounds";
 const MORE_MODES: ModeId[] = ["states", "sandbox", "quests", "quiz", "gallery", "design", "about"];
 const LAST_MODE_KEY = "atomia.lastMode";
@@ -49,6 +49,7 @@ export function App() {
         </div>
       </header>
       <div id="main-content" tabIndex={-1}>
+      <Suspense fallback={<main className="placeholder" role="status"><span className="spinner" aria-hidden="true" /><p className="muted">{t("loadingRoom", lang)}</p></main>}>
       {mode === "home" ? <Home lang={lang} lastRoom={lastRoom} onNavigate={navigate} onStartTour={startTour} tourDone={tourDone} />
         : mode === "periodic" ? <PeriodicExplorer lang={lang} />
         : mode === "builder" ? <MoleculeBuilder lang={lang} tutorial={tourActive} onTutorialComplete={finishTour} />
@@ -61,6 +62,7 @@ export function App() {
         : mode === "design" ? <ComponentGallery lang={lang} />
         : mode === "about" ? <AboutPanel lang={lang} onReplayTour={startTour} />
         : (<main className="placeholder"><button className="chip" onClick={() => setMode("home")}>← {t("back", lang)}</button><h1>{roomTitle(mode, lang)}</h1><p className="muted">{t("comingSoon", lang)}</p></main>)}
+      </Suspense>
       </div>
       <footer className="footer">
         <span>{t("limits", lang)}</span>

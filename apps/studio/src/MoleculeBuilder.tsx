@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { checkValence, formulaOfGraph, molarMassOfGraph, type BondOrder } from "@atomia/chem";
 import { compoundCategoryLabels, elementBySymbol, recognizeCompound } from "@atomia/data";
-import { createMoleculeRenderer, layoutMolecule, type MoleculeRenderer, type MoleculeVisual } from "@atomia/render";
+import { layoutMolecule, type MoleculeRenderer, type MoleculeVisual } from "@atomia/render";
+import { createMoleculeRenderer } from "@atomia/render/renderer";
 import { formatNumber, isolateLtr, t, type Lang, type StringKey } from "@atomia/ui";
 import { saveToGallery } from "./gallery";
 import { builderDiscovered, markBuilderDiscovered } from "./modeProgress";
@@ -39,7 +40,21 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
   const rendererRef = useRef<MoleculeRenderer | null>(null);
   const bondModeRef = useRef(bondMode);
   bondModeRef.current = bondMode;
-  const layout = useMemo(() => layoutMolecule(graph), [graph]);
+  const [workerLayout, setWorkerLayout] = useState<{ graph: typeof graph; result: ReturnType<typeof layoutMolecule> } | null>(null);
+  const layout = useMemo(() => workerLayout && workerLayout.graph === graph ? workerLayout.result : layoutMolecule(graph), [graph, workerLayout]);
+  useEffect(() => {
+    if (graph.atoms.length <= 8 || typeof Worker === "undefined") return;
+    const graphSnapshot = graph;
+    let cancelled = false;
+    const worker = new Worker(new URL("./layout.worker.ts", import.meta.url), { type: "module" });
+    worker.onmessage = (event: MessageEvent<{ result: ReturnType<typeof layoutMolecule> }>) => {
+      if (!cancelled) setWorkerLayout({ graph: graphSnapshot, result: event.data.result });
+      worker.terminate();
+    };
+    worker.onerror = () => worker.terminate();
+    worker.postMessage({ graph: graphSnapshot });
+    return () => { cancelled = true; worker.terminate(); };
+  }, [graph]);
   const visual = useMemo<MoleculeVisual>(() => ({
     atoms: graph.atoms.map((atom, index) => {
       const info = elementBySymbol(atom.element);

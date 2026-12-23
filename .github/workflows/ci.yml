@@ -75,3 +75,26 @@ jobs:
         with:
           name: screenshots
           path: docs/screenshots
+
+  perf:
+    needs: quality
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci || npm install
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Compress assets (gzip + brotli)
+        run: node scripts/compress-dist.mjs
+      - name: Throttled perf report and budgets
+        run: node scripts/perf-report.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: perf-report
+          path: |
+            perf-report.json
+            perf-report.md
+            perf-compression.json
