@@ -7,9 +7,10 @@ export type LabTheme = "night" | "day";
 
 export function makeEnvironmentTexture(): THREE.CanvasTexture {
   const canvas = document.createElement("canvas");
-  canvas.width = 256; canvas.height = 128;
+  canvas.width = 128; canvas.height = 64;
   const ctx = canvas.getContext("2d");
   if (ctx) {
+    ctx.scale(0.5, 0.5);
     const sky = ctx.createLinearGradient(0, 0, 0, 128);
     sky.addColorStop(0, "#102451"); sky.addColorStop(0.42, "#2b4f92"); sky.addColorStop(0.55, "#3a5790");
     sky.addColorStop(0.7, "#182850"); sky.addColorStop(1, "#070c1a");
@@ -134,7 +135,7 @@ export function createLabEnvironment(renderer: THREE.WebGLRenderer, scene: THREE
   scene.add(fill);
 
   // Glossy laboratory bench.
-  const benchMaterial = new THREE.MeshPhysicalMaterial({
+  const benchMaterial = new THREE.MeshStandardMaterial({
     color: theme === "day" ? 0x5c7cc0 : 0x101d3a,
     roughness: 0.32, metalness: 0.35, clearcoat: 0.8, clearcoatRoughness: 0.18,
     envMapIntensity: 0.9
@@ -149,13 +150,13 @@ export function createLabEnvironment(renderer: THREE.WebGLRenderer, scene: THREE
   const glassGeometries: THREE.BufferGeometry[] = [];
   const glassGroup = new THREE.Group();
   group.add(glassGroup);
-  const glassMat = new THREE.MeshPhysicalMaterial({
+  const glassMat = new THREE.MeshStandardMaterial({
     color: 0xbfe6ff, roughness: 0.06, metalness: 0.0, clearcoat: 1, clearcoatRoughness: 0.04,
     transparent: true, opacity: theme === "day" ? 0.34 : 0.26, envMapIntensity: 1.25,
     transmission: 0.35, thickness: 0.4, depthWrite: false
   });
   glassMaterials.push(glassMat);
-  const liquidMat = new THREE.MeshPhysicalMaterial({
+  const liquidMat = new THREE.MeshStandardMaterial({
     color: 0x22d3ee, roughness: 0.12, metalness: 0.05, clearcoat: 1, transparent: true,
     opacity: 0.42, emissive: 0x0e7490, emissiveIntensity: 0.35, depthWrite: false
   });

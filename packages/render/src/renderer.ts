@@ -981,6 +981,7 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
       env.dispose();
       controls.dispose();
       renderer.dispose();
+      try { renderer.forceContextLoss(); } catch { /* ignore */ }
       renderer.domElement.remove();
     }
   };
