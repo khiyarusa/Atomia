@@ -329,7 +329,8 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
   }
 
   function animateOrbitals(time: number) {
-    if (!orbitalMesh || !electronMesh || !orbitalGeometry || !electronGeometry) return;
+    const orbitalTarget = orbitalMesh; const electronTarget = electronMesh;
+    if (!orbitalTarget || !electronTarget || !orbitalGeometry || !electronGeometry) return;
     const atoms = currentVisual.atoms;
     if (atoms.length === 0) return;
     const dummy = new THREE.Object3D();
@@ -346,7 +347,7 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
         dummy.quaternion.setFromEuler(euler);
         dummy.scale.setScalar(radius);
         dummy.updateMatrix();
-        orbitalMesh.setMatrixAt(orbitIndex, dummy.matrix);
+        orbitalTarget.setMatrixAt(orbitIndex, dummy.matrix);
         const angle = (reducedMotion ? k * 2.1 : time * (0.9 + k * 0.25) + i * 0.7 + k * 2.1);
         const ex = Math.cos(angle) * radius; const ey = Math.sin(angle) * radius;
         const world = new THREE.Vector3(ex, ey, 0).applyEuler(euler);
@@ -354,12 +355,12 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
         dummy.quaternion.identity();
         dummy.scale.setScalar(0.055);
         dummy.updateMatrix();
-        electronMesh.setMatrixAt(orbitIndex, dummy.matrix);
+        electronTarget.setMatrixAt(orbitIndex, dummy.matrix);
         orbitIndex++;
       }
     });
-    orbitalMesh.instanceMatrix.needsUpdate = true;
-    electronMesh.instanceMatrix.needsUpdate = true;
+    orbitalTarget.instanceMatrix.needsUpdate = true;
+    electronTarget.instanceMatrix.needsUpdate = true;
   }
 
   function updateSelectionRing() {
