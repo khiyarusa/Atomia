@@ -4,6 +4,7 @@ import { elementBySymbol, type LocalizedText } from "@atomia/data";
 import { formatNumber, isolateLtr, t, type Lang, type StringKey } from "@atomia/ui";
 import { markStatesTried, statesTried } from "./modeProgress";
 import { GuidedHint } from "./GuidedHint";
+import { StateScene } from "./StateScene";
 interface Substance { id: string; name: LocalizedText; symbol: string; color: string; melting: number; boiling: number; }
 function fromElement(symbol: string): Substance | null {
   const el = elementBySymbol(symbol);
@@ -47,13 +48,6 @@ export function StatesLab({ lang }: { lang: Lang }) {
   const particleCount = phase === "solid" || phase === "liquid" ? 28 : 34;
   const seed = substance.id.length;
   const speedFactor = Math.max(0.35, Math.min(2.6, temperature / 298));
-  const particles = useMemo(() => Array.from({ length: particleCount }, (_, i) => ({
-    left: phase === "solid" ? 12 + (i % 7) * 12 : 8 + seeded(i, seed) * 80,
-    top: phase === "solid" ? 58 + Math.floor(i / 7) * 10 : 12 + seeded(i + 99, seed) * 72,
-    delay: seeded(i + 7, seed) * 1.6,
-    duration: (1.4 + seeded(i + 3, seed) * 2.2) / speedFactor,
-    size: 10 + seeded(i + 11, seed) * 8
-  })), [particleCount, phase, seed, speedFactor]);
   const rangeMax = Math.max(1200, Math.ceil((substance.boiling + 300) / 100) * 100);
   const gasChart = useMemo(() => {
     const samples: Array<{ t: number; v: number }> = [];
@@ -76,10 +70,18 @@ export function StatesLab({ lang }: { lang: Lang }) {
       <div className="reaction-layout">
         <section className={`stage-panel chamber phase-${phase}`} aria-label={t("statesTitle", lang)}>
           <div className="chamber-top"><strong>{substance.name[lang]}</strong><span className="phase-pill">{t(PHASE_KEY[phase], lang)}</span></div>
-          <div className="particle-box" dir="ltr" style={{ ["--p-color" as string]: substance.color }}>
-            {particles.map((p, i) => (
-              <span key={`${phase}-${i}`} className="particle" style={{ left: `${p.left}%`, top: `${p.top}%`, width: p.size, height: p.size, animationDelay: `${p.delay}s`, animationDuration: `${p.duration}s` }} />
-            ))}
+          <div className="particle-box chamber-3d" dir="ltr" style={{ ["--p-color" as string]: substance.color }}>
+            <StateScene
+              phase={phase}
+              temperature={temperature}
+              pressure={pressure}
+              speedFactor={speedFactor}
+              color={substance.color}
+              substanceKey={substance.id}
+              substanceName={substance.name[lang]}
+              particleCount={particleCount}
+              lang={lang}
+            />
           </div>
           <div className="chamber-bottom">
             <span>{formatNumber(temperature, lang)} K · {formatNumber(temperature - 273.15, lang, 1)} °C</span>

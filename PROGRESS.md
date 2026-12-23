@@ -608,3 +608,15 @@ deb/AppImage/rpm, macOS dmg and screenshots archive. No inflated counts, no stub
 - Perf evidence (run 51442284219): initial JS 83,293 B gzip, total JS 345,261 B gzip, TTI 2,538 ms,
   FCP 1,260 ms, soak peak growth 0 B, low-tier measured 12 fps under 4x-throttled SwiftShader.
 - Tests: updated WebGL robustness tests assert honest fallback/text description instead of 2D SVG.
+
+## Stage 52 — Animated atoms & bonds ✅
+- Commit `7b2abe2`; CI run [51447656748](https://github.com/khiyarusa/Atomia/actions/runs/51447656748).
+- Idle life scaled by temperature (`life.ts`), springy bonds with temperature-scaled stretch + damped
+  `springSettle` after formation, snap-in pop/glow pulse + break burst retained; hover raycast
+  highlight + localized element badge; drag ghost bond preview (atom target or camera-plane point);
+  invalid bond calls `renderer.shake()` (gentle damped shake, never red punishment) plus human
+  fa/en toast; charge halos in 3D with `+`/`−` labels and plain-language legend in Builder;
+  electron shells default off on Lite tier and toggleable.
+- Added `v5-interactions.test.tsx` (4 tests: hover label, invalid bond shake/hint, halo legend +
+  glossy palette, Lite shells off) and spring tests in `life.test.ts`; screenshots builder+home
+  refresh (`docs/screenshots/builder-*`, `gallery-*`).

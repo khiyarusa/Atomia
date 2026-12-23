@@ -8,7 +8,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./renderer": "./src/renderer.ts",
-    "./thumbnail": "./src/thumbnail.ts"
+    "./thumbnail": "./src/thumbnail.ts",
+    "./lab-renderer": "./src/lab-renderer.ts"
   },
   "dependencies": {
     "@atomia/chem": "*",

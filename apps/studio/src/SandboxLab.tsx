@@ -18,6 +18,8 @@ import { markSandboxSolved, sandboxSolved } from "./modeProgress";
 import { playSound } from "./sounds";
 import { pushToast } from "./toast";
 import { GuidedHint } from "./GuidedHint";
+import { preferredQuality } from "./MoleculeScene";
+import { createSandboxRenderer, type SandboxRenderer } from "@atomia/render/lab-renderer";
 
 const ADDABLE = ["H", "C", "N", "O", "Cl", "Na", "S", "Mg", "Fe", "Cu", "He", "Ar"];
 const TOOLS: Array<{ id: string; key: StringKey }> = [
@@ -34,7 +36,10 @@ const CONTAINER_KEYS: Record<SandboxContainer, StringKey> = {
 interface TimelineEntry { snapshot: SandboxSnapshot; heat: number; gravity: number; }
 
 export function SandboxLab({ lang }: { lang: Lang }) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const rendererRef = useRef<SandboxRenderer | null>(null);
+  const [renderFailed, setRenderFailed] = useState(false);
+  const [renderRetryKey, setRenderRetryKey] = useState(0);
   const stateRef = useRef<SandboxState | null>(null);
   const paramsRef = useRef({ heat: 0.25, gravity: 0.15 });
   const pausedRef = useRef(false);
@@ -140,11 +145,11 @@ export function SandboxLab({ lang }: { lang: Lang }) {
   }
 
   useEffect(() => {
-    const canvas = canvasRef.current; if (!canvas) return;
+    const container = containerRef.current; if (!container) return;
     const reduced = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    canvas.width = canvas.parentElement?.clientWidth || 640;
-    canvas.height = canvas.parentElement?.clientHeight || 420;
-    const state = createSandbox(canvas.width, canvas.height, 54, 2024);
+    const initialWidth = container.clientWidth || 640;
+    const initialHeight = container.clientHeight || 420;
+    const state = createSandbox(initialWidth, initialHeight, 54, 2024);
     stateRef.current = state;
     const saved = loadAutosave();
     if (saved && saved.snapshot.particles.length > 0) {
@@ -154,57 +159,24 @@ export function SandboxLab({ lang }: { lang: Lang }) {
     if (reduced) setPaused(true);
     refreshStats();
     setAnalysis(analyzeSandboxSnapshot(snapshotSandbox(state)));
+    let renderer: SandboxRenderer | null = null;
+    try {
+      const preference = preferredQuality();
+      renderer = createSandboxRenderer(container, {
+        reducedMotion: reduced,
+        quality: preference === "auto" ? undefined : preference as "low" | "medium" | "high" | "ultra",
+        onContextLost: () => setRenderFailed(true)
+      });
+      rendererRef.current = renderer;
+      setRenderFailed(false);
+    } catch { setRenderFailed(true); }
     let last = performance.now(); let lastStats = 0; let lastAnalysis = 0; let raf = 0;
     let elapsedAcc = 0;
-    function draw() {
-      const ctx = canvas!.getContext("2d"); if (!ctx) return;
-      const { width, height } = canvas!;
-      ctx.clearRect(0, 0, width, height);
-      const gradient = ctx.createRadialGradient(width / 2, height / 2, 20, width / 2, height / 2, Math.max(width, height));
-      gradient.addColorStop(0, "rgba(30, 41, 70, 0.55)"); gradient.addColorStop(1, "rgba(7, 11, 22, 0.2)");
-      ctx.fillStyle = gradient; ctx.fillRect(0, 0, width, height);
-      const bounds = sandboxBounds(state);
-      // Glassware outline for the chosen container
-      ctx.save();
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.55)"; ctx.lineWidth = 2;
-      if ((state.container ?? "beaker") === "petri") {
-        ctx.beginPath();
-        ctx.ellipse(width / 2, (bounds.top + bounds.bottom) / 2, (bounds.right - bounds.left) / 2 + 6, (bounds.bottom - bounds.top) / 2 + 6, 0, 0, Math.PI * 2);
-        ctx.stroke();
-      } else {
-        ctx.beginPath();
-        ctx.roundRect ? ctx.roundRect(bounds.left, bounds.top, bounds.right - bounds.left, bounds.bottom - bounds.top, 14) : ctx.rect(bounds.left, bounds.top, bounds.right - bounds.left, bounds.bottom - bounds.top);
-        ctx.stroke();
-        if ((state.container ?? "beaker") === "flask") {
-          ctx.beginPath(); ctx.moveTo(width / 2 - 14, bounds.top); ctx.lineTo(width / 2 - 14, bounds.top - 22); ctx.lineTo(width / 2 + 14, bounds.top - 22); ctx.lineTo(width / 2 + 14, bounds.top); ctx.stroke();
-        }
-      }
-      ctx.restore();
-      const radiusScale = viewRef.current.magnifier ? 1.35 : 1;
-      const byId = new Map(state.particles.map((p) => [p.id, p]));
-      ctx.lineWidth = 3; ctx.strokeStyle = "rgba(203, 213, 225, 0.75)";
-      for (const bond of state.bonds) {
-        const a = byId.get(bond.a); const b = byId.get(bond.b); if (!a || !b) continue;
-        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-      }
-      for (const p of state.particles) {
-        const r = particleRadius(p.element) * radiusScale;
-        const color = elementBySymbol(p.element)?.color ?? "#94a3b8";
-        ctx.fillStyle = "rgba(4, 8, 18, 0.55)"; ctx.beginPath(); ctx.arc(p.x, p.y, r + 2, 0, Math.PI * 2); ctx.fill();
-        const g = ctx.createRadialGradient(p.x - r * 0.35, p.y - r * 0.35, 1, p.x, p.y, r);
-        g.addColorStop(0, "rgba(255,255,255,0.98)"); g.addColorStop(0.32, color); g.addColorStop(0.86, color); g.addColorStop(1, "rgba(11,16,32,0.92)");
-        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "rgba(255,255,255,0.35)"; ctx.lineWidth = 1; ctx.stroke();
-        ctx.fillStyle = "rgba(255,255,255,0.55)"; ctx.beginPath(); ctx.ellipse(p.x - r * 0.34, p.y - r * 0.4, r * 0.22, r * 0.14, -0.5, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#0b1020"; ctx.font = `800 ${Math.max(8, r * 0.92)}px Inter, system-ui, sans-serif`;
-        ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(p.element, p.x, p.y + 0.5);
-      }
-    }
     let onScreen = true;
-    const observer = typeof IntersectionObserver !== "undefined" && canvas.parentElement
+    const observer = typeof IntersectionObserver !== "undefined"
       ? new IntersectionObserver((entries) => { onScreen = entries[0]?.isIntersecting ?? true; if (onScreen) dirtyRef.current = true; })
       : null;
-    if (observer && canvas.parentElement) observer.observe(canvas.parentElement);
+    if (observer) observer.observe(container);
     function loop(now: number) {
       // Stage 47 — visibility-aware idle loop: skip work when the tab or canvas is hidden.
       const hidden = typeof document !== "undefined" && document.hidden;
@@ -213,9 +185,12 @@ export function SandboxLab({ lang }: { lang: Lang }) {
         raf = requestAnimationFrame(loop);
         return;
       }
-      const dt = (now - last) / 1000; last = now;
-      if (!pausedRef.current) { stepSandbox(state, dt, paramsRef.current); elapsedAcc += dt * 1000; }
-      if (!pausedRef.current || dirtyRef.current) { draw(); dirtyRef.current = false; }
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      if (!pausedRef.current) { stepSandbox(state, dt, paramsRef.current); elapsedAcc += dt * 1000; dirtyRef.current = true; }
+      if (rendererRef.current && (!pausedRef.current || dirtyRef.current)) {
+        try { rendererRef.current.render(state); } catch { setRenderFailed(true); }
+        dirtyRef.current = false;
+      }
       if (now - lastStats > 250) {
         lastStats = now;
         setStats({ particles: state.particles.length, bonds: state.bonds.length, speed: sandboxAverageSpeed(state), counts: sandboxComposition(state) });
@@ -238,14 +213,22 @@ export function SandboxLab({ lang }: { lang: Lang }) {
     }
     raf = requestAnimationFrame(loop);
     function resize() {
-      if (!canvas!.parentElement) return;
-      canvas!.width = canvas!.parentElement.clientWidth || 640; canvas!.height = canvas!.parentElement.clientHeight || 420;
-      state.width = canvas!.width; state.height = canvas!.height;
+      if (!containerRef.current) return;
+      const width = containerRef.current.clientWidth || 640;
+      const height = containerRef.current.clientHeight || 420;
+      state.width = width; state.height = height;
+      rendererRef.current?.resize();
       dirtyRef.current = true;
     }
     window.addEventListener("resize", resize);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); observer?.disconnect(); };
-  }, []);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", resize);
+      observer?.disconnect();
+      rendererRef.current = null;
+      renderer?.dispose();
+    };
+  }, [renderRetryKey]);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -429,17 +412,16 @@ export function SandboxLab({ lang }: { lang: Lang }) {
     }
   }
   function saveImage() {
-    const canvas = canvasRef.current;
-    if (!canvas || typeof canvas.toBlob !== "function") return;
+    const renderer = rendererRef.current;
+    if (!renderer) { pushToast(t("exportFailed", lang), "error"); return; }
     const name = (experimentName || t("experimentNameDefault", lang)).replace(/[^\w-]+/g, "-").slice(0, 40) || "experiment";
-    canvas.toBlob((blob) => {
-      if (!blob) { pushToast(t("exportFailed", lang), "error"); return; }
-      const url = URL.createObjectURL(blob);
+    try {
+      const url = renderer.captureImage();
       const anchor = document.createElement("a");
       anchor.href = url; anchor.download = `atomia-${name}.png`;
-      anchor.click(); URL.revokeObjectURL(url);
+      anchor.click();
       pushToast(t("shareReady", lang), "success");
-    }, "image/png");
+    } catch { pushToast(t("exportFailed", lang), "error"); }
   }
   async function copyCard() {
     const payload = buildPayload();
@@ -475,7 +457,17 @@ export function SandboxLab({ lang }: { lang: Lang }) {
       <GuidedHint id="sandbox" lang={lang} messageKey="hintSandbox" />
       <div className="reaction-layout">
         <section className="stage-panel sandbox-stage" aria-label={t("sandboxTitle", lang)}>
-          <canvas ref={canvasRef} className={`sandbox-canvas ${magnifier ? "square-off" : ""}`} dir="ltr" />
+          <div ref={containerRef} className={`sandbox-canvas molecule-scene ${magnifier ? "square-off" : ""}`} dir="ltr" role="img" aria-label={t("sandboxTitle", lang)} />
+          {renderFailed && (
+            <div className="molecule-scene molecule-fallback sandbox-fallback" role="status">
+              <div className="molecule-fallback-card">
+                <strong>{t("webglFallbackTitle", lang)}</strong>
+                <span>{t("webglFallbackBody", lang)}</span>
+                <p className="molecule-text-desc">{t("sandboxSceneText", lang).replace("{count}", formatNumber(stats.particles, lang)).replace("{bonds}", formatNumber(stats.bonds, lang))}</p>
+                <button className="chip small-chip" onClick={() => setRenderRetryKey((key) => key + 1)}>{t("retry3d", lang)}</button>
+              </div>
+            </div>
+          )}
           <div className="sandbox-stats">
             <span className="stat">{t("particlesLabel", lang)}: {formatNumber(stats.particles, lang)}</span>
             <span className="stat">{t("bondsLabel", lang)}: {formatNumber(stats.bonds, lang)}</span>
