@@ -8,18 +8,19 @@
 - Graph, valence, formula, mass, canonical hash + tests.
 
 ## Stage 02 — Elements + periodic table ✅
-- 118 elements fa/en + explorer UI with search, filters, detail atom model.
+- 118 elements fa/en + explorer UI.
 
 ## Stage 03 — WebGL renderer ✅
 - Instanced glossy atoms/bonds, adaptive quality, orbit camera, picking API + layout tests.
 
 ## Stage 04 — Molecule builder ✅
-- Snap-bond drag + click/connect + keyboard selects, live valence feedback, formula/mass, VSEPR-ish 3D auto-layout, undo/reset, bond order advanced.
+- Snap-bond builder, VSEPR-ish 3D auto-layout, live valence feedback.
 
 ## Stage 05 — Compound recognition ✅
-- 500+ compounds (SMILES structures via subset parser) + structure/formula match card + gallery save.
+- 500+ compounds + structure/formula match card + gallery save.
 
 ## Stage 06 — Reactions lab ✅
-- Integer linear algebra balancer + stoichiometry/limiting reagent/yield in @atomia/chem.
-- 290+ balanced curated reaction templates across combustion, neutralization, metal-acid, precipitation, synthesis, decomposition, redox, biological.
-- Reactions Lab UI with flask animation (bubbles, flame, colour), balanced equation, observations, explanation, safety.
+- Balancer/stoichiometry + 290+ balanced reactions + flask animation UI.
+
+## Stage 07 — States lab ✅
+- Phase labels from known melting/boiling points; ideal gas law P·V=n·R·T; animated particle chamber with temperature/pressure sliders.

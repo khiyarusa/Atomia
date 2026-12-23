@@ -59,6 +59,28 @@ const strings = {
   hazard_low: { en: "Low hazard", fa: "خطر کم" },
   hazard_medium: { en: "Caution", fa: "احتیاط" },
   hazard_high: { en: "High hazard", fa: "خطر بالا" }
+,
+  more: { en: "More", fa: "بیشتر" },
+  states: { en: "States Lab", fa: "آزمایشگاه حالت‌ها" },
+  sandboxTitle: { en: "Sandbox Physics", fa: "فیزیک آزاد" },
+  questsTitle: { en: "Experiments & Quests", fa: "آزمایش‌ها و مأموریت‌ها" },
+  quizTitle: { en: "Quiz & Learn", fa: "آزمون و یادگیری" },
+  galleryTitle: { en: "Gallery", fa: "گالری" },
+  statesTitle: { en: "States Lab", fa: "آزمایشگاه حالت‌ها" },
+  statesHint: { en: "Move temperature and pressure to see phases and the gas law in action.", fa: "دما و فشار را تغییر بده تا حالت‌ها و قانون گاز را ببینی." },
+  substance: { en: "Substance", fa: "ماده" },
+  temperature: { en: "Temperature", fa: "دما" },
+  pressure: { en: "Pressure", fa: "فشار" },
+  moles: { en: "Amount", fa: "مقدار" },
+  volume: { en: "Volume", fa: "حجم" },
+  gasLaw: { en: "Gas law playground", fa: "میدان بازی قانون گاز" },
+  gasLawHint: { en: "Ideal gas approximation: pressure times volume equals moles times R times temperature.", fa: "تقریب گاز ایده‌آل: فشار ضربدر حجم برابر است با مول ضربدر R ضربدر دما." },
+  statesNote: { en: "Phase uses known melting and boiling points at normal pressure.", fa: "حالت ماده از نقاط ذوب و جوش شناخته‌شده در فشار معمولی استفاده می‌کند." },
+  phase_solid: { en: "Solid", fa: "جامد" },
+  phase_liquid: { en: "Liquid", fa: "مایع" },
+  phase_gas: { en: "Gas", fa: "گاز" },
+  phase_plasma: { en: "Plasma", fa: "پلاسما" },
+  phase_unknown: { en: "Not listed", fa: "نامعلوم" }
 } as const satisfies Record<string, { en: string; fa: string }>;
 export type StringKey = keyof typeof strings;
 export function t(key: StringKey, lang: Lang): string { return strings[key][lang]; }

@@ -1,0 +1,81 @@
+import { useMemo, useState } from "react";
+import { idealGasVolume, phaseAtTemperature, type Phase } from "@atomia/chem";
+import { elementBySymbol, type LocalizedText } from "@atomia/data";
+import { formatNumber, isolateLtr, t, type Lang, type StringKey } from "@atomia/ui";
+interface Substance { id: string; name: LocalizedText; symbol: string; color: string; melting: number; boiling: number; }
+function fromElement(symbol: string): Substance | null {
+  const el = elementBySymbol(symbol);
+  if (!el || el.melting === null || el.boiling === null) return null;
+  return { id: `el-${symbol}`, name: el.name, symbol, color: el.color, melting: el.melting, boiling: el.boiling };
+}
+const SUBSTANCES: Substance[] = [
+  { id: "water", name: { en: "Water", fa: "آب" }, symbol: "H2O", color: "#38bdf8", melting: 273.15, boiling: 373.15 },
+  { id: "ethanol", name: { en: "Ethanol", fa: "اتانول" }, symbol: "C2H6O", color: "#f59e0b", melting: 159, boiling: 351 },
+  { id: "ammonia", name: { en: "Ammonia", fa: "آمونیاک" }, symbol: "NH3", color: "#a78bfa", melting: 195, boiling: 240 },
+  { id: "methane", name: { en: "Methane", fa: "متان" }, symbol: "CH4", color: "#34d399", melting: 91, boiling: 112 },
+  ...["O","N","H","He","Ne","Ar","Fe","Cu","Hg","Na","Cl","S"].map(fromElement).filter((s): s is Substance => s !== null)
+];
+const PHASE_KEY: Record<Phase, StringKey> = { solid: "phase_solid", liquid: "phase_liquid", gas: "phase_gas", plasma: "phase_plasma", unknown: "phase_unknown" };
+function seeded(i: number, seed: number): number { const x = Math.sin(i * 12.9898 + seed * 78.233) * 43758.5453; return x - Math.floor(x); }
+export function StatesLab({ lang }: { lang: Lang }) {
+  const [substanceId, setSubstanceId] = useState("water");
+  const [temperature, setTemperature] = useState(298);
+  const [pressure, setPressure] = useState(1);
+  const [moles, setMoles] = useState(1);
+  const substance = SUBSTANCES.find((s) => s.id === substanceId) ?? SUBSTANCES[0];
+  const phase = phaseAtTemperature(substance.melting, substance.boiling, temperature);
+  const volume = idealGasVolume(moles, temperature, pressure);
+  const particleCount = phase === "solid" || phase === "liquid" ? 28 : 34;
+  const seed = substance.id.length;
+  const particles = useMemo(() => Array.from({ length: particleCount }, (_, i) => ({
+    left: phase === "solid" ? 12 + (i % 7) * 12 : 8 + seeded(i, seed) * 80,
+    top: phase === "solid" ? 58 + Math.floor(i / 7) * 10 : 12 + seeded(i + 99, seed) * 72,
+    delay: seeded(i + 7, seed) * 1.6,
+    duration: 1.4 + seeded(i + 3, seed) * 2.2,
+    size: 10 + seeded(i + 11, seed) * 8
+  })), [particleCount, phase, seed]);
+  const rangeMax = Math.max(1200, Math.ceil((substance.boiling + 300) / 100) * 100);
+  return (
+    <main className="states">
+      <div className="explorer-head"><div><h1>{t("statesTitle", lang)}</h1><p className="muted">{t("statesHint", lang)}</p></div></div>
+      <div className="reaction-layout">
+        <section className={`stage-panel chamber phase-${phase}`} aria-label={t("statesTitle", lang)}>
+          <div className="chamber-top"><strong>{substance.name[lang]}</strong><span className="phase-pill">{t(PHASE_KEY[phase], lang)}</span></div>
+          <div className="particle-box" dir="ltr" style={{ ["--p-color" as string]: substance.color }}>
+            {particles.map((p, i) => (
+              <span key={`${phase}-${i}`} className="particle" style={{ left: `${p.left}%`, top: `${p.top}%`, width: p.size, height: p.size, animationDelay: `${p.delay}s`, animationDuration: `${p.duration}s` }} />
+            ))}
+          </div>
+          <div className="chamber-bottom"><span>{formatNumber(temperature, lang)} K</span><span>{formatNumber(substance.melting, lang)} K → {formatNumber(substance.boiling, lang)} K</span></div>
+        </section>
+        <aside className="builder-side">
+          <section className="panel-card">
+            <h2>{t("substance", lang)}</h2>
+            <label className="flask-select"><span>{t("substance", lang)}</span>
+              <select value={substanceId} onChange={(event) => setSubstanceId(event.target.value)}>
+                {SUBSTANCES.map((s) => <option key={s.id} value={s.id}>{s.name[lang]} ({s.symbol})</option>)}
+              </select>
+            </label>
+            <label className="slider-row"><span>{t("temperature", lang)}: <strong>{formatNumber(temperature, lang)} K</strong></span>
+              <input type="range" min={1} max={rangeMax} step={1} value={Math.min(temperature, rangeMax)} onChange={(event) => setTemperature(Number(event.target.value))} aria-label={t("temperature", lang)} />
+            </label>
+            <div className="temp-bar" aria-hidden="true"><span className="temp-mark" style={{ left: `${Math.min(100, (temperature / rangeMax) * 100)}%` }} /></div>
+            <p className="muted small">{t("statesNote", lang)}</p>
+          </section>
+          <section className="panel-card">
+            <h2>{t("gasLaw", lang)}</h2>
+            <label className="slider-row"><span>{t("pressure", lang)}: <strong>{formatNumber(pressure, lang, 1)} atm</strong></span>
+              <input type="range" min={0.2} max={10} step={0.1} value={pressure} onChange={(event) => setPressure(Number(event.target.value))} aria-label={t("pressure", lang)} />
+            </label>
+            <label className="slider-row"><span>{t("moles", lang)}: <strong>{formatNumber(moles, lang, 1)} mol</strong></span>
+              <input type="range" min={0.5} max={5} step={0.5} value={moles} onChange={(event) => setMoles(Number(event.target.value))} aria-label={t("moles", lang)} />
+            </label>
+            <p className="equation-small" dir="ltr">{isolateLtr("P · V = n · R · T")}</p>
+            <p className="muted small">{t("volume", lang)}: <strong>{formatNumber(volume, lang, 1)} L</strong> · R = 0.0821 L·atm/mol·K</p>
+            <p className="muted small">{t("gasLawHint", lang)}</p>
+          </section>
+        </aside>
+      </div>
+    </main>
+  );
+}

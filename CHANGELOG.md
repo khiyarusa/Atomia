@@ -1,5 +1,8 @@
 # Changelog
 
+## [0.8.0] — Stage 07 States lab
+- Phase chamber with particles, temperature/pressure controls, ideal gas law playground.
+
 ## [0.7.0] — Stage 06 Reactions lab
 - Balanced equation solver, stoichiometry, 290+ reaction dataset, flask mixing UI.
 
