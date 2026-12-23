@@ -23,4 +23,7 @@
 - Balancer/stoichiometry + 290+ balanced reactions + flask animation UI.
 
 ## Stage 07 — States lab ✅
-- Phase labels from known melting/boiling points; ideal gas law P·V=n·R·T; animated particle chamber with temperature/pressure sliders.
+- Phase chamber, temperature/pressure sliders, ideal gas law.
+
+## Stage 08 — Sandbox physics ✅
+- Deterministic toy particle physics: thermal motion, gravity, wall/particle collisions, valence-limited bond snapping and heat tearing; canvas renderer with heat/gravity controls and atom palette.

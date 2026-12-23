@@ -1,13 +1,16 @@
 # Changelog
 
+## [0.9.0] — Stage 08 Sandbox physics
+- Toy particle physics engine with collisions, bonding and heat/gravity controls.
+
 ## [0.8.0] — Stage 07 States lab
-- Phase chamber with particles, temperature/pressure controls, ideal gas law playground.
+- Phase chamber and ideal gas law playground.
 
 ## [0.7.0] — Stage 06 Reactions lab
-- Balanced equation solver, stoichiometry, 290+ reaction dataset, flask mixing UI.
+- Balanced reactions + flask mixing UI.
 
 ## [0.6.0] — Stage 05 Compound recognition
-- 500+ compound database + recognition card + gallery save.
+- 500+ compounds + recognition card + gallery save.
 
 ## [0.5.0] — Stage 04 Molecule builder
 - Snap-bond builder, 3D auto-layout, live valence feedback.

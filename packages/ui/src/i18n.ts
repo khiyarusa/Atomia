@@ -81,6 +81,18 @@ const strings = {
   phase_gas: { en: "Gas", fa: "گاز" },
   phase_plasma: { en: "Plasma", fa: "پلاسما" },
   phase_unknown: { en: "Not listed", fa: "نامعلوم" }
+,
+  sandboxHint: { en: "A toy particle box: heat breaks bonds and cool atoms snap together.", fa: "جعبه ذرات اسباب‌بازی: گرما پیوندها را می‌شکند و اتم‌های سرد به هم می‌چسبند." },
+  particlesLabel: { en: "Particles", fa: "ذرات" },
+  bondsLabel: { en: "Bonds", fa: "پیوندها" },
+  addParticle: { en: "Add atom", fa: "افزودن اتم" },
+  physicsControls: { en: "Toy physics controls", fa: "کنترل‌های فیزیک اسباب‌بازی" },
+  heat: { en: "Heat", fa: "گرما" },
+  gravity: { en: "Gravity", fa: "گرانش" },
+  sandboxTip: { en: "Atoms with free valence slots bond when they touch; high heat tears them apart.", fa: "اتم‌هایی که جای پیوند آزاد دارند با برخورد پیوند می‌خورند؛ گرمای زیاد آن‌ها را جدا می‌کند." },
+  pause: { en: "Pause", fa: "توقف" },
+  resume: { en: "Resume", fa: "ادامه" },
+  resetSim: { en: "Reset", fa: "بازنشانی" }
 } as const satisfies Record<string, { en: string; fa: string }>;
 export type StringKey = keyof typeof strings;
 export function t(key: StringKey, lang: Lang): string { return strings[key][lang]; }

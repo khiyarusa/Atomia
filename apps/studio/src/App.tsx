@@ -4,6 +4,7 @@ import { PeriodicExplorer } from "./PeriodicExplorer";
 import { MoleculeBuilder } from "./MoleculeBuilder";
 import { ReactionsLab } from "./ReactionsLab";
 import { StatesLab } from "./StatesLab";
+import { SandboxLab } from "./SandboxLab";
 const MORE_MODES: ModeId[] = ["states", "sandbox", "quests", "quiz", "gallery", "about"];
 export function App() {
   const [lang, setLang] = useState<Lang>(() => { const stored = typeof localStorage !== "undefined" ? localStorage.getItem("atomia.lang") : null; return stored === "fa" ? "fa" : "en"; });
@@ -52,6 +53,7 @@ export function App() {
         : mode === "builder" ? <MoleculeBuilder lang={lang} />
         : mode === "reactions" ? <ReactionsLab lang={lang} />
         : mode === "states" ? <StatesLab lang={lang} />
+        : mode === "sandbox" ? <SandboxLab lang={lang} />
         : (
           <main className="placeholder">
             <button className="chip" onClick={() => setMode("home")}>← {t("back", lang)}</button>

@@ -1,0 +1,107 @@
+import { useEffect, useRef, useState } from "react";
+import { elementBySymbol } from "@atomia/data";
+import { addSandboxParticle, createSandbox, particleRadius, resetSandboxState, stepSandbox, type SandboxState } from "@atomia/render";
+import { formatNumber, t, type Lang } from "@atomia/ui";
+const ADDABLE = ["H", "C", "N", "O", "Cl", "Na"];
+export function SandboxLab({ lang }: { lang: Lang }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const stateRef = useRef<SandboxState | null>(null);
+  const paramsRef = useRef({ heat: 0.25, gravity: 0.15 });
+  const pausedRef = useRef(false);
+  const [heat, setHeat] = useState(0.25);
+  const [gravity, setGravity] = useState(0.15);
+  const [paused, setPaused] = useState(false);
+  const [stats, setStats] = useState({ particles: 0, bonds: 0 });
+  paramsRef.current = { heat, gravity };
+  pausedRef.current = paused;
+  useEffect(() => {
+    const canvas = canvasRef.current; if (!canvas) return;
+    const reduced = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    canvas.width = canvas.parentElement?.clientWidth || 640;
+    canvas.height = canvas.parentElement?.clientHeight || 420;
+    const state = createSandbox(canvas.width, canvas.height, 54, 2024);
+    stateRef.current = state;
+    if (reduced) setPaused(true);
+    let last = performance.now(); let lastStats = 0; let raf = 0;
+    function draw() {
+      const ctx = canvas!.getContext("2d"); if (!ctx) return;
+      const { width, height } = canvas!;
+      ctx.clearRect(0, 0, width, height);
+      const gradient = ctx.createRadialGradient(width / 2, height / 2, 20, width / 2, height / 2, Math.max(width, height));
+      gradient.addColorStop(0, "rgba(30, 41, 70, 0.55)"); gradient.addColorStop(1, "rgba(7, 11, 22, 0.2)");
+      ctx.fillStyle = gradient; ctx.fillRect(0, 0, width, height);
+      const byId = new Map(state.particles.map((p) => [p.id, p]));
+      ctx.lineWidth = 3; ctx.strokeStyle = "rgba(203, 213, 225, 0.75)";
+      for (const bond of state.bonds) {
+        const a = byId.get(bond.a); const b = byId.get(bond.b); if (!a || !b) continue;
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      }
+      for (const p of state.particles) {
+        const r = particleRadius(p.element);
+        const color = elementBySymbol(p.element)?.color ?? "#94a3b8";
+        const g = ctx.createRadialGradient(p.x - r * 0.35, p.y - r * 0.35, 1, p.x, p.y, r);
+        g.addColorStop(0, "#ffffff"); g.addColorStop(0.35, color); g.addColorStop(1, "#0b1020");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#0b1020"; ctx.font = `700 ${Math.max(8, r)}px Inter, system-ui, sans-serif`;
+        ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(p.element, p.x, p.y + 0.5);
+      }
+    }
+    function loop(now: number) {
+      const dt = (now - last) / 1000; last = now;
+      if (!pausedRef.current) stepSandbox(state, dt, paramsRef.current);
+      draw();
+      if (now - lastStats > 250) { lastStats = now; setStats({ particles: state.particles.length, bonds: state.bonds.length }); }
+      raf = requestAnimationFrame(loop);
+    }
+    raf = requestAnimationFrame(loop);
+    function resize() {
+      if (!canvas!.parentElement) return;
+      canvas!.width = canvas!.parentElement.clientWidth || 640; canvas!.height = canvas!.parentElement.clientHeight || 420;
+      state.width = canvas!.width; state.height = canvas!.height;
+    }
+    window.addEventListener("resize", resize);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); };
+  }, []);
+  function addAtom(element: string) { if (stateRef.current) addSandboxParticle(stateRef.current, element); }
+  return (
+    <main className="states">
+      <div className="explorer-head"><div><h1>{t("sandboxTitle", lang)}</h1><p className="muted">{t("sandboxHint", lang)}</p></div></div>
+      <div className="reaction-layout">
+        <section className="stage-panel sandbox-stage" aria-label={t("sandboxTitle", lang)}>
+          <canvas ref={canvasRef} className="sandbox-canvas" dir="ltr" />
+          <div className="sandbox-stats">
+            <span className="stat">{t("particlesLabel", lang)}: {formatNumber(stats.particles, lang)}</span>
+            <span className="stat">{t("bondsLabel", lang)}: {formatNumber(stats.bonds, lang)}</span>
+          </div>
+        </section>
+        <aside className="builder-side">
+          <section className="panel-card">
+            <h2>{t("addParticle", lang)}</h2>
+            <div className="palette">
+              {ADDABLE.map((symbol) => { const info = elementBySymbol(symbol); return (
+                <button key={symbol} className="atom-button" onClick={() => addAtom(symbol)} aria-label={`${t("addParticle", lang)} ${info?.name[lang] ?? symbol}`}>
+                  <span className="atom-dot" style={{ background: info?.color ?? "#94a3b8" }}>{symbol}</span>
+                  <span className="atom-name">{info?.name[lang] ?? symbol}</span>
+                </button>
+              ); })}
+            </div>
+          </section>
+          <section className="panel-card">
+            <h2>{t("physicsControls", lang)}</h2>
+            <label className="slider-row"><span>{t("heat", lang)}: <strong>{formatNumber(heat * 100, lang)}%</strong></span>
+              <input type="range" min={0} max={1} step={0.05} value={heat} onChange={(event) => setHeat(Number(event.target.value))} aria-label={t("heat", lang)} />
+            </label>
+            <label className="slider-row"><span>{t("gravity", lang)}: <strong>{formatNumber(gravity * 100, lang)}%</strong></span>
+              <input type="range" min={0} max={1} step={0.05} value={gravity} onChange={(event) => setGravity(Number(event.target.value))} aria-label={t("gravity", lang)} />
+            </label>
+            <p className="muted small">{t("sandboxTip", lang)}</p>
+            <div className="builder-actions">
+              <button className="chip" onClick={() => setPaused((value) => !value)}>{paused ? t("resume", lang) : t("pause", lang)}</button>
+              <button className="chip" onClick={() => { if (stateRef.current) { resetSandboxState(stateRef.current, 54); setStats({ particles: stateRef.current.particles.length, bonds: 0 }); } }}>{t("resetSim", lang)}</button>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </main>
+  );
+}

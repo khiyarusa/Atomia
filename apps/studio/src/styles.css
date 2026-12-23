@@ -177,3 +177,9 @@
 .temp-mark { position: absolute; top: -4px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px rgba(56,189,248,0.45); transition: left var(--motion-fast) var(--spring); }
 .equation-small { margin: 4px 0 0; padding: 8px 10px; border-radius: 10px; background: rgba(56,189,248,0.1); font-weight: 700; text-align: center; }
 @media (prefers-reduced-motion: reduce) { .particle { animation: none !important; } }
+
+.sandbox-stage { height: 480px; }
+.sandbox-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.sandbox-stats { position: absolute; top: 12px; inset-inline-start: 12px; display: flex; gap: 6px; pointer-events: none; }
+.sandbox-stats .stat { background: rgba(11, 16, 32, 0.72); }
+@media (max-width: 900px) { .sandbox-stage { height: 56vh; } }
