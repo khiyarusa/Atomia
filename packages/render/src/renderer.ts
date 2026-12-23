@@ -14,20 +14,14 @@ const ELEMENT_COLOR: Record<string, string> = {
 };
 const ELEMENT_RADIUS: Record<string, number> = {
   H: 0.26, He: 0.28, C: 0.4, N: 0.38, O: 0.38, F: 0.34, Na: 0.46, Mg: 0.44,
-  P: 0.44, S: 0.44, Cl: 0.42, K: 0.5, Ca: 0.48, Fe: 0.44, Cu: 0.44, Zn: 0.44,
-  Br: 0.44, I: 0.48
+  P: 0.44, S: 0.44, Cl: 0.42, K: 0.5, Ca: 0.48, Fe: 0.44, Cu: 0.44, Zn: 0.44, Br: 0.44, I: 0.48
 };
 const DEFAULT_ATOM_COLOR = "#94a3b8";
 const DEFAULT_ATOM_RADIUS = 0.42;
 const BOND_COLOR = "#cbd5e1";
 const BOND_RADIUS = 0.075;
-
-function atomColor(atom: AtomVisual): string {
-  return atom.color ?? ELEMENT_COLOR[atom.element] ?? DEFAULT_ATOM_COLOR;
-}
-function atomRadius(atom: AtomVisual): number {
-  return atom.radius ?? ELEMENT_RADIUS[atom.element] ?? DEFAULT_ATOM_RADIUS;
-}
+function atomColor(atom: AtomVisual): string { return atom.color ?? ELEMENT_COLOR[atom.element] ?? DEFAULT_ATOM_COLOR; }
+function atomRadius(atom: AtomVisual): number { return atom.radius ?? ELEMENT_RADIUS[atom.element] ?? DEFAULT_ATOM_RADIUS; }
 
 function makeLabelSprite(text: string, color: string): THREE.Sprite {
   const canvas = document.createElement("canvas");
@@ -65,7 +59,6 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 200);
   camera.position.set(0, 1.6, 7.5);
-
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
@@ -104,6 +97,7 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
   let atomGeometry: THREE.SphereGeometry | null = null;
   let bondGeometry: THREE.CylinderGeometry | null = null;
   let currentVisual: MoleculeVisual = { atoms: [], bonds: [] };
+  let selectedIndex: number | null = null;
   let disposed = false;
   let lastTime = performance.now();
 
@@ -156,14 +150,18 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
       atomMesh.castShadow = true; atomMesh.receiveShadow = true;
       const dummy = new THREE.Object3D();
       const color = new THREE.Color();
+      const highlight = new THREE.Color("#ffffff");
       atoms.forEach((atom, i) => {
-        const radius = atomRadius(atom);
+        const selected = selectedIndex === i;
+        const radius = atomRadius(atom) * (selected ? 1.14 : 1);
         dummy.position.set(atom.position[0], atom.position[1], atom.position[2]);
         dummy.scale.setScalar(radius);
         dummy.rotation.set(0, 0, 0);
         dummy.updateMatrix();
         atomMesh!.setMatrixAt(i, dummy.matrix);
-        atomMesh!.setColorAt(i, color.set(atomColor(atom)));
+        color.set(atomColor(atom));
+        if (selected) color.lerp(highlight, 0.5);
+        atomMesh!.setColorAt(i, color);
         const sprite = makeLabelSprite(atom.label ?? atom.element, atomColor(atom));
         sprite.position.set(atom.position[0], atom.position[1] + radius + 0.28, atom.position[2]);
         labels.add(sprite);
@@ -240,6 +238,39 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
     camera.updateProjectionMatrix();
   }
 
+  let pointerStart: { x: number; y: number; index: number | null } | null = null;
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  function pickAtom(clientX: number, clientY: number): number | null {
+    if (!atomMesh) return null;
+    const rect = renderer.domElement.getBoundingClientRect();
+    pointer.x = ((clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
+    pointer.y = -((clientY - rect.top) / Math.max(1, rect.height)) * 2 + 1;
+    raycaster.setFromCamera(pointer, camera);
+    const hits = raycaster.intersectObject(atomMesh, false);
+    if (hits.length === 0) return null;
+    const id = hits[0].instanceId;
+    return id === undefined ? null : id;
+  }
+  function onPointerDown(event: PointerEvent) {
+    if (event.button !== 0) return;
+    pointerStart = { x: event.clientX, y: event.clientY, index: pickAtom(event.clientX, event.clientY) };
+  }
+  function onPointerUp(event: PointerEvent) {
+    if (!pointerStart) return;
+    const start = pointerStart;
+    pointerStart = null;
+    const target = pickAtom(event.clientX, event.clientY);
+    const moved = Math.hypot(event.clientX - start.x, event.clientY - start.y);
+    if (moved > 16 && start.index !== null && target !== null && target !== start.index) {
+      options.onSnapBond?.(start.index, target);
+      return;
+    }
+    if (target !== null) options.onAtomClick?.(target);
+  }
+  renderer.domElement.addEventListener("pointerdown", onPointerDown);
+  renderer.domElement.addEventListener("pointerup", onPointerUp);
+
   let observer: ResizeObserver | null = null;
   if (typeof ResizeObserver !== "undefined") {
     observer = new ResizeObserver(() => resize());
@@ -266,12 +297,19 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
       rebuildMeshes();
       frameMolecule();
     },
+    setSelected(index: number | null) {
+      if (selectedIndex === index) return;
+      selectedIndex = index;
+      rebuildMeshes();
+    },
     setQuality(tier: QualityTier) { adaptive.setTier(tier); applyQuality(tier); },
     getQuality() { return currentTier; },
     resize,
     dispose() {
       disposed = true;
       renderer.setAnimationLoop(null);
+      renderer.domElement.removeEventListener("pointerdown", onPointerDown);
+      renderer.domElement.removeEventListener("pointerup", onPointerUp);
       observer?.disconnect();
       window.removeEventListener("resize", resize);
       disposeLabels();

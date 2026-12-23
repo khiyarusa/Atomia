@@ -5,9 +5,11 @@ export interface BondVisual { a: number; b: number; order?: 1 | 2 | 3; color?: s
 export interface MoleculeVisual { atoms: AtomVisual[]; bonds: BondVisual[]; }
 export interface RendererOptions {
   reducedMotion?: boolean; autoRotate?: boolean; onQualityChange?: (tier: string) => void;
+  onAtomClick?: (index: number) => void; onSnapBond?: (from: number, to: number) => void;
 }
 export interface MoleculeRenderer {
   setMolecule(visual: MoleculeVisual): void;
+  setSelected(index: number | null): void;
   setQuality(tier: "low" | "medium" | "high" | "ultra"): void;
   getQuality(): string;
   resize(): void;
