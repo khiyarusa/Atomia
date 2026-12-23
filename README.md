@@ -34,7 +34,7 @@ Workspace layout: `apps/studio` (React + Vite + Tauri), `packages/chem` (pure TS
 | --- | ---: |
 | Elements | 118 |
 | Compounds | 933 (149 curated + 784 template-generated, labeled in data) |
-| Reactions | 335 balanced (60 authored + 275 template-generated, labeled) |
+| Reactions | 331 balanced (60 authored + 271 template-generated, labeled) |
 | Quests | 141 (all template-generated; replaced in v2 Stage 25) |
 
 See `docs/audit-v2.md` for the honest v1 audit and the v2 replacement plan. v2 replaces

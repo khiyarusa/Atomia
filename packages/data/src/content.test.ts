@@ -14,7 +14,7 @@ describe("content expansion", () => {
   it("matches the audited v1 counts exactly and labels generated data", () => {
     expect(elements.length).toBe(118);
     expect(compounds.length).toBe(933);
-    expect(reactions.length).toBe(335);
+    expect(reactions.length).toBe(331);
     expect(experiments.length).toBe(141);
     expect(compounds.filter((c) => c.curation === "template").length).toBe(784);
     expect(reactions.filter((r) => r.curation === "template").length).toBeGreaterThan(200);
