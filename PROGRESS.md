@@ -50,4 +50,10 @@
 - Sound manager (mutable, WebAudio), topbar toggle, micro-interactions, reduced-motion respected, open-ui patterns documented.
 
 ## Stage 14 — Accessibility & i18n deep ✅
-- Skip link, keyboard paths, aria-live molecule narration in builder, WCAG contrast tests, fa/en catalog parity test (Persian script + placeholder parity), a11y audit doc.
+- Skip link, keyboard paths, aria-live molecule narration, WCAG contrast tests, fa/en catalog parity test, a11y audit doc.
+
+## Stage 15 — Performance & lightness ✅
+- CI bundle budget enforces <1.5MB gzip initial JS; tier budget tests assert low/medium/high/ultra caps and monotonic particle/detail/pixel-ratio; perf budgets documented.
+
+## Milestone 3 — Stages 11–15 (Sharing, polish, quality)
+- Gallery/share, home/tour, sound+motion, accessibility/i18n audit and enforced performance budgets are in place.

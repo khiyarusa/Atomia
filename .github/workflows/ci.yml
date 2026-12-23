@@ -28,13 +28,19 @@ jobs:
       - name: Bundle budget
         run: |
           node -e "
-          const fs=require('fs'),path=require('path');
+          const fs=require('fs'),path=require('path'),zlib=require('zlib');
           const dir='apps/studio/dist/assets';
-          if(!fs.existsSync(dir)){console.log('no assets');process.exit(0)}
-          let total=0;
-          for(const f of fs.readdirSync(dir)){ if(f.endsWith('.js')) total+=fs.statSync(path.join(dir,f)).size; }
-          console.log('JS bundle input bytes:', total);
-          if(total>4500000){ console.error('Initial JS bundle too large'); process.exit(1); }
+          if(!fs.existsSync(dir)){console.error('No build assets');process.exit(1)}
+          let jsGzip=0,jsRaw=0,fileCount=0;
+          for(const f of fs.readdirSync(dir)){
+            if(!/\.(js|css)$/.test(f)) continue;
+            const buf=fs.readFileSync(path.join(dir,f));
+            const gz=zlib.gzipSync(buf).length;
+            if(f.endsWith('.js')){jsGzip+=gz;jsRaw+=buf.length;fileCount++;}
+            console.log(f,'raw',buf.length,'gzip',gz);
+          }
+          console.log('Initial JS raw:',jsRaw,'gzip:',jsGzip,'files:',fileCount);
+          if(jsGzip>1536*1024){console.error('Initial JS bundle exceeds 1.5MB gzip budget');process.exit(1);}
           "
       - name: Report failure
         if: failure()
