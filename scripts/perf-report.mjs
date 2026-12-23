@@ -64,6 +64,7 @@ try {
   await page.waitForSelector(".doors", { timeout: 15000 });
   const wallLoadMs = Date.now() - t0;
   const interactiveMs = wallLoadMs;
+  await page.waitForTimeout(150);
   const homeMetrics = await page.evaluate(() => {
     const nav = performance.getEntriesByType("navigation")[0];
     const fcp = performance.getEntriesByName("first-contentful-paint")[0];

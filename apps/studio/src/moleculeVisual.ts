@@ -28,3 +28,29 @@ export function graphToVisual(graph: MoleculeGraph, positions?: Vec3[], ghost = 
     bonds: graph.bonds.map((bond) => ({ a: bond.a, b: bond.b, order: bond.order, aromatic: bond.aromatic }))
   };
 }
+
+import { compoundByFormula } from "@atomia/data";
+
+export interface FormulaPreview { visual: MoleculeVisual; label: string; kind: "compound" | "element"; }
+
+/** Resolve a formula/symbol (e.g. H2O, CH4, O, "H2O+CO2") to a shared 3D visual. */
+export function formulaOrSymbolVisual(text: string, ghost = false): FormulaPreview | null {
+  const raw = text.trim().replace(/\s+/g, "");
+  if (!raw) return null;
+  const candidates = [raw, ...raw.split(/[+→]/).filter(Boolean)];
+  for (const candidate of candidates) {
+    const compound = compoundByFormula(candidate);
+    if (compound) return { visual: graphToVisual(compound.graph, undefined, ghost), label: compound.formula, kind: "compound" };
+    const element = elementBySymbol(candidate);
+    if (element) {
+      return {
+        visual: {
+          atoms: [{ element: element.symbol, color: element.color, position: [0, 0, 0], radius: 0.55, label: element.symbol, charge: 0, lonePairs: 0, ghost }],
+          bonds: []
+        },
+        label: element.symbol, kind: "element"
+      };
+    }
+  }
+  return null;
+}

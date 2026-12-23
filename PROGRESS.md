@@ -639,3 +639,29 @@ deb/AppImage/rpm, macOS dmg and screenshots archive. No inflated counts, no stub
 - Tests: existing UI/chemistry/hostile/optimization suites green; 12 new CI screenshot baselines
   (reactions/states/sandbox × fa/en × dark/light) added to anti-paper gate; local contact-sheet check
   passed all thresholds (dark light).
+
+## Stage 54 — Lively colorful UI & lab environment ✅
+- Commit `d6baf12`; CI run [51449458522](https://github.com/khiyarusa/Atomia/actions/runs/51449458522)
+  (quality/screenshots/e2e green; perf failed only on an FCP measurement race after switching TTI
+  navigation to `domcontentloaded` — fixed in the stage 55 commit by sampling metrics one frame later).
+- Accent reactivity (`MoleculeScene accentColor`, renderer `setAccent`), states substance-colour point
+  light + glow ring scaled by energy, sandbox warm fill light reacting to kinetic energy; reactions
+  glow light already followed reaction colour/rate. Glass panels/topbar with sheen + spring lift,
+  gradient hero title (dark/light AA palettes), glossy palette sphere transition, logical RTL layout,
+  reduced-motion calm 3D retained. Design decisions appended to `docs/ui-decisions.md`.
+- Screenshot baselines refreshed for states/sandbox (light+dark, fa+en) from local contact-sheet
+  renders; anti-paper gate covers home/builder/reactions/gallery fa/en × light/dark.
+
+## Stage 55 — All 8 modes in true 3D ✅
+- Commits `24bd8dc` (reactions/states/sandbox 3D) and this commit; `v5-modes.test.tsx` added.
+- Periodic main screen now has a live 3D element spotlight (hover a tile to spin its atom with
+  element-colour accent, click for full facts); Quests/Missions show a bright holographic 3D target
+  molecule ghost above the fold for the selected mission; Quiz shows a 3D molecule/element clue for
+  the current question; Gallery has its live 3D turntable + real WebGL-rendered card thumbnails +
+  real-render PNG share composition; Reactions, States, Sandbox, Builder and Home all use the shared
+  WebGL lab core with identical colours/radii/bonds/lighting. No mode keeps a flat diagram as its
+  main visual (periodic trend chart and gas-law chart remain secondary aids).
+- Fixed ghost-only molecule rendering (all-atom mission targets now render + animate) and single-atom
+  specular lighting so every mode passes the committed anti-paper thresholds. Visual-proof required
+  list now covers all 8 modes × fa/en × dark/light + periodic detail; local baselines captured for
+  periodic/quests/quiz.

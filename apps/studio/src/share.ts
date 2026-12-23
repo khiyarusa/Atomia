@@ -1,6 +1,7 @@
 import type { MoleculeGraph } from "@atomia/chem";
 import { elementBySymbol, type LocalizedText } from "@atomia/data";
-import { layoutMolecule } from "@atomia/render";
+import { renderMoleculeDataUrls } from "@atomia/render/thumbnail";
+import { graphToVisual } from "./moleculeVisual";
 import type { SavedMolecule } from "./gallery";
 export function exportGalleryJson(items: SavedMolecule[]): string { return JSON.stringify({ app: "Atomia", version: 1, items }, null, 2); }
 export function parseGalleryJson(text: string): SavedMolecule[] {
@@ -38,40 +39,32 @@ export function parseGalleryJson(text: string): SavedMolecule[] {
   return items;
 }
 export interface ShareCardData { name: LocalizedText; formula: string; graph: MoleculeGraph; lang: "en" | "fa"; }
-export function drawShareCard(canvas: HTMLCanvasElement, data: ShareCardData): void {
+export function drawShareCard(canvas: HTMLCanvasElement, data: ShareCardData, rendered?: HTMLImageElement | null): void {
   const size = 720; canvas.width = size; canvas.height = size;
   const ctx = canvas.getContext("2d"); if (!ctx) return;
   const bg = ctx.createLinearGradient(0, 0, size, size);
   bg.addColorStop(0, "#142044"); bg.addColorStop(0.55, "#0b1020"); bg.addColorStop(1, "#070b16");
   ctx.fillStyle = bg; ctx.fillRect(0, 0, size, size);
-  ctx.strokeStyle = "rgba(148, 163, 184, 0.35)"; ctx.lineWidth = 2; ctx.strokeRect(24, 24, size - 48, size - 48);
-  const layout = layoutMolecule(data.graph);
-  const centerX = size / 2; const centerY = 260;
-  const maxExtent = Math.max(1, layout.boundingRadius);
-  const scale = Math.min(170, 190 / maxExtent * 1.4) / Math.max(1, maxExtent / 2.4);
-  const toPoint = (pos: [number, number, number]) => ({ x: centerX + pos[0] * scale, y: centerY - pos[1] * scale });
-  ctx.lineWidth = 7; ctx.strokeStyle = "rgba(203, 213, 225, 0.75)";
-  for (const bond of data.graph.bonds) {
-    const pa = layout.positions[bond.a]; const pb = layout.positions[bond.b]; if (!pa || !pb) continue;
-    const a = toPoint(pa); const b = toPoint(pb);
-    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  ctx.strokeStyle = "rgba(125, 211, 252, 0.35)"; ctx.lineWidth = 2; ctx.strokeRect(24, 24, size - 48, size - 48);
+  if (rendered) {
+    ctx.save();
+    ctx.beginPath();
+    if (typeof ctx.roundRect === "function") ctx.roundRect(48, 48, size - 96, 380, 28); else ctx.rect(48, 48, size - 96, 380);
+    ctx.clip();
+    ctx.drawImage(rendered, 48, 48, size - 96, 380);
+    ctx.restore();
+  } else {
+    const panel = ctx.createRadialGradient(size / 2, 220, 10, size / 2, 220, 320);
+    panel.addColorStop(0, "rgba(56,189,248,0.28)"); panel.addColorStop(0.5, "rgba(168,85,247,0.18)"); panel.addColorStop(1, "rgba(7,11,22,0)");
+    ctx.fillStyle = panel; ctx.fillRect(48, 48, size - 96, 380);
   }
-  data.graph.atoms.forEach((atom, index) => {
-    const pos = layout.positions[index]; if (!pos) return;
-    const p = toPoint(pos); const info = elementBySymbol(atom.element);
-    const color = info?.color ?? "#94a3b8"; const r = ["H", "He"].includes(atom.element) ? 18 : 26;
-    const gradient = ctx.createRadialGradient(p.x - r * 0.35, p.y - r * 0.35, 2, p.x, p.y, r);
-    gradient.addColorStop(0, "#ffffff"); gradient.addColorStop(0.35, color); gradient.addColorStop(1, "#0b1020");
-    ctx.fillStyle = gradient; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#0b1020"; ctx.font = `800 ${Math.max(11, r * 0.75)}px Inter, system-ui, sans-serif`;
-    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(atom.element, p.x, p.y + 1);
-  });
   ctx.textAlign = "center";
-  ctx.fillStyle = "#eef2ff"; ctx.font = "700 44px Inter, system-ui, sans-serif"; ctx.fillText(data.formula || "?", centerX, 500);
-  ctx.fillStyle = "#a8b3cf"; ctx.font = data.lang === "fa" ? "26px Vazirmatn, Tahoma, sans-serif" : "600 28px Inter, system-ui, sans-serif"; ctx.fillText(data.name[data.lang], centerX, 548);
-  ctx.fillStyle = "#38bdf8"; ctx.font = "600 20px Inter, system-ui, sans-serif"; ctx.fillText("Atomia · chemistry you can touch", centerX, 620);
-  ctx.fillStyle = "#64748b"; ctx.font = "16px Inter, system-ui, sans-serif"; ctx.fillText("Amin · @mozrd", centerX, 652);
+  ctx.fillStyle = "#eef2ff"; ctx.font = "700 44px Inter, system-ui, sans-serif"; ctx.fillText(data.formula || "?", size / 2, 498);
+  ctx.fillStyle = "#a8b3cf"; ctx.font = data.lang === "fa" ? "26px Vazirmatn, Tahoma, sans-serif" : "600 28px Inter, system-ui, sans-serif"; ctx.fillText(data.name[data.lang], size / 2, 546);
+  ctx.fillStyle = "#38bdf8"; ctx.font = "600 20px Inter, system-ui, sans-serif"; ctx.fillText("Atomia · chemistry you can touch", size / 2, 620);
+  ctx.fillStyle = "#64748b"; ctx.font = "16px Inter, system-ui, sans-serif"; ctx.fillText("Amin · @mozrd", size / 2, 652);
 }
+
 export function downloadGalleryJson(items: SavedMolecule[], filename = "atomia-gallery.json"): boolean {
   if (typeof document === "undefined" || typeof URL === "undefined") return false;
   try {
@@ -84,16 +77,28 @@ export function downloadGalleryJson(items: SavedMolecule[], filename = "atomia-g
 export function downloadShareCardPng(card: ShareCardData, filename: string): Promise<boolean> {
   return new Promise((resolve) => {
     if (typeof document === "undefined") { resolve(false); return; }
+    let renderUrl = "";
     try {
-      const canvas = document.createElement("canvas");
-      drawShareCard(canvas, card);
-      canvas.toBlob((blob) => {
-        if (!blob || typeof URL === "undefined") { resolve(false); return; }
-        const url = URL.createObjectURL(blob);
-        const anchor = document.createElement("a"); anchor.href = url; anchor.download = filename; anchor.click();
-        URL.revokeObjectURL(url); resolve(true);
-      }, "image/png");
-    } catch { resolve(false); }
+      const rendered = renderMoleculeDataUrls([{ key: "share", visual: graphToVisual(card.graph) }], 720, 400);
+      renderUrl = rendered.share ?? "";
+    } catch { renderUrl = ""; }
+    const finish = (image: HTMLImageElement | null) => {
+      try {
+        const canvas = document.createElement("canvas");
+        drawShareCard(canvas, card, image);
+        canvas.toBlob((blob) => {
+          if (!blob || typeof URL === "undefined") { resolve(false); return; }
+          const url = URL.createObjectURL(blob);
+          const anchor = document.createElement("a"); anchor.href = url; anchor.download = filename; anchor.click();
+          URL.revokeObjectURL(url); resolve(true);
+        }, "image/png");
+      } catch { resolve(false); }
+    };
+    if (!renderUrl) { finish(null); return; }
+    const image = new Image();
+    image.onload = () => finish(image);
+    image.onerror = () => finish(null);
+    image.src = renderUrl;
   });
 }
 export function downloadSharePng(item: SavedMolecule, lang: "en" | "fa"): Promise<boolean> {

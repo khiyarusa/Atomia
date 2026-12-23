@@ -6,6 +6,8 @@ import { playSound } from "./sounds";
 import { pushToast } from "./toast";
 import { ConfirmDialog } from "./Feedback";
 import { GuidedHint } from "./GuidedHint";
+import { MoleculeScene } from "./MoleculeScene";
+import { formulaOrSymbolVisual } from "./moleculeVisual";
 const CATEGORY_KEY: Record<string, StringKey> = { build: "categoryBuild", react: "categoryReact", explore: "categoryExplore", states: "categoryStates", sandbox: "categorySandbox", quiz: "categoryQuiz" };
 const DIFFICULTY_KEY: Record<string, StringKey> = { beginner: "difficultyBeginner", easy: "difficultyEasy", medium: "difficultyMedium", hard: "difficultyHard" };
 const ROOM_FOR_STEP: Record<string, ModeId> = { build: "builder", react: "reactions", explore: "periodic", quiz: "quiz", states: "states", sandbox: "sandbox" };
@@ -26,6 +28,7 @@ export function QuestsLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode:
     return { chain, missions, done, next };
   }), [progress]);
   const selected = selectedId ? experiments.find((e) => e.id === selectedId) ?? null : byCategory[0] ?? null;
+  const targetPreview = useMemo(() => selected?.target ? formulaOrSymbolVisual(selected.target, true) : null, [selected]);
   const selectedUnlocked = selected ? isQuestUnlocked(progress, selected.unlockAfter) : false;
   const completedCount = Object.keys(progress.completed).length;
   const stars = totalStars(progress);
@@ -68,6 +71,27 @@ export function QuestsLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode:
         </div>
       </div>
       <GuidedHint id="quests" lang={lang} messageKey="hintQuests" />
+      {selected && targetPreview && (
+        <section className="quest-target panel-card" aria-label={t("missionTarget3d", lang)}>
+          <div className="quest-target-stage">
+            <MoleculeScene
+              visual={targetPreview.visual}
+              lang={lang}
+              showLabels={false}
+              showOrbitals={false}
+              showParticles={false}
+              autoRotate
+              accentColor="#fbbf24"
+              ariaLabel={`${t("missionTarget3d", lang)} ${targetPreview.label}`}
+            />
+          </div>
+          <div className="quest-target-copy">
+            <span className="match-badge formula">{t("questsTitle", lang)}</span>
+            <p><strong>{t("missionTarget3d", lang)}</strong></p>
+            <p className="muted small" dir="ltr">{selected.target}</p>
+          </div>
+        </section>
+      )}
       <section className="panel-card chain-overview" aria-labelledby="arcs-title">
         <h2 id="arcs-title">{t("storyArcsTitle", lang)}</h2>
         <div className="depth-grid">

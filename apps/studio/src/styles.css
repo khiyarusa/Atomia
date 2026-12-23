@@ -991,3 +991,16 @@ html[data-theme="light"] .home-hero-copy h1 {
 .stage-tools .chip:hover, .stage-tools .chip:focus-visible { background: var(--v5-glass-strong); transform: translateY(-1px); }
 html[data-theme="light"] .topbar { box-shadow: 0 10px 30px rgba(15, 23, 42, 0.10); }
 html[data-theme="light"] .panel-card { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), var(--elevation-2); }
+
+/* Stage 55 layout fixes: keep the 3D quest target and quiz clue above the fold */
+.quest-target { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--space-2); align-items: center; padding: var(--space-2); }
+.quest-target-stage { position: relative; height: 170px; border-radius: var(--radius-card); overflow: hidden; border: 1px solid var(--v5-glass-border); box-shadow: var(--elevation-2); }
+.quest-target-copy { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.quest-target-copy p { margin: 0; }
+.quiz-3d { position: relative; display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: var(--space-2); align-items: center; height: 190px; padding: var(--space-2); border-radius: var(--radius-card); overflow: hidden; border: 1px solid var(--v5-glass-border); }
+.quiz-3d > .molecule-scene { position: relative; width: 100%; height: 100%; border-radius: var(--radius-md); overflow: hidden; }
+.quiz-3d > p { margin: 0; }
+@media (max-width: 640px) {
+  .quest-target, .quiz-3d { grid-template-columns: 1fr; height: auto; }
+  .quiz-3d > .molecule-scene { height: 180px; }
+}

@@ -21,6 +21,9 @@ const required = (process.env.VISUAL_REQUIRED || [
   "reactions-en.png", "reactions-fa.png", "reactions-en-light.png", "reactions-fa-light.png",
   "states-en.png", "states-fa.png", "states-en-light.png", "states-fa-light.png",
   "sandbox-en.png", "sandbox-fa.png", "sandbox-en-light.png", "sandbox-fa-light.png",
+  "periodic-en.png", "periodic-fa.png", "periodic-en-light.png", "periodic-fa-light.png",
+  "quests-en.png", "quests-fa.png", "quests-en-light.png", "quests-fa-light.png",
+  "quiz-en.png", "quiz-fa.png", "quiz-en-light.png", "quiz-fa-light.png",
   "periodic-detail-en.png"
 ].join(",")).split(",").map((s) => s.trim()).filter(Boolean);
 

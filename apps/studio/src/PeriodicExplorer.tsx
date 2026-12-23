@@ -55,7 +55,7 @@ function ElementAtom3D({ element, lang }: { element: ElementData; lang: Lang }) 
     atoms: [{ element: element.symbol, color: element.color, position: [0, 0, 0] as [number, number, number], label: element.symbol }],
     bonds: []
   }), [element.symbol, element.color]);
-  return <MoleculeScene className="atom-3d" visual={visual} lang={lang} ariaLabel={`${t("atom3dView", lang)} ${element.name[lang]}`} showLabels={false} showOrbitals={false} autoRotate />;
+  return <MoleculeScene className="atom-3d" visual={visual} lang={lang} accentColor={element.color} ariaLabel={`${t("atom3dView", lang)} ${element.name[lang]}`} showLabels={false} showOrbitals={false} autoRotate />;
 }
 
 function ElementDetail({ element, lang, onClose, onPrev, onNext, compareZ, onCompareChange }: {
@@ -143,6 +143,7 @@ export function PeriodicExplorer({ lang }: { lang: Lang }) {
   const [chartIndex, setChartIndex] = useState(2);
   const [chartProperty, setChartProperty] = useState<"radius" | "electronegativity" | "ionization" | "melting">("electronegativity");
   const [visited, setVisited] = useState<number[]>(() => periodicVisited());
+  const [previewZ, setPreviewZ] = useState<number>(8);
   const lastTileZ = useRef<number | null>(null);
   useEffect(() => {
     if (selectedZ !== null) {
@@ -213,6 +214,7 @@ export function PeriodicExplorer({ lang }: { lang: Lang }) {
       </main>
     );
   }
+  const previewElement = elements.find((item) => item.z === previewZ) ?? elements[7];
   return (
     <main className="explorer">
       <div className="explorer-head quests-head">
@@ -220,6 +222,19 @@ export function PeriodicExplorer({ lang }: { lang: Lang }) {
         <div className="builder-stats"><span className="stat">{t("periodicProgress", lang)}: {formatNumber(visited.length, lang)} / {formatNumber(elements.length, lang)}</span></div>
       </div>
       <GuidedHint id="periodic" lang={lang} messageKey="hintPeriodic" />
+      {previewElement && (
+        <section className="periodic-spotlight panel-card" aria-label={t("periodicSpotlight", lang)}>
+          <div className="periodic-spotlight-stage">
+            <ElementAtom3D element={previewElement} lang={lang} />
+          </div>
+          <div className="periodic-spotlight-copy">
+            <span className="match-badge structure">{t("periodicSpotlight", lang)}</span>
+            <p className="spotlight-name"><strong dir="ltr">{previewElement.symbol}</strong> · {previewElement.name[lang]}</p>
+            <p className="muted small">{t("periodicSpotlightHint", lang)}</p>
+            <p className="muted small" dir="ltr">Z = {previewElement.z} · {formatNumber(previewElement.mass, lang, 2)}</p>
+          </div>
+        </section>
+      )}
       <div className="ds-progress" aria-label={t("periodicProgress", lang)}><span style={{ width: `${Math.round((visited.length / elements.length) * 100)}%` }} /></div>
       <div className="explorer-controls">
         <input className="search" type="search" value={query} onChange={(event) => setQuery(event.target.value)}
@@ -302,6 +317,7 @@ export function PeriodicExplorer({ lang }: { lang: Lang }) {
               };
               return (
                 <button key={el.z} data-z={el.z} className={`element-tile ${heatmap !== "family" ? "heat-tile" : ""}`} style={tileStyle}
+                  onMouseEnter={() => setPreviewZ(el.z)} onFocus={() => setPreviewZ(el.z)}
                   onClick={() => { setCompareZ(null); setSelectedZ(el.z); }} aria-label={`${el.name.en} ${el.name.fa} ${el.symbol}`} title={`${el.name.en} · ${el.name.fa}`}>
                   <span className="tile-z">{formatNumber(el.z, lang)}</span>
                   <span className="tile-symbol" style={heatmap === "family" ? { color: el.color } : undefined}>{el.symbol}</span>

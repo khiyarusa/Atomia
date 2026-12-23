@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { formatNumber, isolateLtr, t, type Lang, type StringKey } from "@atomia/ui";
 import {
   clearReviewState, createQuizStats, createTopicStats, dueSrsItems, loadMistakes, loadSrsQueue, loadTopicStats,
@@ -10,6 +10,8 @@ import { loadQuizTotals, recordQuizTotal, resetAllModeProgress } from "./modePro
 import { playSound } from "./sounds";
 import { pushToast } from "./toast";
 import { GuidedHint } from "./GuidedHint";
+import { MoleculeScene } from "./MoleculeScene";
+import { formulaOrSymbolVisual } from "./moleculeVisual";
 const BEST_KEY = "atomia.quiz.best.v1";
 function loadBest(): number { if (typeof localStorage === "undefined") return 0; try { return Number.parseInt(localStorage.getItem(BEST_KEY) ?? "0", 10) || 0; } catch { return 0; } }
 function saveBest(value: number): void { if (typeof localStorage === "undefined") return; try { localStorage.setItem(BEST_KEY, String(value)); } catch { /* ignore */ } }
@@ -31,6 +33,13 @@ export function QuizLab({ lang }: { lang: Lang }) {
   const [topics, setTopics] = useState<TopicStats>(() => loadTopicStats());
   const [mistakes, setMistakes] = useState<MistakeEntry[]>(() => loadMistakes());
   const dueCount = srsDueCount(srsQueue);
+  const questionPreview = useMemo(() => {
+    if (question.kind === "balance") return null;
+    const fromPrompt = formulaOrSymbolVisual(question.prompt, false);
+    if (fromPrompt) return fromPrompt;
+    const fromFront = question.front.split(/[(—]/)[0];
+    return formulaOrSymbolVisual(fromFront, false);
+  }, [question]);
   function applyAnswer(correct: boolean, kind: QuizKind) {
     playSound(correct ? "correct" : "wrong");
     const next = recordAnswer(stats, correct);
@@ -110,6 +119,12 @@ export function QuizLab({ lang }: { lang: Lang }) {
         </div>
       </div>
       <GuidedHint id="quiz" lang={lang} messageKey="hintQuiz" />
+      {questionPreview && (
+        <section className="quiz-3d panel-card" aria-label={`${t("quizMolecule3d", lang)} ${questionPreview.label}`}>
+          <MoleculeScene visual={questionPreview.visual} lang={lang} showLabels={false} showOrbitals={false} showParticles={false} autoRotate accentColor="#c084fc" ariaLabel={`${t("quizMolecule3d", lang)} ${questionPreview.label}`} />
+          <p className="muted small">{t("quizMoleculeHint", lang)}</p>
+        </section>
+      )}
       <section className="panel-card mastery-card" aria-labelledby="mastery-title">
         <div className="reaction-result-head">
           <h2 id="mastery-title">{t("masteryTitle", lang)}</h2>
