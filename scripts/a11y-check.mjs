@@ -60,7 +60,7 @@ async function inspect(page) {
     for (const el of document.querySelectorAll("[id]")) ids.set(el.id, (ids.get(el.id) ?? 0) + 1);
     for (const [id, count] of ids) if (count > 1) issues.push(`duplicate id: ${id}`);
     let controls = 0;
-    const controlsList = document.querySelectorAll("button, a[href], input:not([type=hidden]), select, textarea, [role=button], [role=tab]");
+    const controlsList = document.querySelectorAll("button, a[href], input:not([type=hidden]), select, textarea, summary, [role=button], [role=tab]");
     for (const el of controlsList) {
       if (!visible(el)) continue;
       controls++;
@@ -110,6 +110,26 @@ try {
       if (html.lang !== lang) failures.push(`${lang}/${theme}: html lang ${html.lang}`);
       if (html.dir !== (lang === "fa" ? "rtl" : "ltr")) failures.push(`${lang}/${theme}: dir ${html.dir}`);
       if (html.bodyDir !== html.dir) failures.push(`${lang}/${theme}: body direction ${html.bodyDir} != ${html.dir}`);
+      // Stage 48 — scalable text: root font-size bump must scale rem body typography.
+      const scaled = await page.evaluate(() => {
+        document.documentElement.style.fontSize = "20px";
+        const size = Number.parseFloat(getComputedStyle(document.body).fontSize);
+        document.documentElement.style.fontSize = "";
+        return size;
+      });
+      if (!(scaled >= 19.5)) failures.push(`${lang}/${theme}: rem text scaling failed (${scaled}px)`);
+      // Stage 48 — reduced-motion: animated cards must collapse to ~0 duration.
+      const motion = await page.evaluate(() => {
+        const el = document.querySelector(".first-run-card") ?? document.querySelector(".door");
+        if (!el) return "missing";
+        const style = getComputedStyle(el);
+        return `${style.animationDuration} ${style.transitionDuration}`;
+      });
+      if (motion === "missing") failures.push(`${lang}/${theme}: no element to check reduced motion`);
+      else {
+        const durations = motion.split(/\s+/).map((part) => Number.parseFloat(part) || 0);
+        if (durations.some((value) => value > 0.05)) failures.push(`${lang}/${theme}: reduced-motion durations ${motion}`);
+      }
       // Keyboard: fresh navigation, first Tab reaches skip link with visible focus ring, Enter reaches main content.
       await page.goto(BASE, { waitUntil: "networkidle" });
       await page.waitForSelector(".doors");
@@ -141,6 +161,30 @@ try {
       const detail = await inspect(page);
       screens++; controlsChecked += detail.controls;
       for (const issue of detail.issues) failures.push(`${lang}/${theme}/periodic-detail: ${issue}`);
+      // Stage 48 — color is never the only signal on element tiles (symbol + localized name always present).
+      const tileSignal = await page.evaluate(() => {
+        const detailsBtn = document.querySelector(".element-detail .chip");
+        if (detailsBtn) detailsBtn.click();
+        return true;
+      });
+      void tileSignal;
+      await page.waitForSelector(".periodic-grid");
+      const tileIssue = await page.evaluate(() => {
+        const tiles = Array.from(document.querySelectorAll(".element-tile"));
+        const bad = tiles.filter((tile) => !(tile.querySelector(".tile-symbol")?.textContent ?? "").trim() || !(tile.querySelector(".tile-name")?.textContent ?? "").trim());
+        return { bad: bad.length, total: tiles.length };
+      });
+      if (tileIssue.total < 100 || tileIssue.bad > 0) failures.push(`${lang}/${theme}/periodic: color-only tile signal (${tileIssue.bad}/${tileIssue.total})`);
+      // Stage 48 — command palette accessibility screen (hidden until invoked).
+      await page.locator('[data-action="palette"]').click();
+      await page.waitForSelector(".palette");
+      const palette = await inspect(page);
+      screens++; controlsChecked += palette.controls;
+      for (const issue of palette.issues) failures.push(`${lang}/${theme}/palette: ${issue}`);
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(80);
+      const paletteClosed = await page.evaluate(() => !document.querySelector(".palette"));
+      if (!paletteClosed) failures.push(`${lang}/${theme}/palette: Escape did not close the palette`);
     }
   }
   await browser.close();
@@ -149,7 +193,7 @@ try {
     for (const failure of failures.slice(0, 60)) console.error(" - " + failure);
     process.exitCode = 1;
   } else {
-    console.log(`A11y checks PASS across ${screens} screens (fa/en × dark/light), ${controlsChecked} visible controls checked.`);
+    console.log(`A11y checks PASS across ${screens} screens (fa/en × dark/light + palette + periodic detail), ${controlsChecked} visible controls checked (incl. touch targets, scalable text, reduced motion, keyboard path, LTR formulas, RTL dir).`);
   }
 } catch (error) {
   console.error(error);

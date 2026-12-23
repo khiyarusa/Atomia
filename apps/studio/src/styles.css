@@ -736,3 +736,4 @@ html[data-lab-skin="aurora"] .lab-ambience { background: radial-gradient(ellipse
   font-size: var(--text-sm);
 }
 .hint-banner p { margin: 0; flex: 1; }
+.palette-item { min-height: var(--control-height); }
