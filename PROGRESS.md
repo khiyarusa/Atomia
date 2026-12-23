@@ -389,3 +389,17 @@ engine line coverage, chemistry + state-machine fuzz, Playwright E2E beginner pr
 checks on 48 screens/1363 controls, fixed canonical-hash chemistry bug and 15 other defects; Release
 3.0.0 published with Windows exe+msi, Linux deb/AppImage/rpm, macOS dmg and CI screenshots archive.
 No inflated numbers, no stubs, no dead UI, no known crashers.
+
+# Atomia v4 — Stages 40–49 (The Living, Free, Complete Lab)
+
+## Stage 40 — Truth audit of v3 + friction & perf baseline ✅
+- Commit `9e91cc1`; extended `scripts/audit-counts.mjs` with v4 inventory (reaction effect
+  usage, reaction categories, parsed i18n lengths) still wired into CI quality.
+- `docs/audit-v4.md` published: script-verified counts (118 elements, 65 compounds, 64 reactions,
+  17 missions/6 chains, 446 catalog strings, 134 tests/33 files, 54 screenshots), ranked
+  friction/defect list with targets, effect inventory (bubbles 8, color 18, precipitate 8,
+  flame 8, heat 20, smoke 6), v3 perf baseline, a11y/i18n gaps, screenshot inventory and
+  Stage 41–49 input map. No P0 crashers/data-loss found; silent gallery 100-entry import truncation
+  queued for Stage 43.
+- CI evidence: all jobs green on `9e91cc1` in
+  [51329956861](https://github.com/khiyarusa/Atomia/actions/runs/51329956861).
