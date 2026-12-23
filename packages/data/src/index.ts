@@ -47,7 +47,7 @@ export type ReactionData = z.infer<typeof reactionSchema>;
 export type ExperimentStep = z.infer<typeof experimentStepSchema>;
 export type LearningCheck = z.infer<typeof learningCheckSchema>;
 export type ExperimentData = z.infer<typeof experimentSchema>;
-export const dataVersion = "0.9.0";
+export const dataVersion = "2.0.0";
 export { elements, elementBySymbol, elementByZ, categoryLabels } from "./elements";
 export { compounds, compoundByFormula, recognizeCompound, compoundCategoryLabels } from "./compounds";
 export type { RecognitionResult } from "./compounds";

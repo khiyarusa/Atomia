@@ -10,8 +10,12 @@ CI runs:
 5. `npm run build`
 6. Bundle budget + screenshots + throttled perf report jobs
 
-Exact test counts and coverage percentages are printed by CI on every commit and linked from
-`PROGRESS.md` for this stage — no rounded marketing numbers are written here.
+Reported honestly from CI run [51275357086](https://github.com/khiyarusa/Atomia/actions/runs/51275357086):
+- **97 tests passing** across **28 test files** (20 data-validation tests + 77 others; coverage run repeats all 97).
+- Coverage of the chemistry engine (enforced scope in `vitest.config.ts`): **lines 97.89%** (512/523),
+  **statements 97.89%**, **functions 98.21%** (55/56), **branches 94.81%** (311/328).
+- Full JSON summary committed at `docs/reports/coverage-summary.json`; CI uploads the HTML `coverage` artifact.
+Counts and percentages are printed by CI on every commit — no rounded marketing numbers.
 
 ## Added in Stage 27
 

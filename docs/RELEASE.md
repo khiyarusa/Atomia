@@ -1,4 +1,4 @@
-# Release 1.0
+# Release 2.0.0
 
 ## What ships
 - Web build: npm run build -> apps/studio/dist.
@@ -13,7 +13,7 @@ Jobs:
 3. installers — matrix (ubuntu-latest, windows-latest, macos-latest): generates the app icon from scripts/generate-icon.mjs, runs tauri icon, builds release bundles and uploads artifacts (msi/nsis, dmg/app, deb/rpm/AppImage).
 
 ## Signing (owner step)
-Initial installers are unsigned, acceptable for 1.0 preview. To sign later:
+Installers are unsigned, acceptable for the 2.0 preview. To sign later:
 - Windows: provide TAURI_SIGNING_PRIVATE_KEY / certificate and timestamp server secrets.
 - macOS: provide Apple Developer ID certificate + notarization credentials.
 - Linux: packages are unsigned by default; optionally sign with GPG.

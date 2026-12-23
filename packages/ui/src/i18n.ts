@@ -260,7 +260,8 @@ const strings = {
   checkWrong: { en: "Not quite. Look back at the story or the room and try again.", fa: "دقیق نبود. به داستان یا اتاق برگرد و دوباره تلاش کن." },
   reward: { en: "Reward", fa: "جایزه" },
   resetProgress: { en: "Reset progress", fa: "بازنشانی پیشرفت" },
-  loadingRoom: { en: "Loading room…", fa: "در حال بارگذاری اتاق…" }
+  loadingRoom: { en: "Loading room…", fa: "در حال بارگذاری اتاق…" },
+  appVersion: { en: "Version 2.0.0", fa: "نسخه ۲٫۰٫۰" }
 } as const satisfies Record<string, { en: string; fa: string }>;
 export type StringKey = keyof typeof strings;
 export function catalogKeys(): StringKey[] { return Object.keys(strings) as StringKey[]; }

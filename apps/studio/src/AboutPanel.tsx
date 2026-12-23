@@ -11,6 +11,7 @@ export function AboutPanel({ lang, onReplayTour }: { lang: Lang; onReplayTour: (
         <h2>{t("builtWith", lang)}</h2>
         <p className="muted small">{t("dataSources", lang)}</p>
         <p className="muted small">{t("limits", lang)}</p>
+        <p className="muted small">{t("appVersion", lang)}</p>
         <button className="chip" onClick={onReplayTour}>{t("replayTour", lang)}</button>
         <div className="creator-corner">
           <h2>{t("creatorCorner", lang)}</h2>

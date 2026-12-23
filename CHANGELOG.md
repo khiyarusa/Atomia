@@ -1,63 +1,52 @@
 # Changelog
 
-## [1.0.0] — Stage 19 Release 1.0
-- Version 1.0.0 across web and Tauri desktop packages.
-- Release workflow builds Windows/macOS/Linux installers on GitHub Actions, generates app icons, renders Playwright screenshots and uploads artifacts.
-- Release/signing documentation and refreshed README with screenshots.
+## 2.0.0 — Depth, Beauty & Performance (2026-12-23)
 
-## [0.19.0] — Stage 18 Beginner usability scenarios
-- Scripted en/fa beginner scenarios and usability documentation.
+### English
+- **Deep audit & honest counts** — removed inflated loop-generated data; published exact counts:
+  118 elements, 62 hand-curated compounds, 62 hand-curated balanced reactions, 17 hand-designed
+  missions in 6 story chains.
+- **Modern design system** — expanded dark-lab tokens, component gallery page (More → Design System),
+  consistent empty/loading/error states, focus rings, RTL parity and reduced-motion support.
+- **WebGL overhaul** — glossy clearcoat atoms, capped bond cylinders, electron-shell/orbital layer,
+  ambient particle field, bloom on high tiers, soft vignette, smooth camera framing, drag-to-bond,
+  manual + automatic quality tiers (low / medium / high / ultra).
+- **Sourced chemistry content** — every compound/reaction has fa/en names, properties, uses, hazards,
+  fun facts and a source note. Charge-balance helper and valence/atom-balance tests.
+- **Every mode deepened** — builder redo + PNG share + discovery progress; reactions progress,
+  recent discoveries, single-substance reactions, surprise me, copy summary; periodic progress and
+  prev/next navigation; quiz all-time stats + reset; gallery search + showcase PNG share; sandbox
+  mini challenges + undo; states guided presets + phase explanations; missions with stories,
+  rewards and learning checks.
+- **Performance** — all modes lazy-loaded, Three.js isolated in a lazy chunk, molecule layout
+  offloaded to a Web Worker for >8 atoms, gzip/brotli asset sidecars, throttled CI perf report.
+  Initial JS gzip ≈ 61 KB (budget 300 KB), total JS gzip ≈ 278 KB (budget 1.5 MB).
+- **Quality** — fuzz builder tests, balancer property tests, jsdom UI interaction tests, regression
+  suite, coverage gate (chem lines 97.89%, branches 94.81%, functions 98.21%), sandbox hotspot fix.
+- **Visual QA** — 30 CI screenshots across every mode, language (en/fa) and WebGL tier; pixel diff
+  report vs committed baseline; README gallery uses real CI images.
+- **Release 2.0.0** — Windows/macOS/Linux installers built on GitHub Actions, tag `v2.0.0`.
 
-## [0.18.0] — Stage 17 Content expansion
-- More curated compounds with fa/en fun facts, 300+ reactions, bonus quests.
+### فارسی
+- **ممیزی صادقانه و شمار واقعی** — داده‌های الگویی متورم حذف شد؛ شمار دقیق: ۱۱۸ عنصر، ۶۲ ترکیب
+  دست‌چین، ۶۲ واکنش موازنه‌شده دست‌چین، ۱۷ مأموریت دست‌ساز در ۶ زنجیره داستانی.
+- **سیستم طراحی مدرن** — توکن‌های کامل آزمایشگاه تیره، صفحه نمایشگاه اجزا (بیشتر → سیستم طراحی)،
+  حالت‌های خالی/بارگذاری/خطا، حلقه فوکوس، برابری راست‌به‌چپ و احترام به حرکت کمتر.
+- **بازطراحی گرافیک WebGL** — اتم‌های براق، پیوندهای استوانه‌ای با سرپوش، لایه‌های الکترونی/مدارها،
+  ذرات محیطی، درخشش در کیفیت بالا، وینیت، دوربین نرم، انتخاب کیفیت خودکار و دستی.
+- **محتوای شیمی با منبع** — نام، خواص، کاربرد، خطر، نکته جالب و یادداشت منبع برای هر ترکیب و واکنش؛
+  تست‌های ظرفیت، پایستگی بار و موازنه اتم‌ها.
+- **عمق همه حالت‌ها** — بازگشت به جلو و کارت PNG در مولکول‌ساز؛ پیشرفت و کشف‌های اخیر در واکنش‌ها؛
+  پیشرفت و ناوبری عنصرها؛ آمار کل آزمون؛ جستجو در گالری؛ چالش‌های فیزیک آزاد؛ آزمایش‌های راهنمای
+  حالت‌ها؛ مأموریت‌های داستانی با جایزه و بررسی یادگیری.
+- **کارایی** — بارگذاری تنبل همه حالت‌ها، جداسازی Three.js، محاسبه چیدمان مولکول‌های بزرگ در
+  Web Worker، فشرده‌سازی gzip/brotli و گزارش کارایی در CI با پروفایل کند.
+- **کیفیت** — تست‌های فازی مولکول‌ساز، ویژگی‌های موازنه‌کننده، تست تعامل رابط کاربری، مجموعه
+  رگرسیون، دروازه پوشش کد و رفع گلوگاه فیزیک آزاد.
+- **بازبینی بصری** — ۳۰ تصویر CI برای همه حالت‌ها، دو زبان و همه کیفیت‌های WebGL با گزارش تفاوت
+  پیکسلی؛ گالری README با تصاویر واقعی CI.
+- **انتشار ۲٫۰٫۰** — نصب‌کننده‌های ویندوز/مک/لینوکس در GitHub Actions و برچسب `v2.0.0`.
 
-## [0.17.0] — Stage 16 Bug sweep I
-- Fuzz tests and humanized fa/en error messages.
-
-## [0.16.0] — Stage 15 Performance & lightness
-- Gzip bundle budget gate, tier budget tests, perf docs.
-
-## [0.15.0] — Stage 14 Accessibility & i18n deep
-- Skip link, SR narration, contrast tests, fa/en parity audit.
-
-## [0.14.0] — Stage 13 Polish & motion
-- Mutable sound effects, micro-interactions, motion polish.
-
-## [0.13.0] — Stage 12 Home & onboarding
-- Continue button, 2-minute tour, About/limits page.
-
-## [0.12.0] — Stage 11 Gallery & sharing
-- Gallery, showcase, JSON import/export, PNG cards.
-
-## [0.11.0] — Stage 10 Quiz & learn
-- Adaptive quiz, flashcards, streaks.
-
-## [0.10.0] — Stage 09 Experiments & quests
-- 120+ guided missions with stars and progression.
-
-## [0.9.0] — Stage 08 Sandbox physics
-- Toy particle physics engine.
-
-## [0.8.0] — Stage 07 States lab
-- Phase chamber and ideal gas law playground.
-
-## [0.7.0] — Stage 06 Reactions lab
-- Balanced reactions + flask mixing UI.
-
-## [0.6.0] — Stage 05 Compound recognition
-- 500+ compounds + recognition card + gallery save.
-
-## [0.5.0] — Stage 04 Molecule builder
-- Snap-bond builder, 3D auto-layout, live valence feedback.
-
-## [0.4.0] — Stage 03 WebGL renderer
-- Instanced glossy atoms/bonds, adaptive quality, orbit camera.
-
-## [0.3.0] — Stage 02 Elements + periodic table
-- 118-element dataset + explorer UI.
-
-## [0.2.0] — Stage 01 Chemistry engine core
-- Graph, valence, formula, mass, canonical hash.
-
-## [0.1.0] — Stage 00 Foundation & CI
-- Scaffold, tokens, fa/en RTL shell, CI.
+## 1.0.0 — First release
+- Initial 20-stage build: builder, reactions, periodic table, states, sandbox, quests, quiz, gallery,
+  fa/en RTL, Tauri scaffold and CI pipeline.

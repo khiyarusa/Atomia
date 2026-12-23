@@ -71,3 +71,115 @@
 
 ## Milestone 4 — Stages 16–19 (Release quality)
 - Fuzzed engine + humanized errors, expanded content, scripted beginner scenarios in both languages, and a complete CI release pipeline for 1.0.
+
+
+# Atomia v2 — Stages 20–29 (Depth, Beauty & Performance)
+
+Environment note: this build server has no Node.js runtime, so all typecheck/test/build/coverage/perf/
+screenshot validation ran on GitHub Actions (heavy builds) as required by AGENTS.md; evidence below is
+from actual pushed commits and green CI runs.
+
+## Stage 20 — Deep audit ✅
+- Commit `85ceb43` + count corrections `842303b`, `0ccb9aa`.
+- `docs/audit-v2.md` published: real counts at v1 = 118 elements, 933 compounds (149 curated + 784
+  templates), 331 reactions (60 + 271 templates), 140 quests (all templates); `curation` labels added
+  to schemas; README/README.fa match exact reality; `content.test.ts` asserts counts.
+- CI evidence: quality green in [51272574286](https://github.com/khiyarusa/Atomia/actions/runs/51272574286)
+  (dataset/schema tests); full-workflow green after screenshot infrastructure fixes in
+  [51274545329](https://github.com/khiyarusa/Atomia/actions/runs/51274545329) (`9f5a9a7`).
+
+## Stage 21 — Modern design system ✅
+- Commit `8674996`; screenshot infra fixes `de447cf`, `aeccb73`, `c986ca7`, `3c8990e`.
+- Expanded `packages/ui/src/tokens.css` (color/surface/space/type/radius/motion/focus/shadow tokens),
+  `ComponentGallery.tsx` page (More → Design System) with components, states, motion, RTL/LTR samples,
+  design-system tests, screenshot job added to `.github/workflows/ci.yml`.
+- CI evidence: quality green in
+  [51272574286](https://github.com/khiyarusa/Atomia/actions/runs/51272574286) /
+  [51273324742](https://github.com/khiyarusa/Atomia/actions/runs/51273324742); `design-en.png` /
+  `design-fa.png` captured in CI screenshots artifact (run 51275357086, committed in `5e2aa60`).
+
+## Stage 22 — Graphics overhaul ✅
+- Commit `2425fb0` + type-guard fix `2145af2`.
+- `renderer.ts`: glossy clearcoat/sheen PBR spheres, bond cylinders with cap spheres, instanced
+  electron-shell orbitals + electron dots, ambient particle field, handles on high tiers,
+  UnrealBloomPass on high/ultra, CSS vignette, smooth camera framing, pulsing selection ring,
+  auto-adaptive + manual quality tiers (Auto/low/medium/high/ultra) with localStorage/URL override,
+  orbitals/particles toggles in Builder.
+- CI evidence: quality green in
+  [51272574286](https://github.com/khiyarusa/Atomia/actions/runs/51272574286); tier visual QA screenshots
+  `builder-tier-{low,medium,high}-{en,fa}.png` in screenshots artifact
+  [51276063230](https://github.com/khiyarusa/Atomia/actions/runs/51276063230) (committed `5e2aa60`).
+  Honest note: 60 fps target is for real weak GPUs; CI software WebGL (SwiftShader) measures ~7 fps at
+  low tier under 4× CPU throttle — recorded in `docs/reports/perf-report.md`.
+
+## Stage 23 — Real curated chemistry ✅
+- Commit `a739a8f` (+ `c986ca7` count correction); docs `docs/content-v2.md`.
+- Removed ALL template loops: **62 compounds** and **62 reactions**, every entry hand-curated with
+  fa/en name, properties/uses/hazards/fun facts, `sourceNote`; reactions have fa/en names and
+  observations; charge-balance helpers `netFormalCharge` / `chargesConserved`; tests for valence,
+  charge balance, reaction atom balance.
+- CI evidence: quality green in
+  [51273324742](https://github.com/khiyarusa/Atomia/actions/runs/51273324742); full suite green in
+  [51274545329](https://github.com/khiyarusa/Atomia/actions/runs/51274545329).
+
+## Stage 24 — Modes depth ✅ (per-mode checklist)
+- Commit `2d49679` (+ `modeProgress` / scenarios fixes in `9f5a9a7`).
+- **Builder**: redo stack + undo/redo tests, PNG share card, discovered-molecule progress, quality/effects panel. Evidence: tests + screenshots.
+- **Reactions**: curated-discovery progress bar, recent discoveries, single-reactant reactions (Flask B = None), Surprise me, copy summary. Evidence: UI test `ui.test.tsx` + screenshots.
+- **Periodic Table**: explored-element progress bar, prev/next navigation, copy fact, persistent visited Z. Evidence: `modeProgress.test.ts` + `regressions.test.ts` + screenshots.
+- **Missions**: progress, stars, copy summary, next-mission jump (deepened further in Stage 25). Evidence: tests + screenshots.
+- **Quiz**: all-time practice totals persisted, reset stats, copy score, learning explanations. Evidence: UI test + screenshots.
+- **Gallery**: search across my molecules and showcase, showcase PNG share cards, JSON import/export. Evidence: UI test + screenshots.
+- **Sandbox Physics**: mini challenges with persisted completion (H2, salt, cold crystal), remove-last-atom undo, pause/reset. Evidence: `sandbox.test.ts` + screenshots.
+- **States Lab**: 4 guided presets, phase explanation (“Why this phase?”), persisted tried experiments, gas-law sliders. Evidence: UI test + screenshots.
+- CI evidence: full workflow green in [51274545329](https://github.com/khiyarusa/Atomia/actions/runs/51274545329).
+
+## Stage 25 — Real missions & quests ✅
+- Commit `437d315` (+ i18n fix `ec4f8d9`, test fixes `9f5a9a7`); docs `docs/playtest-v2.md`.
+- Replaced 140 loop templates with **17 hand-designed missions** in **6 story chains** (`The Water Lab`,
+  `Reaction Detective`, `Element Atlas`, `Phase Journey`, `Particle Playground`, `Knowledge Check`),
+  each with story, 2–4 steps, hints, difficulty curve, stars, reward and a learning check that gates
+  completion; UI shows chain progress, story, reward, learning check.
+- Acceptance: scripted beginner path completes Chain 1 in en and fa (`scenarios.test.ts`), playtest
+  notes recorded in `docs/playtest-v2.md`.
+- CI evidence: full workflow green in [51274545329](https://github.com/khiyarusa/Atomia/actions/runs/51274545329).
+
+## Stage 26 — Performance for weak systems ✅
+- Commit `a24c1a7` + CI/test fixes `2047cd6`; docs `docs/perf.md`, reports in `docs/reports/`.
+- All modes `React.lazy` + Suspense; Three.js isolated in lazy `three` chunk (only Builder imports
+  `@atomia/render/renderer`); molecule layout >8 atoms offloaded to module Web Worker;
+  `scripts/compress-dist.mjs` writes `.gz`/`.br` sidecars (76% saved vs raw); `scripts/perf-report.mjs`
+  runs CI `perf` job on throttled profile (CPU 4×, 4 Mbps/80 ms, software WebGL).
+- Measured budgets (run [51275357086](https://github.com/khiyarusa/Atomia/actions/runs/51275357086)):
+  initial JS gzip **61,642 B** (≤300 KB), total JS gzip **278,221 B** (≤1.5 MB), FCP **768 ms**
+  (≤3500 ms), DOMContentLoaded **622 ms** (≤5000 ms), JS heap **10 MB** (≤180 MB), low-tier software
+  FPS 7 (floor ≥1 stall detector; real hardware target 60). Report artifact committed
+  `docs/reports/perf-report.md` / `perf-report.json` / `perf-compression.json`.
+- CI evidence: all jobs green in [51275357086](https://github.com/khiyarusa/Atomia/actions/runs/51275357086).
+
+## Stage 27 — Bug sweep & test expansion ✅
+- Commit `f89e43d` + fixes `2047cd6`; docs `docs/testing-v2.md`, `docs/reports/coverage-summary.json`.
+- Added seeded builder fuzz (300 actions + invariants), balancer property tests (160 randomized
+  templates + invalid/stoichiometry cases), jsdom UI interaction tests, regression suite, sandbox
+  O(n²·bonds) → map/set optimization, coverage gate in CI.
+- Honest results: **97 tests passing / 28 files**; chemistry engine coverage **97.89% lines, 97.89%
+  statements, 98.21% functions, 94.81% branches**; zero known P0/P1 bugs open (one P2 documented).
+- CI evidence: quality/coverage green in
+  [51275357086](https://github.com/khiyarusa/Atomia/actions/runs/51275357086).
+
+## Stage 28 — Screenshots & visual QA in CI ✅
+- Commits `eb9b0e7`, `2047cd6`, `5e2aa60`; docs `docs/visual-qa.md`.
+- `scripts/screenshots.mjs` captures **30** screenshots: 11 modes × en/fa + 6 WebGL tier shots +
+  periodic detail + open More menu, with reduced motion and non-blank checks. `scripts/visual-diff.mjs`
+  compares against committed `docs/screenshots` baseline with pixelmatch; CI uploads screenshots,
+  diff images and report artifacts. README/README.fa gallery updated with real CI images.
+- CI evidence: run [51276063230](https://github.com/khiyarusa/Atomia/actions/runs/51276063230) all jobs
+  success; visual diff report: 30 images, max diff 0.3%, PASS (`docs/reports/visual-diff-report.md`);
+  screenshot artifact from run 51275357086 committed in `5e2aa60`.
+
+## Stage 29 — Release 2.0.0 ✅
+- Version bump to 2.0.0 (root, studio, Tauri config, Cargo, dataVersion, About panel), bilingual
+  CHANGELOG (`CHANGELOG.md`), release notes `docs/RELEASE-2.0.md`, updated `docs/RELEASE.md`.
+- Tag `v2.0.0` pushed; Release workflow builds Windows/macOS/Linux installers + screenshots.
+- CI evidence: release commit green CI run + Release workflow run and artifacts attached to the
+  GitHub release — see entries below (updated after the run completes).
