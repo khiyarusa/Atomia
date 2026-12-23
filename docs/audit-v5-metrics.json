@@ -1,0 +1,1975 @@
+{
+  "thresholds": {
+    "minDistinctColors": 40,
+    "minLuminanceRange": 80,
+    "minBrightFraction": 0.006,
+    "minShadowFraction": 0.015,
+    "minEdgeDensity": 0.012,
+    "minBackgroundDistinctColors": 18,
+    "maxBackgroundNearWhiteFraction": 0.55,
+    "minFrameDiffFraction": 0.004
+  },
+  "flatFixture": {
+    "metrics": {
+      "width": 640,
+      "height": 480,
+      "region": {
+        "x": 128,
+        "y": 96,
+        "w": 384,
+        "h": 288
+      },
+      "distinctColors": 5,
+      "luminanceRange": 171.2,
+      "meanLuminance": 231.4,
+      "luminanceStdDev": 48.9,
+      "brightFraction": 0.9046,
+      "shadowFraction": 0,
+      "edgeDensity": 0.0052,
+      "backgroundDistinctColors": 2,
+      "backgroundNearWhiteFraction": 1
+    },
+    "thresholds": {
+      "minDistinctColors": 40,
+      "minLuminanceRange": 80,
+      "minBrightFraction": 0.006,
+      "minShadowFraction": 0.015,
+      "minEdgeDensity": 0.012,
+      "minBackgroundDistinctColors": 18,
+      "maxBackgroundNearWhiteFraction": 0.55,
+      "minFrameDiffFraction": 0.004
+    },
+    "failures": [
+      "distinctColors 5 < 40",
+      "shadowFraction 0 < 0.015",
+      "edgeDensity 0.0052 < 0.012",
+      "backgroundDistinctColors 2 < 18",
+      "backgroundNearWhiteFraction 1 > 0.55"
+    ],
+    "pass": false
+  },
+  "screenshots": [
+    {
+      "file": "about-en-light.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 117,
+        "luminanceRange": 190.3,
+        "meanLuminance": 242.5,
+        "luminanceStdDev": 39.6,
+        "brightFraction": 0.9419,
+        "shadowFraction": 0.0169,
+        "edgeDensity": 0.1227,
+        "backgroundDistinctColors": 105,
+        "backgroundNearWhiteFraction": 0.9481
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [
+        "backgroundNearWhiteFraction 0.9481 > 0.55"
+      ],
+      "pass": false
+    },
+    {
+      "file": "about-en.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 140,
+        "luminanceRange": 189.1,
+        "meanLuminance": 35.4,
+        "luminanceStdDev": 38.6,
+        "brightFraction": 0.0277,
+        "shadowFraction": 0.9225,
+        "edgeDensity": 0.1238,
+        "backgroundDistinctColors": 104,
+        "backgroundNearWhiteFraction": 0.002
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [],
+      "pass": true
+    },
+    {
+      "file": "about-fa-light.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 118,
+        "luminanceRange": 171.5,
+        "meanLuminance": 244.2,
+        "luminanceStdDev": 35.2,
+        "brightFraction": 0.9554,
+        "shadowFraction": 0.0137,
+        "edgeDensity": 0.0935,
+        "backgroundDistinctColors": 115,
+        "backgroundNearWhiteFraction": 0.9494
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [
+        "shadowFraction 0.0137 < 0.015",
+        "backgroundNearWhiteFraction 0.9494 > 0.55"
+      ],
+      "pass": false
+    },
+    {
+      "file": "about-fa.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 141,
+        "luminanceRange": 170.4,
+        "meanLuminance": 33.7,
+        "luminanceStdDev": 34.3,
+        "brightFraction": 0.0219,
+        "shadowFraction": 0.9394,
+        "edgeDensity": 0.0941,
+        "backgroundDistinctColors": 129,
+        "backgroundNearWhiteFraction": 0.0009
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [],
+      "pass": true
+    },
+    {
+      "file": "builder-en-light.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 1409,
+        "luminanceRange": 78.9,
+        "meanLuminance": 227.3,
+        "luminanceStdDev": 18.7,
+        "brightFraction": 0.9703,
+        "shadowFraction": 0.002,
+        "edgeDensity": 0.0404,
+        "backgroundDistinctColors": 250,
+        "backgroundNearWhiteFraction": 0.3689
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [
+        "luminanceRange 78.9 < 80",
+        "shadowFraction 0.002 < 0.015"
+      ],
+      "pass": false
+    },
+    {
+      "file": "builder-en.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 1343,
+        "luminanceRange": 203.3,
+        "meanLuminance": 40.7,
+        "luminanceStdDev": 38.2,
+        "brightFraction": 0.0335,
+        "shadowFraction": 0.9333,
+        "edgeDensity": 0.0493,
+        "backgroundDistinctColors": 224,
+        "backgroundNearWhiteFraction": 0.0035
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [],
+      "pass": true
+    },
+    {
+      "file": "builder-fa-light.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 1359,
+        "luminanceRange": 71.3,
+        "meanLuminance": 227.9,
+        "luminanceStdDev": 16.5,
+        "brightFraction": 0.9745,
+        "shadowFraction": 0.0014,
+        "edgeDensity": 0.0326,
+        "backgroundDistinctColors": 235,
+        "backgroundNearWhiteFraction": 0.3705
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [
+        "luminanceRange 71.3 < 80",
+        "shadowFraction 0.0014 < 0.015"
+      ],
+      "pass": false
+    },
+    {
+      "file": "builder-fa.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 1468,
+        "luminanceRange": 201.7,
+        "meanLuminance": 39.9,
+        "luminanceStdDev": 36.7,
+        "brightFraction": 0.0311,
+        "shadowFraction": 0.9383,
+        "edgeDensity": 0.0434,
+        "backgroundDistinctColors": 214,
+        "backgroundNearWhiteFraction": 0.0024
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [],
+      "pass": true
+    },
+    {
+      "file": "builder-tier-high-en.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 1536,
+        "luminanceRange": 217.4,
+        "meanLuminance": 19,
+        "luminanceStdDev": 42.6,
+        "brightFraction": 0.0248,
+        "shadowFraction": 0.9409,
+        "edgeDensity": 0.0509,
+        "backgroundDistinctColors": 208,
+        "backgroundNearWhiteFraction": 0.0035
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [],
+      "pass": true
+    },
+    {
+      "file": "builder-tier-high-fa.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 1586,
+        "luminanceRange": 211.3,
+        "meanLuminance": 18.6,
+        "luminanceStdDev": 41.7,
+        "brightFraction": 0.0238,
+        "shadowFraction": 0.9458,
+        "edgeDensity": 0.0435,
+        "backgroundDistinctColors": 214,
+        "backgroundNearWhiteFraction": 0.0024
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [],
+      "pass": true
+    },
+    {
+      "file": "builder-tier-low-en.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 1582,
+        "luminanceRange": 174.3,
+        "meanLuminance": 39.6,
+        "luminanceStdDev": 32.4,
+        "brightFraction": 0.0216,
+        "shadowFraction": 0.9408,
+        "edgeDensity": 0.051,
+        "backgroundDistinctColors": 208,
+        "backgroundNearWhiteFraction": 0.0036
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [],
+      "pass": true
+    },
+    {
+      "file": "builder-tier-low-fa.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 1555,
+        "luminanceRange": 171.3,
+        "meanLuminance": 39.3,
+        "luminanceStdDev": 31.9,
+        "brightFraction": 0.0211,
+        "shadowFraction": 0.9481,
+        "edgeDensity": 0.0427,
+        "backgroundDistinctColors": 210,
+        "backgroundNearWhiteFraction": 0.0023
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [],
+      "pass": true
+    },
+    {
+      "file": "builder-tier-medium-en.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 1628,
+        "luminanceRange": 181.9,
+        "meanLuminance": 39.9,
+        "luminanceStdDev": 33.1,
+        "brightFraction": 0.0223,
+        "shadowFraction": 0.9375,
+        "edgeDensity": 0.0526,
+        "backgroundDistinctColors": 222,
+        "backgroundNearWhiteFraction": 0.0035
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [],
+      "pass": true
+    },
+    {
+      "file": "builder-tier-medium-fa.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 1643,
+        "luminanceRange": 169,
+        "meanLuminance": 39.3,
+        "luminanceStdDev": 31.7,
+        "brightFraction": 0.0206,
+        "shadowFraction": 0.9436,
+        "edgeDensity": 0.0448,
+        "backgroundDistinctColors": 207,
+        "backgroundNearWhiteFraction": 0.0024
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [],
+      "pass": true
+    },
+    {
+      "file": "builder-tier-ultra-en.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 1566,
+        "luminanceRange": 220.2,
+        "meanLuminance": 19.4,
+        "luminanceStdDev": 43,
+        "brightFraction": 0.0255,
+        "shadowFraction": 0.9391,
+        "edgeDensity": 0.053,
+        "backgroundDistinctColors": 218,
+        "backgroundNearWhiteFraction": 0.0036
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [],
+      "pass": true
+    },
+    {
+      "file": "builder-tier-ultra-fa.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 1620,
+        "luminanceRange": 214,
+        "meanLuminance": 18.8,
+        "luminanceStdDev": 41.9,
+        "brightFraction": 0.024,
+        "shadowFraction": 0.9448,
+        "edgeDensity": 0.0456,
+        "backgroundDistinctColors": 216,
+        "backgroundNearWhiteFraction": 0.0023
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [],
+      "pass": true
+    },
+    {
+      "file": "design-en-light.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 748,
+        "luminanceRange": 215.5,
+        "meanLuminance": 231.2,
+        "luminanceStdDev": 44,
+        "brightFraction": 0.8927,
+        "shadowFraction": 0.0202,
+        "edgeDensity": 0.0786,
+        "backgroundDistinctColors": 261,
+        "backgroundNearWhiteFraction": 0.7555
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [
+        "backgroundNearWhiteFraction 0.7555 > 0.55"
+      ],
+      "pass": false
+    },
+    {
+      "file": "design-en.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 754,
+        "luminanceRange": 176.8,
+        "meanLuminance": 41.7,
+        "luminanceStdDev": 45,
+        "brightFraction": 0.0216,
+        "shadowFraction": 0.874,
+        "edgeDensity": 0.0798,
+        "backgroundDistinctColors": 272,
+        "backgroundNearWhiteFraction": 0.0084
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [],
+      "pass": true
+    },
+    {
+      "file": "design-fa-light.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 671,
+        "luminanceRange": 220.2,
+        "meanLuminance": 232.4,
+        "luminanceStdDev": 42.6,
+        "brightFraction": 0.9013,
+        "shadowFraction": 0.0203,
+        "edgeDensity": 0.0731,
+        "backgroundDistinctColors": 256,
+        "backgroundNearWhiteFraction": 0.752
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [
+        "backgroundNearWhiteFraction 0.752 > 0.55"
+      ],
+      "pass": false
+    },
+    {
+      "file": "design-fa.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 711,
+        "luminanceRange": 176.7,
+        "meanLuminance": 40.7,
+        "luminanceStdDev": 43.7,
+        "brightFraction": 0.0219,
+        "shadowFraction": 0.8833,
+        "edgeDensity": 0.0742,
+        "backgroundDistinctColors": 284,
+        "backgroundNearWhiteFraction": 0.0068
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [],
+      "pass": true
+    },
+    {
+      "file": "gallery-en-light.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 1193,
+        "luminanceRange": 40.3,
+        "meanLuminance": 245.1,
+        "luminanceStdDev": 19,
+        "brightFraction": 0.9831,
+        "shadowFraction": 0.001,
+        "edgeDensity": 0.042,
+        "backgroundDistinctColors": 357,
+        "backgroundNearWhiteFraction": 0.9071
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [
+        "luminanceRange 40.3 < 80",
+        "shadowFraction 0.001 < 0.015",
+        "backgroundNearWhiteFraction 0.9071 > 0.55"
+      ],
+      "pass": false
+    },
+    {
+      "file": "gallery-en.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 1167,
+        "luminanceRange": 44.1,
+        "meanLuminance": 27.2,
+        "luminanceStdDev": 17.2,
+        "brightFraction": 0.0027,
+        "shadowFraction": 0.9748,
+        "edgeDensity": 0.0423,
+        "backgroundDistinctColors": 330,
+        "backgroundNearWhiteFraction": 0.0058
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [
+        "luminanceRange 44.1 < 80",
+        "brightFraction 0.0027 < 0.006"
+      ],
+      "pass": false
+    },
+    {
+      "file": "gallery-fa-light.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 1159,
+        "luminanceRange": 30.7,
+        "meanLuminance": 245.6,
+        "luminanceStdDev": 16.6,
+        "brightFraction": 0.9873,
+        "shadowFraction": 0.0008,
+        "edgeDensity": 0.0333,
+        "backgroundDistinctColors": 305,
+        "backgroundNearWhiteFraction": 0.9121
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [
+        "luminanceRange 30.7 < 80",
+        "shadowFraction 0.0008 < 0.015",
+        "backgroundNearWhiteFraction 0.9121 > 0.55"
+      ],
+      "pass": false
+    },
+    {
+      "file": "gallery-fa.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 1155,
+        "luminanceRange": 25.6,
+        "meanLuminance": 26.6,
+        "luminanceStdDev": 14.6,
+        "brightFraction": 0.0016,
+        "shadowFraction": 0.9811,
+        "edgeDensity": 0.0335,
+        "backgroundDistinctColors": 309,
+        "backgroundNearWhiteFraction": 0.004
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [
+        "luminanceRange 25.6 < 80",
+        "brightFraction 0.0016 < 0.006"
+      ],
+      "pass": false
+    },
+    {
+      "file": "home-en-light.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 2052,
+        "luminanceRange": 173.1,
+        "meanLuminance": 233.3,
+        "luminanceStdDev": 35.8,
+        "brightFraction": 0.9439,
+        "shadowFraction": 0.016,
+        "edgeDensity": 0.075,
+        "backgroundDistinctColors": 171,
+        "backgroundNearWhiteFraction": 0.8294
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [
+        "backgroundNearWhiteFraction 0.8294 > 0.55"
+      ],
+      "pass": false
+    },
+    {
+      "file": "home-en.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 1946,
+        "luminanceRange": 168.1,
+        "meanLuminance": 32.6,
+        "luminanceStdDev": 33,
+        "brightFraction": 0.0197,
+        "shadowFraction": 0.9442,
+        "edgeDensity": 0.0786,
+        "backgroundDistinctColors": 170,
+        "backgroundNearWhiteFraction": 0.0034
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [],
+      "pass": true
+    },
+    {
+      "file": "home-fa-light.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 2068,
+        "luminanceRange": 178.8,
+        "meanLuminance": 233.6,
+        "luminanceStdDev": 35.6,
+        "brightFraction": 0.9473,
+        "shadowFraction": 0.0173,
+        "edgeDensity": 0.0638,
+        "backgroundDistinctColors": 154,
+        "backgroundNearWhiteFraction": 0.8306
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [
+        "backgroundNearWhiteFraction 0.8306 > 0.55"
+      ],
+      "pass": false
+    },
+    {
+      "file": "home-fa.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 2023,
+        "luminanceRange": 189.5,
+        "meanLuminance": 32.9,
+        "luminanceStdDev": 33.6,
+        "brightFraction": 0.0217,
+        "shadowFraction": 0.9485,
+        "edgeDensity": 0.0686,
+        "backgroundDistinctColors": 146,
+        "backgroundNearWhiteFraction": 0.0028
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [],
+      "pass": true
+    },
+    {
+      "file": "more-menu-en.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 1838,
+        "luminanceRange": 176.3,
+        "meanLuminance": 33.9,
+        "luminanceStdDev": 33.2,
+        "brightFraction": 0.0208,
+        "shadowFraction": 0.9422,
+        "edgeDensity": 0.0841,
+        "backgroundDistinctColors": 165,
+        "backgroundNearWhiteFraction": 0.0035
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [],
+      "pass": true
+    },
+    {
+      "file": "periodic-detail-en.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 426,
+        "luminanceRange": 94.6,
+        "meanLuminance": 35.1,
+        "luminanceStdDev": 24.1,
+        "brightFraction": 0.0092,
+        "shadowFraction": 0.9692,
+        "edgeDensity": 0.0411,
+        "backgroundDistinctColors": 171,
+        "backgroundNearWhiteFraction": 0.0045
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [],
+      "pass": true
+    },
+    {
+      "file": "periodic-en-light.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 1461,
+        "luminanceRange": 124.6,
+        "meanLuminance": 237.1,
+        "luminanceStdDev": 25.8,
+        "brightFraction": 0.9703,
+        "shadowFraction": 0.0028,
+        "edgeDensity": 0.0846,
+        "backgroundDistinctColors": 446,
+        "backgroundNearWhiteFraction": 0.8469
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [
+        "shadowFraction 0.0028 < 0.015",
+        "backgroundNearWhiteFraction 0.8469 > 0.55"
+      ],
+      "pass": false
+    },
+    {
+      "file": "periodic-en.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 1501,
+        "luminanceRange": 127,
+        "meanLuminance": 31.1,
+        "luminanceStdDev": 25.2,
+        "brightFraction": 0.0087,
+        "shadowFraction": 0.932,
+        "edgeDensity": 0.0857,
+        "backgroundDistinctColors": 458,
+        "backgroundNearWhiteFraction": 0.0052
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [],
+      "pass": true
+    },
+    {
+      "file": "periodic-fa-light.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 1579,
+        "luminanceRange": 89.7,
+        "meanLuminance": 238.1,
+        "luminanceStdDev": 23.1,
+        "brightFraction": 0.9765,
+        "shadowFraction": 0.0025,
+        "edgeDensity": 0.0739,
+        "backgroundDistinctColors": 374,
+        "backgroundNearWhiteFraction": 0.858
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [
+        "shadowFraction 0.0025 < 0.015",
+        "backgroundNearWhiteFraction 0.858 > 0.55"
+      ],
+      "pass": false
+    },
+    {
+      "file": "periodic-fa.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 1593,
+        "luminanceRange": 64.8,
+        "meanLuminance": 30.1,
+        "luminanceStdDev": 22.4,
+        "brightFraction": 0.0064,
+        "shadowFraction": 0.9416,
+        "edgeDensity": 0.075,
+        "backgroundDistinctColors": 421,
+        "backgroundNearWhiteFraction": 0.0037
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [
+        "luminanceRange 64.8 < 80"
+      ],
+      "pass": false
+    },
+    {
+      "file": "quests-en-light.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 1037,
+        "luminanceRange": 102.8,
+        "meanLuminance": 239.9,
+        "luminanceStdDev": 27.5,
+        "brightFraction": 0.9718,
+        "shadowFraction": 0.006,
+        "edgeDensity": 0.084,
+        "backgroundDistinctColors": 311,
+        "backgroundNearWhiteFraction": 0.6628
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [
+        "shadowFraction 0.006 < 0.015",
+        "backgroundNearWhiteFraction 0.6628 > 0.55"
+      ],
+      "pass": false
+    },
+    {
+      "file": "quests-en.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 1015,
+        "luminanceRange": 109.1,
+        "meanLuminance": 34,
+        "luminanceStdDev": 25.7,
+        "brightFraction": 0.011,
+        "shadowFraction": 0.9357,
+        "edgeDensity": 0.0861,
+        "backgroundDistinctColors": 303,
+        "backgroundNearWhiteFraction": 0.007
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [],
+      "pass": true
+    },
+    {
+      "file": "quests-fa-light.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 1134,
+        "luminanceRange": 88.1,
+        "meanLuminance": 239.7,
+        "luminanceStdDev": 25,
+        "brightFraction": 0.9773,
+        "shadowFraction": 0.0049,
+        "edgeDensity": 0.0739,
+        "backgroundDistinctColors": 308,
+        "backgroundNearWhiteFraction": 0.6244
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [
+        "shadowFraction 0.0049 < 0.015",
+        "backgroundNearWhiteFraction 0.6244 > 0.55"
+      ],
+      "pass": false
+    },
+    {
+      "file": "quests-fa.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 1151,
+        "luminanceRange": 65.4,
+        "meanLuminance": 32.3,
+        "luminanceStdDev": 23.3,
+        "brightFraction": 0.0086,
+        "shadowFraction": 0.9438,
+        "edgeDensity": 0.076,
+        "backgroundDistinctColors": 319,
+        "backgroundNearWhiteFraction": 0.0054
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [
+        "luminanceRange 65.4 < 80"
+      ],
+      "pass": false
+    },
+    {
+      "file": "quiz-en-light.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 1530,
+        "luminanceRange": 129.1,
+        "meanLuminance": 238.4,
+        "luminanceStdDev": 27.9,
+        "brightFraction": 0.9655,
+        "shadowFraction": 0.0038,
+        "edgeDensity": 0.0917,
+        "backgroundDistinctColors": 228,
+        "backgroundNearWhiteFraction": 0.8742
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [
+        "shadowFraction 0.0038 < 0.015",
+        "backgroundNearWhiteFraction 0.8742 > 0.55"
+      ],
+      "pass": false
+    },
+    {
+      "file": "quiz-en.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 1475,
+        "luminanceRange": 131.4,
+        "meanLuminance": 31.7,
+        "luminanceStdDev": 26.5,
+        "brightFraction": 0.008,
+        "shadowFraction": 0.9291,
+        "edgeDensity": 0.0967,
+        "backgroundDistinctColors": 227,
+        "backgroundNearWhiteFraction": 0.0037
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [],
+      "pass": true
+    },
+    {
+      "file": "quiz-fa-light.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 1500,
+        "luminanceRange": 88.9,
+        "meanLuminance": 239.8,
+        "luminanceStdDev": 23.9,
+        "brightFraction": 0.9752,
+        "shadowFraction": 0.0025,
+        "edgeDensity": 0.0733,
+        "backgroundDistinctColors": 230,
+        "backgroundNearWhiteFraction": 0.8743
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [
+        "shadowFraction 0.0025 < 0.015",
+        "backgroundNearWhiteFraction 0.8743 > 0.55"
+      ],
+      "pass": false
+    },
+    {
+      "file": "quiz-fa.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 1472,
+        "luminanceRange": 81,
+        "meanLuminance": 30.3,
+        "luminanceStdDev": 22.2,
+        "brightFraction": 0.0052,
+        "shadowFraction": 0.9423,
+        "edgeDensity": 0.0782,
+        "backgroundDistinctColors": 232,
+        "backgroundNearWhiteFraction": 0.0029
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [
+        "brightFraction 0.0052 < 0.006"
+      ],
+      "pass": false
+    },
+    {
+      "file": "reactions-en-light.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 983,
+        "luminanceRange": 66.9,
+        "meanLuminance": 228.2,
+        "luminanceStdDev": 16.2,
+        "brightFraction": 0.9745,
+        "shadowFraction": 0.0011,
+        "edgeDensity": 0.0364,
+        "backgroundDistinctColors": 185,
+        "backgroundNearWhiteFraction": 0.3625
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [
+        "luminanceRange 66.9 < 80",
+        "shadowFraction 0.0011 < 0.015"
+      ],
+      "pass": false
+    },
+    {
+      "file": "reactions-en.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 957,
+        "luminanceRange": 87.7,
+        "meanLuminance": 36.5,
+        "luminanceStdDev": 20.1,
+        "brightFraction": 0.0029,
+        "shadowFraction": 0.9368,
+        "edgeDensity": 0.0381,
+        "backgroundDistinctColors": 171,
+        "backgroundNearWhiteFraction": 0.0034
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [
+        "brightFraction 0.0029 < 0.006"
+      ],
+      "pass": false
+    },
+    {
+      "file": "reactions-fa-light.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 1001,
+        "luminanceRange": 61,
+        "meanLuminance": 228.7,
+        "luminanceStdDev": 14.4,
+        "brightFraction": 0.9782,
+        "shadowFraction": 0.0009,
+        "edgeDensity": 0.03,
+        "backgroundDistinctColors": 179,
+        "backgroundNearWhiteFraction": 0.3673
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [
+        "luminanceRange 61 < 80",
+        "shadowFraction 0.0009 < 0.015"
+      ],
+      "pass": false
+    },
+    {
+      "file": "reactions-fa.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 974,
+        "luminanceRange": 83.1,
+        "meanLuminance": 35.9,
+        "luminanceStdDev": 18.5,
+        "brightFraction": 0.002,
+        "shadowFraction": 0.9421,
+        "edgeDensity": 0.0317,
+        "backgroundDistinctColors": 182,
+        "backgroundNearWhiteFraction": 0.0023
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [
+        "brightFraction 0.002 < 0.006"
+      ],
+      "pass": false
+    },
+    {
+      "file": "sandbox-en-light.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 1903,
+        "luminanceRange": 175.5,
+        "meanLuminance": 158.6,
+        "luminanceStdDev": 45.7,
+        "brightFraction": 0.2652,
+        "shadowFraction": 0.0047,
+        "edgeDensity": 0.07,
+        "backgroundDistinctColors": 294,
+        "backgroundNearWhiteFraction": 0.3158
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [
+        "shadowFraction 0.0047 < 0.015"
+      ],
+      "pass": false
+    },
+    {
+      "file": "sandbox-en.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 1823,
+        "luminanceRange": 121.8,
+        "meanLuminance": 38.2,
+        "luminanceStdDev": 24.2,
+        "brightFraction": 0.0057,
+        "shadowFraction": 0.9407,
+        "edgeDensity": 0.0702,
+        "backgroundDistinctColors": 265,
+        "backgroundNearWhiteFraction": 0.0034
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [
+        "brightFraction 0.0057 < 0.006"
+      ],
+      "pass": false
+    },
+    {
+      "file": "sandbox-fa-light.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 2022,
+        "luminanceRange": 160.6,
+        "meanLuminance": 159.3,
+        "luminanceStdDev": 45.2,
+        "brightFraction": 0.2676,
+        "shadowFraction": 0.0044,
+        "edgeDensity": 0.0637,
+        "backgroundDistinctColors": 305,
+        "backgroundNearWhiteFraction": 0.3126
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [
+        "shadowFraction 0.0044 < 0.015"
+      ],
+      "pass": false
+    },
+    {
+      "file": "sandbox-fa.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 1946,
+        "luminanceRange": 105,
+        "meanLuminance": 37.9,
+        "luminanceStdDev": 23,
+        "brightFraction": 0.0047,
+        "shadowFraction": 0.9454,
+        "edgeDensity": 0.0642,
+        "backgroundDistinctColors": 272,
+        "backgroundNearWhiteFraction": 0.0024
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [
+        "brightFraction 0.0047 < 0.006"
+      ],
+      "pass": false
+    },
+    {
+      "file": "states-en-light.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 1069,
+        "luminanceRange": 46.9,
+        "meanLuminance": 237.2,
+        "luminanceStdDev": 17.8,
+        "brightFraction": 0.9848,
+        "shadowFraction": 0.0012,
+        "edgeDensity": 0.0355,
+        "backgroundDistinctColors": 452,
+        "backgroundNearWhiteFraction": 0.4085
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [
+        "luminanceRange 46.9 < 80",
+        "shadowFraction 0.0012 < 0.015"
+      ],
+      "pass": false
+    },
+    {
+      "file": "states-en.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 1226,
+        "luminanceRange": 99,
+        "meanLuminance": 38,
+        "luminanceStdDev": 20.8,
+        "brightFraction": 0.0035,
+        "shadowFraction": 0.9508,
+        "edgeDensity": 0.0379,
+        "backgroundDistinctColors": 426,
+        "backgroundNearWhiteFraction": 0.0032
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [
+        "brightFraction 0.0035 < 0.006"
+      ],
+      "pass": false
+    },
+    {
+      "file": "states-fa-light.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 812,
+        "luminanceRange": 29.6,
+        "meanLuminance": 238.1,
+        "luminanceStdDev": 13.4,
+        "brightFraction": 0.992,
+        "shadowFraction": 0.0006,
+        "edgeDensity": 0.0228,
+        "backgroundDistinctColors": 354,
+        "backgroundNearWhiteFraction": 0.4363
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [
+        "luminanceRange 29.6 < 80",
+        "shadowFraction 0.0006 < 0.015"
+      ],
+      "pass": false
+    },
+    {
+      "file": "states-fa.png",
+      "metrics": {
+        "width": 1280,
+        "height": 800,
+        "region": {
+          "x": 256,
+          "y": 160,
+          "w": 768,
+          "h": 480
+        },
+        "distinctColors": 1027,
+        "luminanceRange": 52,
+        "meanLuminance": 36.9,
+        "luminanceStdDev": 17.2,
+        "brightFraction": 0.0014,
+        "shadowFraction": 0.9643,
+        "edgeDensity": 0.025,
+        "backgroundDistinctColors": 340,
+        "backgroundNearWhiteFraction": 0.0022
+      },
+      "thresholds": {
+        "minDistinctColors": 40,
+        "minLuminanceRange": 80,
+        "minBrightFraction": 0.006,
+        "minShadowFraction": 0.015,
+        "minEdgeDensity": 0.012,
+        "minBackgroundDistinctColors": 18,
+        "maxBackgroundNearWhiteFraction": 0.55,
+        "minFrameDiffFraction": 0.004
+      },
+      "failures": [
+        "luminanceRange 52 < 80",
+        "brightFraction 0.0014 < 0.006"
+      ],
+      "pass": false
+    }
+  ]
+}

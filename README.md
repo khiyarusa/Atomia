@@ -12,12 +12,12 @@ Build molecules atom by atom, watch lively reactions, explore all 118 elements, 
 ![Home in Persian](docs/screenshots/home-fa.png)
 ![Light theme home](docs/screenshots/home-en-light.png)
 
-- 🎨 **Living adaptive WebGL lab:** temperature-scaled atom breathing/wobble, springy bonds with
-  pop/glow/break particles, data-driven reaction effects (glow, colour waves, bubbles, precipitate,
-  flame, smoke, steam, heat shimmer), glossy PBR-ish atoms, Fresnel rim, contact shadows, batched
-  labels, lone-pair dots, charge labels, electron shells, orbital cloud, day/night lab ambience,
-  smooth orbit/zoom/pan camera with idle slow-rotate, and a 2D schematic fallback when WebGL is
-  unavailable. Quality tiers **Lite / Balanced / High / Ultra** auto-adapt with user override.
+- 🎨 **WebGL lab in Builder (v5 upgrade in progress):** the Molecule Builder and Periodic element
+  detail use a Three.js scene with glossy atoms, electron shells, orbital cloud, and orbit/zoom/pan.
+  A v4 audit (`docs/audit-v5.md`) found that Home, Reactions, States, Gallery, Quiz, Quests and
+  Sandbox still used flat 2D CSS/SVG/canvas graphics and that CI screenshots were captured with
+  reduced-motion enabled; v5 stages 51–59 replace those with the same true-3D scene everywhere.
+  Quality tiers **Lite / Balanced / High / Ultra** auto-adapt with user override.
 - 🧪 **Modes (8):** Molecule Builder (charges, bond editor, undo/redo, VSEPR-inspired shape insight,
   free-build analysis, autosave + restore, JSON import/export, PNG share) · Reactions Lab (predict-first,
   multi-pathways, balanced equations, stoichiometry/limiting reagent, yield + rate teaching models,
