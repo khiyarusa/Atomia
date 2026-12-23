@@ -108,7 +108,12 @@ export function canonicalHash(graph: MoleculeGraph): string {
     if (stable) break;
   }
   const edgeSignature = graph.bonds
-    .map((bond) => `${colors[bond.a]}-${bond.order}${bond.aromatic ? "a" : ""}-${colors[bond.b]}`)
+    .map((bond) => {
+      const colorA = colors[bond.a]; const colorB = colors[bond.b];
+      const first = colorA <= colorB ? colorA : colorB;
+      const second = colorA <= colorB ? colorB : colorA;
+      return `${first}-${bond.order}${bond.aromatic ? "a" : ""}-${second}`;
+    })
     .sort()
     .join(";");
   return fnv1a(`${colors.slice().sort().join(",")}#${edgeSignature}`);

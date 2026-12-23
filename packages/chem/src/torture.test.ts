@@ -70,6 +70,20 @@ describe("hostile fuzzing — formulas, graphs and balancer", () => {
       for (const newIndex of permutation) permuted = addAtom(permuted, graph.atoms[newIndex].element).graph;
       for (const bond of graph.bonds) permuted = addBond(permuted, legacyToNew.get(bond.a)!, legacyToNew.get(bond.b)!, bond.order);
       expect(canonicalHash(permuted)).toBe(original);
+      // Reversing the endpoint direction of every bond must not change the hash (found by Stage 37 E2E).
+      let reversed = createGraph();
+      reversed = addAtom(reversed, "O").graph;
+      reversed = addAtom(reversed, "H").graph;
+      reversed = addAtom(reversed, "H").graph;
+      reversed = addBond(reversed, 1, 0, 1);
+      reversed = addBond(reversed, 2, 0, 1);
+      let forward = createGraph();
+      forward = addAtom(forward, "O").graph;
+      forward = addAtom(forward, "H").graph;
+      forward = addAtom(forward, "H").graph;
+      forward = addBond(forward, 0, 1, 1);
+      forward = addBond(forward, 0, 2, 1);
+      expect(canonicalHash(reversed)).toBe(canonicalHash(forward));
     }
   });
 
