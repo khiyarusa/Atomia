@@ -1,0 +1,21 @@
+{
+  "name": "@atomia/studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4173"
+  },
+  "dependencies": {
+    "@atomia/chem": "*",
+    "@atomia/data": "*",
+    "@atomia/render": "*",
+    "@atomia/ui": "*",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "three": "^0.169.0",
+    "zustand": "^4.5.5"
+  }
+}

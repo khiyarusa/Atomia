@@ -1,0 +1,30 @@
+name: CI
+on:
+  push:
+  pull_request:
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci || npm install
+      - run: npm run typecheck --if-present
+      - run: npm run validate:data --if-present
+      - run: npm test --if-present
+      - run: npm run build --if-present
+      - name: Bundle budget
+        run: |
+          node -e "
+          const fs=require('fs'),path=require('path');
+          const dir='apps/studio/dist/assets';
+          if(!fs.existsSync(dir)){console.log('no assets');process.exit(0)}
+          let total=0;
+          for(const f of fs.readdirSync(dir)){ if(f.endsWith('.js')) total+=fs.statSync(path.join(dir,f)).size; }
+          console.log('JS bundle input bytes:', total);
+          if(total>4500000){ console.error('Initial JS bundle too large'); process.exit(1); }
+          "
