@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { createLabEnvironment, type LabTheme } from "./scene-env";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
@@ -98,11 +98,13 @@ function labelText(atom: AtomVisual): string {
 
 export function createMoleculeRenderer(container: HTMLElement, options: RendererOptions = {}): MoleculeRenderer {
   const reducedMotion = Boolean(options.reducedMotion);
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
+  renderer.toneMappingExposure = 1.22;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.domElement.setAttribute("aria-hidden", "true");
   container.appendChild(renderer.domElement);
   renderer.domElement.style.display = "block";
   renderer.domElement.style.width = "100%";
@@ -121,29 +123,13 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
   controls.maxDistance = 26;
   const idleRotateAllowed = !reducedMotion && (options.autoRotate ?? true);
   controls.autoRotate = idleRotateAllowed;
-  controls.autoRotateSpeed = 0.55;
+  controls.autoRotateSpeed = 1.15;
   controls.addEventListener("start", () => { controls.autoRotate = false; });
 
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const room = new RoomEnvironment();
-  scene.environment = pmrem.fromScene(room, 0.04).texture;
-  room.dispose();
-  pmrem.dispose();
-
-  const hemi = new THREE.HemisphereLight(0xcfe4ff, 0x1b2340, 1.1);
-  scene.add(hemi);
-  const key = new THREE.DirectionalLight(0xffffff, 2.2);
-  key.position.set(4, 7, 5);
-  key.castShadow = true;
-  key.shadow.mapSize.set(1024, 1024);
-  key.shadow.bias = -0.0005;
-  scene.add(key);
-  const rim = new THREE.PointLight(0x7dd3fc, 18, 30, 2);
-  rim.position.set(-4, 2, -4);
-  scene.add(rim);
-  const fill = new THREE.PointLight(0xf472b6, 8, 24, 2);
-  fill.position.set(3, -3, 4);
-  scene.add(fill);
+  const initialTheme: LabTheme = typeof document !== "undefined" && (document.documentElement.dataset.labTheme === "day" || document.documentElement.dataset.theme === "light") ? "day" : "night";
+  const env = createLabEnvironment(renderer, scene, initialTheme);
+  let currentTheme: LabTheme = initialTheme;
+  const key = env.key;
 
   const root = new THREE.Group();
   scene.add(root);
@@ -152,14 +138,16 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
   const orbitals = new THREE.Group();
   scene.add(orbitals);
 
-  const initialHint = deviceTierHint();
+  const initialHint = options.quality ?? deviceTierHint();
   const adaptive = new AdaptiveQuality({ initial: initialHint });
   let currentTier: QualityTier = adaptive.getTier();
-  let manualTier: QualityTier | null = null;
-  let showOrbitals = true;
-  let showParticles = true;
-  let showCloud = false;
+  let manualTier: QualityTier | null = options.quality ?? null;
+  let showOrbitals = options.showOrbitals ?? true;
+  let showParticles = options.showParticles ?? true;
+  let showCloud = options.showCloud ?? false;
+  const showLabels = options.showLabels ?? true;
   let atomMesh: THREE.InstancedMesh | null = null;
+  let ghostMesh: THREE.InstancedMesh | null = null;
   let rimMesh: THREE.InstancedMesh | null = null;
   let bondMesh: THREE.InstancedMesh | null = null;
   let bondCapMesh: THREE.InstancedMesh | null = null;
@@ -251,10 +239,12 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
   function animateLife(time: number) {
     if (!atomMesh) return;
     const pop = popEnvelope((performance.now() - popStartedAt) / 1000);
-    const lifeActive = lifeEnabled && !reducedMotion && currentTier !== "low" && currentVisual.atoms.length > 0;
+    const lifeActive = lifeEnabled && !reducedMotion && currentVisual.atoms.length > 0;
     if (!lifeActive && pop <= 0.0001) { bondMaterial.emissiveIntensity = 0; return; }
     const atoms = currentVisual.atoms;
+    let slot = 0;
     atoms.forEach((atom, i) => {
+      if (atom.ghost) return;
       const motion = lifeActive ? atomLifeTransform(i, time, temperature, reducedMotion) : { dx: 0, dy: 0, dz: 0, scale: 1 };
       const selected = selectedIndex === i;
       const base = atomRadius(atom) * (selected ? 1.14 : 1);
@@ -263,21 +253,47 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
       lifeDummy.rotation.set(0, 0, 0);
       lifeDummy.scale.setScalar(radius);
       lifeDummy.updateMatrix();
-      atomMesh!.setMatrixAt(i, lifeDummy.matrix);
+      atomMesh!.setMatrixAt(slot, lifeDummy.matrix);
       if (rimMesh) {
         lifeDummy.scale.setScalar(radius * 1.055);
         lifeDummy.updateMatrix();
-        rimMesh.setMatrixAt(i, lifeDummy.matrix);
+        rimMesh.setMatrixAt(slot, lifeDummy.matrix);
       }
+      if (ghostMesh) {
+        const ghostSlot = atoms.slice(0, i).filter((entry) => entry.ghost).length;
+        if (atom.ghost) {
+          lifeDummy.scale.setScalar(radius);
+          lifeDummy.updateMatrix();
+          ghostMesh.setMatrixAt(ghostSlot, lifeDummy.matrix);
+        }
+      }
+      slot++;
     });
     atomMesh.instanceMatrix.needsUpdate = true;
     if (rimMesh) rimMesh.instanceMatrix.needsUpdate = true;
+    if (ghostMesh) {
+      // ghost atoms are excluded from solid loop above; animate them gently here
+      let gSlot = 0;
+      atoms.forEach((atom, i) => {
+        if (!atom.ghost) return;
+        const motion = lifeActive ? atomLifeTransform(i, time, temperature, reducedMotion) : { dx: 0, dy: 0, dz: 0, scale: 1 };
+        const radius = atomRadius(atom) * motion.scale;
+        lifeDummy.position.set(atom.position[0] + motion.dx, atom.position[1] + motion.dy, atom.position[2] + motion.dz);
+        lifeDummy.rotation.set(0, 0, 0); lifeDummy.scale.setScalar(radius); lifeDummy.updateMatrix();
+        ghostMesh!.setMatrixAt(gSlot++, lifeDummy.matrix);
+      });
+      ghostMesh.instanceMatrix.needsUpdate = true;
+    }
     bondMaterial.emissiveIntensity = pop * 1.6;
   }
 
   const atomMaterial = new THREE.MeshPhysicalMaterial({
-    color: 0xffffff, roughness: 0.18, metalness: 0.06, clearcoat: 1,
-    clearcoatRoughness: 0.08, envMapIntensity: 1.25, sheen: 0.45, sheenRoughness: 0.45
+    color: 0xffffff, roughness: 0.16, metalness: 0.05, clearcoat: 1,
+    clearcoatRoughness: 0.06, envMapIntensity: 1.35, sheen: 0.5, sheenRoughness: 0.4
+  });
+  const ghostMaterial = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff, roughness: 0.25, metalness: 0.1, clearcoat: 0.8, transparent: true, opacity: 0.42,
+    emissive: new THREE.Color("#7dd3fc"), emissiveIntensity: 0.35, depthWrite: false
   });
   const bondMaterial = new THREE.MeshPhysicalMaterial({
     color: BOND_COLOR, emissive: new THREE.Color("#7dd3fc"), emissiveIntensity: 0, roughness: 0.3, metalness: 0.14, clearcoat: 0.4, envMapIntensity: 0.85
@@ -325,9 +341,8 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
     lastRendered = 0;
     const profile = qualityProfile(tier);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, profile.pixelRatioCap) * renderScale);
-    renderer.shadowMap.enabled = profile.shadows;
-    key.castShadow = profile.shadows;
-    key.shadow.mapSize.set(profile.shadowMapSize, profile.shadowMapSize);
+    renderer.shadowMap.enabled = true;
+    env.setShadows(profile.shadows, profile.shadowMapSize);
     if (profile.bloom) ensureComposer();
     rebuildGeometry(profile.atomDetail);
     rebuildParticles(profile.particleMax);
@@ -363,9 +378,9 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
   }
 
   function rebuildGeometry(detail: number) {
-    disposeMesh(atomMesh); disposeMesh(rimMesh); disposeMesh(bondMesh); disposeMesh(bondCapMesh);
+    disposeMesh(atomMesh); disposeMesh(ghostMesh); disposeMesh(rimMesh); disposeMesh(bondMesh); disposeMesh(bondCapMesh);
     disposeMesh(orbitalMesh); disposeMesh(electronMesh); disposeMesh(lonePairMesh); disposeMesh(selectionRing);
-    atomMesh = rimMesh = bondMesh = bondCapMesh = null;
+    atomMesh = ghostMesh = rimMesh = bondMesh = bondCapMesh = null;
     orbitalMesh = electronMesh = lonePairMesh = null; selectionRing = null;
     atomGeometry?.dispose(); bondGeometry?.dispose(); capGeometry?.dispose();
     orbitalGeometry?.dispose(); electronGeometry?.dispose(); lonePairGeometry?.dispose();
@@ -505,48 +520,74 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
   }
 
   function rebuildMeshes() {
-    disposeMesh(atomMesh); disposeMesh(rimMesh); disposeMesh(bondMesh); disposeMesh(bondCapMesh);
+    disposeMesh(atomMesh); disposeMesh(ghostMesh); disposeMesh(rimMesh); disposeMesh(bondMesh); disposeMesh(bondCapMesh);
     disposeMesh(orbitalMesh); disposeMesh(electronMesh); disposeMesh(lonePairMesh);
-    atomMesh = rimMesh = bondMesh = bondCapMesh = orbitalMesh = electronMesh = lonePairMesh = null;
+    atomMesh = ghostMesh = rimMesh = bondMesh = bondCapMesh = orbitalMesh = electronMesh = lonePairMesh = null;
     disposeLabels();
     if (!atomGeometry || !bondGeometry || !capGeometry) return;
     const profile = qualityProfile(currentTier);
     const { atoms, bonds } = currentVisual;
+    const solidAtoms = atoms.map((atom, index) => ({ atom, index })).filter(({ atom }) => !atom.ghost);
+    const ghostAtoms = atoms.map((atom, index) => ({ atom, index })).filter(({ atom }) => atom.ghost);
     const dummy = new THREE.Object3D();
     const color = new THREE.Color();
     const highlight = new THREE.Color("#ffffff");
-    if (atoms.length > 0) {
+    if (solidAtoms.length > 0) {
       atomMesh = new THREE.InstancedMesh(atomGeometry, atomMaterial, atoms.length);
       atomMesh.castShadow = true; atomMesh.receiveShadow = true;
       if (profile.rim) {
-        rimMesh = new THREE.InstancedMesh(atomGeometry, rimMaterial, atoms.length);
+        rimMesh = new THREE.InstancedMesh(atomGeometry, rimMaterial, solidAtoms.length);
         rimMesh.renderOrder = 3;
       }
-      atoms.forEach((atom, i) => {
+      solidAtoms.forEach(({ atom }, slot) => {
+        const i = atoms.indexOf(atom);
         const selected = selectedIndex === i;
         const radius = atomRadius(atom) * (selected ? 1.14 : 1);
         dummy.position.set(atom.position[0], atom.position[1], atom.position[2]);
         dummy.scale.setScalar(radius);
         dummy.rotation.set(0, 0, 0);
         dummy.updateMatrix();
-        atomMesh!.setMatrixAt(i, dummy.matrix);
+        atomMesh!.setMatrixAt(slot, dummy.matrix);
         if (rimMesh) {
           dummy.scale.setScalar(radius * 1.055);
           dummy.updateMatrix();
-          rimMesh.setMatrixAt(i, dummy.matrix);
+          rimMesh.setMatrixAt(slot, dummy.matrix);
         }
         color.set(atomColor(atom));
         if (selected) color.lerp(highlight, 0.45);
-        atomMesh!.setColorAt(i, color);
+        atomMesh!.setColorAt(slot, color);
       });
+      // Hide unused instance slots when ghost atoms exist.
+      for (let slot = solidAtoms.length; slot < atoms.length; slot++) {
+        dummy.position.set(0, -999, 0); dummy.scale.setScalar(0.0001); dummy.updateMatrix();
+        atomMesh.setMatrixAt(slot, dummy.matrix);
+        atomMesh.setColorAt(slot, color.set("#000000"));
+      }
       atomMesh.instanceMatrix.needsUpdate = true;
       if (atomMesh.instanceColor) atomMesh.instanceColor.needsUpdate = true;
+      atomMesh.count = atoms.length;
       root.add(atomMesh);
       if (rimMesh) {
         rimMesh.instanceMatrix.needsUpdate = true;
         root.add(rimMesh);
       }
-      buildLabelPoints();
+      if (showLabels) buildLabelPoints();
+      if (ghostAtoms.length > 0) {
+        ghostMesh = new THREE.InstancedMesh(atomGeometry, ghostMaterial, ghostAtoms.length);
+        ghostAtoms.forEach(({ atom }, slot) => {
+          dummy.position.set(atom.position[0], atom.position[1], atom.position[2]);
+          dummy.scale.setScalar(atomRadius(atom) * 1.02);
+          dummy.rotation.set(0, 0, 0);
+          dummy.updateMatrix();
+          ghostMesh!.setMatrixAt(slot, dummy.matrix);
+          color.set(atomColor(atom));
+          ghostMesh!.setColorAt(slot, color);
+        });
+        ghostMesh.instanceMatrix.needsUpdate = true;
+        if (ghostMesh.instanceColor) ghostMesh.instanceColor.needsUpdate = true;
+        ghostMesh.renderOrder = 2;
+        root.add(ghostMesh);
+      }
 
       if (profile.lonePairs && lonePairGeometry && lonePairMaterial) {
         const pairDots: Array<{ position: [number, number, number]; scale: number }> = [];
@@ -700,6 +741,7 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
     root.position.set(-center.x, -center.y, -center.z);
     labels.position.copy(root.position);
     orbitals.position.copy(root.position);
+    env.layout(extent, new THREE.Vector3(0, 0, 0));
     if (contactShadow) {
       contactShadow.position.set(0, -extent * 0.55, 0);
       contactShadow.scale.setScalar(Math.max(2.4, extent * 1.9));
@@ -845,9 +887,10 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
       selectionRing.scale.setScalar(scale);
       selectionRing.quaternion.copy(camera.quaternion);
     }
-    controls.update();
-    const lightTheme = typeof document !== "undefined" && document.documentElement.dataset.theme === "light";
-    if (bloomComposer && bloomPass && qualityProfile(currentTier).bloom && !lightTheme) bloomComposer.render();
+    controls.update(Math.min(0.1, delta / 1000));
+    const nextTheme: LabTheme = typeof document !== "undefined" && (document.documentElement.dataset.labTheme === "day" || document.documentElement.dataset.theme === "light") ? "day" : "night";
+    if (nextTheme !== currentTheme) { currentTheme = nextTheme; env.setTheme(currentTheme); }
+    if (bloomComposer && bloomPass && qualityProfile(currentTier).bloom && currentTheme !== "day") bloomComposer.render();
     else renderer.render(scene, camera);
   }
   renderer.setAnimationLoop(renderFrame);
@@ -900,6 +943,14 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
       if (idleRotateAllowed) controls.autoRotate = true;
     },
     resize,
+    getStats() {
+      return { drawCalls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures };
+    },
+    captureImage() {
+      if (bloomComposer && bloomPass && qualityProfile(currentTier).bloom && currentTheme !== "day") bloomComposer.render();
+      else renderer.render(scene, camera);
+      return renderer.domElement.toDataURL("image/png");
+    },
     dispose() {
       disposed = true;
       renderer.setAnimationLoop(null);
@@ -916,17 +967,18 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
       disposeLabels();
       disposeCloud();
       disposeBurst();
-      disposeMesh(atomMesh); disposeMesh(rimMesh); disposeMesh(bondMesh); disposeMesh(bondCapMesh);
+      disposeMesh(atomMesh); disposeMesh(ghostMesh); disposeMesh(rimMesh); disposeMesh(bondMesh); disposeMesh(bondCapMesh);
       disposeMesh(orbitalMesh); disposeMesh(electronMesh); disposeMesh(lonePairMesh); disposeMesh(selectionRing);
       if (particlePoints) { particlePoints.geometry.dispose(); (particlePoints.material as THREE.PointsMaterial).dispose(); scene.remove(particlePoints); }
       if (contactShadow) { scene.remove(contactShadow); shadowPlaneGeometry.dispose(); shadowPlaneMaterial.dispose(); }
       contactTexture.dispose();
       atomGeometry?.dispose(); bondGeometry?.dispose(); capGeometry?.dispose();
       orbitalGeometry?.dispose(); electronGeometry?.dispose(); lonePairGeometry?.dispose();
-      atomMaterial.dispose(); bondMaterial.dispose(); orbitalMaterial.dispose();
+      atomMaterial.dispose(); ghostMaterial.dispose(); bondMaterial.dispose(); orbitalMaterial.dispose();
       electronMaterial.dispose(); rimMaterial.dispose(); lonePairMaterial.dispose();
       ringMaterial.dispose(); glowTexture.dispose();
       bloomPass?.dispose(); renderPass?.dispose(); bloomComposer?.dispose();
+      env.dispose();
       controls.dispose();
       renderer.dispose();
       renderer.domElement.remove();

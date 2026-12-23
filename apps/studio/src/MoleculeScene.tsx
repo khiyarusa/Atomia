@@ -1,0 +1,181 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { MoleculeRenderer, MoleculeVisual } from "@atomia/render";
+import { t, type Lang } from "@atomia/ui";
+
+type Tier = "low" | "medium" | "high" | "ultra";
+const TIERS: Tier[] = ["low", "medium", "high", "ultra"];
+
+export function preferredQuality(): "auto" | Tier {
+  if (typeof window === "undefined") return "auto";
+  try {
+    const query = new URLSearchParams(window.location.search).get("quality");
+    if (query && (TIERS as string[]).includes(query)) return query as Tier;
+    const stored = localStorage.getItem("atomia.quality");
+    if (stored && (TIERS as string[]).includes(stored)) return stored as Tier;
+  } catch { /* storage blocked */ }
+  return "auto";
+}
+
+export function prefersReducedMotion(): boolean {
+  return typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+export function describeMolecule(visual: MoleculeVisual, lang: Lang): string {
+  const counts = new Map<string, number>();
+  for (const atom of visual.atoms) counts.set(atom.element, (counts.get(atom.element) ?? 0) + 1);
+  const elements = Array.from(counts.entries()).map(([element, count]) => count > 1 ? `${element}${count}` : element).join(" ");
+  return t("moleculeTextFallback", lang)
+    .replace("{atoms}", String(visual.atoms.length))
+    .replace("{bonds}", String(visual.bonds.length))
+    .replace("{elements}", elements || "—");
+}
+
+export interface MoleculeSceneProps {
+  visual: MoleculeVisual;
+  selectedAtom?: number | null;
+  lang: Lang;
+  className?: string;
+  ariaLabel?: string;
+  autoRotate?: boolean;
+  interactive?: boolean;
+  showLabels?: boolean;
+  showOrbitals?: boolean;
+  showParticles?: boolean;
+  showCloud?: boolean;
+  lifeEnabled?: boolean;
+  temperature?: number;
+  quality?: string;
+  reducedMotion?: boolean;
+  onAtomClick?: (index: number) => void;
+  onSnapBond?: (from: number, to: number) => void;
+  onHoverAtom?: (index: number | null) => void;
+  onContextLost?: () => void;
+  onQualityChange?: (tier: string) => void;
+  rendererRef?: { current: MoleculeRenderer | null };
+  onReady?: (renderer: MoleculeRenderer) => void;
+}
+
+/**
+ * Stage 51 — the one shared true-3D molecule surface used by every screen.
+ * Loads the Three.js renderer lazily (keeps first paint light) and never falls
+ * back to a flat/paper 2D molecule drawing: if WebGL is unavailable or lost it
+ * shows an honest fa/en message, retry button and a plain text description.
+ */
+export function MoleculeScene({
+  visual, selectedAtom = null, lang, className, ariaLabel, autoRotate = true, interactive = true, showLabels = true,
+  showOrbitals = true, showParticles = true, showCloud = false, lifeEnabled = true, temperature = 0.45,
+  quality = "auto", reducedMotion, onAtomClick, onSnapBond, onHoverAtom, onContextLost,
+  onQualityChange, rendererRef, onReady
+}: MoleculeSceneProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const localRendererRef = useRef<MoleculeRenderer | null>(null);
+  const ref = rendererRef ?? localRendererRef;
+  const [failed, setFailed] = useState<"unsupported" | "lost" | null>(null);
+  const [retryKey, setRetryKey] = useState(0);
+  const [ready, setReady] = useState(false);
+  const callbacksRef = useRef({ onAtomClick, onSnapBond, onHoverAtom, onContextLost, onReady, onQualityChange });
+  callbacksRef.current = { onAtomClick, onSnapBond, onHoverAtom, onContextLost, onReady, onQualityChange };
+  const description = useMemo(() => describeMolecule(visual, lang), [visual, lang]);
+  const reduced = reducedMotion ?? prefersReducedMotion();
+
+  useEffect(() => {
+    if (failed) return;
+    const container = containerRef.current;
+    if (!container) return;
+    let cancelled = false;
+    let renderer: MoleculeRenderer | null = null;
+    setReady(false);
+    import("@atomia/render/renderer").then(({ createMoleculeRenderer }) => {
+      if (cancelled) return;
+      try {
+        renderer = createMoleculeRenderer(container, {
+          reducedMotion: reduced,
+          autoRotate,
+          interactive,
+          showLabels,
+          onAtomClick: (index) => { if (interactive) callbacksRef.current.onAtomClick?.(index); },
+          onSnapBond: (from, to) => { if (interactive) callbacksRef.current.onSnapBond?.(from, to); },
+          onHoverAtom: (index) => { if (interactive) callbacksRef.current.onHoverAtom?.(index); },
+          onQualityChange: (tier) => callbacksRef.current.onQualityChange?.(tier),
+          onContextLost: () => {
+            callbacksRef.current.onContextLost?.();
+            setFailed("lost");
+          }
+        });
+        ref.current = renderer;
+        renderer.setMolecule(visual);
+        renderer.setSelected(selectedAtom);
+        renderer.setLife?.(lifeEnabled);
+        renderer.setTemperature?.(temperature);
+        renderer.setOrbitals?.(showOrbitals);
+        renderer.setParticles?.(showParticles);
+        renderer.setCloud?.(showCloud);
+        if (quality !== "auto" && (TIERS as string[]).includes(quality)) renderer.setQuality(quality as Tier, true);
+        else if (quality === "auto") renderer.setQuality(renderer.getQuality() as Tier, false);
+        setReady(true);
+        callbacksRef.current.onReady?.(renderer);
+      } catch {
+        if (!cancelled) setFailed("unsupported");
+      }
+    }).catch(() => { if (!cancelled) setFailed("unsupported"); });
+    return () => {
+      cancelled = true;
+      if (renderer) {
+        if (ref.current === renderer) ref.current = null;
+        renderer.dispose();
+      }
+    };
+    // Renderer instance is recreated only for retry/language-independent scene config.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [failed, retryKey]);
+
+  // Live updates without rebuilding the WebGL context.
+  useEffect(() => {
+    if (!ready || !ref.current) return;
+    ref.current.setMolecule(visual);
+  }, [visual, ready, ref]);
+  useEffect(() => {
+    if (!ready || !ref.current) return;
+    ref.current.setSelected(selectedAtom);
+  }, [selectedAtom, ready, ref]);
+  useEffect(() => {
+    if (!ready || !ref.current) return;
+    ref.current.setLife?.(lifeEnabled);
+    ref.current.setTemperature?.(temperature);
+    ref.current.setOrbitals?.(showOrbitals);
+    ref.current.setParticles?.(showParticles);
+    ref.current.setCloud?.(showCloud);
+  }, [lifeEnabled, temperature, showOrbitals, showParticles, showCloud, ready, ref]);
+  useEffect(() => {
+    if (!ready || !ref.current) return;
+    const tier = quality !== "auto" && (TIERS as string[]).includes(quality) ? quality as Tier : ref.current.getQuality() as Tier;
+    ref.current.setQuality(tier, quality !== "auto");
+  }, [quality, ready, ref]);
+
+  if (failed) {
+    return (
+      <div className={`molecule-scene molecule-fallback ${className ?? ""}`} role="status" data-webgl-fallback={failed}>
+        <div className="molecule-fallback-card">
+          <strong>{failed === "lost" ? t("webglContextLost", lang) : t("webglFallbackTitle", lang)}</strong>
+          <span>{failed === "unsupported" ? t("webglFallbackBody", lang) : ""}</span>
+          <p className="molecule-text-desc" dir="auto">{description}</p>
+          <button
+            className="chip small-chip"
+            onClick={() => { setFailed(null); setRetryKey((key) => key + 1); }}
+          >{t("retry3d", lang)}</button>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div
+      ref={containerRef}
+      className={`molecule-scene molecule-canvas ${className ?? ""}`}
+      dir="ltr"
+      role="img"
+      aria-label={ariaLabel ?? t("molecule3dView", lang)}
+      data-scene-ready={ready ? "1" : "0"}
+      tabIndex={0}
+    />
+  );
+}

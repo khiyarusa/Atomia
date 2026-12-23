@@ -68,6 +68,10 @@ jobs:
         env:
           SCREENSHOT_OUT: screenshots-current
         run: node scripts/screenshots.mjs
+      - name: Anti-paper pixel proof (stage 57 gate)
+        env:
+          SCREENSHOT_OUT: screenshots-current
+        run: node scripts/visual-proof.mjs
       - name: Visual diff review
         env:
           SCREENSHOT_OUT: screenshots-current
@@ -78,7 +82,9 @@ jobs:
           name: screenshots
           path: |
             screenshots-current
+            screenshots-motion
             screenshots-diff
+            visual-proof-report.md
             visual-diff-report.md
   perf:
     needs: quality

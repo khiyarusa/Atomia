@@ -1,8 +1,7 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { MoleculeGraph } from "@atomia/chem";
 import { molarMassOfGraph } from "@atomia/chem";
-import { compoundByFormula, elementBySymbol, type CompoundData } from "@atomia/data";
-import { layoutMolecule } from "@atomia/render";
+import { compoundByFormula, type CompoundData } from "@atomia/data";
 import { loadGallery, persistGallery, removeFromGallery, renameInGallery, setMoleculeCollection, type SavedMolecule } from "./gallery";
 import { downloadGalleryJson, downloadShareCardPng, downloadSharePng, parseGalleryJson } from "./share";
 import { useMoleculeStore } from "./store";
@@ -10,34 +9,43 @@ import { formatNumber, isolateLtr, t, type Lang, type ModeId } from "@atomia/ui"
 import { ConfirmDialog, EmptyState } from "./Feedback";
 import { pushToast } from "./toast";
 import { GuidedHint } from "./GuidedHint";
+import { MoleculeScene } from "./MoleculeScene";
+import { graphToVisual } from "./moleculeVisual";
 const SHOWCASE_FORMULAS = ["H2O","CH4","NH3","CO2","C2H6O","C6H12O6","C6H6","C8H10N4O2","C9H8O4","C6H8O7","C6H8O6","C5H5N5"];
-function MoleculeThumb({ graph }: { graph: MoleculeGraph }) {
-  const layout = useMemo(() => layoutMolecule(graph), [graph]);
-  const scale = Math.min(42, 70 / Math.max(1, layout.boundingRadius));
-  const project = (index: number) => {
-    const pos = layout.positions[index] ?? [0, 0, 0];
-    return { x: 100 + pos[0] * scale, y: 60 - pos[1] * scale };
-  };
+function MoleculeThumb({ graph, lang, compact = true }: { graph: MoleculeGraph; lang: Lang; compact?: boolean }) {
+  const visual = useMemo(() => graphToVisual(graph), [graph]);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const node = wrapRef.current;
+    if (!node || visible) return;
+    if (typeof IntersectionObserver === "undefined") { setVisible(true); return; }
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) { setVisible(true); observer.disconnect(); }
+    }, { rootMargin: "120px" });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [visible]);
   return (
-    <svg className="molecule-thumb" viewBox="0 0 200 120" aria-hidden="true">
-      {graph.bonds.map((bond, index) => {
-        const a = project(bond.a); const b = project(bond.b);
-        return <line key={index} x1={a.x} y1={a.y} x2={b.x} y2={b.y} strokeWidth={Math.max(1.5, bond.order * 1.2)} />;
-      })}
-      {graph.atoms.map((atom, index) => {
-        const p = project(index);
-        const color = elementBySymbol(atom.element)?.color ?? "#94a3b8";
-        const radius = atom.element === "H" ? 6 : 9;
-        return (
-          <g key={index}>
-            <circle cx={p.x} cy={p.y} r={radius} fill={color} stroke="rgba(15,23,42,0.35)" strokeWidth={1} />
-            <text x={p.x} y={p.y + 3} textAnchor="middle" className="thumb-symbol">{atom.element}</text>
-          </g>
-        );
-      })}
-    </svg>
+    <div ref={wrapRef} className={`molecule-thumb-wrap ${compact ? "compact" : ""}`} data-gallery-3d>
+      {visible ? (
+        <MoleculeScene
+          visual={visual}
+          lang={lang}
+          className="gallery-scene"
+          showLabels={!compact}
+          showOrbitals={false}
+          showParticles={false}
+          showCloud={false}
+          autoRotate
+          quality="low"
+          ariaLabel={t("molecule3dView", lang)}
+        />
+      ) : <div className="molecule-thumb-skeleton" aria-hidden="true" />}
+    </div>
   );
 }
+
 export function GalleryLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode: ModeId) => void }) {
   const [tab, setTab] = useState<"mine" | "showcase">("mine");
   const [items, setItems] = useState<SavedMolecule[]>(() => loadGallery());
@@ -177,7 +185,7 @@ export function GalleryLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode
               <div className="molecule-compare">
                 {compareEntries.map((entry) => (
                   <article key={entry.key} className="panel-card gallery-card">
-                    <MoleculeThumb graph={entry.graph} />
+                    <MoleculeThumb graph={entry.graph} lang={lang} compact={false} />
                     <p className="formula-line" dir="ltr">{entry.formula || "?"}</p>
                     <h3>{entry.name[lang]}</h3>
                     <p className="muted small">{formatNumber(entry.graph.atoms.length, lang)} {t("atoms", lang)} · {formatNumber(entry.graph.bonds.length, lang)} {t("bonds", lang)} · {isolateLtr(`${formatNumber(molarMassOfGraph(entry.graph), lang, 2)} g/mol`)}</p>
@@ -196,7 +204,7 @@ export function GalleryLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode
             <section className="gallery-grid">
               {filteredItems.map((item) => (
                 <article key={item.id} className="panel-card gallery-card">
-                  <MoleculeThumb graph={item.graph} />
+                  <MoleculeThumb graph={item.graph} lang={lang} />
                   <p className="formula-line" dir="ltr">{item.formula || "?"}</p>
                   {renameId === item.id ? (
                     <div className="rename-row">
@@ -237,7 +245,7 @@ export function GalleryLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode
         <section className="gallery-grid">
           {filteredShowcase.map((compound) => (
             <article key={compound.id} className="panel-card gallery-card">
-              <MoleculeThumb graph={compound.graph} />
+              <MoleculeThumb graph={compound.graph} lang={lang} />
               <p className="formula-line" dir="ltr">{compound.formula}</p>
               <h2>{compound.name[lang]}</h2>
               <p className="muted small">{compound.funFact[lang]}</p>

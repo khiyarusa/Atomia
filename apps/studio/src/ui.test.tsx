@@ -201,7 +201,7 @@ describe("UI interactions", () => {
       { id: "m2", graph: { atoms: [{ element: "H" }, { element: "H" }], bonds: [{ a: 0, b: 1, order: 1 }] }, formula: "H2", name: { en: "H2", fa: "H2" }, savedAt: 2 }
     ]));
     render(<GalleryLab lang="en" onNavigate={vi.fn()} />);
-    expect(document.querySelectorAll(".molecule-thumb").length).toBe(2);
+    expect(document.querySelectorAll(".molecule-thumb-wrap").length).toBe(2);
     fireEvent.click(screen.getAllByRole("button", { name: "Rename" })[0]);
     fireEvent.change(screen.getByLabelText("Rename"), { target: { value: "My water" } });
     fireEvent.click(screen.getByRole("button", { name: "Save name" }));

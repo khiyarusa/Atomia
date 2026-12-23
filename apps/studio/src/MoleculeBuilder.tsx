@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { checkValence, formulaOfGraph, molarMassOfGraph, moleculeGeometry, type BondOrder, type MoleculeGraph } from "@atomia/chem";
 import { compoundCategoryLabels, elementBySymbol, recognizeCompound } from "@atomia/data";
-import { layoutMolecule, type MoleculeRenderer, type MoleculeVisual, type Vec3 } from "@atomia/render";
-import { createMoleculeRenderer } from "@atomia/render/renderer";
+import { layoutMolecule, type MoleculeRenderer, type MoleculeVisual } from "@atomia/render";
 import { formatNumber, isolateLtr, t, type Lang, type StringKey } from "@atomia/ui";
 import { saveToGallery } from "./gallery";
 import { builderDiscovered, markBuilderDiscovered } from "./modeProgress";
@@ -13,6 +12,7 @@ import { playSound } from "./sounds";
 import { ErrorState } from "./Feedback";
 import { pushToast } from "./toast";
 import { GuidedHint } from "./GuidedHint";
+import { MoleculeScene } from "./MoleculeScene";
 const PALETTE = ["H", "C", "N", "O", "Na", "Cl", "S", "P", "F", "Ca", "Fe", "Mg", "K", "Cu", "Zn", "Ag", "He", "Ne", "Ar", "I"];
 const PROPERTY_KEYS: Record<string, StringKey> = { state: "propState", melting: "propMelting", boiling: "propBoiling", odor: "propOdor" };
 const TIER_KEYS: Record<string, StringKey> = { low: "tierLite", medium: "tierBalanced", high: "tierHigh", ultra: "tierUltra" };
@@ -54,10 +54,7 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
   const [temperature, setTemperature] = useState(45);
   const [bondError, setBondError] = useState(false);
   const shakeTimer = useRef<number | null>(null);
-  const [renderMode, setRenderMode] = useState<"3d" | "2d">("3d");
-  const [fallbackReason, setFallbackReason] = useState<"unsupported" | "lost" | null>(null);
   const [discoveredCount, setDiscoveredCount] = useState<number>(() => builderDiscovered().length);
-  const containerRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const rendererRef = useRef<MoleculeRenderer | null>(null);
   const bondModeRef = useRef(bondMode);
@@ -106,35 +103,7 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
     } else state.selectAtom(index);
   }
   useEffect(() => () => { if (shakeTimer.current !== null) window.clearTimeout(shakeTimer.current); }, []);
-  useEffect(() => {
-    if (renderMode !== "3d") return;
-    const container = containerRef.current; if (!container) return;
-    const reducedMotion = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let renderer: MoleculeRenderer | null = null;
-    try {
-      renderer = createMoleculeRenderer(container, {
-        reducedMotion, onQualityChange: setQuality,
-        onAtomClick: handleAtomClick,
-        onSnapBond: (a, b) => { const ok = useMoleculeStore.getState().connect(a, b); if (ok) playSound("bond"); else reportBondFailed(); },
-        onContextLost: () => { setFallbackReason("lost"); setRenderMode("2d"); }
-      });
-    } catch {
-      setFallbackReason("unsupported");
-      setRenderMode("2d");
-      return;
-    }
-    rendererRef.current = renderer;
-    renderer.setSelected(useMoleculeStore.getState().selectedAtom);
-    if (showCloud) renderer.setCloud(true);
-    renderer.setLife?.(lifeEnabled);
-    renderer.setTemperature?.(temperature / 100);
-    if (qualityMode !== "auto" && ["low", "medium", "high", "ultra"].includes(qualityMode)) renderer.setQuality(qualityMode as "low" | "medium" | "high" | "ultra", true);
-    return () => { renderer?.dispose(); rendererRef.current = null; };
-  }, [renderMode]);
-  useEffect(() => { rendererRef.current?.setMolecule(visual); }, [visual]);
-  useEffect(() => { rendererRef.current?.setSelected(selectedAtom); }, [selectedAtom]);
-  useEffect(() => { rendererRef.current?.setLife?.(lifeEnabled); }, [lifeEnabled]);
-  useEffect(() => { rendererRef.current?.setTemperature?.(temperature / 100); }, [temperature]);
+  useEffect(() => () => { rendererRef.current = null; }, []);
   const prevAtomCountRef = useRef(0);
   useEffect(() => {
     if (useMoleculeStore.getState().graph.atoms.length > 0) return;
@@ -241,18 +210,21 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
       <div className="builder-layout">
         <section className="stage-panel" aria-label={t("builderTitle", lang)}>
           <div className="lab-ambience" aria-hidden="true"><span className="glassware glassware-1" /><span className="glassware glassware-2" /></div>
-          {renderMode === "3d"
-            ? <div ref={containerRef} className="molecule-canvas" dir="ltr" />
-            : <SchematicMolecule graph={graph} positions={layout.positions} selectedAtom={selectedAtom} onAtomClick={handleAtomClick} lang={lang} />}
-          {renderMode === "2d" && (
-            <div className="fallback-banner" role="status">
-              <strong>{fallbackReason === "lost" ? t("webglContextLost", lang) : t("webglFallbackTitle", lang)}</strong>
-              {fallbackReason !== "lost" && <span>{t("webglFallbackBody", lang)}</span>}
-              {fallbackReason === "lost" && (
-                <button className="chip small-chip" onClick={() => { setFallbackReason(null); setRenderMode("3d"); }}>{t("retry3d", lang)}</button>
-              )}
-            </div>
-          )}
+          <MoleculeScene
+            visual={visual}
+            selectedAtom={selectedAtom}
+            lang={lang}
+            quality={qualityMode}
+            showOrbitals={showOrbitals}
+            showParticles={showParticles}
+            showCloud={showCloud}
+            lifeEnabled={lifeEnabled}
+            temperature={temperature / 100}
+            onAtomClick={handleAtomClick}
+            onSnapBond={(a, b) => { const ok = useMoleculeStore.getState().connect(a, b); if (ok) playSound("bond"); else reportBondFailed(); }}
+            onQualityChange={setQuality}
+            rendererRef={rendererRef}
+          />
           {graph.atoms.length === 0 && (
             <div className="empty-stage">
               <p>{t("emptyBuilderHint", lang)}</p>
@@ -462,50 +434,6 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
     </main>
   );
 }
-function SchematicMolecule({ graph, positions, selectedAtom, onAtomClick, lang }: {
-  graph: MoleculeGraph; positions: Vec3[]; selectedAtom: number | null;
-  onAtomClick: (index: number) => void; lang: Lang;
-}) {
-  const width = 560; const height = 360;
-  let maxRadius = 1;
-  for (const pos of positions) maxRadius = Math.max(maxRadius, Math.hypot(pos[0], pos[1], pos[2]));
-  const scale = Math.min(120, 150 / maxRadius);
-  const project = (index: number) => {
-    const pos = positions[index] ?? [0, 0, 0];
-    return { x: width / 2 + pos[0] * scale, y: height / 2 - pos[1] * scale };
-  };
-  return (
-    <div className="schematic-wrap" dir="ltr" role="img" aria-label={t("schematicLabel", lang)}>
-      <svg viewBox={`0 0 ${width} ${height}`} className="schematic-svg">
-        {graph.bonds.map((bond, bondIndex) => {
-          const a = project(bond.a); const b = project(bond.b);
-          const dx = b.x - a.x; const dy = b.y - a.y;
-          const len = Math.hypot(dx, dy) || 1;
-          const nx = -dy / len; const ny = dx / len;
-          const count = bond.aromatic ? 2 : bond.order;
-          const lines = [];
-          for (let k = 0; k < count; k++) {
-            const offset = (k - (count - 1) / 2) * 7;
-            lines.push(<line key={`${bondIndex}-${k}`} x1={a.x + nx * offset} y1={a.y + ny * offset} x2={b.x + nx * offset} y2={b.y + ny * offset} className="schematic-bond" />);
-          }
-          return lines;
-        })}
-        {graph.atoms.map((atom, index) => {
-          const p = project(index);
-          const info = elementBySymbol(atom.element);
-          const color = info?.color ?? "#94a3b8";
-          return (
-            <g key={index} className={`schematic-atom ${selectedAtom === index ? "selected" : ""}`} onClick={() => onAtomClick(index)} role="button" tabIndex={0} aria-label={info?.name[lang] ?? atom.element} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onAtomClick(index); } }}>
-              <circle cx={p.x} cy={p.y} r={18} fill={color} stroke={selectedAtom === index ? "#38bdf8" : "rgba(148,163,184,0.8)"} strokeWidth={selectedAtom === index ? 4 : 1.5} />
-              <text x={p.x} y={p.y + 4} textAnchor="middle" className="schematic-symbol">{atom.element}</text>
-            </g>
-          );
-        })}
-      </svg>
-    </div>
-  );
-}
-
 function ConnectPair({ lang, atoms, onConnect }: { lang: Lang; atoms: string[]; onConnect: (a: number, b: number) => boolean; }) {
   const [a, setA] = useState(""); const [b, setB] = useState("");
   return (

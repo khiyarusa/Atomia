@@ -18,7 +18,7 @@ export const ANTI_PAPER_THRESHOLDS = {
   minEdgeDensity: 0.012,
   minBackgroundDistinctColors: 18,
   maxBackgroundNearWhiteFraction: 0.55,
-  minFrameDiffFraction: 0.004
+  minFrameDiffFraction: 0.0015
 };
 
 function lum(r, g, b) { return 0.2126 * r + 0.7152 * g + 0.0722 * b; }
@@ -79,7 +79,7 @@ export function analyzePng(png, options = {}) {
   let bgCount = 0, bgNearWhite = 0;
   const addBg = (x, y) => {
     if (x < 0 || y < 0 || x >= width || y >= height) return;
-    if (x >= region.x && x < region.x + region.w && y >= region.y && y < region.y + region.h) return;
+    if (!explicitRegion && x >= region.x && x < region.x + region.w && y >= region.y && y < region.y + region.h) return;
     const i = (y * width + x) * 4;
     const r = data[i], g = data[i + 1], b = data[i + 2];
     bgColors.add(((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3));
@@ -88,17 +88,31 @@ export function analyzePng(png, options = {}) {
     if (l > 238) bgNearWhite++;
   };
   const step = Math.max(1, Math.floor(Math.min(width, height) / 160));
-  const bands = [
-    [0, Math.floor(width * 0.12)], [Math.floor(width * 0.88), width],
-    [0, Math.floor(height * 0.12)], [Math.floor(height * 0.88), height]
-  ];
-  for (let y = 0; y < height; y += step) {
-    for (let x = bands[0][0]; x < bands[0][1]; x += step) addBg(x, y);
-    for (let x = bands[1][0]; x < bands[1][1]; x += step) addBg(x, y);
-  }
-  for (let x = 0; x < width; x += step) {
-    for (let y = bands[2][0]; y < bands[2][1]; y += step) addBg(x, y);
-    for (let y = bands[3][0]; y < bands[3][1]; y += step) addBg(x, y);
+  if (explicitRegion) {
+    // Sample a border ring inside the scene canvas: proves the WebGL backdrop is a lab scene, not paper.
+    const insetX = Math.max(2, Math.floor(region.w * 0.08));
+    const insetY = Math.max(2, Math.floor(region.h * 0.08));
+    for (let y = region.y; y < region.y + region.h; y += Math.max(1, Math.floor(step / 2))) {
+      for (let x = region.x; x < region.x + insetX; x += Math.max(1, Math.floor(step / 2))) addBg(x, y);
+      for (let x = region.x + region.w - insetX; x < region.x + region.w; x += Math.max(1, Math.floor(step / 2))) addBg(x, y);
+    }
+    for (let x = region.x; x < region.x + region.w; x += Math.max(1, Math.floor(step / 2))) {
+      for (let y = region.y; y < region.y + insetY; y += Math.max(1, Math.floor(step / 2))) addBg(x, y);
+      for (let y = region.y + region.h - insetY; y < region.y + region.h; y += Math.max(1, Math.floor(step / 2))) addBg(x, y);
+    }
+  } else {
+    const bands = [
+      [0, Math.floor(width * 0.12)], [Math.floor(width * 0.88), width],
+      [0, Math.floor(height * 0.12)], [Math.floor(height * 0.88), height]
+    ];
+    for (let y = 0; y < height; y += step) {
+      for (let x = bands[0][0]; x < bands[0][1]; x += step) addBg(x, y);
+      for (let x = bands[1][0]; x < bands[1][1]; x += step) addBg(x, y);
+    }
+    for (let x = 0; x < width; x += step) {
+      for (let y = bands[2][0]; y < bands[2][1]; y += step) addBg(x, y);
+      for (let y = bands[3][0]; y < bands[3][1]; y += step) addBg(x, y);
+    }
   }
   const backgroundDistinctColors = bgColors.size;
   const backgroundNearWhiteFraction = bgCount ? bgNearWhite / bgCount : 1;

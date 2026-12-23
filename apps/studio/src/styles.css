@@ -737,3 +737,165 @@ html[data-lab-skin="aurora"] .lab-ambience { background: radial-gradient(ellipse
 }
 .hint-banner p { margin: 0; flex: 1; }
 .palette-item { min-height: var(--control-height); }
+
+/* ===== Stage 51/54 — v5 true-3D lab: shared scene, hero, glass & colorful lab ===== */
+:root {
+  --v5-canvas-bg: #0a1228;
+  --v5-glass: rgba(14, 24, 50, 0.56);
+  --v5-glass-strong: rgba(10, 18, 38, 0.76);
+  --v5-glass-border: rgba(125, 211, 252, 0.26);
+  --v5-glow: 0 0 42px rgba(56, 189, 248, 0.28), 0 18px 50px rgba(0, 0, 0, 0.38);
+}
+html[data-theme="light"] {
+  --v5-canvas-bg: #dbeafe;
+  --v5-glass: rgba(255, 255, 255, 0.62);
+  --v5-glass-strong: rgba(255, 255, 255, 0.82);
+  --v5-glass-border: rgba(3, 105, 161, 0.22);
+  --v5-glow: 0 0 36px rgba(56, 189, 248, 0.22), 0 16px 40px rgba(15, 23, 42, 0.14);
+}
+body {
+  background:
+    radial-gradient(1100px 620px at 8% -4%, rgba(56, 189, 248, 0.24), transparent 62%),
+    radial-gradient(900px 560px at 96% 8%, rgba(168, 85, 247, 0.22), transparent 62%),
+    radial-gradient(900px 620px at 50% 108%, rgba(244, 114, 182, 0.16), transparent 64%),
+    linear-gradient(165deg, #0b1230 0%, #0d1840 42%, #150f34 100%);
+  background-attachment: fixed;
+}
+html[data-theme="light"] body {
+  background:
+    radial-gradient(1000px 600px at 6% -6%, rgba(56, 189, 248, 0.42), transparent 62%),
+    radial-gradient(900px 560px at 96% 6%, rgba(167, 139, 250, 0.34), transparent 62%),
+    radial-gradient(800px 600px at 50% 110%, rgba(251, 146, 60, 0.20), transparent 64%),
+    linear-gradient(160deg, #dcebff 0%, #eef5ff 40%, #f4eaff 72%, #dff3f8 100%);
+  background-attachment: fixed;
+}
+.molecule-scene {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: hidden;
+  background: var(--v5-canvas-bg);
+  border-radius: inherit;
+}
+.molecule-scene.molecule-canvas { position: absolute; inset: 0; }
+.molecule-scene[data-scene-ready="0"]::before {
+  content: "";
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(circle at 50% 46%, rgba(255, 255, 255, 0.30) 0%, rgba(125, 211, 252, 0.22) 12%, rgba(56, 189, 248, 0.10) 26%, transparent 46%),
+    radial-gradient(circle at 28% 26%, rgba(244, 114, 182, 0.28), transparent 38%),
+    radial-gradient(circle at 74% 72%, rgba(168, 85, 247, 0.25), transparent 42%),
+    linear-gradient(160deg, #0c1530, #162653 48%, #171136);
+  animation: sceneBreathe 2.4s ease-in-out infinite alternate;
+}
+@keyframes sceneBreathe { from { filter: brightness(0.86) saturate(0.94); } to { filter: brightness(1.12) saturate(1.08); } }
+.molecule-scene:focus-visible { outline: 3px solid var(--accent-build); outline-offset: -3px; }
+.molecule-fallback { display: grid; place-items: center; padding: 14px; background: linear-gradient(160deg, #0d1732, #1a1840); }
+.molecule-fallback-card {
+  max-width: 460px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start;
+  padding: 16px; border-radius: 16px; border: 1px solid var(--border-strong);
+  background: var(--v5-glass-strong); box-shadow: var(--elevation-2); text-align: start;
+}
+.molecule-text-desc { margin: 0; font-size: var(--text-sm); color: var(--text); line-height: 1.7; }
+.panel-card, .topbar {
+  background: var(--v5-glass);
+  border-color: var(--v5-glass-border);
+  backdrop-filter: blur(18px) saturate(1.25);
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+}
+html[data-theme="light"] .panel-card, html[data-theme="light"] .topbar { background: var(--v5-glass); }
+.stage-panel {
+  background: var(--v5-canvas-bg);
+  border-color: var(--v5-glass-border);
+  box-shadow: var(--v5-glow);
+}
+html[data-theme="light"] .stage-panel {
+  background: radial-gradient(circle at 50% 30%, #d8ecff, #cdd7f7 55%, #e8dcfa);
+  border-color: var(--v5-glass-border);
+}
+.stage-tools .chip, .empty-stage .primary { backdrop-filter: blur(10px); }
+.canvas-hint {
+  inset-inline: auto; left: 50%; transform: translateX(-50%);
+  padding: 5px 14px; border-radius: 999px; background: rgba(8, 14, 30, 0.46);
+  border: 1px solid rgba(148, 163, 184, 0.22); backdrop-filter: blur(8px); white-space: nowrap;
+}
+html[data-theme="light"] .canvas-hint { background: rgba(255, 255, 255, 0.66); color: #334155; }
+html[data-lab-theme="day"] .canvas-hint { background: rgba(255, 255, 255, 0.66); color: #334155; }
+
+/* Home hero: glossy 3D water molecule alive before any click */
+.home { position: relative; }
+.home-hero {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(280px, 0.92fr);
+  align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sheet); border: 1px solid var(--v5-glass-border);
+  background:
+    radial-gradient(circle at 18% 18%, rgba(56, 189, 248, 0.22), transparent 46%),
+    radial-gradient(circle at 84% 26%, rgba(168, 85, 247, 0.22), transparent 48%),
+    linear-gradient(145deg, rgba(16, 28, 58, 0.72), rgba(20, 16, 48, 0.68));
+  box-shadow: var(--v5-glow);
+  overflow: hidden;
+}
+html[data-theme="light"] .home-hero {
+  background:
+    radial-gradient(circle at 18% 18%, rgba(56, 189, 248, 0.34), transparent 46%),
+    radial-gradient(circle at 84% 26%, rgba(167, 139, 250, 0.30), transparent 48%),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.72), rgba(240, 244, 255, 0.60));
+}
+.home-hero-copy { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); text-align: start; }
+.home-hero-copy h1 { margin: 0; font-size: clamp(28px, 4.4vw, var(--text-2xl)); letter-spacing: -0.02em; line-height: 1.18; }
+.home-hero-molecule {
+  position: relative; height: 236px; min-height: 200px; border-radius: var(--radius-card);
+  overflow: hidden; border: 1px solid var(--v5-glass-border); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06), var(--elevation-2);
+}
+.hero-formula {
+  position: absolute; inset-inline-end: 12px; bottom: 10px; z-index: 3; pointer-events: none;
+  padding: 4px 10px; border-radius: 999px; font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.04em;
+  background: rgba(8, 14, 30, 0.5); border: 1px solid rgba(148, 163, 184, 0.28); color: #e0f2fe;
+  backdrop-filter: blur(8px);
+}
+html[data-theme="light"] .hero-formula { background: rgba(255, 255, 255, 0.72); color: #0f172a; }
+.doors { position: relative; z-index: 1; }
+.door {
+  background: linear-gradient(160deg, rgba(255,255,255,0.10), rgba(14, 24, 50, 0.58));
+  border-color: var(--v5-glass-border);
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+}
+html[data-theme="light"] .door { background: linear-gradient(160deg, rgba(255,255,255,0.86), rgba(236, 244, 255, 0.62)); }
+.door:hover { transform: translateY(-4px) scale(1.008); border-color: var(--door-accent); }
+.door-icon {
+  display: grid; place-items: center; width: 46px; height: 46px; border-radius: 16px;
+  background: color-mix(in srgb, var(--door-accent) 20%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 0 22px color-mix(in srgb, var(--door-accent) 30%, transparent);
+  font-size: 24px;
+}
+.atom-dot {
+  background-image: radial-gradient(circle at 32% 26%, rgba(255,255,255,0.92), rgba(255,255,255,0.16) 34%, transparent 55%), linear-gradient(145deg, currentColor, currentColor);
+  box-shadow: inset -5px -7px 10px rgba(0,0,0,0.34), inset 3px 3px 6px rgba(255,255,255,0.28), 0 5px 14px rgba(0,0,0,0.28);
+}
+@media (max-width: 820px) {
+  .home-hero { grid-template-columns: 1fr; padding: var(--space-2); }
+  .home-hero-molecule { height: 200px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .molecule-scene[data-scene-ready="0"]::before { animation: none; }
+}
+
+/* Stage 51/55 — gallery 3D turntable cards (real WebGL render, no flat SVG) */
+.molecule-thumb-wrap {
+  position: relative; width: 100%; height: 132px; border-radius: var(--radius-md);
+  overflow: hidden; border: 1px solid var(--v5-glass-border); background: var(--v5-canvas-bg);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+}
+.molecule-thumb-wrap.compact { height: 118px; }
+.molecule-thumb-wrap .gallery-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+.molecule-thumb-wrap:hover .gallery-scene { filter: saturate(1.12) brightness(1.04); }
+.molecule-thumb-skeleton {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(circle at 50% 48%, rgba(255,255,255,0.28) 0%, rgba(125,211,252,0.22) 14%, transparent 40%),
+    radial-gradient(circle at 30% 30%, rgba(244,114,182,0.26), transparent 46%),
+    linear-gradient(160deg, #0c1632, #1a1840);
+  animation: sceneBreathe 2.2s ease-in-out infinite alternate;
+}

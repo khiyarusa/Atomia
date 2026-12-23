@@ -5,7 +5,10 @@ import { chromium } from "playwright";
 const root = process.cwd();
 const distDir = path.join(root, "apps", "studio", "dist");
 const outDir = path.resolve(root, process.env.SCREENSHOT_OUT || path.join("docs", "screenshots"));
+const motionDir = path.resolve(root, process.env.MOTION_OUT || path.join("screenshots-motion"));
+const manifestPath = path.resolve(root, process.env.SCREENSHOT_MANIFEST || path.join(outDir, "manifest.json"));
 fs.mkdirSync(outDir, { recursive: true });
+fs.mkdirSync(motionDir, { recursive: true });
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".png": "image/png", ".svg": "image/svg+xml", ".json": "application/json", ".woff2": "font/woff2" };
 const server = http.createServer((req, res) => {
   const urlPath = decodeURIComponent((req.url ?? "/").split("?")[0]);
@@ -16,19 +19,38 @@ const server = http.createServer((req, res) => {
   fs.createReadStream(filePath).pipe(res);
 });
 async function startServer() { await new Promise((resolve, reject) => { server.once("error", reject); server.listen(4173, "127.0.0.1", resolve); }); }
-async function shot(page, name) {
-  await page.waitForTimeout(500);
+const manifest = { generatedAt: new Date().toISOString(), viewport: { width: 1280, height: 800 }, shots: {} };
+async function boxFor(page, selector) {
+  if (!selector) return null;
+  try {
+    const locator = page.locator(selector).first();
+    if (await locator.count() === 0) return null;
+    const box = await locator.boundingBox();
+    if (!box || box.width < 8 || box.height < 8) return null;
+    return { x: Math.round(box.x), y: Math.round(box.y), w: Math.round(box.width), h: Math.round(box.height) };
+  } catch { return null; }
+}
+async function shot(page, name, options = {}) {
+  await page.waitForTimeout(options.settle ?? 500);
   const file = path.join(outDir, name);
+  const scene = await boxFor(page, options.sceneSelector);
   await page.screenshot({ path: file, fullPage: false });
   const size = fs.statSync(file).size;
   if (size < 4000) throw new Error(`Screenshot ${name} looks blank (${size} bytes)`);
-  console.log("Captured", name, size);
+  let motion = null;
+  if (options.motion) {
+    await page.waitForTimeout(500);
+    motion = path.join(motionDir, name);
+    await page.screenshot({ path: motion, fullPage: false });
+  }
+  manifest.shots[name] = { file: name, scene, motion: motion ? path.relative(outDir, motion).replaceAll("\\", "/") : null, selector: options.sceneSelector ?? null };
+  console.log("Captured", name, size, scene ? `scene=${scene.w}x${scene.h}` : "", motion ? "motion=yes" : "");
 }
 async function goHome(page) {
   const brand = page.locator(".brand");
   if (await brand.count()) await brand.click();
   await page.waitForSelector(".doors");
-  await page.waitForTimeout(150);
+  await page.waitForTimeout(200);
 }
 async function setLang(page, lang) {
   const htmlLang = await page.locator("html").getAttribute("lang");
@@ -36,7 +58,7 @@ async function setLang(page, lang) {
 }
 async function setTheme(page, theme) {
   const current = await page.locator("html").getAttribute("data-theme");
-  if (current !== theme) { await page.locator('[data-action="theme"]').click(); await page.waitForTimeout(250); }
+  if (current !== theme) { await page.locator('[data-action="theme"]').click(); await page.waitForTimeout(300); }
 }
 async function openMode(page, mode) {
   await goHome(page);
@@ -52,18 +74,37 @@ async function openMode(page, mode) {
   }
   await page.waitForTimeout(700);
 }
+async function buildWater(page) {
+  await openMode(page, "builder");
+  await page.locator(".empty-stage .primary").click();
+  await page.locator(".atom-button").first().click();
+  await page.locator(".keyboard-connect select").selectOption("0");
+  await page.locator(".atom-button").first().click();
+  await page.locator(".keyboard-connect select").selectOption("0");
+  await page.waitForSelector(".stage-panel .molecule-canvas canvas", { timeout: 15000 });
+  await page.waitForTimeout(900);
+}
+async function openShowcase(page) {
+  await openMode(page, "gallery");
+  await page.locator('[role="tab"]').nth(1).click();
+  await page.waitForSelector(".molecule-thumb-wrap canvas", { timeout: 15000 });
+  await page.waitForTimeout(900);
+}
 async function tierShots(page, lang) {
   for (const tier of ["low", "medium", "high", "ultra"]) {
     await page.evaluate((value) => localStorage.setItem("atomia.quality", value), tier);
     await page.goto(`http://127.0.0.1:4173/?quality=${tier}`, { waitUntil: "networkidle" });
     await page.waitForSelector(".doors");
+    await page.waitForTimeout(500);
     await page.locator(".more-menu summary").click();
     await page.locator('.more-item[data-mode="gallery"]').click();
     await page.locator('[role="tab"]').nth(1).click();
+    await page.waitForSelector(".molecule-thumb-wrap canvas", { timeout: 15000 });
+    await page.waitForTimeout(750);
     await page.locator(".gallery-card .chip").first().click();
-    await page.waitForSelector(".molecule-canvas canvas");
-    await page.waitForTimeout(900);
-    await shot(page, `builder-tier-${tier}-${lang}.png`);
+    await page.waitForSelector(".stage-panel .molecule-canvas canvas", { timeout: 15000 });
+    await page.waitForTimeout(1000);
+    await shot(page, `builder-tier-${tier}-${lang}.png`, { sceneSelector: ".stage-panel .molecule-canvas canvas" });
   }
   await page.evaluate(() => localStorage.removeItem("atomia.quality"));
   await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
@@ -73,7 +114,7 @@ async function tierShots(page, lang) {
 try {
   await startServer();
   const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"] });
-  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, reducedMotion: "reduce", colorScheme: "dark" });
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, reducedMotion: "no-preference", colorScheme: "dark" });
   // Deterministic UI captures: fix the auto quality probe to Balanced unless a tier shot overrides it.
   await context.addInitScript(() => { try { if (!localStorage.getItem("atomia.quality")) localStorage.setItem("atomia.quality", "medium"); } catch { /* ignore */ } });
   const page = await context.newPage();
@@ -90,21 +131,27 @@ try {
       await setTheme(page, theme);
       const suffix = theme === "dark" ? "" : "-light";
       for (const [name, mode] of modes) {
-        if (mode === null) { await goHome(page); }
-        else if (mode === "builder") {
-          await openMode(page, "builder");
-          await page.locator(".primary", { hasText: lang === "en" ? "Start with Oxygen" : "شروع با اکسیژن" }).click();
-          await page.waitForSelector(".molecule-canvas canvas");
-          await page.waitForTimeout(1100);
+        let sceneSelector = null;
+        if (mode === null) {
+          await goHome(page);
+          await page.waitForSelector(".home-hero-molecule canvas", { timeout: 15000 }).catch(() => undefined);
+          await page.waitForTimeout(700);
+          sceneSelector = ".home-hero-molecule canvas";
+        } else if (mode === "builder") {
+          await buildWater(page);
+          sceneSelector = ".stage-panel .molecule-canvas canvas";
         } else if (mode === "periodic") {
           await openMode(page, "periodic");
         } else if (mode === "sandbox") {
           await openMode(page, "sandbox");
           await page.waitForSelector(".sandbox-canvas");
+        } else if (mode === "gallery") {
+          await openShowcase(page);
+          sceneSelector = ".molecule-thumb-wrap canvas";
         } else {
           await openMode(page, mode);
         }
-        await shot(page, `${name}-${lang}${suffix}.png`);
+        await shot(page, `${name}-${lang}${suffix}.png`, { sceneSelector, motion: Boolean(sceneSelector) });
       }
     }
     await setTheme(page, "dark");
@@ -113,12 +160,18 @@ try {
   // Additional periodic detail view + More menu open state
   await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
   await openMode(page, "periodic");
-  await page.locator(".element-tile").first().click();
   await page.waitForTimeout(400);
-  await shot(page, "periodic-detail-en.png");
+  await page.locator(".element-tile").first().click();
+  await page.waitForSelector(".atom-3d canvas", { timeout: 15000 }).catch(() => undefined);
+  await page.waitForTimeout(700);
+  await shot(page, "periodic-detail-en.png", { sceneSelector: ".atom-3d canvas", motion: true });
   await goHome(page);
   await page.locator(".more-menu summary").click();
   await page.waitForTimeout(250);
   await shot(page, "more-menu-en.png");
   await browser.close();
-} catch (error) { console.error(error); process.exitCode = 1; } finally { try { server.close(); } catch { /* ignore */ } process.exit(process.exitCode ?? 0); }
+} catch (error) { console.error(error); process.exitCode = 1; } finally {
+  try { fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2)); } catch { /* ignore */ }
+  try { server.close(); } catch { /* ignore */ }
+  process.exit(process.exitCode ?? 0);
+}

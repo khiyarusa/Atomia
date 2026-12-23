@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { categoryLabels, elements, periodicTrendNotes, type ElementData } from "@atomia/data";
-import { createMoleculeRenderer } from "@atomia/render/renderer";
 import { formatNumber, isolateLtr, t, type Lang, type StringKey } from "@atomia/ui";
 import { markPeriodicVisited, periodicVisited } from "./modeProgress";
 import { GuidedHint } from "./GuidedHint";
+import { MoleculeScene } from "./MoleculeScene";
 
 const STATE_KEY: Record<string, StringKey> = { solid: "phase_solid", liquid: "phase_liquid", gas: "phase_gas", unknown: "phase_unknown" };
 const METAL_KEY: Record<string, StringKey> = { metal: "metalTypeMetal", metalloid: "metalTypeMetalloid", nonmetal: "metalTypeNonmetal", "noble-gas": "metalTypeNobleGas" };
@@ -51,34 +51,11 @@ function baseRows(element: ElementData, lang: Lang): Array<[string, string]> {
 }
 
 function ElementAtom3D({ element, lang }: { element: ElementData; lang: Lang }) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [failed, setFailed] = useState(false);
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container || failed) return;
-    let renderer: ReturnType<typeof createMoleculeRenderer> | null = null;
-    try {
-      const reducedMotion = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      renderer = createMoleculeRenderer(container, { reducedMotion, onContextLost: () => setFailed(true) });
-      renderer.setMolecule({ atoms: [{ element: element.symbol, color: element.color, position: [0, 0, 0], label: element.symbol }], bonds: [] });
-    } catch {
-      setFailed(true);
-      return;
-    }
-    return () => { renderer?.dispose(); };
-  }, [element.symbol, element.color, failed]);
-  if (failed) {
-    const rings = Math.max(1, Math.min(element.shells.length, 7));
-    return (
-      <div className="atom-model" dir="ltr" aria-label={t("atom3dView", lang)} role="img">
-        {Array.from({ length: rings }).map((_, i) => (
-          <span key={i} className="orbit" style={{ width: `${46 + i * 26}px`, height: `${46 + i * 26}px` }} />
-        ))}
-        <span className="nucleus" style={{ background: element.color }}>{element.symbol}</span>
-      </div>
-    );
-  }
-  return <div ref={containerRef} className="atom-3d" dir="ltr" role="img" aria-label={t("atom3dView", lang)} />;
+  const visual = useMemo(() => ({
+    atoms: [{ element: element.symbol, color: element.color, position: [0, 0, 0] as [number, number, number], label: element.symbol }],
+    bonds: []
+  }), [element.symbol, element.color]);
+  return <MoleculeScene className="atom-3d" visual={visual} lang={lang} ariaLabel={`${t("atom3dView", lang)} ${element.name[lang]}`} showLabels={false} showOrbitals={false} autoRotate />;
 }
 
 function ElementDetail({ element, lang, onClose, onPrev, onNext, compareZ, onCompareChange }: {

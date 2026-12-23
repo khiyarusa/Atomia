@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { t, type Lang, type ModeId, type StringKey } from "@atomia/ui";
 import { loadFirstRun, loadFirstRunProgress, saveFirstRun, type FirstRunState } from "./labPrefs";
+import { MoleculeScene } from "./MoleculeScene";
 import {
   bumpDailyStreak, computeXp, dailySuggestionFor, evaluateAchievements, evaluateSkins, levelFromXp,
   loadLabStats, localDayKey, saveLabSkin
@@ -8,6 +9,16 @@ import {
 
 const MODE_KEY: Partial<Record<ModeId, StringKey>> = { builder: "build", reactions: "react", periodic: "explore", states: "statesTitle", sandbox: "sandboxTitle", quests: "questsTitle", quiz: "quizTitle", gallery: "galleryTitle", design: "designSystem", about: "about" };
 export function roomTitle(mode: ModeId, lang: Lang): string { const key = MODE_KEY[mode]; return key ? t(key, lang) : t("appName", lang); }
+
+// Hero water molecule: element-true colors and the same shared 3D scene as every lab view.
+const HERO_VISUAL = {
+  atoms: [
+    { element: "O", color: "#ff3b30", position: [0, 0, 0] as [number, number, number], radius: 0.48, label: "O" },
+    { element: "H", color: "#f8fafc", position: [0.94, 0.66, 0.18] as [number, number, number], radius: 0.3, label: "H" },
+    { element: "H", color: "#f8fafc", position: [-0.94, 0.66, -0.16] as [number, number, number], radius: 0.3, label: "H" }
+  ],
+  bonds: [{ a: 0, b: 1, order: 1 as const }, { a: 0, b: 2, order: 1 as const }]
+};
 
 export function Home({ lang, lastRoom, onNavigate, onStartTour, tourDone, onOpenPalette, recents = [], favorites = [], onToggleFavorite, skin = "night", onSkinChange }: {
   lang: Lang; lastRoom: ModeId | null; onNavigate: (mode: ModeId) => void; onStartTour: () => void; tourDone: boolean;
@@ -43,15 +54,29 @@ export function Home({ lang, lastRoom, onNavigate, onStartTour, tourDone, onOpen
   function resumeFirstRun() { setFirstRun(saveFirstRun("active")); }
   return (
     <main className="home">
-      <div className="hero">
-        <h1>{t("tagline", lang)}</h1>
-        <p className="muted">{t("choosePath", lang)}</p>
-        {onOpenPalette && (
-          <button className="chip home-search" data-action="open-palette" onClick={onOpenPalette}>
-            <span aria-hidden="true">⌕</span> {t("searchEverything", lang)} <kbd>Ctrl K</kbd>
-          </button>
-        )}
-      </div>
+      <section className="home-hero" aria-label={t("molecule3dView", lang)}>
+        <div className="home-hero-copy">
+          <h1>{t("tagline", lang)}</h1>
+          <p className="muted">{t("choosePath", lang)}</p>
+          {onOpenPalette && (
+            <button className="chip home-search" data-action="open-palette" onClick={onOpenPalette}>
+              <span aria-hidden="true">⌕</span> {t("searchEverything", lang)} <kbd>Ctrl K</kbd>
+            </button>
+          )}
+        </div>
+        <div className="home-hero-molecule" data-hero-molecule>
+          <MoleculeScene
+            visual={HERO_VISUAL}
+            lang={lang}
+            showLabels={false}
+            showOrbitals={false}
+            showParticles
+            autoRotate
+            ariaLabel={`${t("molecule3dView", lang)} H₂O`}
+          />
+          <span className="hero-formula" dir="ltr" aria-hidden="true">H₂O</span>
+        </div>
+      </section>
       <section className="doors" aria-label={t("choosePath", lang)}>
         <button className="door door-build" data-mode="builder" onClick={() => onNavigate("builder")}><span className="door-icon" aria-hidden="true">✦</span><span className="door-title">{t("build", lang)}</span><span className="door-hint">{t("buildHint", lang)}</span></button>
         <button className="door door-react" data-mode="reactions" onClick={() => onNavigate("reactions")}><span className="door-icon" aria-hidden="true">⚗</span><span className="door-title">{t("react", lang)}</span><span className="door-hint">{t("reactHint", lang)}</span></button>
