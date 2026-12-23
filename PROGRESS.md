@@ -475,3 +475,19 @@ No inflated numbers, no stubs, no dead UI, no known crashers.
 - Tests: `kinetics.test.ts`, `depth.test.ts`, `chemistry-ui.test.tsx`; 161 tests / 43 files.
 - CI evidence: all jobs green on `39e16eb` in
   [51346652748](https://github.com/khiyarusa/Atomia/actions/runs/51346652748).
+
+## Stage 45 — Modes depth, progression & delight ✅
+- Commits `6b78afb`, `b8535c3`, `386cb63`; `docs/modes-v4.md` published.
+- New capability per mode: Builder geometry insight (VSEPR-inspired shape label + honest note);
+  Reactions browsable catalogue filtered by category; Periodic trend chart (property × period/group);
+  Quests six story-arc overview cards with Continue arc; Quiz mistake review queue (dedupe, wrong
+  count, auto-clear on correct, “Why?” explanation after every answer); Gallery collections and
+  side-by-side compare with property cards; Sandbox quick-mixture presets; States live gas-law chart
+  and temperature-scaled particle motion.
+- Progression: XP from real progress → levels 1+; persisted daily streak/best; deterministic daily
+  experiment idea on Home with Try it now; 9 human fa/en achievements; cosmetic lab skins unlocked by
+  level (never blocks learning) persisted and applied as stage gradients.
+- Tests: `geometry.test.ts`, `quizMistakes.test.ts`, `progression.test.ts`, `modes-v4.test.tsx`;
+  170 tests / 48 files.
+- CI evidence: all jobs green on `386cb63` in
+  [51350523571](https://github.com/khiyarusa/Atomia/actions/runs/51350523571).
