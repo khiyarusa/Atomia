@@ -234,6 +234,32 @@ const MISSIONS: ExperimentData[] = [
       step("s2", loc("Read why", "دلیل را بخوان"), loc("Read the explanation and try one more question.", "توضیح را بخوان و یک سؤال دیگر امتحان کن."), loc("Difficulty adapts to your streak and recent mistakes.", "سختی با زنجیره و اشتباه‌های اخیرت تنظیم می‌شود."), "quiz")
     ],
     learningCheck: check("In a balanced equation, the number of each element's atoms is…", "در یک معادله موازنه‌شده، تعداد اتم‌های هر عنصر…", ["Different on each side", "Equal on both sides", "Only counted on the left"], ["در دو طرف متفاوت است", "در دو طرف برابر است", "فقط سمت چپ شمرده می‌شود"], 1)
+  },
+  {
+    id: "quest-react-4", chain: "Reaction Detective", curation: "curated", difficulty: "hard", stars: 3, target: "H2O", unlockAfter: "quest-react-3",
+    title: loc("Mission 4: Split water with electricity", "مأموریت ۴: آب را با برق بشکن"),
+    story: loc("Two electrodes dip into water and tiny bubbles rise on both sides. Where do the bubbles come from?", "دو الکترود در آب فرو رفته‌اند و حباب‌های ریز از دو طرف بالا می‌آیند. این حباب‌ها از کجا می‌آیند؟"),
+    summary: loc("Mix pure water alone in the Reactions Lab and watch electrolysis.", "در آزمایشگاه واکنش فقط آب خالص را مخلوط کن و الکترولیز را ببین."),
+    goal: loc("Read the balanced equation 2H2O → 2H2 + O2 and notice the 2 : 1 gas ratio.", "معادله موازنه‌شده 2H2O → 2H2 + O2 را بخوان و نسبت گاز ۲ به ۱ را ببین."),
+    reward: loc("Electrode badge — electrochemistry unlocked.", "نشان الکترود — الکتروشیمی باز شد."),
+    steps: [
+      step("s1", loc("Pick water alone", "فقط آب را انتخاب کن"), loc("Choose H2O in Flask A and leave Flask B as None (single substance).", "در ارلن A آب (H2O) را انتخاب کن و ارلن B را روی «هیچ‌کدام» بگذار."), loc("Electrolysis needs electricity, shown in the conditions line.", "الکترولیز به برق نیاز دارد که در خط شرایط نوشته شده."), "react"),
+      step("s2", loc("Compare the gases", "گازها را مقایسه کن"), loc("Read the observations and explain why there is twice as much hydrogen as oxygen.", "مشاهدات را بخوان و توضیح بده چرا هیدروژن دو برابر اکسیژن است."), loc("Count H and O atoms in the balanced equation.", "اتم‌های H و O را در معادله موازنه‌شده بشمار."), "react")
+    ],
+    learningCheck: check("In the electrolysis of water, which gas forms in larger amount (twice as much)?", "در الکترولیز آب، کدام گاز به مقدار بیشتر (دو برابر) تشکیل می‌شود؟", ["Oxygen", "Hydrogen", "Both equal"], ["اکسیژن", "هیدروژن", "هر دو برابر"], 1)
+  },
+  {
+    id: "quest-states-3", chain: "Phase Journey", curation: "curated", difficulty: "medium", stars: 3, target: "helium", unlockAfter: "quest-states-2",
+    title: loc("Mission 3: Chill helium toward absolute zero", "مأموریت ۳: سرد کردن هلیوم تا نزدیک صفر مطلق"),
+    story: loc("Helium stays a gas at room temperature and only turns liquid near absolute zero. Take it there safely in the chamber.", "هلیوم در دمای اتاق گاز است و فقط نزدیک صفر مطلق مایع می‌شود. در اتاقک ایمن آن را به آن‌جا ببر."),
+    summary: loc("Use the Guided experiment chill helium preset and watch the gas law readout.", "از آزمایش راهنمای سرد کردن هلیوم استفاده کن و عدد قانون گاز را ببین."),
+    goal: loc("Observe the phase at ~2 K and explain how volume changes with temperature at fixed pressure.", "حالت را در حدود ۲ کلوین ببین و توضیح بده حجم در فشار ثابت چطور با دما عوض می‌شود."),
+    reward: loc("Cryo badge — gas laws and extreme phases understood.", "نشان سرما — قوانین گاز و حالت‌های حدی فهمیده شد."),
+    steps: [
+      step("s1", loc("Chill helium", "هلیوم را سرد کن"), loc("Press the preset Chill helium near absolute zero in the States Lab.", "در آزمایشگاه حالت‌ها دکمه پیش‌فرض سرد کردن هلیوم را بزن."), loc("The preset sets helium near 2 K at 1 atm.", "این پیش‌فرض هلیوم را نزدیک ۲ کلوین در ۱ اتمسفر می‌گذارد."), "states"),
+      step("s2", loc("Watch the volume", "حجم را ببین"), loc("Compare the volume readout at 2 K with room temperature 298 K.", "عدد حجم را در ۲ کلوین با دمای اتاق ۲۹۸ کلوین مقایسه کن."), loc("At constant pressure V is proportional to T, so cooling shrinks the volume.", "در فشار ثابت V با T متناسب است، پس سرد شدن حجم را کم می‌کند."), "states")
+    ],
+    learningCheck: check("Cooling a gas at fixed pressure makes its volume…", "سرد کردن گاز در فشار ثابت حجمش را…", ["Shrink", "Grow", "Stay fixed"], ["کم می‌کند", "زیاد می‌کند", "ثابت نگه می‌دارد"], 0)
   }
 ];
 export const experiments: ExperimentData[] = MISSIONS;

@@ -6,9 +6,9 @@ import { elements } from "./elements";
 describe("v2 curated content", () => {
   it("matches the published v3 curated counts exactly (stage 33)", () => {
     expect(elements.length).toBe(118);
-    expect(compounds.length).toBe(65);
-    expect(reactions.length).toBe(64);
-    expect(experiments.length).toBe(17);
+    expect(compounds.length).toBe(77);
+    expect(reactions.length).toBe(74);
+    expect(experiments.length).toBe(19);
     expect(compounds.every((c) => c.curation === "curated")).toBe(true);
     expect(reactions.every((r) => r.curation === "curated")).toBe(true);
     expect(compounds.every((c) => c.sourceNote.en.length > 10 && c.sourceNote.fa.length > 10)).toBe(true);

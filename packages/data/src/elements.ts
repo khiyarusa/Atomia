@@ -468,6 +468,12 @@ function propertyNoteFor(symbol: string, z: number, extra: Extra): LocalizedText
 }
 
 
+// Stage 44 — first ionization energy (kJ/mol) for the first 20 elements, standard textbook values.
+const IONIZATION_KJ: Record<string, number> = {
+  H: 1312, He: 2372, Li: 520, Be: 899, B: 801, C: 1086, N: 1402, O: 1314, F: 1681, Ne: 2081,
+  Na: 496, Mg: 738, Al: 578, Si: 787, P: 1012, S: 1000, Cl: 1251, Ar: 1521, K: 419, Ca: 590
+};
+
 function decodeExtra(element: string, z: number): Extra {
   const extra = EXTRA[element];
   if (extra) return extra;
@@ -492,7 +498,7 @@ function parseRow(line: string): ElementData {
     z, symbol, name: { en, fa }, mass: Number.parseFloat(massText), category,
     color: CPK[symbol] ?? CATEGORY_COLOR[category] ?? "#64748b",
     group, period, block: blockOf(z, group),
-    radius: extra.radius, electronegativity: extra.eneg, melting: extra.melt,
+    radius: extra.radius, electronegativity: extra.eneg, ionization: IONIZATION_KJ[symbol] ?? null, melting: extra.melt,
     boiling: extra.boil, density: extra.density, shells: electronShells(z),
     oxidationStates: extra.ox, discovery,
     electronConfiguration: electronConfigurationOf(z),

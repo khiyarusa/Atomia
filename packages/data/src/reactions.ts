@@ -269,6 +269,36 @@ addReaction(["CO2", "H2O"], ["C6H12O6", "O2"], { type: "biological", energyDirec
   observations: [loc("Oxygen bubbles rise from the leaf", "حباب‌های اکسیژن از برگ بالا می‌آیند")] });
 addReaction(["C6H12O6", "O2"], ["CO2", "H2O"], { type: "biological", name: loc("Cellular respiration releases energy", "تنفس سلولی انرژی آزاد می‌کند") });
 
+
+// --- Stage 44 — hand-curated additions: solubility, electrochemistry, acids and organic links ---
+addReaction(["CaO", "CO2"], ["CaCO3"], { type: "synthesis", name: loc("Quicklime absorbs carbon dioxide", "جذب کربن دی‌اکسید توسط آهک زنده"),
+  observations: [loc("White calcium carbonate powder forms on the damp solid", "پودر سفید کلسیم کربنات روی جامد نمناک تشکیل می‌شود")] });
+addReaction(["Na", "Cl2"], ["NaCl"], { type: "halogen", category: "synthesis", name: loc("Sodium burns in chlorine gas", "سوختن سدیم در گاز کلر"),
+  effects: ["flame", "heat"], hazardLevel: "high",
+  observations: [loc("A bright yellow flame gives clouds of white salt", "شعله زرد روشن ابرهایی از نمک سفید می‌سازد")],
+  safety: loc("Chlorine is irritating and sodium reacts violently — only as a sealed lab demo.", "کلر محرک است و سدیم شدید واکنش می‌دهد — فقط به صورت نمایش بسته آزمایشگاهی.") });
+addReaction(["Mg", "CuSO4"], ["MgSO4", "Cu"], { type: "displacement", name: loc("Magnesium displaces copper from copper sulfate", "جایگزینی مس توسط منیزیم در مس سولفات"),
+  effects: ["color", "heat", "precipitate"], observations: [loc("The blue solution fades to colourless and red-brown copper settles", "محلول آبی بی‌رنگ می‌شود و مس قهوه‌ای مایل به قرمز ته‌نشین می‌شود")] });
+addReaction(["CaCO3", "H2SO4"], ["CaSO4", "CO2", "H2O"], { type: "carbonate", name: loc("Limestone chips react with sulfuric acid", "واکنش خرده سنگ آهک با سولفوریک اسید"),
+  observations: [loc("Bubbles form and a cloudy calcium sulfate layer slows the reaction", "حباب تشکیل می‌شود و لایه شیری کلسیم سولفات واکنش را کند می‌کند")] });
+addReaction(["HCl", "AgNO3"], ["AgCl", "HNO3"], { type: "precipitation", name: loc("Dilute hydrochloric acid tests for silver ions", "آزمایش یون نقره با اسید کلریدریک رقیق"),
+  effects: ["precipitate"], observations: [loc("A white curd of silver chloride appears and darkens in light", "رسوب سفید نقره کلرید ظاهر می‌شود و در نور تیره می‌گردد")] });
+addReaction(["Fe", "S"], ["FeS"], { type: "synthesis", name: loc("Heated iron filings combine with sulfur", "ترکیب براده آهن با گوگرد در گرما"),
+  conditions: loc("Heat the mixture gently until it glows", "مخلوط را آرام گرم کنید تا بدرخشد"),
+  effects: ["heat", "color"], observations: [loc("The mixture glows and turns into black iron sulfide", "مخلوط می‌درخشد و به آهن سولفید سیاه تبدیل می‌شود")] });
+addReaction(["KOH", "H2SO4"], ["K2SO4", "H2O"], { type: "neutralization", name: loc("Potassium hydroxide neutralises sulfuric acid", "خنثی شدن سولفوریک اسید با پتاسیم هیدروکسید"),
+  effects: ["heat"], observations: [loc("The solution warms and potassium sulfate stays dissolved", "محلول گرم می‌شود و پتاسیم سولفات حل‌شده باقی می‌ماند")] });
+addReaction(["KBr", "Cl2"], ["KCl", "Br2"], { type: "displacement", name: loc("Chlorine displaces bromine from potassium bromide", "جایگزینی برم توسط کلر در پتاسیم برومید"),
+  effects: ["color"], hazardLevel: "medium",
+  observations: [loc("The solution turns orange-brown as bromine forms", "با تشکیل برم رنگ محلول نارنجی-قهوه‌ای می‌شود")],
+  safety: loc("Bromine vapour is irritating — keep the vessel closed.", "بخار برم محرک است — ظرف را بسته نگه دارید.") });
+addReaction(["Ca(OH)2", "CO2"], ["CaCO3", "H2O"], { type: "precipitation", name: loc("Limewater turns milky with carbon dioxide", "شیری شدن آب آهک با کربن دی‌اکسید"),
+  effects: ["precipitate"], observations: [loc("A fine white precipitate of calcium carbonate makes the water cloudy", "رسوب سفید ریز کلسیم کربنات آب را کدر می‌کند")] });
+addReaction(["H2O"], ["H2", "O2"], { type: "decomposition", energyDirection: "endothermic", name: loc("Electrolysis splits water into hydrogen and oxygen", "الکترولیز آب را به هیدروژن و اکسیژن می‌شکند"),
+  conditions: loc("Pass electric current through water with a little acid or salt", "جریان برق را با کمی اسید یا نمک از آب عبور دهید"),
+  effects: ["bubbles"], observations: [loc("Bubbles form at both electrodes — twice as much hydrogen as oxygen", "در هر دو الکترود حباب تشکیل می‌شود — هیدروژن دو برابر اکسیژن")],
+  safety: loc("Both product gases are flammable — collect them safely and keep flames away.", "هر دو گاز محصول قابل اشتعال‌اند — ایمن جمع کنید و از شعله دور نگه دارید.") });
+
 export const reactions: ReactionDataLike[] = list;
 export function findReactions(reactants: string[]): ReactionDataLike[] { return byReactantSet.get([...reactants].sort().join("+")) ?? []; }
 export function findReaction(reactants: string[]): ReactionDataLike | undefined { return findReactions(reactants)[0]; }

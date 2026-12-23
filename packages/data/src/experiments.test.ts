@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { experimentById, experimentCategories, experimentChains, experiments } from "./experiments";
 import { experimentSchema, validateDatasets } from "./index";
 describe("hand-designed mission chains", () => {
-  it("has 17 curated missions across 6 chains with story, reward and learning checks", () => {
-    expect(experiments.length).toBe(17);
+  it("has 19 curated missions across 6 chains with story, reward and learning checks", () => {
+    expect(experiments.length).toBe(19);
     expect(new Set(experiments.map((e) => e.id)).size).toBe(experiments.length);
     expect(experimentChains().length).toBe(6);
     for (const experiment of experiments) {
@@ -32,5 +32,5 @@ describe("hand-designed mission chains", () => {
     expect(buildChain[0].unlockAfter).toBeNull();
     for (let i = 1; i < buildChain.length; i++) expect(buildChain[i].unlockAfter).toBe(buildChain[i - 1].id);
   });
-  it("is part of validated datasets", () => { expect(validateDatasets().experiments.length).toBe(17); });
+  it("is part of validated datasets", () => { expect(validateDatasets().experiments.length).toBe(19); });
 });

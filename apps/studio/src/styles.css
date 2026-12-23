@@ -682,3 +682,18 @@ html[data-lab-theme="day"] .schematic-symbol { fill: #0b1020; }
 .sandbox-lab .search, .sandbox-panels input[type="text"] { width: 100%; }
 .sandbox-panels .flask-select select { width: 100%; }
 .sandbox-stage .stage-tools .chip:disabled { opacity: 0.45; }
+
+/* Stage 44 — Chemistry depth UI helpers */
+.indicator-reading { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: color-mix(in srgb, var(--text) 4%, transparent); }
+.indicator-swatch { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--border-strong); flex: 0 0 auto; }
+.chemistry-depth { gap: 10px; }
+.chemistry-depth h2 { margin: 0; font-size: var(--text-lg); color: var(--text); }
+.depth-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.depth-card { padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--text) 4%, transparent); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 4px; }
+.depth-card h3 { margin: 0; font-size: var(--text-sm); color: var(--text); }
+.depth-card p { margin: 0; font-size: var(--text-xs); color: var(--text-muted); }
+.depth-card code { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--accent-explore); }
+.rate-model { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: var(--radius-md); background: color-mix(in srgb, var(--accent-explore) 7%, transparent); border: 1px solid var(--border); }
+.rate-model h3 { margin: 0; font-size: var(--text-sm); color: var(--text); }
+.rate-model p { margin: 0; }
+.yield-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }

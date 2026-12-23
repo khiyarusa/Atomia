@@ -7,9 +7,9 @@ describe("regressions from v1 audit and bug sweep", () => {
     expect(compounds.filter((c) => c.curation === "template")).toHaveLength(0);
     expect(reactions.filter((r) => r.curation === "template")).toHaveLength(0);
     expect(experiments.filter((e) => e.curation === "template")).toHaveLength(0);
-    expect(compounds.length).toBe(65);
-    expect(reactions.length).toBe(64);
-    expect(experiments.length).toBe(17);
+    expect(compounds.length).toBe(77);
+    expect(reactions.length).toBe(74);
+    expect(experiments.length).toBe(19);
   });
   it("single-reactant decomposition reactions are reachable", () => {
     const h2o2 = findReaction(["H2O2"]);

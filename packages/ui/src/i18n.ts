@@ -518,7 +518,29 @@ const strings = {
   toolDoneCrystallize: { en: "Cooled so the atoms settle.", fa: "سرد شد تا اتم‌ها آرام بگیرند." },
   builderRecovered: { en: "Restored the molecule you were building last time.", fa: "مولکولی که دفعه قبل می‌ساختی بازیابی شد." },
   undoGalleryDelete: { en: "Deleted “{name}”.", fa: "«{name}» حذف شد." },
-  galleryImportTrimmed: { en: "Imported {imported}; kept the newest {total} so the gallery stays fast.", fa: "{imported} مورد وارد شد؛ {total} مورد تازه‌تر نگه داشته شد تا گالری سریع بماند." }
+  galleryImportTrimmed: { en: "Imported {imported}; kept the newest {total} so the gallery stays fast.", fa: "{imported} مورد وارد شد؛ {total} مورد تازه‌تر نگه داشته شد تا گالری سریع بماند." },
+  indicatorLabel: { en: "Indicator", fa: "شناساگر" },
+  indicatorColor: { en: "Colour at this pH", fa: "رنگ در این pH" },
+  chemistryDepthTitle: { en: "Chemistry corner", fa: "گوشه شیمی" },
+  solubilityTitle: { en: "Solubility guide", fa: "راهنمای محلولیت" },
+  solubilityNote: { en: "A quick classroom rule table: if a new salt is insoluble, it appears as a precipitate.", fa: "جدول سریع قواعد کلاسی: اگر نمک جدید نامحلول باشد، به شکل رسوب ظاهر می‌شود." },
+  electrochemistryTitle: { en: "Electrochemistry basics", fa: "مبانی الکتروشیمی" },
+  organicBasicsTitle: { en: "Organic basics: functional groups", fa: "مبانی آلی: گروه‌های عاملی" },
+  yieldLabel: { en: "Yield (%)", fa: "بازده (٪)" },
+  actualProduct: { en: "Actual product mass", fa: "جرم فرآورده واقعی" },
+  modelLabel: { en: "Teaching model", fa: "مدل آموزشی" },
+  rateFactorsTitle: { en: "Rate factors (teaching model)", fa: "عوامل سرعت واکنش (مدل آموزشی)" },
+  rateFactorNote: { en: "Simple qualitative model: warmer, more concentrated, catalysed and more finely divided reactants react faster. Not a measured rate law.", fa: "مدل کیفی ساده: واکنش‌دهنده‌های گرم‌تر، غلیظ‌تر، کاتالیزوردار و ریزتر سریع‌تر واکنش می‌دهند. این یک قانون سرعت اندازه‌گیری‌شده نیست." },
+  concentrationFactorLabel: { en: "Concentration factor", fa: "ضریب غلظت" },
+  surfaceAreaLabel: { en: "Surface area factor", fa: "ضریب سطح تماس" },
+  catalystLabel: { en: "Catalyst present", fa: "کاتالیزور دارد" },
+  rateFactorResult: { en: "Model rate estimate: ×{factor}", fa: "برآورد مدل سرعت: ×{factor}" },
+  heatmapIonization: { en: "Ionization energy heatmap", fa: "نقشه حرارتی انرژی یونیزاسیون" },
+  ionizationEnergy: { en: "First ionization energy (kJ/mol)", fa: "انرژی یونیزاسیون اول (کیلوژول بر مول)" },
+  trendsTitle: { en: "Periodic trends explained", fa: "روندهای تناوبی به زبان ساده" },
+  boylesLawNote: { en: "Boyle's law: at fixed temperature, doubling pressure halves the volume.", fa: "قانون بویل: در دمای ثابت، دو برابر شدن فشار حجم را نصف می‌کند." },
+  charlesLawNote: { en: "Charles's law: at fixed pressure, raising absolute temperature makes volume grow in proportion.", fa: "قانون شارل: در فشار ثابت، بالا رفتن دمای مطلق حجم را به همان نسبت زیاد می‌کند." },
+  trendsScopeNote: { en: "Ionization values are shown for the first 20 elements only where standard textbook figures are included; missing cells are hatched honestly.", fa: "مقادیر انرژی یونیزاسیون فقط برای ۲۰ عنصر اول که عدد کتاب مرجع استاندارد دارند نمایش داده می‌شوند؛ خانه‌های خالی صادقانه هاشور می‌خورند." }
 } as const satisfies Record<string, { en: string; fa: string }>;
 export type StringKey = keyof typeof strings;
 export function catalogKeys(): StringKey[] { return Object.keys(strings) as StringKey[]; }

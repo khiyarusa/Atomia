@@ -3,8 +3,8 @@ import { balanceEquation, parseFormula } from "@atomia/chem";
 import { findReaction, findReactions, reactionCategories, reactions, reactantFormulas } from "./reactions";
 import { reactionSchema, validateDatasets } from "./index";
 describe("curated reaction database", () => {
-  it("has 64 hand-curated, atom- and charge-balanced reactions with names and sources", () => {
-    expect(reactions.length).toBe(64);
+  it("has 74 hand-curated, atom- and charge-balanced reactions with names and sources", () => {
+    expect(reactions.length).toBe(74);
     expect(new Set(reactions.map((r) => r.id)).size).toBe(reactions.length);
     for (const reaction of reactions) {
       expect(() => reactionSchema.parse(reaction)).not.toThrow();
@@ -53,6 +53,6 @@ describe("curated reaction database", () => {
     expect(findReactions(["H2", "O2"]).length).toBe(1);
   });
   it("validates reactions together with other datasets", () => {
-    expect(validateDatasets().reactions.length).toBe(64);
+    expect(validateDatasets().reactions.length).toBe(74);
   });
 });

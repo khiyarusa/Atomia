@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
-import { balanceEquation, humanizeMessage, stoichiometry } from "@atomia/chem";
-import { compoundByFormula, findReactions, reactantFormulas, reactions, type ReactionDataLike } from "@atomia/data";
+import { balanceEquation, humanizeMessage, rateFactor, stoichiometry } from "@atomia/chem";
+import { compoundByFormula, electrochemistryBasics, findReactions, organicFunctionalGroups, reactantFormulas, reactions, solubilityExamples, solubilityRules, hazardStyle, type ReactionDataLike } from "@atomia/data";
 import { formatNumber, isolateLtr, t, type Lang, type StringKey } from "@atomia/ui";
 import { markReactionDiscovered, reactionsDiscovered } from "./modeProgress";
 import { playSound } from "./sounds";
@@ -175,7 +175,7 @@ export function ReactionsLab({ lang }: { lang: Lang }) {
               <button className="chip small-chip" onClick={() => void copySummary()}>{copied ? t("copied", lang) : t("copyText", lang)}</button>
               <span className="match-badge formula">{t(`category_${result.category}` as StringKey, lang)}</span>
               <span className="match-badge structure">{t(`energy_${result.energyDirection}` as StringKey, lang)}</span>
-              <span className={`hazard-chip ${result.hazardLevel}`}>{t(`hazard_${result.hazardLevel}` as StringKey, lang)}</span>
+              <span className={`hazard-chip ${result.hazardLevel}`}><span aria-hidden="true">{hazardStyle(result.hazardLevel).icon}</span> {t(`hazard_${result.hazardLevel}` as StringKey, lang)}</span>
             </div>
           </div>
           {tried && prediction !== null && (
@@ -207,7 +207,8 @@ export function ReactionsLab({ lang }: { lang: Lang }) {
             </label>
             <p className="muted small">{t(result.energyDirection === "exothermic" ? "tempEffectExo" : result.energyDirection === "endothermic" ? "tempEffectEndo" : "tempEffectNeutral", lang)} {t("reactionRateHint", lang)}</p>
           </div>
-          <div className="compound-props hazard-box"><h3>{t("safetyInfo", lang)}</h3><p>{result.safety[lang]}</p></div>
+          <RateModelCard lang={lang} temperature={temperature} />
+          <div className="compound-props hazard-box"><h3>{t("safetyInfo", lang)}</h3><p>{result.safety[lang]}</p><p className="small"><strong>{t("hazard_" + result.hazardLevel as StringKey, lang)}:</strong> {hazardStyle(result.hazardLevel).guide[lang]}</p></div>
           <p className="muted small"><strong>{t("sourceNote", lang)}:</strong> {result.sourceNote[lang]}</p>
         </section>
       ) : tried ? (
@@ -224,7 +225,84 @@ export function ReactionsLab({ lang }: { lang: Lang }) {
         <p className="empty">{t("mixHint", lang)}</p>
       )}
       <SolutionTools lang={lang} />
+      <ChemistryDepthSection lang={lang} />
     </main>
+  );
+}
+
+function RateModelCard({ lang, temperature }: { lang: Lang; temperature: number }) {
+  const [concentration, setConcentration] = useState(1);
+  const [surfaceArea, setSurfaceArea] = useState(1);
+  const [catalyst, setCatalyst] = useState(false);
+  const result = rateFactor({ temperatureK: temperature, concentration, catalyst, surfaceArea });
+  return (
+    <div className="rate-model">
+      <h3>{t("rateFactorsTitle", lang)}</h3>
+      <label className="slider-row">
+        <span>{t("concentrationFactorLabel", lang)}: <strong>{isolateLtr(`×${formatNumber(concentration, lang, 2)}`)}</strong></span>
+        <input type="range" min={0.25} max={2} step={0.25} value={concentration} onChange={(event) => setConcentration(Number(event.target.value))} aria-label={t("concentrationFactorLabel", lang)} />
+      </label>
+      <label className="slider-row">
+        <span>{t("surfaceAreaLabel", lang)}: <strong>{isolateLtr(`×${formatNumber(surfaceArea, lang, 2)}`)}</strong></span>
+        <input type="range" min={1} max={2} step={0.25} value={surfaceArea} onChange={(event) => setSurfaceArea(Number(event.target.value))} aria-label={t("surfaceAreaLabel", lang)} />
+      </label>
+      <div className="builder-actions">
+        <button className={`chip ${catalyst ? "active" : ""}`} aria-pressed={catalyst} onClick={() => setCatalyst((value) => !value)}>{t("catalystLabel", lang)}</button>
+        <span className="equation-small" role="status">{t("rateFactorResult", lang).replace("{factor}", formatNumber(result.factor, lang, 2))}</span>
+      </div>
+      <p className="muted small"><strong>{t("modelLabel", lang)}:</strong> {t("rateFactorNote", lang)}</p>
+    </div>
+  );
+}
+
+function ChemistryDepthSection({ lang }: { lang: Lang }) {
+  return (
+    <section className="panel-card chemistry-depth" aria-labelledby="chemistry-depth-title">
+      <h2 id="chemistry-depth-title">{t("chemistryDepthTitle", lang)}</h2>
+      <details>
+        <summary>{t("solubilityTitle", lang)}</summary>
+        <p className="muted small">{t("solubilityNote", lang)}</p>
+        <div className="depth-grid">
+          {solubilityRules.map((rule) => (
+            <article key={rule.id} className="depth-card">
+              <h3>{rule.soluble ? "✓ " : "○ "}{rule.rule[lang]}</h3>
+              {rule.exceptions.map((exception, index) => <p key={index}>{exception[lang]}</p>)}
+            </article>
+          ))}
+        </div>
+        <div className="chips">
+          {solubilityExamples.map((example) => (
+            <span key={example.formula} className={`pill ${example.soluble ? "" : "active"}`} title={example.reason[lang]}>
+              <span dir="ltr">{isolateLtr(example.formula)}</span> · {example.name[lang]} · {example.soluble ? "✓" : "↓"}
+            </span>
+          ))}
+        </div>
+      </details>
+      <details>
+        <summary>{t("electrochemistryTitle", lang)}</summary>
+        <div className="depth-grid">
+          {electrochemistryBasics.map((card) => (
+            <article key={card.id} className="depth-card">
+              <h3>{card.title[lang]}</h3>
+              <p>{card.body[lang]}</p>
+            </article>
+          ))}
+        </div>
+      </details>
+      <details>
+        <summary>{t("organicBasicsTitle", lang)}</summary>
+        <div className="depth-grid">
+          {organicFunctionalGroups.map((group) => (
+            <article key={group.id} className="depth-card">
+              <h3>{group.name[lang]}</h3>
+              <code dir="ltr">{group.pattern}</code>
+              <p>{group.example[lang]}</p>
+              <p>{group.note[lang]}</p>
+            </article>
+          ))}
+        </div>
+      </details>
+    </section>
   );
 }
 
@@ -234,9 +312,11 @@ function StoichiometryCard({ reaction, lang }: { reaction: ReactionDataLike; lan
   }, [reaction]);
   const [moles, setMoles] = useState<number[]>(() => reaction.reactants.map(() => 1));
   const [productIndex, setProductIndex] = useState(0);
+  const [yieldPercent, setYieldPercent] = useState(100);
   useEffect(() => {
     setMoles(reaction.reactants.map(() => 1));
     setProductIndex(0);
+    setYieldPercent(100);
   }, [reaction.id, reaction.reactants]);
   if (!balanced) return null;
   const safeProductIndex = Math.min(Math.max(0, productIndex), Math.max(0, reaction.products.length - 1));
@@ -244,11 +324,14 @@ function StoichiometryCard({ reaction, lang }: { reaction: ReactionDataLike; lan
   let computed: ReturnType<typeof stoichiometry> | null = null;
   let error: string | null = null;
   try {
-    computed = stoichiometry(balanced, { reactantMoles: currentMoles, productIndex: safeProductIndex });
+    computed = stoichiometry(balanced, { reactantMoles: currentMoles, productIndex: safeProductIndex, yieldPercent });
   } catch (caught) {
     error = humanizeMessage(caught)[lang];
   }
   const productFormula = reaction.products[safeProductIndex] ?? reaction.products[0];
+  const theoreticalMassGrams = computed && computed.productMoles > 0
+    ? computed.productMassGrams * (computed.theoreticalMoles / computed.productMoles)
+    : 0;
   return (
     <div className="stoich-card">
       <h3>{t("stoichiometry", lang)}</h3>
@@ -273,9 +356,21 @@ function StoichiometryCard({ reaction, lang }: { reaction: ReactionDataLike; lan
       ) : computed ? (
         <div className="result-grid">
           <div><h3>{t("limitingReagent", lang)}</h3><p dir="ltr">{isolateLtr(reaction.reactants[computed.limitingReactantIndex])}</p></div>
-          <div><h3>{t("theoreticalYield", lang)}</h3><p dir="ltr">{isolateLtr(productFormula)} · {isolateLtr(formatNumber(computed.productMoles, lang, 3))} mol · {isolateLtr(formatNumber(computed.productMassGrams, lang, 2))} g</p></div>
+          <div><h3>{t("theoreticalYield", lang)}</h3><p dir="ltr">{isolateLtr(productFormula)} · {isolateLtr(formatNumber(computed.theoreticalMoles, lang, 3))} mol · {isolateLtr(`${formatNumber(theoreticalMassGrams, lang, 2)} g`)}</p></div>
         </div>
       ) : null}
+      {computed && (
+        <>
+          <label className="slider-row">
+            <span>{t("yieldLabel", lang)}: <strong>{formatNumber(yieldPercent, lang)}%</strong></span>
+            <input type="range" min={10} max={100} step={5} value={yieldPercent} onChange={(event) => setYieldPercent(Number(event.target.value))} aria-label={t("yieldLabel", lang)} />
+          </label>
+          <div className="yield-row">
+            <p className="small"><strong>{t("actualProduct", lang)} ({formatNumber(yieldPercent, lang)}%):</strong> {isolateLtr(`${formatNumber(computed.productMassGrams, lang, 2)} g`)} · {isolateLtr(`${formatNumber(computed.productMoles, lang, 3)} mol`)}</p>
+            <p className="muted small"><strong>{t("modelLabel", lang)}:</strong> {t("solutionApproxNote", lang)}</p>
+          </div>
+        </>
+      )}
     </div>
   );
 }

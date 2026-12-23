@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { humanizeMessage, phCategory, strongAcidPh, strongBasePh, titrationTitrantVolume } from "@atomia/chem";
+import { indicators, indicatorReadingAt, INDICATOR_NOTE } from "@atomia/data";
 import { formatNumber, isolateLtr, t, type Lang, type StringKey } from "@atomia/ui";
 
 const PH_CATEGORY_KEY: Record<string, StringKey> = { acidic: "acidic", neutral: "neutral", basic: "basic" };
@@ -11,6 +12,8 @@ export function SolutionTools({ lang }: { lang: Lang }) {
   const [analyteVolumeMl, setAnalyteVolumeMl] = useState(25);
   const [titrantMolarity, setTitrantMolarity] = useState(0.1);
   const [moleRatio, setMoleRatio] = useState(1);
+  const [indicatorId, setIndicatorId] = useState("universal");
+  const indicator = indicators.find((item) => item.id === indicatorId) ?? indicators[0];
 
   const phResult = useMemo(() => {
     try {
@@ -34,6 +37,7 @@ export function SolutionTools({ lang }: { lang: Lang }) {
   }, [analyteMolarity, analyteVolumeMl, titrantMolarity, moleRatio, lang]);
 
   const markerLeft = Math.max(0, Math.min(100, (phResult.ph / 14) * 100));
+  const indicatorReading = indicatorReadingAt(indicator, phResult.ph);
 
   return (
     <section className="panel-card solution-tools" aria-labelledby="solution-tools-title">
@@ -61,6 +65,17 @@ export function SolutionTools({ lang }: { lang: Lang }) {
             </p>
           )}
           <p className="muted small">{t("phScale", lang)}</p>
+          <label className="flask-select">
+            <span>{t("indicatorLabel", lang)}</span>
+            <select value={indicator.id} onChange={(event) => setIndicatorId(event.target.value)} aria-label={t("indicatorLabel", lang)}>
+              {indicators.map((item) => <option key={item.id} value={item.id}>{item.name[lang]}</option>)}
+            </select>
+          </label>
+          <div className="indicator-reading">
+            <span className="indicator-swatch" style={{ background: indicatorReading.hex }} aria-hidden="true" />
+            <span className="small">{t("indicatorColor", lang)}: <strong>{indicatorReading.color[lang]}</strong></span>
+          </div>
+          <p className="muted small">{indicator.note[lang]} {INDICATOR_NOTE[lang]}</p>
         </div>
         <div className="solution-block">
           <h3>{t("titrationCalculator", lang)}</h3>

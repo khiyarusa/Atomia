@@ -349,6 +349,58 @@ addCompound({ en: "Fructose", fa: "فروکتوز", smiles: "OCC(=O)C(O)C(O)C(O)
   uses: [loc("Fruit sugar and sweetener in foods", "قند میوه و شیرین‌کننده در غذاها")],
   funFact: loc("Fructose is an isomer of glucose — same C6H12O6 formula, different carbonyl position.", "فروکتوز ایزومر گلوکز است — فرمول C6H12O6 یکی است اما جای گروه کربنیل تفاوت دارد.") });
 
+
+// --- Stage 44 — hand-curated additions for organic basics, salts and solubility ---
+addCompound({ en: "Methanol", fa: "متانول", smiles: "CO", category: "organic",
+  properties: { state: loc("Colorless liquid", "مایع بی‌رنگ"), boiling: loc("65 °C", "۶۵ درجه سانتی‌گراد") },
+  uses: [loc("Fuel, solvent and feedstock for making other chemicals", "سوخت، حلال و خوراک ساخت مواد شیمیایی دیگر")],
+  hazards: [loc("Toxic if swallowed or inhaled — never drink it.", "در صورت بلع یا تنفس سمی است — هرگز ننوشید.")],
+  funFact: loc("Methanol is the simplest alcohol: one carbon carrying an OH group.", "متانول ساده‌ترین الکل است: یک کربن که یک گروه OH دارد."), sourceNote: COMPOUND_SOURCE_STANDARD });
+addCompound({ en: "Ethene", fa: "اتن", smiles: "C=C", category: "organic",
+  properties: { state: loc("Colorless gas", "گاز بی‌رنگ"), boiling: loc("-104 °C", "منفی ۱۰۴ درجه سانتی‌گراد") },
+  uses: [loc("Making plastics such as polyethylene and ripening fruit", "ساخت پلاستیک‌هایی مثل پلی‌اتیلن و رسیدن میوه")],
+  hazards: [loc("Highly flammable gas — keep sparks away.", "گاز به‌شدت قابل اشتعال — از جرقه دور نگه دارید.")],
+  funFact: loc("Ethene has a carbon–carbon double bond, the signature of alkenes.", "اتن یک پیوند دوگانه کربن–کربن دارد؛ نشانه گروه آلکن‌ها."), sourceNote: COMPOUND_SOURCE_STANDARD });
+addCompound({ en: "Ethyne", fa: "اتین", smiles: "C#C", category: "organic",
+  properties: { state: loc("Colorless gas", "گاز بی‌رنگ"), boiling: loc("-84 °C", "منفی ۸۴ درجه سانتی‌گراد") },
+  uses: [loc("Welding torches (with oxygen) and chemical synthesis", "مشعل جوشکاری (با اکسیژن) و سنتز شیمیایی")],
+  hazards: [loc("Extremely flammable and can decompose under pressure — lab-only handling.", "به‌شدت قابل اشتعال است و می‌تواند تحت فشار تجزیه شود — فقط در آزمایشگاه.")],
+  funFact: loc("Ethyne (acetylene) has a triple carbon–carbon bond, the signature of alkynes.", "اتین (استیلن) یک پیوند سه‌گانه کربن–کربن دارد؛ نشانه گروه آلکین‌ها."), sourceNote: COMPOUND_SOURCE_STANDARD });
+addCompound({ en: "Sodium acetate", fa: "سدیم استات", formula: "C2H3NaO2", category: "ionic-salt",
+  uses: [loc("Hand warmers, buffers and food preservative", "گرم‌کننده دست، بافر و نگهدارنده غذا")],
+  funFact: loc("Sodium acetate can form supersaturated solutions that crystallise suddenly — the classic hot-ice demo.", "سدیم استات محلول فوق‌اشباع می‌سازد که ناگهان متلور می‌شود — نمایش کلاسیک یخ داغ."), sourceNote: COMPOUND_SOURCE_STANDARD });
+addCompound({ en: "Calcium chloride", fa: "کلسیم کلرید", formula: "CaCl2", category: "ionic-salt",
+  uses: [loc("Road de-icing, drying agent and calcium supply", "یخ‌زدایی جاده، خشک‌کننده و منبع کلسیم")],
+  hazards: [loc("Dissolves with strong heat release — keep away from skin and eyes.", "با آزادسازی گرمای زیاد حل می‌شود — از پوست و چشم دور نگه دارید.")],
+  funFact: loc("Calcium chloride attracts water so strongly that it is used as a drying agent.", "کلسیم کلرید آب را چنان محکم جذب می‌کند که به عنوان خشک‌کننده استفاده می‌شود."), sourceNote: COMPOUND_SOURCE_STANDARD });
+addCompound({ en: "Potassium chloride", fa: "پتاسیم کلرید", formula: "KCl", category: "ionic-salt",
+  uses: [loc("Fertilisers, salt substitutes and medical potassium", "کود، جایگزین نمک و پتاسیم پزشکی")],
+  funFact: loc("Potassium chloride tastes salty but contains no sodium.", "پتاسیم کلرید شور است اما سدیم ندارد."), sourceNote: COMPOUND_SOURCE_STANDARD });
+addCompound({ en: "Ammonium chloride", fa: "آمونیوم کلرید", formula: "NH4Cl", category: "ionic-salt",
+  uses: [loc("Soldering flux, batteries and cough medicines", "گل‌جوش، باتری و داروهای سرفه")],
+  funFact: loc("Ammonium chloride makes thick white smoke when ammonia meets hydrogen chloride.", "آمونیوم کلرید وقتی آمونیاک با هیدروژن کلرید روبه‌رو شود دود سفید غلیظ می‌سازد."), sourceNote: COMPOUND_SOURCE_STANDARD });
+addCompound({ en: "Copper(II) oxide", fa: "مس(II) اکسید", formula: "CuO", category: "oxide",
+  properties: { state: loc("Black solid", "جامد سیاه") },
+  uses: [loc("Teaching reduction reactions and ceramic pigments", "آموزش واکنش‌های کاهش و رنگدانه سفال")],
+  hazards: [loc("Harmful if swallowed; avoid inhaling dust.", "در صورت بلع مضر است؛ از تنفس گرد آن پرهیز کنید.")],
+  funFact: loc("Black copper oxide turns into shiny red copper when hydrogen removes its oxygen.", "مس اکسید سیاه وقتی هیدروژن اکسیژنش را بردارد به مس قرمز براق تبدیل می‌شود."), sourceNote: COMPOUND_SOURCE_STANDARD });
+addCompound({ en: "Aluminium oxide", fa: "آلومینیوم اکسید", formula: "Al2O3", category: "oxide",
+  properties: { state: loc("White solid (corundum)", "جامد سفید (کروندوم)") },
+  uses: [loc("Abrasives, sapphire/ruby gemstones and protective coatings", "ساینده، سنگ یاقوت و یاقوت کبود و پوشش محافظ")],
+  funFact: loc("Rubies and sapphires are aluminium oxide with tiny traces of other metals.", "یاقوت سرخ و آبی آلومینیوم اکسید با مقدار بسیار کمی فلز دیگر هستند."), sourceNote: COMPOUND_SOURCE_STANDARD });
+addCompound({ en: "Iron(II) sulfate", fa: "آهن(II) سولفات", formula: "FeSO4", category: "ionic-salt",
+  properties: { state: loc("Pale green crystals when hydrated", "بلور سبز کم‌رنگ وقتی آبدار است") },
+  uses: [loc("Iron supplement, plant tonic and ink making", "مکمل آهن، تقویت‌کننده گیاه و ساخت جوهر")],
+  funFact: loc("Iron(II) sulfate turns pale green in water and has been used as an iron supplement.", "آهن(II) سولفات در آب سبز کم‌رنگ می‌شود و به عنوان مکمل آهن استفاده شده است."), sourceNote: COMPOUND_SOURCE_STANDARD });
+addCompound({ en: "Sodium sulfate", fa: "سدیم سولفات", formula: "Na2SO4", category: "ionic-salt",
+  uses: [loc("Detergents, glass making and drying agents", "مواد شوینده، شیشه‌سازی و خشک‌کننده")],
+  funFact: loc("Sodium sulfate is very soluble in water, which is why it stays in solution while barium sulfate settles.", "سدیم سولفات در آب خیلی محلول است؛ به همین دلیل در محلول می‌ماند در حالی که باریم سولفات ته‌نشین می‌شود."), sourceNote: COMPOUND_SOURCE_STANDARD });
+addCompound({ en: "Barium sulfate", fa: "باریم سولفات", formula: "BaSO4", category: "ionic-salt",
+  properties: { state: loc("White solid, practically insoluble in water", "جامد سفید، عملاً نامحلول در آب") },
+  uses: [loc("X-ray contrast drink (medical grade) and white pigment", "نوشیدنی حاجب پرتو ایکس (درجه پزشکی) و رنگدانه سفید")],
+  hazards: [loc("Soluble barium salts are toxic, but barium sulfate is used medically because it barely dissolves.", "نمک‌های محلول باریم سمی‌اند، اما باریم سولفات چون تقریباً حل نمی‌شود پزشکی استفاده می‌شود.")],
+  funFact: loc("Barium sulfate is so insoluble that it passes through the body unchanged as an X-ray contrast.", "باریم سولفات چنان نامحلول است که بدون تغییر به عنوان ماده حاجب پرتو ایکس از بدن عبور می‌کند."), sourceNote: COMPOUND_SOURCE_STANDARD });
+
 export const compounds: CompoundData[] = list;
 export function compoundByFormula(formula: string): CompoundData | undefined {
   try { return formulaIndex.get(hillFormula(parseFormula(formula))); } catch { return undefined; }

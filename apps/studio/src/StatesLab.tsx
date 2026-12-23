@@ -111,6 +111,7 @@ export function StatesLab({ lang }: { lang: Lang }) {
             <p className="equation-small" dir="ltr">{isolateLtr("P · V = n · R · T")}</p>
             <p className="muted small">{t("volume", lang)}: <strong>{formatNumber(volume, lang, 1)} L</strong> · R = 0.0821 L·atm/mol·K</p>
             <p className="muted small">{t("gasLawHint", lang)}</p>
+            <p className="muted small">{t("boylesLawNote", lang)} {t("charlesLawNote", lang)}</p>
           </section>
         </aside>
       </div>

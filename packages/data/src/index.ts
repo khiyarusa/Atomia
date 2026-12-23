@@ -8,7 +8,7 @@ export const elementSchema = z.object({
   z: z.number().int().min(1).max(118), symbol: z.string().min(1).max(3), name: localizedTextSchema, mass: z.number().positive(),
   category: z.string().min(1), color: z.string().regex(/^#[0-9a-fA-F]{6}$/), group: z.number().int().min(1).max(18).nullable(),
   period: z.number().int().min(1).max(7), block: z.enum(["s", "p", "d", "f"]), radius: z.number().nonnegative(),
-  electronegativity: z.number().nullable(), melting: z.number().nullable(), boiling: z.number().nullable(), density: z.number().nullable(),
+  electronegativity: z.number().nullable(), ionization: z.number().nullable().optional(), melting: z.number().nullable(), boiling: z.number().nullable(), density: z.number().nullable(),
   shells: z.array(z.number().int().positive()), oxidationStates: z.array(z.number().int()), discovery: localizedTextSchema, funFact: localizedTextSchema,
   electronConfiguration: z.string().min(1), standardState: z.enum(["solid", "liquid", "gas", "unknown"]),
   propertyStatus: z.enum(["measured", "predicted"]), propertyNote: localizedTextSchema.nullable(),
@@ -53,7 +53,15 @@ export type ReactionData = z.infer<typeof reactionSchema>;
 export type ExperimentStep = z.infer<typeof experimentStepSchema>;
 export type LearningCheck = z.infer<typeof learningCheckSchema>;
 export type ExperimentData = z.infer<typeof experimentSchema>;
-export const dataVersion = "3.0.0";
+export const dataVersion = "4.0.0";
+export { indicators, indicatorReadingAt, INDICATOR_NOTE } from "./indicators";
+export type { IndicatorData, IndicatorReading } from "./indicators";
+export { solubilityRules, solubilityExamples } from "./solubility";
+export type { SolubilityRule, SolubilityExample } from "./solubility";
+export { electrochemistryBasics, organicFunctionalGroups, periodicTrendNotes } from "./chemistryBasics";
+export type { LearningCard, FunctionalGroup } from "./chemistryBasics";
+export { HAZARD_STYLES, hazardStyle, FORBIDDEN_CONTENT_TERMS, findForbiddenContent } from "./safety";
+export type { HazardLevel, HazardStyle } from "./safety";
 export { elements, elementBySymbol, elementByZ, categoryLabels } from "./elements";
 export { compounds, compoundByFormula, compoundsByFormula, recognizeCompound, compoundCategoryLabels } from "./compounds";
 export type { RecognitionResult } from "./compounds";

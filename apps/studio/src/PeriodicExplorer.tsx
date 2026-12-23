@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { categoryLabels, elements, type ElementData } from "@atomia/data";
+import { categoryLabels, elements, periodicTrendNotes, type ElementData } from "@atomia/data";
 import { createMoleculeRenderer } from "@atomia/render/renderer";
 import { formatNumber, isolateLtr, t, type Lang, type StringKey } from "@atomia/ui";
 import { markPeriodicVisited, periodicVisited } from "./modeProgress";
 
 const STATE_KEY: Record<string, StringKey> = { solid: "phase_solid", liquid: "phase_liquid", gas: "phase_gas", unknown: "phase_unknown" };
 const METAL_KEY: Record<string, StringKey> = { metal: "metalTypeMetal", metalloid: "metalTypeMetalloid", nonmetal: "metalTypeNonmetal", "noble-gas": "metalTypeNobleGas" };
-type HeatmapMode = "family" | "electronegativity" | "radius" | "melting";
+type HeatmapMode = "family" | "electronegativity" | "radius" | "ionization" | "melting";
 type MetalType = "metal" | "metalloid" | "nonmetal" | "noble-gas";
 
 function num(value: number | null, lang: Lang, digits = 0): string {
@@ -24,6 +24,7 @@ function metalTypeOf(element: ElementData): MetalType {
 function heatValue(element: ElementData, mode: Exclude<HeatmapMode, "family">): number | null {
   if (mode === "electronegativity") return element.electronegativity;
   if (mode === "radius") return element.radius > 0 ? element.radius : null;
+  if (mode === "ionization") return element.ionization ?? null;
   return element.melting;
 }
 
@@ -39,6 +40,7 @@ function baseRows(element: ElementData, lang: Lang): Array<[string, string]> {
     [t("oxidationStates", lang), element.oxidationStates.map((v) => formatNumber(v, lang)).join(", ")],
     [t("radius", lang), num(element.radius, lang)],
     [t("electronegativity", lang), num(element.electronegativity, lang, 2)],
+    [t("ionizationEnergy", lang), element.ionization ? formatNumber(element.ionization, lang) : t("unknownValue", lang)],
     [t("meltingPoint", lang), num(element.melting, lang)],
     [t("boilingPoint", lang), num(element.boiling, lang)],
     [t("density", lang), num(element.density, lang, 3)],
@@ -267,6 +269,7 @@ export function PeriodicExplorer({ lang }: { lang: Lang }) {
             ["family", "heatmapFamily"],
             ["electronegativity", "heatmapElectronegativity"],
             ["radius", "heatmapRadius"],
+            ["ionization", "heatmapIonization"],
             ["melting", "heatmapMelting"]
           ] as Array<[HeatmapMode, StringKey]>).map(([mode, key]) => (
             <button key={mode} className={heatmap === mode ? "active" : ""} aria-pressed={heatmap === mode} onClick={() => setHeatmap(mode)}>
@@ -315,6 +318,18 @@ export function PeriodicExplorer({ lang }: { lang: Lang }) {
           </div>
         </div>
       )}
+      {heatmap === "ionization" && <p className="muted small">{t("trendsScopeNote", lang)}</p>}
+      <section className="panel-card chemistry-depth" aria-labelledby="trends-title">
+        <h2 id="trends-title">{t("trendsTitle", lang)}</h2>
+        <div className="depth-grid">
+          {periodicTrendNotes.map((note) => (
+            <article key={note.id} className="depth-card">
+              <h3>{note.title[lang]}</h3>
+              <p>{note.body[lang]}</p>
+            </article>
+          ))}
+        </div>
+      </section>
     </main>
   );
 }
