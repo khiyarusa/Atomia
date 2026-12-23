@@ -214,4 +214,6 @@ bilingual changelog. No inflated counts, no stubs, no P0/P1 bugs known.
   62 compounds, 65 reaction declarations → 62 reachable, 17 missions / 6 chains, 303 i18n keys,
   97 tests / 28 files, 30 screenshots, LOC per mode), data gaps, dead code, UX/chemistry defects,
   perf/a11y/test gaps and the Stage 31–39 input map.
-- CI evidence: pending this commit.
+- CI evidence: quality green in
+  [51287513786](https://github.com/khiyarusa/Atomia/actions/runs/51287513786)
+  (audit counting script step passed; screenshots + perf green on this commit `186d89b`).
