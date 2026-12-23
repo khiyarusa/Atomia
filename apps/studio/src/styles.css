@@ -55,3 +55,47 @@
   .door { min-height: 140px; }
   .element-hero { flex-direction: column; align-items: flex-start; }
 }
+
+.builder { flex: 1; display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.builder-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--space-2); }
+.builder-head h1 { margin: 0 0 4px; font-size: var(--text-xl); }
+.builder-stats { display: flex; flex-wrap: wrap; gap: 8px; }
+.stat { padding: 6px 10px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); font-size: var(--text-xs); }
+.builder-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--space-2); align-items: start; }
+.stage-panel { position: relative; height: min(62vh, 560px); min-height: 380px; border-radius: var(--radius-lg); border: 1px solid var(--border); background: radial-gradient(circle at 50% 35%, rgba(56,189,248,0.12), rgba(11,16,32,0.75)); overflow: hidden; }
+.molecule-canvas { position: absolute; inset: 0; }
+.empty-stage { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2); text-align: center; padding: var(--space-3); pointer-events: none; }
+.empty-stage .primary { pointer-events: auto; }
+.primary { border: 0; border-radius: 999px; padding: 12px 22px; background: linear-gradient(135deg, var(--accent-build), #818cf8); color: #06101f; font-weight: 700; transition: transform var(--motion-fast) var(--spring); }
+.primary:hover { transform: translateY(-2px); }
+.canvas-hint { position: absolute; bottom: 10px; inset-inline: 0; text-align: center; font-size: var(--text-xs); color: var(--text-muted); margin: 0; pointer-events: none; }
+.builder-side { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.panel-card { padding: var(--space-2); border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--panel); display: flex; flex-direction: column; gap: 10px; }
+.panel-card h2 { margin: 0; font-size: var(--text-sm); color: var(--text-muted); font-weight: 600; }
+.palette { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.atom-button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border-radius: 12px; border: 1px solid var(--border); background: rgba(255,255,255,0.03); transition: transform var(--motion-fast) var(--spring), border-color var(--motion-fast) ease; }
+.atom-button:hover { transform: translateY(-2px); border-color: var(--accent-build); }
+.atom-dot { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: #0b1020; font-weight: 800; font-size: 13px; box-shadow: inset -4px -5px 8px rgba(0,0,0,0.25), 0 0 10px rgba(255,255,255,0.18); }
+.atom-name { font-size: 10px; color: var(--text-muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.valence-message { margin: 0; padding: 10px 12px; border-radius: 10px; font-size: var(--text-sm); }
+.valence-message.ok { background: rgba(52,211,153,0.14); color: #a7f3d0; }
+.valence-message.warn { background: rgba(251,191,36,0.14); color: #fde68a; }
+.valence-message.danger { background: rgba(248,113,113,0.16); color: #fecaca; }
+.mini-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; }
+.mini-stats div { padding: 8px; border-radius: 8px; background: rgba(255,255,255,0.04); }
+.mini-stats dt { font-size: 10px; color: var(--text-muted); }
+.mini-stats dd { margin: 2px 0 0; font-weight: 700; font-size: var(--text-sm); }
+.selected-info { display: flex; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+.selected-info p { margin: 0; font-size: var(--text-sm); }
+.row-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.danger-chip { color: #fecaca; border-color: rgba(248,113,113,0.4); }
+.keyboard-connect label { display: flex; flex-direction: column; gap: 6px; font-size: var(--text-xs); color: var(--text-muted); }
+.keyboard-connect select, .pair-select select { padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-solid); color: var(--text); }
+.pair-select { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.advanced summary { cursor: pointer; font-size: var(--text-sm); color: var(--text-muted); }
+.bond-order-row { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; font-size: var(--text-xs); color: var(--text-muted); }
+.segmented { display: flex; gap: 4px; }
+.segmented button { flex: 1; padding: 6px 4px; border-radius: 8px; border: 1px solid var(--border); background: transparent; font-size: var(--text-xs); }
+.segmented button.active { background: var(--accent-build); color: #06101f; font-weight: 700; border-color: transparent; }
+.builder-actions { display: flex; gap: 8px; }
+@media (max-width: 900px) { .builder-layout { grid-template-columns: 1fr; } .stage-panel { height: 46vh; } }
