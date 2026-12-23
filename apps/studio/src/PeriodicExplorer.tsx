@@ -253,9 +253,9 @@ export function PeriodicExplorer({ lang }: { lang: Lang }) {
         <div className="segmented" role="group" aria-label={t("heatmap", lang)}>
           {([
             ["family", "heatmapFamily"],
-            ["electronegativity", "electronegativity"],
-            ["radius", "radius"],
-            ["melting", "meltingPoint"]
+            ["electronegativity", "heatmapElectronegativity"],
+            ["radius", "heatmapRadius"],
+            ["melting", "heatmapMelting"]
           ] as Array<[HeatmapMode, StringKey]>).map(([mode, key]) => (
             <button key={mode} className={heatmap === mode ? "active" : ""} aria-pressed={heatmap === mode} onClick={() => setHeatmap(mode)}>
               {t(key, lang)}
