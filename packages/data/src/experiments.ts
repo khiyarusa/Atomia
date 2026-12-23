@@ -10,7 +10,7 @@ function add(category: string, title: LocalizedText, summary: LocalizedText, goa
   const id = `quest-${category}-${++counter}`;
   const unlockAfter = categories.get(category) ?? null;
   categories.set(category, id);
-  list.push({ id, title, summary, goal, difficulty, stars: Math.max(1, Math.min(3, stars)), target, steps, unlockAfter });
+  list.push({ id, title, summary, goal, difficulty, stars: Math.max(1, Math.min(3, stars)), target, steps, unlockAfter, curation: "template" });
 }
 function step(index: number, title: LocalizedText, instruction: LocalizedText, hint: LocalizedText, completion: ExperimentStep["completion"]): ExperimentStep { return { id: `s${index}`, title, instruction, hint, completion }; }
 const BUILD_TARGETS = ["H2O","CH4","NH3","CO2","O2","N2","H2","C2H6O","C2H4O2","C6H12O6","C6H6","C8H10N4O2","C6H8O7","C9H8O4","C7H6O2","C7H8","C6H6O","H2O2","SO2","HCl","CH3COOH","C3H8O","C4H10","C2H4","C2H2"];
@@ -105,7 +105,7 @@ BONUS_BUILDS.forEach(([formula, enName, faName], index) => {
     title: loc(`Bonus build: ${enName}`, `ساخت جایزه: ${faName}`),
     summary: loc(`Build ${enName} (${formula}) and check its name card.`, `${faName} (${formula}) را بساز و کارت نامش را ببین.`),
     goal: loc("Connect every atom until the valence panel is green.", "اتم‌ها را وصل کن تا پنل ظرفیت سبز شود."),
-    difficulty: "medium", stars: 3, target: formula, unlockAfter: null,
+    difficulty: "medium", stars: 3, target: formula, unlockAfter: null, curation: "template",
     steps: [
       step(1, loc("Add atoms", "اتم‌ها را اضافه کن"), loc(`Add the atoms for ${formula}.`, `اتم‌های ${formula} را اضافه کن.`), loc("Use the formula subscripts.", "از زیرنویس‌های فرمول استفاده کن."), "build"),
       step(2, loc("Bond and check", "پیوند بزن و بررسی کن"), loc("Snap the bonds and read the compound card.", "پیوندها را وصل کن و کارت ترکیب را بخوان."), loc("Try double bonds if the card is not found.", "اگر کارت پیدا نشد پیوند دوگانه را امتحان کن."), "build")
@@ -120,7 +120,7 @@ BONUS_EXPLORE.forEach((symbol, index) => {
     title: loc(`Bonus element: ${element.name.en}`, `عنصر جایزه: ${element.name.fa}`),
     summary: loc(`Find ${element.name.en} and read its fun fact.`, `${element.name.fa} را پیدا کن و نکته جالبش را بخوان.`),
     goal: loc("Meet one more building block of the universe.", "با یک عنصر دیگر جهان آشنا شو."),
-    difficulty: "beginner", stars: 1, target: symbol, unlockAfter: null,
+    difficulty: "beginner", stars: 1, target: symbol, unlockAfter: null, curation: "template",
     steps: [step(1, loc("Find it", "پیدایش کن"), loc(`Search ${symbol} in the periodic table.`, `${symbol} را در جدول تناوبی جستجو کن.`), loc("Use the search box.", "از کادر جستجو استفاده کن."), "explore")]
   });
 });

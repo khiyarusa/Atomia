@@ -3,7 +3,7 @@ import type { LocalizedText } from "./index";
 const loc = (en: string, fa: string): LocalizedText => ({ en, fa });
 type Effect = "bubbles" | "color" | "precipitate" | "flame" | "heat" | "smoke";
 type HazardLevel = "none" | "low" | "medium" | "high";
-interface ReactionOptions { type: string; conditions?: LocalizedText; effects?: Effect[]; hazardLevel?: HazardLevel; observations?: LocalizedText[]; explanation?: LocalizedText; safety?: LocalizedText; }
+interface ReactionOptions { type: string; conditions?: LocalizedText; effects?: Effect[]; hazardLevel?: HazardLevel; observations?: LocalizedText[]; explanation?: LocalizedText; safety?: LocalizedText; curation?: "curated" | "template"; }
 const TYPE_PRESETS: Record<string, { conditions: LocalizedText; effects: Effect[]; hazardLevel: HazardLevel; observations: LocalizedText[]; explanation: LocalizedText; safety: LocalizedText; }> = {
   combustion: {
     conditions: loc("Ignite with a flame or spark", "با شعله یا جرقه مشتعل کنید"), effects: ["flame", "heat"], hazardLevel: "medium",
@@ -84,7 +84,7 @@ const TYPE_PRESETS: Record<string, { conditions: LocalizedText; effects: Effect[
     safety: loc("Keep organic vapours away from flames.", "بخارهای آلی را از شعله دور نگه دارید.")
   }
 };
-export interface ReactionDataLike { id: string; reactants: string[]; products: string[]; equation: string; conditions: LocalizedText; observations: LocalizedText[]; explanation: LocalizedText; safety: LocalizedText; hazardLevel: HazardLevel; effects: Effect[]; }
+export interface ReactionDataLike { id: string; reactants: string[]; products: string[]; equation: string; conditions: LocalizedText; observations: LocalizedText[]; explanation: LocalizedText; safety: LocalizedText; hazardLevel: HazardLevel; effects: Effect[]; curation: "curated" | "template"; }
 const list: ReactionDataLike[] = [];
 const usedReactantSets = new Map<string, ReactionDataLike>();
 const idCounts = new Map<string, number>();
@@ -102,7 +102,7 @@ function addReaction(reactants: string[], products: string[], options: ReactionO
     id: count === 1 ? baseId : `${baseId}-${count}`, reactants, products, equation: balanced.equation,
     conditions: options.conditions ?? preset.conditions, observations: options.observations ?? preset.observations,
     explanation: options.explanation ?? preset.explanation, safety: options.safety ?? preset.safety,
-    hazardLevel: options.hazardLevel ?? preset.hazardLevel, effects: options.effects ?? preset.effects
+    hazardLevel: options.hazardLevel ?? preset.hazardLevel, effects: options.effects ?? preset.effects, curation: options.curation ?? "curated"
   };
   list.push(entry); usedReactantSets.set(sorted, entry);
 }
@@ -113,7 +113,7 @@ const alcoholFormulas = ["CH4O","C2H6O","C3H8O","C4H10O","C5H12O","C6H14O","C7H1
 const aldehydeFormulas = ["CH2O","C2H4O","C3H6O","C4H8O","C5H10O","C6H12O","C7H14O","C8H16O"];
 const ketoneFormulas = ["C3H6O","C4H8O","C5H10O","C6H12O","C7H14O","C8H16O"];
 const acidFormulas = ["CH2O2","C2H4O2","C3H6O2","C4H8O2","C5H10O2","C6H12O2","C7H14O2","C8H16O2"];
-for (const fuel of [...alkaneFormulas, ...alkeneFormulas, ...alkyneFormulas, ...alcoholFormulas, ...aldehydeFormulas, ...ketoneFormulas, ...acidFormulas, "C6H6", "C7H8", "C8H8", "C6H12O6", "C12H22O11"]) addReaction([fuel, "O2"], ["CO2", "H2O"], { type: "combustion" });
+for (const fuel of [...alkaneFormulas, ...alkeneFormulas, ...alkyneFormulas, ...alcoholFormulas, ...aldehydeFormulas, ...ketoneFormulas, ...acidFormulas, "C6H6", "C7H8", "C8H8", "C6H12O6", "C12H22O11"]) addReaction([fuel, "O2"], ["CO2", "H2O"], { type: "combustion", curation: "template" });
 addReaction(["C", "O2"], ["CO2"], { type: "combustion" });
 addReaction(["S", "O2"], ["SO2"], { type: "combustion" });
 addReaction(["H2", "O2"], ["H2O"], { type: "combustion", hazardLevel: "high", safety: loc("Hydrogen ignites very easily — keep well away from flames.", "هیدروژن خیلی راحت مشتعل می‌شود — از شعله دور نگه دارید.") });
@@ -135,7 +135,7 @@ const neutralizations: Array<[string, string, string]> = [
   ["CH3COOH","NH3","CH3COONH4"],["H2SO4","NH3","NH42SO4"],["HBr","NH3","NH4Br"],["HI","NH3","NH4I"],
   ["HNO3","Fe(OH)3","Fe(NO3)3"],["HCl","Fe(OH)3","FeCl3"],["H2SO4","Fe(OH)3","Fe2(SO4)3"]
 ];
-for (const [acid, base, salt] of neutralizations) addReaction([acid, base], [salt, "H2O"], { type: "neutralization" });
+for (const [acid, base, salt] of neutralizations) addReaction([acid, base], [salt, "H2O"], { type: "neutralization", curation: "template" });
 const carbonateReactions: Array<[string, string, string]> = [
   ["CaCO3","HCl","CaCl2"],["CaCO3","HNO3","Ca(NO3)2"],["MgCO3","HCl","MgCl2"],["Na2CO3","HCl","NaCl"],
   ["Na2CO3","H2SO4","Na2SO4"],["K2CO3","HCl","KCl"],["K2CO3","HNO3","KNO3"],["NaHCO3","HCl","NaCl"],
@@ -143,7 +143,7 @@ const carbonateReactions: Array<[string, string, string]> = [
   ["ZnCO3","H2SO4","ZnSO4"],["FeCO3","HCl","FeCl2"],["CuCO3","HNO3","Cu(NO3)2"],["NaHCO3","HNO3","NaNO3"],
   ["K2CO3","H2SO4","K2SO4"],["CaCO3","CH3COOH","Ca(CH3COO)2"]
 ];
-for (const [carbonate, acid, salt] of carbonateReactions) addReaction([carbonate, acid], [salt, "CO2", "H2O"], { type: "carbonate" });
+for (const [carbonate, acid, salt] of carbonateReactions) addReaction([carbonate, acid], [salt, "CO2", "H2O"], { type: "carbonate", curation: "template" });
 const metalAcid: Array<[string, string, string]> = [
   ["Zn","HCl","ZnCl2"],["Zn","H2SO4","ZnSO4"],["Mg","HCl","MgCl2"],["Mg","H2SO4","MgSO4"],
   ["Fe","HCl","FeCl2"],["Fe","H2SO4","FeSO4"],["Al","HCl","AlCl3"],["Al","H2SO4","Al2(SO4)3"],
@@ -151,25 +151,25 @@ const metalAcid: Array<[string, string, string]> = [
   ["Mn","HCl","MnCl2"],["Cr","HCl","CrCl3"],["Co","HCl","CoCl2"],["Zn","HBr","ZnBr2"],
   ["Mg","HNO3","Mg(NO3)2"],["Ca","HNO3","Ca(NO3)2"],["Zn","HNO3","Zn(NO3)2"],["Zn","CH3COOH","Zn(CH3COO)2"]
 ];
-for (const [metal, acid, salt] of metalAcid) addReaction([metal, acid], [salt, "H2"], { type: "metal-acid" });
+for (const [metal, acid, salt] of metalAcid) addReaction([metal, acid], [salt, "H2"], { type: "metal-acid", curation: "template" });
 const metalWater: Array<[string, string, string]> = [["Na","H2O","NaOH"],["K","H2O","KOH"],["Li","H2O","LiOH"],["Ca","H2O","Ca(OH)2"],["Ba","H2O","Ba(OH)2"]];
-for (const [metal, water, hydroxide] of metalWater) addReaction([metal, water], [hydroxide, "H2"], { type: "metal-acid", hazardLevel: "high" });
+for (const [metal, water, hydroxide] of metalWater) addReaction([metal, water], [hydroxide, "H2"], { type: "metal-acid", curation: "template", hazardLevel: "high" });
 const metalOxygen: Array<[string, string]> = [["Na","Na2O"],["K","K2O"],["Li","Li2O"],["Mg","MgO"],["Ca","CaO"],["Ba","BaO"],["Al","Al2O3"],["Zn","ZnO"],["Pb","PbO"],["Ag","Ag2O"],["Hg","HgO"],["Ti","TiO2"],["Si","SiO2"],["Sn","SnO2"],["Ni","NiO"]];
-for (const [metal, oxide] of metalOxygen) addReaction([metal, "O2"], [oxide], { type: "metal-oxygen" });
+for (const [metal, oxide] of metalOxygen) addReaction([metal, "O2"], [oxide], { type: "metal-oxygen", curation: "template" });
 const halideReactions: Array<[string, string, string]> = [
   ["Na","Cl2","NaCl"],["K","Cl2","KCl"],["Li","Cl2","LiCl"],["Mg","Cl2","MgCl2"],["Ca","Cl2","CaCl2"],
   ["Al","Cl2","AlCl3"],["Fe","Cl2","FeCl3"],["Cu","Cl2","CuCl2"],["Zn","Cl2","ZnCl2"],["Na","Br2","NaBr"],
   ["K","Br2","KBr"],["Mg","Br2","MgBr2"],["Al","Br2","AlBr3"],["H2","Cl2","HCl"],["H2","Br2","HBr"],
   ["H2","I2","HI"],["H2","F2","HF"]
 ];
-for (const [metal, halogen, salt] of halideReactions) addReaction([metal, halogen], [salt], { type: "halogen" });
+for (const [metal, halogen, salt] of halideReactions) addReaction([metal, halogen], [salt], { type: "halogen", curation: "template" });
 const displacement: Array<[string, string, string, string]> = [
   ["Zn","CuSO4","ZnSO4","Cu"],["Fe","CuSO4","FeSO4","Cu"],["Mg","CuSO4","MgSO4","Cu"],["Al","CuSO4","Al2(SO4)3","Cu"],
   ["Cu","AgNO3","Cu(NO3)2","Ag"],["Zn","AgNO3","Zn(NO3)2","Ag"],["Fe","AgNO3","Fe(NO3)2","Ag"],["Mg","ZnSO4","MgSO4","Zn"],
   ["Fe","Pb(NO3)2","Fe(NO3)2","Pb"],["Zn","Pb(NO3)2","Zn(NO3)2","Pb"],["Cu","Hg(NO3)2","Cu(NO3)2","Hg"],["Fe","SnCl2","FeCl2","Sn"],
   ["Zn","FeSO4","ZnSO4","Fe"],["Mg","FeCl2","MgCl2","Fe"]
 ];
-for (const [metal, salt, newSalt, displaced] of displacement) addReaction([metal, salt], [newSalt, displaced], { type: "displacement" });
+for (const [metal, salt, newSalt, displaced] of displacement) addReaction([metal, salt], [newSalt, displaced], { type: "displacement", curation: "template" });
 const precipitation: Array<[string, string, string, string]> = [
   ["AgNO3","NaCl","AgCl","NaNO3"],["AgNO3","KCl","AgCl","KNO3"],["AgNO3","NaBr","AgBr","NaNO3"],["AgNO3","KI","AgI","KNO3"],
   ["BaCl2","Na2SO4","BaSO4","NaCl"],["BaCl2","H2SO4","BaSO4","HCl"],["Ba(NO3)2","Na2SO4","BaSO4","NaNO3"],
@@ -179,7 +179,7 @@ const precipitation: Array<[string, string, string, string]> = [
   ["AgNO3","K2CrO4","Ag2CrO4","KNO3"],["Pb(NO3)2","Na2SO4","PbSO4","NaNO3"],["CuCl2","Na2S","CuS","NaCl"],
   ["ZnSO4","BaCl2","BaSO4","ZnCl2"],["FeCl2","Na2S","FeS","NaCl"],["AgNO3","Na2S","Ag2S","NaNO3"]
 ];
-for (const [a, b, c, d] of precipitation) addReaction([a, b], [c, d], { type: "precipitation" });
+for (const [a, b, c, d] of precipitation) addReaction([a, b], [c, d], { type: "precipitation", curation: "template" });
 const synthesis: Array<[string[], string[]]> = [
   [["N2","H2"],["NH3"]],[["N2","O2"],["NO"]],[["NO","O2"],["NO2"]],[["NO2","H2O"],["HNO3","NO"]],
   [["SO2","O2"],["SO3"]],[["SO3","H2O"],["H2SO4"]],[["SO2","H2O"],["H2SO3"]],[["CaO","H2O"],["Ca(OH)2"]],
@@ -188,7 +188,7 @@ const synthesis: Array<[string[], string[]]> = [
   [["Fe","S"],["FeS"]],[["Zn","S"],["ZnS"]],[["Cu","S"],["Cu2S"]],[["C2H4","H2"],["C2H6"]],
   [["C2H4","H2O"],["C2H6O"]],[["C2H4","Cl2"],["C2H4Cl2"]],[["CH3COOH","C2H6O"],["C4H8O2","H2O"]]
 ];
-for (const [reactants, products] of synthesis) addReaction(reactants, products, { type: "synthesis" });
+for (const [reactants, products] of synthesis) addReaction(reactants, products, { type: "synthesis", curation: "template" });
 const decomposition: Array<[string[], string[]]> = [
   [["CaCO3"],["CaO","CO2"]],[["MgCO3"],["MgO","CO2"]],[["H2O2"],["H2O","O2"]],[["KClO3"],["KCl","O2"]],
   [["NaHCO3"],["Na2CO3","CO2","H2O"]],[["NH4NO2"],["N2","H2O"]],[["NH4NO3"],["N2O","H2O"]],
@@ -196,13 +196,13 @@ const decomposition: Array<[string[], string[]]> = [
   [["Cu(OH)2"],["CuO","H2O"]],[["Fe(OH)3"],["Fe2O3","H2O"]],[["Al(OH)3"],["Al2O3","H2O"]],
   [["HgO"],["Hg","O2"]],[["Ag2O"],["Ag","O2"]],[["KClO4"],["KCl","O2"]]
 ];
-for (const [reactants, products] of decomposition) addReaction(reactants, products, { type: "decomposition" });
+for (const [reactants, products] of decomposition) addReaction(reactants, products, { type: "decomposition", curation: "template" });
 const redox: Array<[string[], string[]]> = [
   [["Fe2O3","CO"],["Fe","CO2"]],[["CuO","H2"],["Cu","H2O"]],[["CuO","C"],["Cu","CO2"]],
   [["Fe2O3","Al"],["Al2O3","Fe"]],[["ZnO","C"],["Zn","CO"]],[["PbO","C"],["Pb","CO2"]],
   [["Fe3O4","CO"],["Fe","CO2"]],[["MnO2","HCl"],["MnCl2","Cl2","H2O"]],[["H2S","O2"],["SO2","H2O"]],[["C","H2O"],["CO","H2"]]
 ];
-for (const [reactants, products] of redox) addReaction(reactants, products, { type: "redox" });
+for (const [reactants, products] of redox) addReaction(reactants, products, { type: "redox", curation: "template" });
 addReaction(["C6H12O6"], ["C2H6O", "CO2"], { type: "biological" });
 addReaction(["C6H12O6"], ["C3H6O3"], { type: "biological" });
 addReaction(["CO2", "H2O"], ["C6H12O6", "O2"], { type: "biological", conditions: loc("In green plants with sunlight", "در گیاهان سبز با نور خورشید") });
@@ -217,8 +217,8 @@ addReaction(["CH3CHO", "H2"], ["C2H6O"], { type: "organic" });
 addReaction(["CH3COOH", "NaOH"], ["CH3COONa", "H2O"], { type: "neutralization" });
 const extraBases: Array<[string, string, string]> = [["RbOH","RbCl","RbNO3"],["CsOH","CsCl","CsNO3"],["Sr(OH)2","SrCl2","Sr(NO3)2"]];
 for (const [base, chloride, nitrate] of extraBases) {
-  addReaction(["HCl", base], [chloride, "H2O"], { type: "neutralization" });
-  addReaction(["HNO3", base], [nitrate, "H2O"], { type: "neutralization" });
+  addReaction(["HCl", base], [chloride, "H2O"], { type: "neutralization", curation: "template" });
+  addReaction(["HNO3", base], [nitrate, "H2O"], { type: "neutralization", curation: "template" });
 }
 
 // --- Expansion set (Stage 17) ----------------------------------------------
@@ -226,7 +226,7 @@ const expansionAcidOxides: Array<[string, string, string, string]> = [
   ["CuO","H2SO4","CuSO4","H2O"], ["MgO","HCl","MgCl2","H2O"], ["CaO","HCl","CaCl2","H2O"],
   ["ZnO","H2SO4","ZnSO4","H2O"], ["Na2O","HCl","NaCl","H2O"], ["K2O","HNO3","KNO3","H2O"]
 ];
-for (const [oxide, acid, salt, water] of expansionAcidOxides) addReaction([oxide, acid], [salt, water], { type: "neutralization" });
+for (const [oxide, acid, salt, water] of expansionAcidOxides) addReaction([oxide, acid], [salt, water], { type: "neutralization", curation: "template" });
 addReaction(["Fe2O3", "HCl"], ["FeCl3", "H2O"], { type: "neutralization" });
 addReaction(["Al2O3", "HCl"], ["AlCl3", "H2O"], { type: "neutralization" });
 addReaction(["CuO", "HNO3"], ["Cu(NO3)2", "H2O"], { type: "neutralization" });

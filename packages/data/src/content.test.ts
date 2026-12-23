@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { compoundByFormula } from "./compounds";
+import { compounds, compoundByFormula } from "./compounds";
 import { findReaction, reactions } from "./reactions";
 import { experiments } from "./experiments";
-import { compounds } from "./compounds";
+import { elements } from "./elements";
 describe("content expansion", () => {
   it("adds extra curated compounds with fun facts", () => {
     const baking = compounds.find((c) => c.name.en === "Baking soda");
@@ -10,6 +10,15 @@ describe("content expansion", () => {
     expect(baking?.funFact.en).toContain("pancakes");
     expect(compounds.length).toBeGreaterThanOrEqual(500);
     expect(compoundByFormula("NaHCO3")?.name.fa.length).toBeGreaterThan(0);
+  });
+  it("matches the audited v1 counts exactly and labels generated data", () => {
+    expect(elements.length).toBe(118);
+    expect(compounds.length).toBe(933);
+    expect(reactions.length).toBe(335);
+    expect(experiments.length).toBe(141);
+    expect(compounds.filter((c) => c.curation === "template").length).toBe(784);
+    expect(reactions.filter((r) => r.curation === "template").length).toBeGreaterThan(200);
+    expect(experiments.every((e) => e.curation === "template")).toBe(true);
   });
   it("adds extra reactions and quests", () => {
     expect(reactions.length).toBeGreaterThanOrEqual(280);

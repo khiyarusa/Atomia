@@ -7,7 +7,7 @@ export const compoundCategoryLabels: Record<string, LocalizedText> = {
   acid: loc("Acid", "اسید"), base: loc("Base", "باز"), gas: loc("Gas", "گاز"), oxide: loc("Oxide", "اکسید"),
   "ionic-salt": loc("Ionic salt", "نمک یونی"), biomolecule: loc("Biomolecule", "زیست‌مولکول"), inorganic: loc("Inorganic compound", "ترکیب معدنی")
 };
-interface CompoundSpec { en: string; fa: string; smiles?: string; formula?: string; category: string; properties?: Record<string, LocalizedText>; uses?: LocalizedText[]; hazards?: LocalizedText[]; funFact?: LocalizedText; }
+interface CompoundSpec { en: string; fa: string; smiles?: string; formula?: string; category: string; properties?: Record<string, LocalizedText>; uses?: LocalizedText[]; hazards?: LocalizedText[]; funFact?: LocalizedText; curation?: "curated" | "template"; }
 const list: CompoundData[] = [];
 const idCounts = new Map<string, number>();
 const exactHashIndex = new Map<string, CompoundData>();
@@ -29,7 +29,8 @@ function addCompound(spec: CompoundSpec): CompoundData {
   const compound: CompoundData = {
     id, formula: displayFormula, name: loc(spec.en, spec.fa), graph, category: spec.category,
     properties: spec.properties ?? {}, uses: spec.uses ?? [], hazards: spec.hazards ?? [],
-    funFact: spec.funFact ?? loc(`${spec.en} has the formula ${displayFormula}.`, `${spec.fa} فرمول ${displayFormula} را دارد.`)
+    funFact: spec.funFact ?? loc(`${spec.en} has the formula ${displayFormula}.`, `${spec.fa} فرمول ${displayFormula} را دارد.`),
+    curation: spec.curation ?? "curated"
   };
   list.push(compound);
   if (spec.smiles) { const hash = canonicalHash(graph); if (!exactHashIndex.has(hash)) exactHashIndex.set(hash, compound); }
@@ -70,22 +71,22 @@ const ALKANE_FA = ["", "متان", "اتان", "پروپان", "بوتان", "پ
 const ALKENE_FA = ["", "", "اتن", "پروپن", "بوتن", "پنتن", "هکسن", "هپتن", "اکتن", "نونن", "دکن", "اوندکن", "دودکن", "تریدکن", "تترادکن", "پنتادکن"];
 const ALKYNE_FA = ["", "", "اتین", "پروپین", "بوتین", "پنتین", "هگزین", "هپتین", "اکتین", "نونین", "دکین"];
 const ALKYL_FA = ["", "متیل", "اتیل", "پروپیل", "بوتیل", "پنتیل", "هگزیل", "هپتیل", "اکتیل", "نونیل", "دسیل"];
-for (let n = 1; n <= 20; n++) addCompound({ en: n === 1 ? "Methane" : n === 2 ? "Ethane" : `${STEMS[n]}ane`, fa: ALKANE_FA[n], smiles: "C".repeat(n), category: "organic" });
-for (let n = 2; n <= 15; n++) addCompound({ en: n === 2 ? "Ethene" : n === 3 ? "Propene" : `${STEMS[n]}ene`, fa: ALKENE_FA[n], smiles: `${"C".repeat(n - 1)}=C`, category: "organic" });
-for (let n = 2; n <= 10; n++) addCompound({ en: n === 2 ? "Ethyne" : n === 3 ? "Propyne" : `${STEMS[n]}yne`, fa: ALKYNE_FA[n], smiles: `${"C".repeat(n - 1)}#C`, category: "organic" });
-for (let n = 1; n <= 12; n++) addCompound({ en: n === 1 ? "Methanol" : n === 2 ? "Ethanol" : `${STEMS[n]}an-1-ol`, fa: `${ALKANE_FA[n]}ول`, smiles: `${"C".repeat(n)}O`, category: "organic" });
-for (let n = 1; n <= 12; n++) addCompound({ en: `${STEMS[n]}anoic acid`, fa: `اسید ${ALKANE_FA[n].replace(/ان$/, "انوئیک")}`, smiles: n === 1 ? "OC=O" : `${"C".repeat(n - 1)}C(=O)O`, category: "acid" });
-for (let n = 1; n <= 10; n++) addCompound({ en: `${STEMS[n]}anal`, fa: `${ALKANE_FA[n]}‌آل`, smiles: `${"C".repeat(n - 1)}C=O`, category: "organic" });
-for (let n = 3; n <= 12; n++) addCompound({ en: `${STEMS[n]}anone`, fa: `${ALKANE_FA[n]}ون`, smiles: `${"C".repeat(n - 2)}C(=O)C`, category: "organic" });
-for (let n = 1; n <= 12; n++) addCompound({ en: `${STEMS[n]}anamine`, fa: `${ALKANE_FA[n]}‌آمین`, smiles: `${"C".repeat(n)}N`, category: "base" });
-for (let n = 2; n <= 12; n++) addCompound({ en: `${STEMS[n]}anenitrile`, fa: `${ALKANE_FA[n]}نیتریل`, smiles: `${"C".repeat(n - 1)}C#N`, category: "organic" });
-for (let m = 1; m <= 10; m++) addCompound({ en: `${STEMS[m]}oxy${STEMS[m]}ane`, fa: `دی${ALKYL_FA[m]} اتر`, smiles: `${"C".repeat(m)}O${"C".repeat(m)}`, category: "organic" });
-for (let n = 2; n <= 12; n++) addCompound({ en: `${STEMS[n]}ane-1,${n}-diol`, fa: `${ALKANE_FA[n]}‌دی‌ال`, smiles: `OC${"C".repeat(n - 2)}CO`, category: "organic" });
-for (let n = 1; n <= 10; n++) addCompound({ en: `${STEMS[n]}anethiol`, fa: `${ALKANE_FA[n]}‌تیول`, smiles: `${"C".repeat(n)}S`, category: "organic" });
+for (let n = 1; n <= 20; n++) addCompound({ en: n === 1 ? "Methane" : n === 2 ? "Ethane" : `${STEMS[n]}ane`, fa: ALKANE_FA[n], smiles: "C".repeat(n), category: "organic", curation: "template" });
+for (let n = 2; n <= 15; n++) addCompound({ en: n === 2 ? "Ethene" : n === 3 ? "Propene" : `${STEMS[n]}ene`, fa: ALKENE_FA[n], smiles: `${"C".repeat(n - 1)}=C`, category: "organic", curation: "template" });
+for (let n = 2; n <= 10; n++) addCompound({ en: n === 2 ? "Ethyne" : n === 3 ? "Propyne" : `${STEMS[n]}yne`, fa: ALKYNE_FA[n], smiles: `${"C".repeat(n - 1)}#C`, category: "organic", curation: "template" });
+for (let n = 1; n <= 12; n++) addCompound({ en: n === 1 ? "Methanol" : n === 2 ? "Ethanol" : `${STEMS[n]}an-1-ol`, fa: `${ALKANE_FA[n]}ول`, smiles: `${"C".repeat(n)}O`, category: "organic", curation: "template" });
+for (let n = 1; n <= 12; n++) addCompound({ en: `${STEMS[n]}anoic acid`, fa: `اسید ${ALKANE_FA[n].replace(/ان$/, "انوئیک")}`, smiles: n === 1 ? "OC=O" : `${"C".repeat(n - 1)}C(=O)O`, category: "acid", curation: "template" });
+for (let n = 1; n <= 10; n++) addCompound({ en: `${STEMS[n]}anal`, fa: `${ALKANE_FA[n]}‌آل`, smiles: `${"C".repeat(n - 1)}C=O`, category: "organic", curation: "template" });
+for (let n = 3; n <= 12; n++) addCompound({ en: `${STEMS[n]}anone`, fa: `${ALKANE_FA[n]}ون`, smiles: `${"C".repeat(n - 2)}C(=O)C`, category: "organic", curation: "template" });
+for (let n = 1; n <= 12; n++) addCompound({ en: `${STEMS[n]}anamine`, fa: `${ALKANE_FA[n]}‌آمین`, smiles: `${"C".repeat(n)}N`, category: "base", curation: "template" });
+for (let n = 2; n <= 12; n++) addCompound({ en: `${STEMS[n]}anenitrile`, fa: `${ALKANE_FA[n]}نیتریل`, smiles: `${"C".repeat(n - 1)}C#N`, category: "organic", curation: "template" });
+for (let m = 1; m <= 10; m++) addCompound({ en: `${STEMS[m]}oxy${STEMS[m]}ane`, fa: `دی${ALKYL_FA[m]} اتر`, smiles: `${"C".repeat(m)}O${"C".repeat(m)}`, category: "organic", curation: "template" });
+for (let n = 2; n <= 12; n++) addCompound({ en: `${STEMS[n]}ane-1,${n}-diol`, fa: `${ALKANE_FA[n]}‌دی‌ال`, smiles: `OC${"C".repeat(n - 2)}CO`, category: "organic", curation: "template" });
+for (let n = 1; n <= 10; n++) addCompound({ en: `${STEMS[n]}anethiol`, fa: `${ALKANE_FA[n]}‌تیول`, smiles: `${"C".repeat(n)}S`, category: "organic", curation: "template" });
 for (let n = 1; n <= 8; n++) {
   const alkane = n === 1 ? "methane" : n === 2 ? "ethane" : `${STEMS[n]}ane`;
   for (const [symbol, prefix, faPrefix] of [["Cl", "chloro", "کلرو"], ["Br", "bromo", "برومو"]] as const) {
-    addCompound({ en: n === 1 ? `${prefix}methane` : `1-${prefix}${alkane}`, fa: `${faPrefix}${ALKANE_FA[n]}`, smiles: `${"C".repeat(n)}${symbol}`, category: "organic" });
+    addCompound({ en: n === 1 ? `${prefix}methane` : `1-${prefix}${alkane}`, fa: `${faPrefix}${ALKANE_FA[n]}`, smiles: `${"C".repeat(n)}${symbol}`, category: "organic", curation: "template" });
   }
 }
 const AMINO_ACIDS: Array<[string, string, string?]> = [
@@ -173,7 +174,7 @@ for (const cation of CATIONS) {
     const counts = parseFormula(formula);
     const totalAtoms = Object.values(counts).reduce((sum, value) => sum + value, 0);
     if (totalAtoms > 18) continue;
-    addCompound({ en: `${cation.en} ${anion.en}`, fa: `${cation.fa} ${anion.fa}`, formula, category: "ionic-salt" });
+    addCompound({ en: `${cation.en} ${anion.en}`, fa: `${cation.fa} ${anion.fa}`, formula, category: "ionic-salt", curation: "template" });
   }
 }
 const EXTRA_FUN_FACTS: Record<string, LocalizedText> = {

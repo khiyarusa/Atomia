@@ -15,13 +15,15 @@ export const bondSchema = z.object({ a: z.number().int().nonnegative(), b: z.num
 export const moleculeGraphSchema = z.object({ atoms: z.array(z.object({ element: z.string().min(1).max(3), charge: z.number().int().optional() })), bonds: z.array(bondSchema) });
 export const compoundSchema = z.object({
   id: z.string().min(1), formula: z.string().min(1), name: localizedTextSchema, graph: moleculeGraphSchema, category: z.string().min(1),
-  properties: z.record(z.string(), localizedTextSchema).default({}), uses: z.array(localizedTextSchema).default([]), hazards: z.array(localizedTextSchema).default([]), funFact: localizedTextSchema
+  properties: z.record(z.string(), localizedTextSchema).default({}), uses: z.array(localizedTextSchema).default([]), hazards: z.array(localizedTextSchema).default([]), funFact: localizedTextSchema,
+  curation: z.enum(["curated", "template"]).default("curated"), sourceNote: localizedTextSchema.optional()
 });
 export const reactionSchema = z.object({
   id: z.string().min(1), reactants: z.array(z.string().min(1)).min(1), products: z.array(z.string().min(1)).min(1), equation: z.string().min(1),
   conditions: localizedTextSchema, observations: z.array(localizedTextSchema).min(1), explanation: localizedTextSchema, safety: localizedTextSchema,
   hazardLevel: z.enum(["none", "low", "medium", "high"]).default("none"),
-  effects: z.array(z.enum(["bubbles", "color", "precipitate", "flame", "heat", "smoke"])).default([])
+  effects: z.array(z.enum(["bubbles", "color", "precipitate", "flame", "heat", "smoke"])).default([]),
+  curation: z.enum(["curated", "template"]).default("curated"), sourceNote: localizedTextSchema.optional()
 });
 export const experimentStepSchema = z.object({
   id: z.string().min(1), title: localizedTextSchema, instruction: localizedTextSchema, hint: localizedTextSchema,
@@ -30,7 +32,8 @@ export const experimentStepSchema = z.object({
 export const experimentSchema = z.object({
   id: z.string().min(1), title: localizedTextSchema, summary: localizedTextSchema, goal: localizedTextSchema,
   difficulty: z.enum(["beginner", "easy", "medium", "hard"]), stars: z.number().int().min(1).max(3), target: z.string().optional(),
-  steps: z.array(experimentStepSchema).min(1), unlockAfter: z.string().nullable().default(null)
+  steps: z.array(experimentStepSchema).min(1), unlockAfter: z.string().nullable().default(null),
+  curation: z.enum(["curated", "template"]).default("template"), chain: z.string().optional(), story: localizedTextSchema.optional(), reward: localizedTextSchema.optional()
 });
 export type LocalizedText = z.infer<typeof localizedTextSchema>;
 export type ElementData = z.infer<typeof elementSchema>;
