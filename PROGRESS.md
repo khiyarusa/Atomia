@@ -504,3 +504,17 @@ No inflated numbers, no stubs, no dead UI, no known crashers.
 - Tests: `texts-v4.test.tsx`; 172 tests / 49 files; visual baselines refreshed with hint banners.
 - CI evidence: all jobs green on `58be9ff` in
   [51354344362](https://github.com/khiyarusa/Atomia/actions/runs/51354344362).
+
+## Stage 47 — Optimization for weak systems ✅
+- Commits `5b0e747`, `7b6c29f`; `docs/perf-v4.md` published with before/after CI numbers.
+- Added dynamic resolution scaling (rolling 45-frame sample, 0.65–1.0 px-ratio, pure-tested), idle
+  frame throttling (~25 fps after 1.8 s without input, instant on interaction), visibility pause for
+  WebGL loop (document.hidden) and sandbox loop (document.hidden + IntersectionObserver + dirty
+  redraw while paused), installer size budget gate wired into Release publish job.
+- Weak-system profile CI numbers (run 51356207229 vs stage-46 run 51354344362): initial JS 81,114 B
+  gzip (budget 307,200), total 339,130 B (budget 1,572,864), TTI 2,244 ms (≤5,000), FCP 1,044 ms
+  (≤3,500), heap 10 MB with 0 B soak growth, fixed-scene software-GL FPS low 10→32 / medium 12→34 /
+  high 9→21 / ultra 7→11; all budgets pass.
+- Tests: `packages/render/src/scaling.test.ts`, `optimization.test.ts`; 174 tests / 51 files.
+- CI evidence: all jobs green (quality, screenshots, perf budgets, e2e/a11y) on `7b6c29f` in
+  [51356207229](https://github.com/khiyarusa/Atomia/actions/runs/51356207229).
