@@ -5,7 +5,7 @@ import { chromium } from "playwright";
 const root = process.cwd();
 const outDir = path.join(root, "docs", "screenshots");
 fs.mkdirSync(outDir, { recursive: true });
-const server = spawn("npm", ["run", "preview", "-w", "@atomia/studio", "--", "--port", "4173", "--strictPort"], { cwd: root, stdio: "inherit" });
+const server = spawn("npm", ["run", "preview", "-w", "@atomia/studio", "--", "--port", "4173", "--strictPort", "--host", "127.0.0.1"], { cwd: root, stdio: "inherit" });
 async function waitForServer(url, attempts = 60) {
   for (let i = 0; i < attempts; i++) {
     try { const res = await fetch(url); if (res.ok) return true; } catch { /* retry */ }
