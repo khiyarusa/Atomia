@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AdaptiveQuality, deviceTierHint, qualityProfile, type QualityTier } from "./quality";
+import { AdaptiveQuality, deviceTierHint, qualityProfile, tierFromFps, type QualityTier } from "./quality";
 import { FIXED_SCENES, TIER_BUDGETS, estimateDrawCalls, estimateTriangles } from "./scene-budget";
 const TIERS: QualityTier[] = ["low", "medium", "high", "ultra"];
 describe("rendering budgets", () => {
