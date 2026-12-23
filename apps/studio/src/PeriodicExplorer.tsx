@@ -289,7 +289,7 @@ export function PeriodicExplorer({ lang }: { lang: Lang }) {
           <div className="periodic-grid">
             {filtered.map((el) => {
               const col = el.group ?? (el.z <= 71 ? el.z - 54 : el.z - 86);
-              const row = el.group === null ? (el.z <= 71 ? 8 : 9) : el.period;
+              const row = el.group === null ? (el.z <= 71 ? 9 : 10) : el.period;
               const rawHeat = heatmap === "family" ? null : heatValue(el, heatmap);
               const intensity = rawHeat === null || rawHeat <= 0 ? null : Math.max(0, Math.min(1, (rawHeat - heatRange.min) / Math.max(1e-9, heatRange.max - heatRange.min)));
               const tileStyle: CSSProperties = {

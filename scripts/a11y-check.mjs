@@ -110,9 +110,10 @@ try {
       if (html.lang !== lang) failures.push(`${lang}/${theme}: html lang ${html.lang}`);
       if (html.dir !== (lang === "fa" ? "rtl" : "ltr")) failures.push(`${lang}/${theme}: dir ${html.dir}`);
       if (html.bodyDir !== html.dir) failures.push(`${lang}/${theme}: body direction ${html.bodyDir} != ${html.dir}`);
-      // Keyboard: first Tab reaches skip link with visible focus ring, Enter reaches main content.
-      await page.locator("h1").first().click({ position: { x: 1, y: 1 } }).catch(() => undefined);
-      await page.evaluate(() => { document.activeElement?.blur?.(); window.scrollTo(0, 0); });
+      // Keyboard: fresh navigation, first Tab reaches skip link with visible focus ring, Enter reaches main content.
+      await page.goto(BASE, { waitUntil: "networkidle" });
+      await page.waitForSelector(".doors");
+      await page.evaluate(() => window.scrollTo(0, 0));
       await page.keyboard.press("Tab");
       const focusState = await page.evaluate(() => {
         const el = document.activeElement;

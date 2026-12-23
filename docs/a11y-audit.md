@@ -49,3 +49,5 @@
 - **Automated check:** `scripts/a11y-check.mjs` in CI job `e2e` inspects 48 screens (11 modes +
   periodic detail × fa/en × dark/light): landmarks, single h1, skip link, unique ids, accessible
   names, form labels, live regions, touch targets, LTR formulas, keyboard skip path. Result: PASS.
+  The check also caught and fixed a real layout bug: lanthanide tiles were placed on the 8px grid
+  spacer row; they now sit in their own 56px row (rows 9/10 for lanthanides/actinides).
