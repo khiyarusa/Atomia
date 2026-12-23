@@ -407,7 +407,31 @@ const strings = {
   phaseObs_unknown: { en: "Phase data is not listed for this temperature range.", fa: "داده حالت برای این محدوده دما ثبت نشده است." },
   pressurePhaseNote: { en: "Pressure shifts real boiling points; phase labels here use normal-pressure reference points, while the volume readout follows the ideal gas law.", fa: "فشار نقطه جوش واقعی را جابه‌جا می‌کند؛ برچسب حالت اینجا از نقاط مرجع فشار معمولی استفاده می‌کند و عدد حجم از قانون گاز ایده‌آل پیروی می‌کند." },
   narrationReaction: { en: "Reaction: {name}. Balanced equation: {equation}. {observation}", fa: "واکنش: {name}. معادله موازنه‌شده: {equation}. {observation}" },
-  narrationNoReaction: { en: "No curated reaction happens for these two substances.", fa: "برای این دو ماده واکنش گردآوری‌شده‌ای رخ نمی‌دهد." }
+  narrationNoReaction: { en: "No curated reaction happens for these two substances.", fa: "برای این دو ماده واکنش گردآوری‌شده‌ای رخ نمی‌دهد." },
+  commandPalette: { en: "Search the lab", fa: "جستجو در آزمایشگاه" },
+  searchEverything: { en: "Search rooms, elements and compounds", fa: "جستجوی اتاق‌ها، عناصر و ترکیب‌ها" },
+  searchPlaceholder: { en: "Type a room, element or compound…", fa: "نام اتاق، عنصر یا ترکیب را بنویس…" },
+  paletteHint: { en: "Press Ctrl+K anywhere to open this. Esc closes it.", fa: "هر جا Ctrl+K را بزن تا باز شود. Esc می‌بنددش." },
+  paletteResults: { en: "Search results", fa: "نتیجه‌های جستجو" },
+  paletteRoom: { en: "Room", fa: "اتاق" },
+  paletteAction: { en: "Action", fa: "کنش" },
+  paletteElement: { en: "Element — opens the periodic table", fa: "عنصر — جدول تناوبی را باز می‌کند" },
+  paletteCompound: { en: "Compound — opens in the builder", fa: "ترکیب — در مولکول‌ساز باز می‌شود" },
+  paletteTour: { en: "Start the 2-minute water tour", fa: "شروع تور ۲ دقیقه‌ای آب" },
+  paletteTheme: { en: "Switch light / dark theme", fa: "تغییر پوسته روشن / تیره" },
+  paletteLanguage: { en: "Switch English / فارسی", fa: "تغییر زبان انگلیسی / فارسی" },
+  noPaletteResults: { en: "Nothing matches yet. Try another room or compound name.", fa: "هنوز چیزی پیدا نشد. نام اتاق یا ترکیب دیگری را امتحان کن." },
+  favorites: { en: "Quick favorites", fa: "علاقه‌مندی‌های سریع" },
+  recents: { en: "Recent rooms", fa: "اتاق‌های اخیر" },
+  firstRunTitle: { en: "Your first 5 minutes", fa: "۵ دقیقه اول تو" },
+  firstRunProgress: { en: "{done} of {total} done", fa: "{done} از {total} انجام شد" },
+  firstRunStepBuild: { en: "Build a water molecule", fa: "یک مولکول آب بساز" },
+  firstRunStepReact: { en: "Run one lively reaction", fa: "یک واکنش زنده اجرا کن" },
+  firstRunStepMission: { en: "Finish one mission and save it", fa: "یک مأموریت را تمام کن و ذخیره‌اش کن" },
+  firstRunSkip: { en: "Skip for now", fa: "فعلاً رد کن" },
+  firstRunResume: { en: "Resume the tour", fa: "ادامه تور" },
+  firstRunDone: { en: "You did it — the whole lab is open to you now. Explore freely!", fa: "انجامش دادی — حالا کل آزمایشگاه باز است. آزادانه بگرد!" },
+  firstRunSkippedHint: { en: "No pressure. Your path stays here whenever you want to continue.", fa: "عجله‌ای نیست. مسیرت هر وقت خواستی همین‌جا منتظر است." }
 } as const satisfies Record<string, { en: string; fa: string }>;
 export type StringKey = keyof typeof strings;
 export function catalogKeys(): StringKey[] { return Object.keys(strings) as StringKey[]; }

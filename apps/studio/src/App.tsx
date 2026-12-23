@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from "react";
+import type { MoleculeGraph } from "@atomia/chem";
 import { dirFor, t, type Lang, type ModeId, type ThemeMode } from "@atomia/ui";
 import { Home, roomTitle } from "./Home";
 import { useMoleculeStore } from "./store";
@@ -17,6 +18,8 @@ import { ErrorBoundary } from "./ErrorBoundary";
 import { LoadingState, ToastHost } from "./Feedback";
 import { pushToast } from "./toast";
 import { useUpdateAvailable } from "./useUpdateAvailable";
+import { CommandPalette } from "./CommandPalette";
+import { loadFavorites, loadRecents, recordRecent, toggleFavorite } from "./labPrefs";
 
 const MORE_MODES: ModeId[] = ["states", "sandbox", "quests", "quiz", "gallery", "design", "about"];
 const LAST_MODE_KEY = "atomia.lastMode";
@@ -55,6 +58,9 @@ export function App() {
   const [soundOn, setSoundOn] = useState<boolean>(() => loadSoundEnabled());
   const [online, setOnline] = useState<boolean>(() => typeof navigator === "undefined" ? true : navigator.onLine !== false);
   const updateAvailable = useUpdateAvailable();
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [recents, setRecents] = useState<ModeId[]>(() => loadRecents());
+  const [favorites, setFavorites] = useState<ModeId[]>(() => loadFavorites());
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -80,7 +86,32 @@ export function App() {
     };
   }, [lang]);
 
-  function navigate(next: ModeId) { if (next !== "builder") setTourActive(false); setMode(next); }
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    function onKey(event: KeyboardEvent) {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setPaletteOpen((open) => !open);
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  function navigate(next: ModeId) {
+    if (next !== "builder") setTourActive(false);
+    if (next !== "home") setRecents(recordRecent(next));
+    setMode(next);
+  }
+  function openGraphInBuilder(graph: MoleculeGraph) {
+    setTourActive(false);
+    useMoleculeStore.getState().loadGraph(graph);
+    setRecents(recordRecent("builder"));
+    setMode("builder");
+  }
+  function handleToggleFavorite(mode: ModeId) { setFavorites(toggleFavorite(mode)); }
+  function toggleTheme() { setTheme(theme === "dark" ? "light" : "dark"); }
+  function toggleLang() { setLang(lang === "en" ? "fa" : "en"); }
   function startTour() { useMoleculeStore.getState().clear(); setTourActive(true); setMode("builder"); }
   function finishTour() { setTourActive(false); setTourDone(true); writeStorage(ONBOARDING_KEY, "done"); }
 
@@ -93,8 +124,9 @@ export function App() {
           <details className="more-menu"><summary className="chip">{t("more", lang)}</summary>
             <div className="more-list">{MORE_MODES.map((id) => <button key={id} className="more-item" data-mode={id} onClick={(event) => { event.currentTarget.closest("details")?.removeAttribute("open"); navigate(id); }}>{roomTitle(id, lang)}</button>)}</div>
           </details>
-          <button className="chip" data-action="theme" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label={t(theme === "dark" ? "themeToLight" : "themeToDark", lang)} title={t(theme === "dark" ? "themeToLight" : "themeToDark", lang)}>{theme === "dark" ? "☀" : "☾"}</button>
-          <button className="chip" data-action="lang" onClick={() => setLang(lang === "en" ? "fa" : "en")} aria-label={t("language", lang)}>{lang === "en" ? t("persian", lang) : t("english", lang)}</button>
+          <button className="chip" data-action="palette" onClick={() => setPaletteOpen(true)} aria-label={t("searchEverything", lang)} title={t("searchEverything", lang)}>⌕</button>
+          <button className="chip" data-action="theme" onClick={toggleTheme} aria-label={t(theme === "dark" ? "themeToLight" : "themeToDark", lang)} title={t(theme === "dark" ? "themeToLight" : "themeToDark", lang)}>{theme === "dark" ? "☀" : "☾"}</button>
+          <button className="chip" data-action="lang" onClick={toggleLang} aria-label={t("language", lang)}>{lang === "en" ? t("persian", lang) : t("english", lang)}</button>
           <button className="chip" data-action="sound" aria-pressed={soundOn} aria-label={soundOn ? t("soundOn", lang) : t("soundOff", lang)} onClick={() => { const next = !soundOn; setSoundOn(next); saveSoundEnabled(next); if (next) playSound("pop"); }}>{soundOn ? "🔊" : "🔇"}</button>
         </div>
       </header>
@@ -108,7 +140,7 @@ export function App() {
       <div id="main-content" tabIndex={-1}>
         <ErrorBoundary lang={lang} key={`${mode}-${lang}`}>
         <Suspense fallback={<main className="placeholder"><LoadingState label={t("loadingRoom", lang)} /></main>}>
-        {mode === "home" ? <Home lang={lang} lastRoom={lastRoom} onNavigate={navigate} onStartTour={startTour} tourDone={tourDone} />
+        {mode === "home" ? <Home lang={lang} lastRoom={lastRoom} onNavigate={navigate} onStartTour={startTour} tourDone={tourDone} onOpenPalette={() => setPaletteOpen(true)} recents={recents} favorites={favorites} onToggleFavorite={handleToggleFavorite} />
           : mode === "periodic" ? <PeriodicExplorer lang={lang} />
           : mode === "builder" ? <MoleculeBuilder lang={lang} tutorial={tourActive} onTutorialComplete={finishTour} />
           : mode === "reactions" ? <ReactionsLab lang={lang} />
@@ -119,7 +151,7 @@ export function App() {
           : mode === "gallery" ? <GalleryLab lang={lang} onNavigate={navigate} />
           : mode === "design" ? <ComponentGallery lang={lang} />
           : mode === "about" ? <AboutPanel lang={lang} onReplayTour={startTour} />
-          : <Home lang={lang} lastRoom={lastRoom} onNavigate={navigate} onStartTour={startTour} tourDone={tourDone} />}
+          : <Home lang={lang} lastRoom={lastRoom} onNavigate={navigate} onStartTour={startTour} tourDone={tourDone} onOpenPalette={() => setPaletteOpen(true)} recents={recents} favorites={favorites} onToggleFavorite={handleToggleFavorite} />}
         </Suspense>
         </ErrorBoundary>
       </div>
@@ -128,6 +160,8 @@ export function App() {
         <button className="creator footer-link" onClick={() => navigate("about")}>{t("creator", lang)}: Amin · Telegram @mozrd · Rubika @angosht0</button>
       </footer>
       <ToastHost lang={lang} />
+      <CommandPalette open={paletteOpen} lang={lang} onClose={() => setPaletteOpen(false)} onNavigate={navigate}
+        onOpenGraph={openGraphInBuilder} onStartTour={startTour} onToggleTheme={toggleTheme} onToggleLanguage={toggleLang} />
     </div>
   );
 }
