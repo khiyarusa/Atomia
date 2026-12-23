@@ -263,4 +263,6 @@ bilingual changelog. No inflated counts, no stubs, no P0/P1 bugs known.
   pH scale and titration calculator (`SolutionTools`).
 - New `@atomia/chem` solutions module + known-value tests for pH, dilution, titration; data tests
   validate new schema fields, counts, isomer ambiguity and all reaction categories.
-- CI evidence: pending this commit.
+- CI evidence: quality/tests + deterministic 54-image screenshots + perf green on main commit
+  `d5638cf` (includes renderer light-theme bloom transparency fix and fixed-quality screenshot probe)
+  in [51302139803](https://github.com/khiyarusa/Atomia/actions/runs/51302139803).
