@@ -1,5 +1,76 @@
 # Changelog
 
+## 4.0.0 — The Living, Free, Complete Lab (2026-12-23)
+
+### English
+- **Truth audit & UI/UX 4.0 (Stages 40–41):** reproducible v4 inventory; canvas-first layout with
+  floating glass panels, refreshed design tokens, first-run 5-minute checklist (skip/resumable),
+  recents, favorites, hidden command palette (Ctrl/Cmd+K) with lazy data loading, and full empty/
+  loading/error/offline/update states.
+- **Living lab (Stage 42):** temperature-scaled atom breathing/wobble, bond spring/pop/glow/break
+  particles, data-driven reaction effects (glow, colour wave, bubbles, precipitate, flame, smoke,
+  steam, heat shimmer), day/night lab ambience, optional restrained sound, smooth camera with idle
+  rotate, quality-tier scaling and reduced-motion support.
+- **Freedom & tool belt (Stage 43):** sandbox raised to 360 particles with 4 containers, 12 addable
+  elements, pour/mix tools, full tool belt and instruments, unlimited undo/redo, named save slots,
+  branch/duplicate/rename/delete+undo, autosave + crash recovery, strict experiment import/export,
+  PNG snapshots, and free-build analysis with honest unknown-molecule wording.
+- **Chemistry depth (Stage 44):** **118** elements (ionization energy for first 20), **77**
+  hand-curated compounds, **74** hand-curated balanced reactions, **19** missions in **6** chains;
+  indicators, solubility, electrochemistry basics, organic functional groups, periodic trend
+  explanations, yield/limiting-reagent and qualitative rate-factor teaching models, hazard guidance,
+  and a test-enforced forbidden-content safety list.
+- **Modes, progression & delight (Stage 45):** one new capability per mode (shape insight, reaction
+  catalogue, trend chart, story-arc overview, quiz mistake review, gallery collections + compare,
+  sandbox quick mixtures, states gas-law chart), XP/levels, streaks, daily suggestion, 9 achievements,
+  and cosmetic lab skins unlocked by level.
+- **Human texts (Stage 46):** 635 bilingual catalog strings rewritten warm and plain with fa/en parity,
+  Persian-script and placeholder tests, error messages with cause + fix-it, and dismissible guided
+  hints in every mode.
+- **Optimization for weak systems (Stage 47):** dynamic resolution scaling, idle frame throttling,
+  visibility pause, per-mode lazy chunks, command-palette lazy data, and installer size budgets in the
+  Release workflow. Weak-profile CI: initial JS ≈81 KB gzip (budget 300 KB), total ≈339 KB gzip
+  (budget 1.5 MB), FCP ≈1.0 s, TTI ≈2.2 s, flat 10 MB heap, 0 B soak growth.
+- **Bug sweep, beginner proof, a11y & visual QA (Stage 48):** hostile-pass tests (rapid clicks,
+  resize storms, mid-reaction language/theme switch, huge molecules, corrupt imports, offline),
+  beginner E2E scenarios fa+en, a11y checks across **52 screens** including rem text scaling,
+  reduced motion, color-safe tile signals and command palette, plus 54-image visual QA diff.
+- **Quality:** **195 tests in 50 files** with 97.94% engine line coverage, Playwright E2E en+fa, a11y
+  and perf gates all green in CI. Release 4.0.0 publishes Windows exe+msi, Linux deb/AppImage/rpm,
+  macOS dmg and the 54-screenshot archive. Installers remain unsigned (owner step).
+
+### فارسی
+- **ممیزی صادقانه و رابط ۴٫۰ (مراحل ۴۰–۴۱):** فهرست بازتولیدپذیر v4؛ چیدمان بوم‌محور با پنل‌های
+  شیشه‌ای، توکن‌های تازه، چک‌لیست ۵ دقیقه اول (قابل رد/ادامه)، اخیرها، موردعلاقه‌ها، پالت فرمان مخفی
+  (Ctrl/Cmd+K) با بارگذاری تنبل داده و حالت‌های کامل خالی/بارگذاری/خطا/آفلاین/به‌روزرسانی.
+- **آزمایشگاه زنده (مرحله ۴۲):** نفس/لرزش اتم وابسته به دما، فنر/پاپ/درخشش/شکستن پیوند، جلوه‌های
+  داده‌محور واکنش (درخشش، موج رنگ، حباب، رسوب، شعله، دود، بخار و لرزش گرما)، فضای روز/شب آزمایشگاه،
+  صدای اختیاری آرام، دوربین نرم با چرخش آرام، مقیاس با کیفیت و احترام به حرکت کمتر.
+- **آزادی و جعبه‌ابزار (مرحله ۴۳):** سقف فیزیک آزاد ۳۶۰ ذره با ۴ ظرف، ۱۲ عنصر قابل افزودن، ابزار ریختن/
+  هم‌زدن، جعبه‌ابزار و ابزارهای اندازه‌گیری کامل، بازگشت/از نو نامحدود، جای‌ذخیره نام‌دار، شاخه/کپی/
+  تغییر نام/حذف با بازگشت، ذخیره خودکار و بازیابی، ورود/خروج سخت‌گیرانه آزمایش، عکس PNG و تحلیل
+  ساخت آزاد با متن صادقانه برای مولکول ناشناخته.
+- **عمق شیمی (مرحله ۴۴):** **۱۱۸** عنصر (انرژی یونش ۲۰ عنصر اول)، **۷۷** ترکیب دست‌چین، **۷۴** واکنش
+  موازنه‌شده دست‌چین، **۱۹** مأموریت در **۶** زنجیره؛ شناساگرها، انحلال‌پذیری، مبانی الکتروشیمی، گروه‌های
+  عاملی آلی، توضیح روندهای تناوبی، مدل‌های آموزشی بازده/واکنش‌دهنده محدودکننده و سرعت واکنش، راهنمای
+  ایمنی و فهرست ممنوعه محتوا با تست.
+- **حالت‌ها، پیشرفت و لذت (مرحله ۴۵):** یک توانایی تازه در هر حالت (بینش شکل، کاتالوگ واکنش، نمودار
+  روند، نمای زنجیره داستان، مرور اشتباهات آزمون، مجموعه‌ها و مقایسه در گالری، ترکیب‌های سریع فیزیک
+  آزاد، نمودار قانون گاز)، XP/سطح، زنجیره روزانه، پیشنهاد روز، ۹ دستاورد و پوسته‌های آرایشی آزمایشگاه.
+- **متن‌های انسانی (مرحله ۴۶):** ۶۳۵ رشته دوزبانه بازنویسی گرم و ساده با برابری fa/en، تست خط فارسی و
+  جای‌نگهدارها، پیام خطا با علت و راه‌حل و راهنمای آموزنده قابل‌بستن در همه حالت‌ها.
+- **بهینه‌سازی برای سیستم‌های ضعیف (مرحله ۴۷):** مقیاس پویا رزولوشن، کاهش نرخ رندر بی‌کاری، توقف در
+  پس‌زمینه، بارگذاری تنبل حالت‌ها و داده پالت، و بودجه اندازه نصب‌کننده در گردش‌کار انتشار. پروفایل
+  کند CI: جی‌اس اولیه ≈۸۱ کیلوبایت gzip (بودجه ۳۰۰)، کل ≈۳۳۹ کیلوبایت (بودجه ۱٫۵ مگ)، FCP ≈۱ ثانیه،
+  TTI ≈۲٫۲ ثانیه، حافظه ۱۰ مگابایت ثابت و رشد ۰ بایت در نشست طولانی.
+- **شکار باگ، اثبات مبتدی، دسترس‌پذیری و QA بصری (مرحله ۴۸):** تست‌های عبور خصمانه (کلیک سریع، طوفان
+  تغییر اندازه، تغییر زبان/پوسته وسط واکنش، مولکول‌های بزرگ، ورود خراب، آفلاین)، سناریوی مبتدی fa+en،
+  بررسی دسترس‌پذیری **۵۲ صفحه** شامل مقیاس متن rem، حرکت کمتر، نشانه مستقل از رنگ و پالت فرمان، و
+  مقایسه بصری ۵۴ تصویر.
+- **کیفیت:** **۱۹۵ تست در ۵۰ فایل** با پوشش خطوط موتور ۹۷٫۹۴٪، E2E مبتدی fa+en، دسترس‌پذیری و کارایی
+  همه سبز در CI. انتشار ۴٫۰٫۰ نصب‌کننده‌های ویندوز exe+msi، لینوکس deb/AppImage/rpm، مک dmg و آرشیو
+  ۵۴ تصویر را منتشر می‌کند. نصب‌کننده‌ها امضانشده‌اند (کار مالک).
+
 ## 3.0.0 — Final Complete Professional Product (2026-12-23)
 
 ### English
