@@ -48,3 +48,6 @@
 
 ## Stage 13 — Polish & motion ✅
 - Sound manager (mutable, WebAudio), topbar toggle, micro-interactions, reduced-motion respected, open-ui patterns documented.
+
+## Stage 14 — Accessibility & i18n deep ✅
+- Skip link, keyboard paths, aria-live molecule narration in builder, WCAG contrast tests, fa/en catalog parity test (Persian script + placeholder parity), a11y audit doc.

@@ -1,5 +1,8 @@
 # Changelog
 
+## [0.15.0] — Stage 14 Accessibility & i18n deep
+- Skip link, screen-reader narration, contrast tests, fa/en parity audit.
+
 ## [0.14.0] — Stage 13 Polish & motion
 - Mutable sound effects, micro-interactions, motion polish.
 

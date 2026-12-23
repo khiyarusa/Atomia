@@ -36,6 +36,7 @@ export function App() {
   function finishTour() { setTourActive(false); setTourDone(true); try { localStorage.setItem(ONBOARDING_KEY, "done"); } catch { /* ignore */ } }
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#main-content">{t("skipToContent", lang)}</a>
       <header className="topbar">
         <button className="brand" onClick={() => setMode("home")} aria-label={t("home", lang)}><span className="brand-mark" aria-hidden="true">⚛</span><span>{t("appName", lang)}</span></button>
         <div className="topbar-actions">
@@ -46,6 +47,7 @@ export function App() {
           <button className="chip" aria-pressed={soundOn} aria-label={soundOn ? t("soundOn", lang) : t("soundOff", lang)} onClick={() => { const next = !soundOn; setSoundOn(next); saveSoundEnabled(next); if (next) playSound("pop"); }}>{soundOn ? "🔊" : "🔇"}</button>
         </div>
       </header>
+      <div id="main-content" tabIndex={-1}>
       {mode === "home" ? <Home lang={lang} lastRoom={lastRoom} onNavigate={navigate} onStartTour={startTour} tourDone={tourDone} />
         : mode === "periodic" ? <PeriodicExplorer lang={lang} />
         : mode === "builder" ? <MoleculeBuilder lang={lang} tutorial={tourActive} onTutorialComplete={finishTour} />
@@ -57,6 +59,7 @@ export function App() {
         : mode === "gallery" ? <GalleryLab lang={lang} onNavigate={navigate} />
         : mode === "about" ? <AboutPanel lang={lang} onReplayTour={startTour} />
         : (<main className="placeholder"><button className="chip" onClick={() => setMode("home")}>← {t("back", lang)}</button><h1>{roomTitle(mode, lang)}</h1><p className="muted">{t("comingSoon", lang)}</p></main>)}
+      </div>
       <footer className="footer">
         <span>{t("limits", lang)}</span>
         <button className="creator footer-link" onClick={() => navigate("about")}>{t("creator", lang)}: Amin · Telegram @mozrd · Rubika @angosht0</button>

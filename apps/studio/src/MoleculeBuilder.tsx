@@ -71,6 +71,9 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
   }
   return (
     <main className="builder">
+      <p className="sr-only" role="status" aria-live="polite">
+        {t("narrationMolecule", lang).replace("{atoms}", String(graph.atoms.length)).replace("{bonds}", String(graph.bonds.length))} {recognition ? t("narrationRecognized", lang).replace("{name}", recognition.compound.name[lang]) : graph.atoms.length > 0 ? t("narrationUnrecognized", lang) : ""}
+      </p>
       <div className="builder-head">
         <div><h1>{t("builderTitle", lang)}</h1><p className="muted">{t("builderHint", lang)}</p></div>
         <div className="builder-stats">

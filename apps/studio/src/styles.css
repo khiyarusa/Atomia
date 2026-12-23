@@ -249,3 +249,7 @@ button:active:not(:disabled) { transform: scale(0.97); }
 .door:focus-visible, .atom-button:focus-visible { box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.3); }
 .panel-card, .stage-panel { transition: border-color var(--motion-base) ease, box-shadow var(--motion-base) ease; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+.skip-link { position: absolute; inset-inline-start: 12px; top: -60px; z-index: 100; padding: 10px 16px; border-radius: 999px; background: var(--accent-build); color: #06101f; font-weight: 700; transition: top var(--motion-fast) var(--spring); }
+.skip-link:focus { top: 12px; }
+#main-content { outline: none; display: flex; flex-direction: column; flex: 1; gap: var(--space-4); }

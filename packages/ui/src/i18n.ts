@@ -181,8 +181,16 @@ const strings = {
 ,
   soundOn: { en: "Sound on", fa: "صدا روشن" },
   soundOff: { en: "Sound off", fa: "صدا خاموش" }
+,
+  skipToContent: { en: "Skip to main content", fa: "پرش به محتوای اصلی" },
+  narrationMolecule: { en: "Molecule has {atoms} atoms and {bonds} bonds.", fa: "مولکول {atoms} اتم و {bonds} پیوند دارد." },
+  narrationRecognized: { en: "Recognized as {name}.", fa: "به عنوان {name} شناخته شد." },
+  narrationUnrecognized: { en: "Not in the database yet.", fa: "هنوز در پایگاه داده نیست." },
+  narrationSaved: { en: "Saved to gallery.", fa: "در گالری ذخیره شد." }
 } as const satisfies Record<string, { en: string; fa: string }>;
 export type StringKey = keyof typeof strings;
+export function catalogKeys(): StringKey[] { return Object.keys(strings) as StringKey[]; }
+export function allStrings(): Array<{ key: StringKey; en: string; fa: string }> { return catalogKeys().map((key) => ({ key, en: strings[key].en, fa: strings[key].fa })); }
 export function t(key: StringKey, lang: Lang): string { return strings[key][lang]; }
 export function dirFor(lang: Lang): "rtl" | "ltr" { return lang === "fa" ? "rtl" : "ltr"; }
 export function formatNumber(value: number, lang: Lang, digits = 0): string {
