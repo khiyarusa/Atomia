@@ -73,7 +73,7 @@ export function Home({ lang, lastRoom, onNavigate, onStartTour, tourDone, onOpen
             showParticles
             autoRotate
             quality={preferredQuality()}
-            deferMs={isWeakDevice() ? 900 : 200}
+            deferMs={isWeakDevice() ? 1800 : 200}
             ariaLabel={`${t("molecule3dView", lang)} H₂O`}
           />
           <span className="hero-formula" dir="ltr" aria-hidden="true">H₂O</span>

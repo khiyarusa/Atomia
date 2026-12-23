@@ -77,8 +77,8 @@ try {
     };
   });
   await page.locator(".door-build").click();
-  await page.waitForSelector(".molecule-canvas canvas", { timeout: 20000 });
-  await page.waitForTimeout(700);
+  await page.waitForSelector(".stage-panel .molecule-canvas[data-scene-ready='1'] canvas", { timeout: 30000 });
+  await page.waitForTimeout(1500);
   const fps = await measureStableFps(page);
   // Fixed scene (Caffeine, 24 atoms) frame rate per quality tier under the same throttled profile.
   const tierFps = {};
@@ -89,8 +89,8 @@ try {
     await page.locator(".more-menu summary").click();
     await page.locator('.more-item[data-mode="gallery"]').click();
     await page.locator('[role="tab"]').nth(1).click();
-    await page.locator(".gallery-card", { hasText: "Caffeine" }).locator(".chip").first().click();
-    await page.waitForSelector(".molecule-canvas canvas", { timeout: 20000 });
+    await page.locator(".gallery-card", { hasText: "Caffeine" }).locator(".chip").nth(1).click();
+    await page.waitForSelector(".stage-panel .molecule-canvas[data-scene-ready='1'] canvas", { timeout: 30000 });
     await page.waitForTimeout(1800);
     const measured = await measureStableFps(page);
     tierFps[tier] = { fps: measured, frameMs: measured > 0 ? Math.round((1000 / measured) * 10) / 10 : null, scene: "caffeine-24-atoms" };
@@ -110,7 +110,7 @@ try {
         await page.locator(`.more-item[data-mode="${mode}"]`).click();
       }
       await page.waitForTimeout(80);
-      if (mode === "builder") await page.waitForSelector(".molecule-canvas canvas", { timeout: 15000 }).catch(() => undefined);
+      if (mode === "builder") await page.waitForSelector(".stage-panel .molecule-canvas[data-scene-ready='1'] canvas", { timeout: 15000 }).catch(() => undefined);
       const heap = await page.evaluate(() => performance.memory ? performance.memory.usedJSHeapSize : null);
       if (typeof heap === "number") soakPeakHeapBytes = Math.max(soakPeakHeapBytes, heap);
     }

@@ -76,6 +76,11 @@ async function openMode(page, mode) {
   }
   await page.waitForTimeout(700);
 }
+async function waitScene(page, root, timeout = 15000) {
+  if (await page.locator(root).count() === 0) return false;
+  await page.waitForSelector(`${root} canvas`, { timeout }).catch(() => undefined);
+  return true;
+}
 async function buildWater(page) {
   await openMode(page, "builder");
   await page.locator(".empty-stage .primary").click();
@@ -89,7 +94,7 @@ async function buildWater(page) {
 async function openShowcase(page) {
   await openMode(page, "gallery");
   await page.locator('[role="tab"]').nth(1).click();
-  await page.waitForSelector(".gallery-featured canvas", { timeout: 20000 });
+  await waitScene(page, ".gallery-featured", 20000);
   await page.waitForTimeout(900);
 }
 async function tierShots(page, lang) {
@@ -101,10 +106,10 @@ async function tierShots(page, lang) {
     await page.locator(".more-menu summary").click();
     await page.locator('.more-item[data-mode="gallery"]').click();
     await page.locator('[role="tab"]').nth(1).click();
-    await page.waitForSelector(".gallery-featured canvas", { timeout: 20000 });
+    await waitScene(page, ".gallery-featured", 20000);
     await page.waitForTimeout(750);
     await page.locator(".gallery-card .chip").nth(1).click();
-    await page.waitForSelector(".stage-panel .molecule-canvas canvas", { timeout: 15000 });
+    await waitScene(page, ".stage-panel .molecule-canvas");
     await page.waitForTimeout(1000);
     await shot(page, `builder-tier-${tier}-${lang}.png`, { sceneSelector: ".stage-panel .molecule-canvas canvas", motion: true });
   }
@@ -136,30 +141,37 @@ try {
         let sceneSelector = null;
         if (mode === null) {
           await goHome(page);
-          await page.waitForSelector(".home-hero-molecule canvas", { timeout: 15000 }).catch(() => undefined);
+          if (await waitScene(page, ".home-hero-molecule")) sceneSelector = ".home-hero-molecule canvas";
           await page.waitForTimeout(700);
-          sceneSelector = ".home-hero-molecule canvas";
         } else if (mode === "builder") {
           await buildWater(page);
           sceneSelector = ".stage-panel .molecule-canvas canvas";
         } else if (mode === "reactions") {
           await openMode(page, "reactions");
-          await page.waitForSelector(".reaction-stage canvas", { timeout: 15000 }).catch(() => undefined);
+          await waitScene(page, ".reaction-3d-scene");
           await page.locator(".reaction-layout .panel-card .primary").first().click();
           await page.waitForTimeout(700);
-          sceneSelector = ".reaction-stage canvas";
+          if (await page.locator(".reaction-3d-scene").count()) sceneSelector = ".reaction-3d-scene canvas";
         } else if (mode === "periodic") {
           await openMode(page, "periodic");
+          if (await waitScene(page, ".periodic-spotlight")) sceneSelector = ".periodic-spotlight canvas";
+          await page.waitForTimeout(600);
+        } else if (mode === "quests") {
+          await openMode(page, "quests");
+          if (await waitScene(page, ".quest-target")) sceneSelector = ".quest-target canvas";
+          await page.waitForTimeout(600);
+        } else if (mode === "quiz") {
+          await openMode(page, "quiz");
+          if (await waitScene(page, ".quiz-3d")) sceneSelector = ".quiz-3d canvas";
+          await page.waitForTimeout(600);
         } else if (mode === "states") {
           await openMode(page, "states");
-          await page.waitForSelector(".chamber-3d canvas", { timeout: 15000 }).catch(() => undefined);
+          if (await waitScene(page, ".chamber-3d")) sceneSelector = ".chamber-3d canvas";
           await page.waitForTimeout(600);
-          sceneSelector = ".chamber-3d canvas";
         } else if (mode === "sandbox") {
           await openMode(page, "sandbox");
-          await page.waitForSelector(".sandbox-canvas canvas", { timeout: 15000 }).catch(() => undefined);
+          if (await waitScene(page, ".sandbox-stage")) sceneSelector = ".sandbox-stage canvas";
           await page.waitForTimeout(700);
-          sceneSelector = ".sandbox-canvas canvas";
         } else if (mode === "gallery") {
           await openShowcase(page);
           sceneSelector = ".gallery-featured canvas";
@@ -177,7 +189,7 @@ try {
   await openMode(page, "periodic");
   await page.waitForTimeout(400);
   await page.locator(".element-tile").first().click();
-  await page.waitForSelector(".atom-3d canvas", { timeout: 15000 }).catch(() => undefined);
+  await waitScene(page, ".atom-3d");
   await page.waitForTimeout(700);
   await shot(page, "periodic-detail-en.png", { sceneSelector: ".atom-3d canvas", motion: true });
   await goHome(page);

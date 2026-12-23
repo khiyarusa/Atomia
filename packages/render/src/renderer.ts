@@ -100,7 +100,7 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
   const reducedMotion = Boolean(options.reducedMotion);
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.22;
+  renderer.toneMappingExposure = 1.28;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -746,7 +746,7 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
       contactShadow.position.set(0, -extent * 0.55, 0);
       contactShadow.scale.setScalar(Math.max(2.4, extent * 1.9));
     }
-    const distance = extent * 1.65 + 3.1;
+    const distance = extent * 1.45 + 2.4;
     const toPos = new THREE.Vector3(center.x, center.y + distance * 0.28, center.z + distance);
     const toTarget = new THREE.Vector3(0, 0, 0);
     if (reducedMotion) {
