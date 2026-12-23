@@ -535,3 +535,40 @@ No inflated numbers, no stubs, no dead UI, no known crashers.
 - Visual QA: 54 CI screenshots captured and diff PASS. Full suite **195 tests / 50 files** (engine
   97.94% line coverage). All jobs green on `f6d4454` in
   [51371517840](https://github.com/khiyarusa/Atomia/actions/runs/51371517840).
+
+
+## Stage 49 — Release 4.0.0 ✅
+- Commits `366988f` (version 4.0.0 in root/studio packages, Cargo, Tauri config and `APP_VERSION`;
+  bilingual CHANGELOG 4.0.0; `docs/RELEASE-4.0.md`; `docs/RELEASE.md`; refreshed README.md/README.fa.md
+  with real counts and CI screenshots; release workflow archive/notes updated to 4.0.0) and `de9d755`
+  (CI screenshot refresh on main).
+- CI green on main before tagging: [51372989145](https://github.com/khiyarusa/Atomia/actions/runs/51372989145).
+- Tag **`v4.0.0`** at `366988f`; CI green on tag in
+  [51374175767](https://github.com/khiyarusa/Atomia/actions/runs/51374175767).
+- Release workflow green in [51374175708](https://github.com/khiyarusa/Atomia/actions/runs/51374175708)
+  (attempt 2; first attempt's macOS job queued 15 min and was auto-cancelled by GitHub runner
+  acquisition, rerun acquired runner and all jobs passed: quality, screenshots, installers
+  ubuntu/windows/macos-15-intel, publish).
+- Published release verified from GitHub: **https://github.com/khiyarusa/Atomia/releases/tag/v4.0.0**
+  (published 2026-12-23T16:21:38Z) with CI-built assets:
+  `Atomia_4.0.0_amd64.AppImage` (82.8 MB), `Atomia_4.0.0_amd64.deb` (3.26 MB),
+  `Atomia-4.0.0-1.x86_64.rpm` (3.26 MB), `Atomia_4.0.0_x64-setup.exe` (2.15 MB),
+  `Atomia_4.0.0_x64_en-US.msi` (3.08 MB), `Atomia_4.0.0_x64.dmg` (3.72 MB),
+  `atomia-4.0.0-screenshots.tar.gz` (18.61 MB, 54 CI screenshots). Installers unsigned (owner step).
+- Known limitations (honest, short): rule-based valence/bonds + curated data (not quantum/ab-initio);
+  VSEPR-inspired idealised layouts; phase boundaries use 1 atm reference points; sandbox
+  thermometer/pH probe/balance are playful teaching models; installers are unsigned; 60 fps hardware
+  targets cannot be measured on headless software-GL CI (stall floors and budgets enforced).
+
+## Milestone v4 — Stages 40–49 complete
+Atomia 4.0.0 is the living, free, complete lab: refreshed canvas-first UI with first-run path, recents,
+favorites and command palette; living WebGL effects and data-driven reactions with quality tiers,
+day/night ambience and reduced-motion respect; open sandbox with 360-particle cap, containers, full
+tool belt/instruments, unlimited timeline, save slots, autosave/crash recovery and strict import/export;
+hand-grown chemistry at **118 elements / 77 compounds / 74 reactions / 19 missions** with indicators,
+solubility, electrochemistry, organic groups, trends, models and safety list; one new capability per
+mode plus progression/achievements/cosmetic skins; **635** human bilingual strings with parity tests;
+weak-system optimization (dynamic resolution, idle throttling, visibility pause, lazy chunks, bundle
+and installer budgets); **195 tests / 50 files**, E2E beginner fa+en, **52-screen a11y** (2468 controls)
+and 54-image visual QA all green; Release **v4.0.0** published with Windows exe+msi, Linux
+deb/AppImage/rpm, macOS dmg and screenshots archive. No inflated counts, no stubs, no known crashers.
