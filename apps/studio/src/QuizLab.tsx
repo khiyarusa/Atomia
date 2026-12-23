@@ -3,6 +3,7 @@ import { isolateLtr, t, type Lang, type StringKey } from "@atomia/ui";
 import { createQuizStats, makeFlashcard, nextQuizQuestion, recordAnswer, type QuizQuestion, type QuizStats } from "./quizEngine";
 import { loadQuizTotals, recordQuizTotal, resetAllModeProgress } from "./modeProgress";
 import { playSound } from "./sounds";
+import { pushToast } from "./toast";
 const BEST_KEY = "atomia.quiz.best.v1";
 function loadBest(): number { if (typeof localStorage === "undefined") return 0; try { return Number.parseInt(localStorage.getItem(BEST_KEY) ?? "0", 10) || 0; } catch { return 0; } }
 function saveBest(value: number): void { if (typeof localStorage === "undefined") return; try { localStorage.setItem(BEST_KEY, String(value)); } catch { /* ignore */ } }
@@ -37,7 +38,7 @@ export function QuizLab({ lang }: { lang: Lang }) {
   function advance() { setQuestion(nextQuizQuestion(lang, stats.difficulty)); setSelected(null); setRevealed(false); }
   async function shareScore() {
     const text = `Atomia — ${t("correctCount", lang)}: ${totals.correct}/${totals.answered} · ${t("bestStreak", lang)}: ${best}`;
-    try { await navigator.clipboard.writeText(text); } catch { /* ignore */ }
+    try { await navigator.clipboard.writeText(text); pushToast(t("copied", lang), "success"); } catch { pushToast(t("copyFailed", lang), "error"); }
   }
   function resetStats() {
     resetAllModeProgress();

@@ -295,3 +295,129 @@ button:active:not(:disabled) { transform: scale(0.97); }
 .quiz-totals { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; max-width: 720px; width: 100%; margin: 0 auto; }
 .chamber-why { margin: 6px 0 0; }
 .builder-actions { flex-wrap: wrap; align-items: center; }
+
+/* Stage 31 — v3 design system completion: shell polish, feedback components, light theme */
+.topbar {
+  position: sticky; top: 0; z-index: var(--z-topbar);
+  padding: 10px 14px; border-radius: 18px; border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 76%, transparent);
+  backdrop-filter: blur(14px);
+}
+.topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.panel-card, .stage-panel { box-shadow: var(--elevation-2); }
+.panel-card { transition: border-color var(--motion-base) ease, box-shadow var(--motion-base) ease, background var(--motion-base) ease; }
+.panel-card:hover { border-color: var(--border-strong); }
+.door { box-shadow: var(--elevation-3); }
+.door:hover { box-shadow: var(--shadow-glow), var(--elevation-3); }
+.primary { box-shadow: var(--elevation-1); }
+.chip:hover, .pill:hover { box-shadow: var(--elevation-1); }
+.offline-banner, .update-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 16px; border-radius: 14px; font-size: var(--text-sm);
+  border: 1px solid color-mix(in srgb, var(--warning) 55%, transparent);
+  background: color-mix(in srgb, var(--warning) 14%, transparent);
+  color: var(--text);
+}
+.update-banner { border-color: color-mix(in srgb, var(--accent-build) 55%, transparent); background: color-mix(in srgb, var(--accent-build) 14%, transparent); }
+.toast-region {
+  position: fixed; inset-inline-end: 20px; bottom: 20px; z-index: var(--z-overlay);
+  display: flex; flex-direction: column; gap: 8px; max-width: min(360px, calc(100vw - 40px));
+  pointer-events: none;
+}
+.toast {
+  pointer-events: auto; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 12px 14px; border-radius: 14px; background: var(--panel-solid);
+  border: 1px solid var(--border-strong); box-shadow: var(--elevation-3);
+  font-size: var(--text-sm); animation: toastIn 220ms var(--spring) both;
+}
+.toast-success { border-color: color-mix(in srgb, var(--success) 60%, transparent); }
+.toast-error { border-color: color-mix(in srgb, var(--danger) 60%, transparent); }
+.toast-close { border: 0; background: transparent; font-size: 18px; line-height: 1; padding: 4px 6px; border-radius: 8px; }
+.toast-close:hover { background: color-mix(in srgb, var(--text) 8%, transparent); }
+.dialog-backdrop {
+  position: fixed; inset: 0; z-index: var(--z-overlay); display: grid; place-items: center;
+  padding: 20px; background: rgba(4, 8, 18, 0.62); backdrop-filter: blur(4px);
+  animation: fadeIn 160ms ease both;
+}
+.dialog {
+  width: min(460px, 100%); padding: 24px; border-radius: var(--radius-lg);
+  background: var(--panel-solid); border: 1px solid var(--border-strong);
+  box-shadow: var(--elevation-3); display: flex; flex-direction: column; gap: 12px;
+  animation: dialogIn 220ms var(--spring) both;
+}
+.dialog h2 { margin: 0; font-size: var(--text-lg); color: var(--text); }
+.dialog p { margin: 0; font-size: var(--text-sm); }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+.danger-primary { background: linear-gradient(135deg, var(--danger), #b91c1c); color: #fff; }
+.state-view { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; padding: var(--space-3); border-radius: var(--radius-md); }
+.state-empty { border: 1px dashed var(--border-strong); color: var(--text-muted); width: 100%; }
+.state-empty h2, .state-error h2 { margin: 0; font-size: var(--text-lg); color: var(--text); }
+.state-empty .primary { margin-top: 4px; }
+.state-error {
+  border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  padding: 14px;
+}
+.state-error p { margin: 0; font-size: var(--text-sm); }
+.state-error-icon { font-size: 24px; color: var(--danger); }
+.state-loading { flex-direction: row; justify-content: center; padding: var(--space-3); }
+.error-boundary { flex: 1; display: grid; place-items: center; }
+.error-boundary .panel-card { max-width: 560px; width: 100%; }
+.error-boundary h1 { margin: 0; font-size: var(--text-xl); }
+@keyframes toastIn { from { transform: translateY(10px) scale(0.97); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+@keyframes dialogIn { from { transform: translateY(10px) scale(0.97); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .toast, .dialog, .dialog-backdrop { animation: none !important; }
+}
+
+/* Light theme overrides where legacy styles used dark-only rgba values */
+html[data-theme="light"] .primary,
+html[data-theme="light"] .chip.active,
+html[data-theme="light"] .pill.active,
+html[data-theme="light"] .segmented button.active { color: #ffffff; }
+html[data-theme="light"] .pill.active,
+html[data-theme="light"] .chip.active,
+html[data-theme="light"] .segmented button.active { background: var(--accent-build); }
+html[data-theme="light"] .door { background: linear-gradient(160deg, #ffffff, var(--surface-1)); }
+html[data-theme="light"] .stage-panel { background: radial-gradient(circle at 50% 35%, rgba(3, 105, 161, 0.1), rgba(238, 243, 250, 0.92)); }
+html[data-theme="light"] .stage-vignette { background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(15, 23, 42, 0.14) 100%); }
+html[data-theme="light"] .more-list { box-shadow: var(--elevation-3); }
+html[data-theme="light"] .atom-button,
+html[data-theme="light"] .quest-item,
+html[data-theme="light"] .detail-row,
+html[data-theme="light"] .mini-stats div,
+html[data-theme="light"] .ds-swatch,
+html[data-theme="light"] .ds-rtl,
+html[data-theme="light"] .quest-steps li,
+html[data-theme="light"] .selected-info { background: rgba(15, 23, 42, 0.04); }
+html[data-theme="light"] .tour-banner,
+html[data-theme="light"] .tutorial-banner { background: rgba(109, 40, 217, 0.08); }
+html[data-theme="light"] .creator-corner { background: rgba(15, 23, 42, 0.04); }
+html[data-theme="light"] .compound-card .detail-fact,
+html[data-theme="light"] .detail-fact { background: rgba(109, 40, 217, 0.08); }
+html[data-theme="light"] .flask-neck,
+html[data-theme="light"] .flask-body { border-color: rgba(15, 23, 42, 0.35); background: rgba(15, 23, 42, 0.03); }
+html[data-theme="light"] .particle-box { background: radial-gradient(circle at 50% 60%, rgba(255, 255, 255, 0.9), rgba(226, 232, 240, 0.55)); }
+html[data-theme="light"] .element-tile .tile-symbol { filter: brightness(0.62) saturate(1.35); }
+html[data-theme="light"] .match-badge.structure { background: rgba(4, 120, 87, 0.14); color: #065f46; }
+html[data-theme="light"] .match-badge.formula { background: rgba(161, 98, 7, 0.14); color: #854d0e; }
+html[data-theme="light"] .hazard-chip { background: rgba(4, 120, 87, 0.14); color: #065f46; }
+html[data-theme="light"] .hazard-chip.medium { background: rgba(161, 98, 7, 0.15); color: #92400e; }
+html[data-theme="light"] .hazard-chip.high { background: rgba(185, 28, 28, 0.14); color: #991b1b; }
+html[data-theme="light"] .valence-message.ok { background: rgba(4, 120, 87, 0.13); color: #065f46; }
+html[data-theme="light"] .valence-message.warn { background: rgba(161, 98, 7, 0.15); color: #92400e; }
+html[data-theme="light"] .valence-message.danger { background: rgba(185, 28, 28, 0.13); color: #991b1b; }
+html[data-theme="light"] .effect-badge { background: rgba(194, 65, 12, 0.13); color: #9a3412; }
+html[data-theme="light"] .phase-pill { background: rgba(3, 105, 161, 0.13); color: #075985; }
+html[data-theme="light"] .phase-solid .phase-pill { background: rgba(109, 40, 217, 0.13); color: #5b21b6; }
+html[data-theme="light"] .phase-gas .phase-pill { background: rgba(4, 120, 87, 0.13); color: #065f46; }
+html[data-theme="light"] .phase-plasma .phase-pill { background: rgba(185, 28, 28, 0.13); color: #991b1b; }
+html[data-theme="light"] .goal-done { color: #047857; }
+html[data-theme="light"] .danger-chip { color: #991b1b; border-color: rgba(185, 28, 28, 0.4); }
+html[data-theme="light"] .ds-loading { background: rgba(3, 105, 161, 0.12); color: #075985; }
+html[data-theme="light"] .ds-error { background: rgba(185, 28, 28, 0.12); color: #991b1b; }
+html[data-theme="light"] .compound-props.hazard-box,
+html[data-theme="light"] .hazard-box { background: rgba(185, 28, 28, 0.09); border-color: rgba(185, 28, 28, 0.28); }
+html[data-theme="light"] .nucleus { color: #0b1020; }
+html[data-theme="light"] .toast-close:hover { background: rgba(15, 23, 42, 0.08); }

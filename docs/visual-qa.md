@@ -20,3 +20,9 @@ review.
 
 The README gallery is updated only from screenshots produced by this CI job (downloaded
 from the artifact), never from placeholder or hand-made mockups.
+
+## Stage 31 — light + dark coverage
+`scripts/screenshots.mjs` now captures every mode in both languages and both themes:
+dark 22 + light 22 mode shots (`*-light.png`) + 6 WebGL tier shots + periodic detail + More menu
+(52 PNGs). `visual-diff.mjs` requires every baseline to exist and stay under 10% pixel diff; new
+baselines are committed from the CI screenshots artifact only (never hand-made mockups).

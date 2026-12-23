@@ -10,4 +10,5 @@ export function contrastRatio(foreground: string, background: string): number {
   return (lighter + 0.05) / (darker + 0.05);
 }
 export const THEME_COLORS = { background: "#0b1020", panel: "#162038", text: "#eef2ff", muted: "#a8b3cf", build: "#38bdf8", react: "#f97316", explore: "#a78bfa", success: "#34d399", danger: "#f87171" } as const;
+export const LIGHT_THEME_COLORS = { background: "#f4f7fb", panel: "#ffffff", text: "#0f172a", muted: "#475569", build: "#0369a1", react: "#c2410c", explore: "#6d28d9", success: "#047857", danger: "#b91c1c" } as const;
 export function meetsAA(foreground: string, background: string): boolean { return contrastRatio(foreground, background) >= 4.5; }

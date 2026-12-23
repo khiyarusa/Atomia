@@ -34,6 +34,10 @@ async function setLang(page, lang) {
   const htmlLang = await page.locator("html").getAttribute("lang");
   if (htmlLang !== lang) { await page.locator('[data-action="lang"]').click(); await page.waitForTimeout(250); }
 }
+async function setTheme(page, theme) {
+  const current = await page.locator("html").getAttribute("data-theme");
+  if (current !== theme) { await page.locator('[data-action="theme"]').click(); await page.waitForTimeout(250); }
+}
 async function openMode(page, mode) {
   await goHome(page);
   if (["builder", "reactions", "periodic"].includes(mode)) {
@@ -65,7 +69,7 @@ async function tierShots(page, lang) {
 try {
   await startServer();
   const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"] });
-  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, reducedMotion: "reduce" });
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, reducedMotion: "reduce", colorScheme: "dark" });
   const page = await context.newPage();
   const modes = [
     ["home", null], ["builder", "builder"], ["reactions", "reactions"], ["periodic", "periodic"],
@@ -73,25 +77,30 @@ try {
     ["gallery", "gallery"], ["design", "design"], ["about", "about"]
   ];
   for (const lang of ["en", "fa"]) {
-    await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
-    await page.waitForSelector(".doors");
-    await setLang(page, lang);
-    for (const [name, mode] of modes) {
-      if (mode === null) { await goHome(page); }
-      else if (mode === "builder") {
-        await openMode(page, "builder");
-        await page.locator(".primary", { hasText: lang === "en" ? "Start with Oxygen" : "شروع با اکسیژن" }).click();
-        await page.waitForTimeout(500);
-      } else if (mode === "periodic") {
-        await openMode(page, "periodic");
-      } else if (mode === "sandbox") {
-        await openMode(page, "sandbox");
-        await page.waitForSelector(".sandbox-canvas");
-      } else {
-        await openMode(page, mode);
+    for (const theme of ["dark", "light"]) {
+      await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
+      await page.waitForSelector(".doors");
+      await setLang(page, lang);
+      await setTheme(page, theme);
+      const suffix = theme === "dark" ? "" : "-light";
+      for (const [name, mode] of modes) {
+        if (mode === null) { await goHome(page); }
+        else if (mode === "builder") {
+          await openMode(page, "builder");
+          await page.locator(".primary", { hasText: lang === "en" ? "Start with Oxygen" : "شروع با اکسیژن" }).click();
+          await page.waitForTimeout(500);
+        } else if (mode === "periodic") {
+          await openMode(page, "periodic");
+        } else if (mode === "sandbox") {
+          await openMode(page, "sandbox");
+          await page.waitForSelector(".sandbox-canvas");
+        } else {
+          await openMode(page, mode);
+        }
+        await shot(page, `${name}-${lang}${suffix}.png`);
       }
-      await shot(page, `${name}-${lang}.png`);
     }
+    await setTheme(page, "dark");
     await tierShots(page, lang);
   }
   // Additional periodic detail view + More menu open state

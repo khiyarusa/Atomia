@@ -4,8 +4,14 @@ import path from "node:path";
 describe("design system tokens", () => {
   const tokens = fs.readFileSync(path.resolve(__dirname, "tokens.css"), "utf8");
   it("ships coherent color, spacing, typography, radius and motion tokens", () => {
-    for (const token of ["--bg", "--panel-solid", "--border-strong", "--accent-build", "--accent-react", "--accent-explore", "--space-3", "--radius-lg", "--text-2xl", "--motion-fast", "--motion-spring", "--focus-ring", "--shadow-panel", "--font-fa"]) {
+    for (const token of ["--bg", "--panel-solid", "--border-strong", "--accent-build", "--accent-react", "--accent-explore", "--space-3", "--radius-lg", "--text-2xl", "--motion-fast", "--motion-spring", "--focus-ring", "--shadow-panel", "--font-fa", "--elevation-2", "--control-height", "--radius-control"]) {
       expect(tokens, token).toContain(token + ":");
+    }
+  });
+  it("ships a complete light theme alongside the dark theme", () => {
+    expect(tokens).toContain('html[data-theme="light"]');
+    for (const token of ["--bg:", "--panel:", "--panel-solid:", "--text:", "--text-muted:", "--accent-build:", "--accent-react:", "--accent-explore:", "--success:", "--danger:", "--shadow-panel:"]) {
+      expect(tokens).toContain(token);
     }
   });
   it("honours reduced motion and focus visibility globally", () => {

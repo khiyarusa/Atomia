@@ -1,8 +1,19 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
+const buildId = String(Date.now());
+function versionFilePlugin() {
+  return {
+    name: "atomia-version-file",
+    generateBundle() {
+      this.emitFile({ type: "asset", fileName: "version.json", source: JSON.stringify({ buildId }) });
+    }
+  };
+}
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), versionFilePlugin()],
+  define: { __BUILD_ID__: JSON.stringify(buildId) },
   server: { port: 5173 },
   build: {
     target: "es2020", sourcemap: false,

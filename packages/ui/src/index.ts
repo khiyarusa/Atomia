@@ -1,5 +1,6 @@
 export * from "./i18n";
 export * from "./a11y";
+export * from "./version";
 
 export type ModeId = "home" | "builder" | "reactions" | "periodic" | "quests" | "quiz" | "gallery" | "sandbox" | "states" | "settings" | "design" | "about";
 export type AccentColor = "build" | "react" | "explore" | "neutral";

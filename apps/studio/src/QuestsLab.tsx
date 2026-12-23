@@ -3,6 +3,7 @@ import { experimentCategories, experiments, type ExperimentData } from "@atomia/
 import { formatNumber, t, type Lang, type ModeId, type StringKey } from "@atomia/ui";
 import { completeQuest, isQuestUnlocked, loadProgress, totalStars, type QuestProgress } from "./progress";
 import { playSound } from "./sounds";
+import { pushToast } from "./toast";
 const CATEGORY_KEY: Record<string, StringKey> = { build: "categoryBuild", react: "categoryReact", explore: "categoryExplore", states: "categoryStates", sandbox: "categorySandbox", quiz: "categoryQuiz" };
 const DIFFICULTY_KEY: Record<string, StringKey> = { beginner: "difficultyBeginner", easy: "difficultyEasy", medium: "difficultyMedium", hard: "difficultyHard" };
 const ROOM_FOR_STEP: Record<string, ModeId> = { build: "builder", react: "reactions", explore: "periodic", quiz: "quiz", states: "states", sandbox: "sandbox" };
@@ -26,7 +27,7 @@ export function QuestsLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode:
   async function copyProgress() {
     if (!selected) return;
     const text = `Atomia — ${selected.title[lang]} · ${t("completedCount", lang)}: ${completedCount} · ⭐ ${stars}`;
-    try { await navigator.clipboard.writeText(text); setCopied(true); } catch { setCopied(false); }
+    try { await navigator.clipboard.writeText(text); setCopied(true); pushToast(t("copied", lang), "success"); } catch { setCopied(false); pushToast(t("copyFailed", lang), "error"); }
   }
   function toggleStep(stepKey: string) { setCheckedSteps((prev) => ({ ...prev, [stepKey]: !prev[stepKey] })); }
   function finishQuest() {

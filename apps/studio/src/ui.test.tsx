@@ -98,4 +98,28 @@ describe("UI interactions", () => {
     await waitFor(() => expect(screen.getByRole("heading", { name: "Design System" })).toBeTruthy());
     expect(details.hasAttribute("open")).toBe(false);
   });
+
+  it("theme toggle switches to light theme and persists the choice", async () => {
+    const { container } = render(<App />);
+    await waitFor(() => expect(document.documentElement.dataset.theme).toBe("dark"));
+    fireEvent.click(container.querySelector('[data-action="theme"]')!);
+    await waitFor(() => expect(document.documentElement.dataset.theme).toBe("light"));
+    expect(localStorage.getItem("atomia.theme")).toBe("light");
+    fireEvent.click(container.querySelector('[data-action="theme"]')!);
+    await waitFor(() => expect(document.documentElement.dataset.theme).toBe("dark"));
+  });
+
+  it("gallery delete asks for confirmation in a dialog before removing", async () => {
+    localStorage.setItem("atomia.gallery.v1", JSON.stringify([{ id: "m1", graph: { atoms: [{ element: "O" }], bonds: [] }, formula: "O", name: { en: "Test oxygen", fa: "اکسیژن آزمایشی" }, savedAt: 1 }]));
+    render(<GalleryLab lang="en" onNavigate={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    expect(screen.getByRole("dialog")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    const buttons = screen.getAllByRole("button", { name: "Delete" });
+    fireEvent.click(buttons[buttons.length - 1]);
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(JSON.parse(localStorage.getItem("atomia.gallery.v1") ?? "[]")).toHaveLength(0);
+  });
 });

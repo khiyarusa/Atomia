@@ -1,6 +1,8 @@
 :root {
   --bg: #0b1020;
   --bg-elevated: #121a30;
+  --bg-glow-a: #142044;
+  --bg-glow-b: #070b16;
   --panel: rgba(22, 32, 56, 0.72);
   --panel-solid: #162038;
   --border: rgba(148, 163, 184, 0.22);
@@ -39,12 +41,13 @@
 * { box-sizing: border-box; }
 html, body, #root { margin: 0; min-height: 100%; }
 body {
-  background: radial-gradient(circle at 20% 0%, #142044 0%, var(--bg) 48%, #070b16 100%);
+  background: radial-gradient(circle at 20% 0%, var(--bg-glow-a) 0%, var(--bg) 48%, var(--bg-glow-b) 100%);
   color: var(--text);
   font-family: var(--font-en);
   font-size: var(--text-md);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  transition: background-color var(--motion-base) ease, color var(--motion-base) ease;
 }
 html[lang="fa"] body { font-family: var(--font-fa); }
 button, input, select { font: inherit; color: inherit; }
@@ -82,4 +85,40 @@ button { cursor: pointer; }
   --z-topbar: 30;
   --z-overlay: 60;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --elevation-1: 0 2px 8px rgba(0, 0, 0, 0.18);
+  --elevation-2: 0 8px 24px rgba(0, 0, 0, 0.25);
+  --elevation-3: 0 18px 50px rgba(0, 0, 0, 0.35);
+  --radius-control: 12px;
+  --control-height: 44px;
+}
+
+/* Stage 31 — light theme with WCAG AA contrast */
+html[data-theme="light"] {
+  --bg: #f4f7fb;
+  --bg-glow-a: #e0edff;
+  --bg-glow-b: #ffffff;
+  --bg-elevated: #ffffff;
+  --panel: rgba(255, 255, 255, 0.86);
+  --panel-solid: #ffffff;
+  --border: rgba(15, 23, 42, 0.14);
+  --border-strong: rgba(15, 23, 42, 0.3);
+  --text: #0f172a;
+  --text-muted: #475569;
+  --text-faint: #64748b;
+  --accent-build: #0369a1;
+  --accent-react: #c2410c;
+  --accent-explore: #6d28d9;
+  --accent-build-soft: rgba(3, 105, 161, 0.12);
+  --accent-react-soft: rgba(194, 65, 12, 0.12);
+  --accent-explore-soft: rgba(109, 40, 217, 0.12);
+  --success: #047857;
+  --warning: #a16207;
+  --danger: #b91c1c;
+  --surface-1: #eef3fa;
+  --surface-2: #e6edf7;
+  --surface-3: #dbe5f3;
+  --shadow-panel: 0 18px 40px rgba(15, 23, 42, 0.1);
+  --shadow-card: 0 6px 18px rgba(15, 23, 42, 0.08);
+  --shadow-glow: 0 0 24px rgba(3, 105, 161, 0.18);
+  --focus-ring: 0 0 0 4px rgba(3, 105, 161, 0.25);
 }

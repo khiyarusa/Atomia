@@ -1,4 +1,4 @@
-import { t, type Lang } from "@atomia/ui";
+import { appVersionText, t, type Lang } from "@atomia/ui";
 const LIST_KEYS = ["limitsQuantum", "limitsVsepr", "limitsData", "limitsSafety", "limitsOffline"] as const;
 export function AboutPanel({ lang, onReplayTour }: { lang: Lang; onReplayTour: () => void }) {
   return (
@@ -11,7 +11,7 @@ export function AboutPanel({ lang, onReplayTour }: { lang: Lang; onReplayTour: (
         <h2>{t("builtWith", lang)}</h2>
         <p className="muted small">{t("dataSources", lang)}</p>
         <p className="muted small">{t("limits", lang)}</p>
-        <p className="muted small">{t("appVersion", lang)}</p>
+        <p className="muted small">{t("appVersion", lang).replace("{version}", appVersionText(lang))}</p>
         <button className="chip" onClick={onReplayTour}>{t("replayTour", lang)}</button>
         <div className="creator-corner">
           <h2>{t("creatorCorner", lang)}</h2>

@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { t, type Lang } from "@atomia/ui";
+import { ConfirmDialog } from "./Feedback";
+import { pushToast } from "./toast";
 
 const SWATCHES: Array<[string, string]> = [
   ["--bg", "#0b1020"], ["--bg-elevated", "#121a30"], ["--panel-solid", "#162038"],
@@ -11,11 +13,12 @@ const SWATCHES: Array<[string, string]> = [
 export function ComponentGallery({ lang }: { lang: Lang }) {
   const [loading, setLoading] = useState(true);
   const [value, setValue] = useState("H2O");
+  const [dialogOpen, setDialogOpen] = useState(false);
   return (
     <main className="design-page">
       <div className="explorer-head">
         <div><h1>{t("designSystem", lang)}</h1><p className="muted">{t("designIntro", lang)}</p></div>
-        <span className="match-badge formula" dir="ltr">Atomia UI Kit v2</span>
+        <span className="match-badge formula" dir="ltr">Atomia UI Kit v3</span>
       </div>
 
       <section className="panel-card ds-section" aria-labelledby="ds-colors">
@@ -104,7 +107,29 @@ export function ComponentGallery({ lang }: { lang: Lang }) {
             <p>Left-to-right sample with 123 and formula <span dir="ltr">H₂O</span></p>
           </div>
         </section>
+
+        <section className="panel-card ds-section" aria-labelledby="ds-feedback">
+          <h2 id="ds-feedback">{t("designFeedback", lang)}</h2>
+          <div className="row-actions">
+            <button className="chip" onClick={() => setDialogOpen(true)}>{t("designOpenDialog", lang)}</button>
+            <button className="chip" onClick={() => pushToast(t("designToastSample", lang), "success")}>{t("designShowToast", lang)}</button>
+          </div>
+          <p className="muted small">{t("designDialogBody", lang)}</p>
+        </section>
+
+        <section className="panel-card ds-section" aria-labelledby="ds-themes">
+          <h2 id="ds-themes">{t("designThemes", lang)}</h2>
+          <p className="muted small">{t("designThemeHint", lang)}</p>
+        </section>
       </div>
+      <ConfirmDialog
+        open={dialogOpen}
+        lang={lang}
+        title={t("designDialogTitle", lang)}
+        body={t("designDialogBody", lang)}
+        onConfirm={() => { setDialogOpen(false); pushToast(t("designToastSample", lang), "success"); }}
+        onCancel={() => setDialogOpen(false)}
+      />
     </main>
   );
 }

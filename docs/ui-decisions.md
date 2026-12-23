@@ -13,3 +13,10 @@ Patterns recorded per screen (trigger → anchor → settle). Source: open-ui pa
 ## Stage 13 — Polish & motion
 - Sound toggle in topbar: mutable pref persisted, WebAudio tones only after user gesture; no sound when muted or unavailable.
 - Micro-interactions: active press scale 0.97, focus glow ring, card border transitions; open-ui trigger/focus/settle patterns recorded across modes; reduced-motion disables animations globally.
+
+## Stage 31 — v3 design system completion
+- Theme toggle: trigger on topbar chip → instant palette swap via html[data-theme] (persisted; respects OS preference on first run) → 220ms color transition; reduced-motion removes transition. Light + dark palettes both pass WCAG AA token contrast tests.
+- Confirm dialog: trigger from destructive actions (Gallery delete) → modal with role=dialog/aria-modal, Cancel focused first, Escape or backdrop closes → focus restored to trigger; 220ms spring enter.
+- Toasts: trigger from save/share/copy/delete/back-online → fixed bottom corner stack (max 3 visible, 4.2s auto-dismiss) → 220ms spring slide-in; role=status aria-live=polite.
+- Error boundary: catches render errors → centered panel with plain-language fa/en message and Try again / Reload app actions; no white screen.
+- Offline/update banners: top-of-shell role=status strips with clear next action.

@@ -3,6 +3,7 @@ import { compoundByFormula, findReaction, reactantFormulas, reactions, type Reac
 import { formatNumber, isolateLtr, t, type Lang } from "@atomia/ui";
 import { markReactionDiscovered, reactionsDiscovered } from "./modeProgress";
 import { playSound } from "./sounds";
+import { pushToast } from "./toast";
 const SUGGESTIONS: Array<[string, string]> = [["H2", "O2"], ["HCl", "NaOH"], ["Zn", "HCl"], ["AgNO3", "NaCl"], ["H2O2", ""]];
 export function ReactionsLab({ lang }: { lang: Lang }) {
   const formulas = useMemo(() => reactantFormulas(), []);
@@ -35,7 +36,11 @@ export function ReactionsLab({ lang }: { lang: Lang }) {
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
-    } catch { setCopied(false); }
+      pushToast(t("copied", lang), "success");
+    } catch {
+      setCopied(false);
+      pushToast(t("copyFailed", lang), "error");
+    }
   }
   const recent = reactions.filter((reaction) => discovered.includes(reaction.id)).slice(-5).reverse();
   const effect = result?.effects[0] ?? "none";

@@ -217,3 +217,16 @@ bilingual changelog. No inflated counts, no stubs, no P0/P1 bugs known.
 - CI evidence: quality green in
   [51287513786](https://github.com/khiyarusa/Atomia/actions/runs/51287513786)
   (audit counting script step passed; screenshots + perf green on this commit `186d89b`).
+
+## Stage 31 — Design system & UI completion ✅
+- Theme system: full light palette in tokens (`html[data-theme="light"]`) + topbar theme toggle
+  persisted and OS-aware; light/dark contrast tests in packages/ui. Coherent elevation/radius/control
+  tokens, polished topbar, cards, doors, buttons, focus rings.
+- New shared components `Feedback.tsx` / `ErrorBoundary.tsx` / `toast.ts`: empty/loading/error states,
+  accessible ConfirmDialog (focus restore, Esc), toast stack, app-level ErrorBoundary with human
+  fa/en message + retry/reload. Wired to Gallery delete confirmation, save/share/copy toasts,
+  Builder invalid-molecule error with undo action, Gallery no-results/empty states, offline banner,
+  real web update detection via emitted `version.json` + reload banner.
+- Removed hard-coded About version (`APP_VERSION` + localized digits). Screenshot pipeline captures
+  all modes fa/en × light/dark; docs updated.
+- CI evidence: pending this commit.
