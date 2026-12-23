@@ -33,6 +33,32 @@ const strings = {
   saveToGallery: { en: "Save to gallery", fa: "ذخیره در گالری" }, savedToGallery: { en: "Saved! {count} molecules in your gallery.", fa: "ذخیره شد! {count} مولکول در گالری تو هست." },
   saveFailed: { en: "Could not save on this device.", fa: "ذخیره روی این دستگاه ممکن نشد." }, properties: { en: "Properties", fa: "خواص" }, uses: { en: "Uses", fa: "کاربردها" }, hazards: { en: "Safety", fa: "ایمنی" },
   propState: { en: "State", fa: "حالت" }, propMelting: { en: "Melting point", fa: "نقطه ذوب" }, propBoiling: { en: "Boiling point", fa: "نقطه جوش" }, propOdor: { en: "Odor", fa: "بو" }
+,
+  reactionsTitle: { en: "Reactions Lab", fa: "آزمایشگاه واکنش" },
+  reactionsHint: { en: "Choose two substances, mix them and watch what happens.", fa: "دو ماده را انتخاب کن، مخلوطشان کن و نتیجه را ببین." },
+  pickReactants: { en: "Pick reactants", fa: "انتخاب واکنش‌دهنده‌ها" },
+  flaskA: { en: "Flask A", fa: "ارلن A" },
+  flaskB: { en: "Flask B", fa: "ارلن B" },
+  mix: { en: "Mix!", fa: "مخلوط کن!" },
+  mixHint: { en: "Only curated, balanced reactions are shown — nothing is invented.", fa: "فقط واکنش‌های گردآوری‌شده و موازنه‌شده نمایش داده می‌شوند — چیزی از خودمان ساخته نمی‌شود." },
+  tryThese: { en: "Try these", fa: "این‌ها را امتحان کن" },
+  noReaction: { en: "No curated reaction for these two yet.", fa: "هنوز واکنش گردآوری‌شده‌ای برای این دو نداریم." },
+  noReactionHint: { en: "Try one of the suggestions above or pick different reactants.", fa: "یکی از پیشنهادهای بالا را امتحان کن یا واکنش‌دهنده‌های دیگری انتخاب کن." },
+  reactionHappened: { en: "Reaction complete", fa: "واکنش انجام شد" },
+  conditions: { en: "Conditions", fa: "شرایط" },
+  observations: { en: "What you see", fa: "چه می‌بینی" },
+  explanation: { en: "Why it happened", fa: "چرا این اتفاق افتاد" },
+  safetyInfo: { en: "Safety first", fa: "اول ایمنی" },
+  effect_bubbles: { en: "Bubbles", fa: "حباب" },
+  effect_color: { en: "Colour change", fa: "تغییر رنگ" },
+  effect_precipitate: { en: "Precipitate", fa: "رسوب" },
+  effect_flame: { en: "Flame", fa: "شعله" },
+  effect_heat: { en: "Heat", fa: "گرما" },
+  effect_smoke: { en: "Smoke", fa: "دود" },
+  hazard_none: { en: "Safe to observe", fa: "تماشای ایمن" },
+  hazard_low: { en: "Low hazard", fa: "خطر کم" },
+  hazard_medium: { en: "Caution", fa: "احتیاط" },
+  hazard_high: { en: "High hazard", fa: "خطر بالا" }
 } as const satisfies Record<string, { en: string; fa: string }>;
 export type StringKey = keyof typeof strings;
 export function t(key: StringKey, lang: Lang): string { return strings[key][lang]; }
