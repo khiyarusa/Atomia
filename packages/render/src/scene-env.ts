@@ -137,7 +137,7 @@ export function createLabEnvironment(renderer: THREE.WebGLRenderer, scene: THREE
   // Glossy laboratory bench.
   const benchMaterial = new THREE.MeshStandardMaterial({
     color: theme === "day" ? 0x5c7cc0 : 0x101d3a,
-    roughness: 0.32, metalness: 0.35, clearcoat: 0.8, clearcoatRoughness: 0.18,
+    roughness: 0.32, metalness: 0.35,
     envMapIntensity: 0.9
   });
   const bench = new THREE.Mesh(new THREE.PlaneGeometry(60, 34), benchMaterial);
@@ -151,13 +151,13 @@ export function createLabEnvironment(renderer: THREE.WebGLRenderer, scene: THREE
   const glassGroup = new THREE.Group();
   group.add(glassGroup);
   const glassMat = new THREE.MeshStandardMaterial({
-    color: 0xbfe6ff, roughness: 0.06, metalness: 0.0, clearcoat: 1, clearcoatRoughness: 0.04,
+    color: 0xbfe6ff, roughness: 0.06, metalness: 0.0,
     transparent: true, opacity: theme === "day" ? 0.34 : 0.26, envMapIntensity: 1.25,
     transmission: 0.35, thickness: 0.4, depthWrite: false
   });
   glassMaterials.push(glassMat);
   const liquidMat = new THREE.MeshStandardMaterial({
-    color: 0x22d3ee, roughness: 0.12, metalness: 0.05, clearcoat: 1, transparent: true,
+    color: 0x22d3ee, roughness: 0.12, metalness: 0.05, transparent: true,
     opacity: 0.42, emissive: 0x0e7490, emissiveIntensity: 0.35, depthWrite: false
   });
   glassMaterials.push(liquidMat);
