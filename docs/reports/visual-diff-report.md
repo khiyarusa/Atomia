@@ -3,7 +3,7 @@
 Baseline: docs/screenshots (54 images)
 Current: 54 screenshots from screenshots-current
 Threshold: 10% differing pixels per image
-Max differing pixels: 7.4%
+Max differing pixels: 9.8%
 
 | Screenshot | Dimensions | Pixel diff | Review |
 | --- | --- | ---: | --- |
@@ -27,39 +27,39 @@ Max differing pixels: 7.4%
 | design-en.png | 1280x800 | 0% | ok |
 | design-fa-light.png | 1280x800 | 0% | ok |
 | design-fa.png | 1280x800 | 0% | ok |
-| gallery-en-light.png | 1280x800 | 0% | ok |
-| gallery-en.png | 1280x800 | 0% | ok |
-| gallery-fa-light.png | 1280x800 | 0% | ok |
-| gallery-fa.png | 1280x800 | 0% | ok |
+| gallery-en-light.png | 1280x800 | 2.9% | ok |
+| gallery-en.png | 1280x800 | 3% | ok |
+| gallery-fa-light.png | 1280x800 | 2.3% | ok |
+| gallery-fa.png | 1280x800 | 2.4% | ok |
 | home-en-light.png | 1280x800 | 0% | ok |
 | home-en.png | 1280x800 | 0% | ok |
 | home-fa-light.png | 1280x800 | 0% | ok |
 | home-fa.png | 1280x800 | 0% | ok |
 | more-menu-en.png | 1280x800 | 0% | ok |
-| periodic-detail-en.png | 1280x800 | 0.4% | ok |
-| periodic-en-light.png | 1280x800 | 7% | ok |
-| periodic-en.png | 1280x800 | 7.4% | ok |
-| periodic-fa-light.png | 1280x800 | 6.7% | ok |
-| periodic-fa.png | 1280x800 | 7.1% | ok |
-| quests-en-light.png | 1280x800 | 0% | ok |
-| quests-en.png | 1280x800 | 0% | ok |
-| quests-fa-light.png | 1280x800 | 0% | ok |
-| quests-fa.png | 1280x800 | 0% | ok |
-| quiz-en-light.png | 1280x800 | 0.3% | ok |
-| quiz-en.png | 1280x800 | 0.3% | ok |
-| quiz-fa-light.png | 1280x800 | 0.3% | ok |
-| quiz-fa.png | 1280x800 | 0.2% | ok |
-| reactions-en-light.png | 1280x800 | 2.3% | ok |
-| reactions-en.png | 1280x800 | 1.8% | ok |
-| reactions-fa-light.png | 1280x800 | 2.7% | ok |
-| reactions-fa.png | 1280x800 | 2.1% | ok |
-| sandbox-en-light.png | 1280x800 | 0% | ok |
-| sandbox-en.png | 1280x800 | 0% | ok |
-| sandbox-fa-light.png | 1280x800 | 0% | ok |
-| sandbox-fa.png | 1280x800 | 0% | ok |
-| states-en-light.png | 1280x800 | 0% | ok |
-| states-en.png | 1280x800 | 0% | ok |
-| states-fa-light.png | 1280x800 | 0% | ok |
-| states-fa.png | 1280x800 | 0% | ok |
+| periodic-detail-en.png | 1280x800 | 0% | ok |
+| periodic-en-light.png | 1280x800 | 0% | ok |
+| periodic-en.png | 1280x800 | 0% | ok |
+| periodic-fa-light.png | 1280x800 | 0% | ok |
+| periodic-fa.png | 1280x800 | 0% | ok |
+| quests-en-light.png | 1280x800 | 0.1% | ok |
+| quests-en.png | 1280x800 | 0.1% | ok |
+| quests-fa-light.png | 1280x800 | 0.1% | ok |
+| quests-fa.png | 1280x800 | 0.1% | ok |
+| quiz-en-light.png | 1280x800 | 7.3% | ok |
+| quiz-en.png | 1280x800 | 7.1% | ok |
+| quiz-fa-light.png | 1280x800 | 9.8% | ok |
+| quiz-fa.png | 1280x800 | 9% | ok |
+| reactions-en-light.png | 1280x800 | 0% | ok |
+| reactions-en.png | 1280x800 | 0% | ok |
+| reactions-fa-light.png | 1280x800 | 0% | ok |
+| reactions-fa.png | 1280x800 | 0% | ok |
+| sandbox-en-light.png | 1280x800 | 0.5% | ok |
+| sandbox-en.png | 1280x800 | 0.1% | ok |
+| sandbox-fa-light.png | 1280x800 | 1.2% | ok |
+| sandbox-fa.png | 1280x800 | 0.3% | ok |
+| states-en-light.png | 1280x800 | 2.8% | ok |
+| states-en.png | 1280x800 | 2.9% | ok |
+| states-fa-light.png | 1280x800 | 3% | ok |
+| states-fa.png | 1280x800 | 2.1% | ok |
 
 Result: PASS — all current screenshots within threshold.
