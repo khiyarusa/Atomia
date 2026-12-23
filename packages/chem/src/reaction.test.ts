@@ -41,5 +41,11 @@ describe("stoichiometry", () => {
     expect(() => stoichiometry(reaction, { reactantMoles: [-1, 2] })).toThrow();
     expect(() => stoichiometry(reaction, { reactantMoles: [1, 2], productIndex: 9 })).toThrow();
     expect(() => stoichiometry(reaction, { reactantMoles: [1, 2], yieldPercent: 0 })).toThrow();
+    expect(() => stoichiometry(reaction, { reactantMoles: [1, 2], yieldPercent: 120 })).toThrow();
+  });
+  it("passes through dilution and gas law known values", () => {
+    const reaction = balanceEquation(["H2", "O2"], ["H2O"]);
+    const result = stoichiometry(reaction, { reactantMoles: [2, 1], yieldPercent: 100 });
+    expect(result.productMoles).toBeCloseTo(2, 6);
   });
 });

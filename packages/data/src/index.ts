@@ -9,7 +9,10 @@ export const elementSchema = z.object({
   category: z.string().min(1), color: z.string().regex(/^#[0-9a-fA-F]{6}$/), group: z.number().int().min(1).max(18).nullable(),
   period: z.number().int().min(1).max(7), block: z.enum(["s", "p", "d", "f"]), radius: z.number().nonnegative(),
   electronegativity: z.number().nullable(), melting: z.number().nullable(), boiling: z.number().nullable(), density: z.number().nullable(),
-  shells: z.array(z.number().int().positive()), oxidationStates: z.array(z.number().int()), discovery: localizedTextSchema, funFact: localizedTextSchema
+  shells: z.array(z.number().int().positive()), oxidationStates: z.array(z.number().int()), discovery: localizedTextSchema, funFact: localizedTextSchema,
+  electronConfiguration: z.string().min(1), standardState: z.enum(["solid", "liquid", "gas", "unknown"]),
+  propertyStatus: z.enum(["measured", "predicted"]), propertyNote: localizedTextSchema.nullable(),
+  uses: z.array(localizedTextSchema).min(1), hazards: z.array(localizedTextSchema).min(1)
 });
 export const bondSchema = z.object({ a: z.number().int().nonnegative(), b: z.number().int().nonnegative(), order: z.union([z.literal(1), z.literal(2), z.literal(3)]), aromatic: z.boolean().optional() });
 export const moleculeGraphSchema = z.object({ atoms: z.array(z.object({ element: z.string().min(1).max(3), charge: z.number().int().optional() })), bonds: z.array(bondSchema) });
@@ -18,11 +21,14 @@ export const compoundSchema = z.object({
   properties: z.record(z.string(), localizedTextSchema).default({}), uses: z.array(localizedTextSchema).default([]), hazards: z.array(localizedTextSchema).default([]), funFact: localizedTextSchema,
   curation: z.enum(["curated", "template"]).default("curated"), sourceNote: localizedTextSchema
 });
+export const reactionCategorySchema = z.enum(["synthesis", "decomposition", "combustion", "acid-base", "precipitation", "redox", "displacement", "gas-evolution"]);
+export const energyDirectionSchema = z.enum(["exothermic", "endothermic", "neutral"]);
 export const reactionSchema = z.object({
   id: z.string().min(1), name: localizedTextSchema, reactants: z.array(z.string().min(1)).min(1), products: z.array(z.string().min(1)).min(1), equation: z.string().min(1),
   conditions: localizedTextSchema, observations: z.array(localizedTextSchema).min(1), explanation: localizedTextSchema, safety: localizedTextSchema,
   hazardLevel: z.enum(["none", "low", "medium", "high"]).default("none"),
   effects: z.array(z.enum(["bubbles", "color", "precipitate", "flame", "heat", "smoke"])).default([]),
+  category: reactionCategorySchema, energyDirection: energyDirectionSchema,
   curation: z.enum(["curated", "template"]).default("curated"), sourceNote: localizedTextSchema
 });
 export const experimentStepSchema = z.object({
@@ -49,9 +55,9 @@ export type LearningCheck = z.infer<typeof learningCheckSchema>;
 export type ExperimentData = z.infer<typeof experimentSchema>;
 export const dataVersion = "2.0.0";
 export { elements, elementBySymbol, elementByZ, categoryLabels } from "./elements";
-export { compounds, compoundByFormula, recognizeCompound, compoundCategoryLabels } from "./compounds";
+export { compounds, compoundByFormula, compoundsByFormula, recognizeCompound, compoundCategoryLabels } from "./compounds";
 export type { RecognitionResult } from "./compounds";
-export { reactions, findReaction, reactantFormulas } from "./reactions";
+export { reactions, findReaction, findReactions, reactantFormulas, reactionCategories } from "./reactions";
 export type { ReactionDataLike } from "./reactions";
 export { experiments, experimentById, experimentCategories, experimentChains } from "./experiments";
 export function validateDatasets() {

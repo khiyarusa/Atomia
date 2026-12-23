@@ -46,6 +46,31 @@ describe("UI interactions", () => {
     await waitFor(() => expect(container.querySelector(".equation")?.textContent).toContain("2H2O2 → 2H2O + O2"));
   });
 
+  it("reactions lab does not hide an unmatched pair behind a single-reactant fallback", async () => {
+    const { container } = render(<ReactionsLab lang="en" />);
+    const selects = container.querySelectorAll("select");
+    fireEvent.change(selects[0], { target: { value: "H2O2" } });
+    fireEvent.change(selects[1], { target: { value: "NaCl" } });
+    fireEvent.click(screen.getByRole("button", { name: "Mix!" }));
+    await waitFor(() => expect(screen.getByRole("heading", { name: "No curated reaction for these two yet." })).toBeTruthy());
+    expect(container.querySelector(".equation")).toBeNull();
+  });
+
+  it("offers both glucose fermentation pathways and pH/titration tools", async () => {
+    const { container } = render(<ReactionsLab lang="en" />);
+    const selects = container.querySelectorAll("select");
+    fireEvent.change(selects[0], { target: { value: "C6H12O6" } });
+    fireEvent.change(selects[1], { target: { value: "" } });
+    fireEvent.click(screen.getByRole("button", { name: "Mix!" }));
+    await waitFor(() => expect(container.textContent).toContain("Possible pathways"));
+    const pathwayButtons = container.querySelectorAll(".pathway-row button");
+    expect(pathwayButtons.length).toBe(2);
+    fireEvent.click(pathwayButtons[1]);
+    await waitFor(() => expect(container.textContent).toContain("Lactic acid"));
+    expect(container.textContent).toContain("pH = 2.00");
+    expect(container.textContent).toContain("Stoichiometry & limiting reagent");
+  });
+
   it("missions gate completion on steps and learning check", async () => {
     const onNavigate = vi.fn();
     const { container } = render(<QuestsLab lang="en" onNavigate={onNavigate} />);
@@ -67,10 +92,13 @@ describe("UI interactions", () => {
     expect(screen.getByText(/Why this phase/)).toBeTruthy();
   });
 
-  it("periodic explorer opens and closes element detail", async () => {
+  it("periodic explorer opens and closes element detail with v3 data", async () => {
     render(<PeriodicExplorer lang="en" />);
     fireEvent.click(screen.getByRole("button", { name: /Oxygen/ }));
     expect(screen.getByRole("heading", { name: "Oxygen" })).toBeTruthy();
+    expect(screen.getByText("Electron configuration")).toBeTruthy();
+    expect(screen.getByText("Typical uses")).toBeTruthy();
+    expect(screen.getByText("Safety notes")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Close/ }));
     expect(screen.getByPlaceholderText("Search element or symbol...")).toBeTruthy();
   });

@@ -248,3 +248,19 @@ bilingual changelog. No inflated counts, no stubs, no P0/P1 bugs known.
   [51294265035](https://github.com/khiyarusa/Atomia/actions/runs/51294265035)
   (quality + screenshots 54 images + perf: fixed Caffeine scene measured low 44 fps / medium 29 /
   high 3 / ultra 10 under throttled SwiftShader; initial JS gzip 64,422 B; budgets enforced).
+
+
+## Stage 33 — Chemistry content depth (hand-authored, correct) ✅
+- Elements: all 118 enriched with electron configuration (Aufbau + 20 known exceptions), standard state,
+  measured/predicted provenance + notes, fa/en uses and hazards; Periodic detail card shows them.
+- Compounds: **65** curated entries incl. 3 isomer pairs (Ethanol/Dimethyl ether, Acetic acid/Methyl
+  formate, Glucose/Fructose); recognition distinguishes by structure and returns all formula matches
+  with an honest ambiguity notice; Gypsum/Epsom entries corrected to Calcium/Magnesium sulfate with
+  hydrate facts; every entry has properties, uses, hazards and source note.
+- Reactions: **64** curated balanced reactions, all 8 categories + energy direction + conditions/
+  observations/safety/explanation; fixed 3 silently dropped reactions (multi-path lookup + removed
+  duplicate HCl+NH3); Reactions Lab shows pathways, category/energy, stoichiometry/limiting reagent,
+  pH scale and titration calculator (`SolutionTools`).
+- New `@atomia/chem` solutions module + known-value tests for pH, dilution, titration; data tests
+  validate new schema fields, counts, isomer ambiguity and all reaction categories.
+- CI evidence: pending this commit.

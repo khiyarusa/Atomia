@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { categoryLabels, elements, type ElementData } from "@atomia/data";
-import { formatNumber, isolateLtr, t, type Lang } from "@atomia/ui";
+import { formatNumber, isolateLtr, t, type Lang, type StringKey } from "@atomia/ui";
 import { markPeriodicVisited, periodicVisited } from "./modeProgress";
+const STATE_KEY: Record<string, StringKey> = { solid: "phase_solid", liquid: "phase_liquid", gas: "phase_gas", unknown: "phase_unknown" };
 
 function num(value: number | null, lang: Lang, digits = 0): string {
   if (value === null || value === 0) return t("unknownValue", lang);
@@ -27,7 +28,9 @@ function ElementDetail({ element, lang, onClose, onPrev, onNext }: { element: El
     [t("electronegativity", lang), num(element.electronegativity, lang, 2)],
     [t("meltingPoint", lang), num(element.melting, lang)],
     [t("boilingPoint", lang), num(element.boiling, lang)],
-    [t("density", lang), num(element.density, lang, 3)]
+    [t("density", lang), num(element.density, lang, 3)],
+    [t("electronConfiguration", lang), isolateLtr(element.electronConfiguration)],
+    [t("standardState", lang), t(STATE_KEY[element.standardState] ?? "phase_unknown", lang)]
   ];
   const rings = Math.max(1, Math.min(element.shells.length, 7));
   return (
@@ -46,8 +49,12 @@ function ElementDetail({ element, lang, onClose, onPrev, onNext }: { element: El
           <span className="nucleus" style={{ background: element.color }}>{element.symbol}</span>
         </div>
         <div>
-          <h2>{element.name[lang]}</h2>
+          <div className="row-actions">
+            <h2>{element.name[lang]}</h2>
+            {element.propertyStatus === "predicted" && <span className="match-badge formula">{t("predictedValues", lang)}</span>}
+          </div>
           <p className="muted">{isolateLtr(element.symbol)} · {family}</p>
+          {element.propertyNote && <p className="muted small">{element.propertyNote[lang]}</p>}
         </div>
       </div>
       <dl className="detail-grid">
@@ -55,6 +62,10 @@ function ElementDetail({ element, lang, onClose, onPrev, onNext }: { element: El
           <div key={label} className="detail-row"><dt>{label}</dt><dd>{value}</dd></div>
         ))}
       </dl>
+      <div className="result-grid">
+        <div><h3>{t("elementUses", lang)}</h3><ul className="compact-list">{element.uses.map((use, index) => <li key={index}>{use[lang]}</li>)}</ul></div>
+        <div className="hazard-box"><h3>{t("elementHazards", lang)}</h3><ul className="compact-list">{element.hazards.map((hazard, index) => <li key={index}>{hazard[lang]}</li>)}</ul></div>
+      </div>
       <p className="detail-fact"><strong>{t("funFact", lang)}:</strong> {element.funFact[lang]}</p>
       <p className="muted small"><strong>{t("discovery", lang)}:</strong> {element.discovery[lang]}</p>
     </section>

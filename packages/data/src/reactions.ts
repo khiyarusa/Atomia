@@ -3,6 +3,20 @@ import type { LocalizedText } from "./index";
 const loc = (en: string, fa: string): LocalizedText => ({ en, fa });
 type Effect = "bubbles" | "color" | "precipitate" | "flame" | "heat" | "smoke";
 type HazardLevel = "none" | "low" | "medium" | "high";
+export type ReactionCategory = "synthesis" | "decomposition" | "combustion" | "acid-base" | "precipitation" | "redox" | "displacement" | "gas-evolution";
+export type EnergyDirection = "exothermic" | "endothermic" | "neutral";
+const TYPE_CATEGORY: Record<string, ReactionCategory> = {
+  combustion: "combustion", neutralization: "acid-base", "metal-acid": "displacement",
+  "metal-oxygen": "redox", halogen: "synthesis", precipitation: "precipitation",
+  displacement: "displacement", synthesis: "synthesis", decomposition: "decomposition",
+  carbonate: "gas-evolution", redox: "redox", biological: "redox", organic: "synthesis"
+};
+const TYPE_ENERGY: Record<string, EnergyDirection> = {
+  combustion: "exothermic", neutralization: "exothermic", "metal-acid": "exothermic",
+  "metal-oxygen": "exothermic", halogen: "exothermic", precipitation: "neutral",
+  displacement: "exothermic", synthesis: "exothermic", decomposition: "endothermic",
+  carbonate: "exothermic", redox: "exothermic", biological: "exothermic", organic: "neutral"
+};
 export const REACTION_SOURCE: LocalizedText = loc(
   "Curated from standard school and general chemistry references; equation verified by Atomia's balancer.",
   "گردآوری‌شده از مراجع استاندارد شیمی مدرسه و عمومی؛ معادله با موازنه‌کننده اتومیا بررسی شده است."
@@ -10,6 +24,7 @@ export const REACTION_SOURCE: LocalizedText = loc(
 interface ReactionOptions {
   type: string; name: LocalizedText; conditions?: LocalizedText; effects?: Effect[];
   hazardLevel?: HazardLevel; observations?: LocalizedText[]; explanation?: LocalizedText; safety?: LocalizedText;
+  category?: ReactionCategory; energyDirection?: EnergyDirection;
 }
 const TYPE_PRESETS: Record<string, { conditions: LocalizedText; effects: Effect[]; hazardLevel: HazardLevel; observations: LocalizedText[]; explanation: LocalizedText; safety: LocalizedText; }> = {
   combustion: {
@@ -94,18 +109,21 @@ const TYPE_PRESETS: Record<string, { conditions: LocalizedText; effects: Effect[
 export interface ReactionDataLike {
   id: string; name: LocalizedText; reactants: string[]; products: string[]; equation: string;
   conditions: LocalizedText; observations: LocalizedText[]; explanation: LocalizedText; safety: LocalizedText;
-  hazardLevel: HazardLevel; effects: Effect[]; curation: "curated" | "template"; sourceNote: LocalizedText;
+  hazardLevel: HazardLevel; effects: Effect[]; category: ReactionCategory; energyDirection: EnergyDirection;
+  curation: "curated" | "template"; sourceNote: LocalizedText;
 }
 const list: ReactionDataLike[] = [];
-const usedReactantSets = new Map<string, ReactionDataLike>();
+const byReactantSet = new Map<string, ReactionDataLike[]>();
+const byEquation = new Set<string>();
 const idCounts = new Map<string, number>();
 function slug(text: string): string { return text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "reaction"; }
 function addReaction(reactants: string[], products: string[], options: ReactionOptions): void {
   const preset = TYPE_PRESETS[options.type] ?? TYPE_PRESETS.synthesis;
   const sorted = [...reactants].sort().join("+");
-  if (usedReactantSets.has(sorted)) return;
   let balanced;
   try { balanced = balanceEquation(reactants, products); } catch { return; }
+  if (byEquation.has(balanced.equation)) return;
+  byEquation.add(balanced.equation);
   const baseId = slug(balanced.equation.replace(/→/g, "to"));
   const count = (idCounts.get(baseId) ?? 0) + 1;
   idCounts.set(baseId, count);
@@ -114,9 +132,14 @@ function addReaction(reactants: string[], products: string[], options: ReactionO
     conditions: options.conditions ?? preset.conditions, observations: options.observations ?? preset.observations,
     explanation: options.explanation ?? preset.explanation, safety: options.safety ?? preset.safety,
     hazardLevel: options.hazardLevel ?? preset.hazardLevel, effects: options.effects ?? preset.effects,
+    category: options.category ?? TYPE_CATEGORY[options.type] ?? "synthesis",
+    energyDirection: options.energyDirection ?? TYPE_ENERGY[options.type] ?? "neutral",
     curation: "curated", sourceNote: REACTION_SOURCE
   };
-  list.push(entry); usedReactantSets.set(sorted, entry);
+  list.push(entry);
+  const group = byReactantSet.get(sorted) ?? [];
+  group.push(entry);
+  byReactantSet.set(sorted, group);
 }
 
 // Combustion
@@ -146,7 +169,7 @@ addReaction(["P4", "O2"], ["P4O10"], { type: "combustion", name: loc("White phos
 // Synthesis & industrial chemistry
 addReaction(["N2", "H2"], ["NH3"], { type: "synthesis", name: loc("Haber process makes ammonia", "فرایند هابر آمونیاک می‌سازد"),
   conditions: loc("High temperature and pressure with an iron catalyst", "دمای و فشار بالا با کاتالیزور آهن") });
-addReaction(["N2", "O2"], ["NO"], { type: "synthesis", name: loc("Nitrogen and oxygen form nitric oxide", "تشکیل نیتریک اکسید از نیتروژن و اکسیژن"),
+addReaction(["N2", "O2"], ["NO"], { type: "synthesis", energyDirection: "endothermic", name: loc("Nitrogen and oxygen form nitric oxide", "تشکیل نیتریک اکسید از نیتروژن و اکسیژن"),
   conditions: loc("Very high temperature, such as in an engine or lightning", "دمای بسیار بالا، مانند موتور یا رعدوبرق") });
 addReaction(["NO", "O2"], ["NO2"], { type: "synthesis", name: loc("Nitric oxide turns into nitrogen dioxide", "تبدیل نیتریک اکسید به نیتروژن دی‌اکسید") });
 addReaction(["NO2", "H2O"], ["HNO3", "NO"], { type: "synthesis", name: loc("Nitrogen dioxide and water make nitric acid", "ساخت نیتریک اسید از نیتروژن دی‌اکسید و آب") });
@@ -171,7 +194,6 @@ addReaction(["H2SO4", "NaOH"], ["Na2SO4", "H2O"], { type: "neutralization", name
 addReaction(["HNO3", "KOH"], ["KNO3", "H2O"], { type: "neutralization", name: loc("Nitric acid neutralises potassium hydroxide", "خنثی شدن پتاسیم هیدروکسید با نیتریک اسید") });
 addReaction(["CuO", "H2SO4"], ["CuSO4", "H2O"], { type: "neutralization", name: loc("Copper oxide dissolves in sulfuric acid", "حل شدن مس اکسید در سولفوریک اسید"), effects: ["color", "heat"], observations: [loc("Black powder dissolves to a bright blue solution", "پودر سیاه در محلول آبی روشن حل می‌شود")] });
 addReaction(["CH3COOH", "NaOH"], ["CH3COONa", "H2O"], { type: "neutralization", name: loc("Acetic acid neutralises sodium hydroxide", "خنثی شدن سدیم هیدروکسید با استیک اسید") });
-addReaction(["HCl", "NH3"], ["NH4Cl"], { type: "neutralization", name: loc("Ammonia neutralises hydrochloric acid", "خنثی شدن اسید کلریدریک با آمونیاک") });
 
 // Carbonates & acids
 addReaction(["CaCO3", "HCl"], ["CaCl2", "CO2", "H2O"], { type: "carbonate", name: loc("Marble chips fizz in acid", "حباب زدن سنگ مرمر در اسید"),
@@ -212,12 +234,12 @@ addReaction(["FeCl3", "NaOH"], ["Fe(OH)3", "NaCl"], { type: "precipitation", nam
 addReaction(["CuSO4", "NaOH"], ["Cu(OH)2", "Na2SO4"], { type: "precipitation", name: loc("Pale blue copper hydroxide precipitate", "رسوب آبی روشن مس هیدروکسید") });
 
 // Decomposition
-addReaction(["CaCO3"], ["CaO", "CO2"], { type: "decomposition", name: loc("Limestone decomposes in a kiln", "تجزیه سنگ آهک در کوره"),
+addReaction(["CaCO3"], ["CaO", "CO2"], { type: "decomposition", energyDirection: "endothermic", name: loc("Limestone decomposes in a kiln", "تجزیه سنگ آهک در کوره"),
   conditions: loc("Heat strongly above 800 °C", "گرما دادن شدید بالای ۸۰۰ درجه سانتی‌گراد") });
-addReaction(["H2O2"], ["H2O", "O2"], { type: "decomposition", name: loc("Hydrogen peroxide decomposes into water and oxygen", "تجزیه هیدروژن پراکسید به آب و اکسیژن"),
+addReaction(["H2O2"], ["H2O", "O2"], { type: "decomposition", energyDirection: "exothermic", name: loc("Hydrogen peroxide decomposes into water and oxygen", "تجزیه هیدروژن پراکسید به آب و اکسیژن"),
   conditions: loc("Add a catalyst such as manganese dioxide or blood catalase", "افزودن کاتالیزور مثل دی‌اکسید منگنز یا کاتالاز خون"),
   effects: ["bubbles"], observations: [loc("Rapid white foam of oxygen bubbles erupts", "کف سفید سریعی از حباب‌های اکسیژن فوران می‌کند")] });
-addReaction(["KClO3"], ["KCl", "O2"], { type: "decomposition", name: loc("Potassium chlorate releases oxygen", "آزاد شدن اکسیژن از پتاسیم کلرات"),
+addReaction(["KClO3"], ["KCl", "O2"], { type: "decomposition", energyDirection: "endothermic", name: loc("Potassium chlorate releases oxygen", "آزاد شدن اکسیژن از پتاسیم کلرات"),
   conditions: loc("Heat with a manganese dioxide catalyst", "گرما دادن با کاتالیزور دی‌اکسید منگنز") });
 addReaction(["NaHCO3"], ["Na2CO3", "CO2", "H2O"], { type: "decomposition", name: loc("Heating baking soda releases carbon dioxide", "آزاد شدن کربن دی‌اکسید با گرم کردن جوش شیرین") });
 
@@ -242,12 +264,14 @@ addReaction(["C6H5OH", "NaOH"], ["C6H5ONa", "H2O"], { type: "organic", name: loc
 addReaction(["C6H12O6"], ["C2H6O", "CO2"], { type: "biological", name: loc("Yeast fermentation of glucose", "تخمیر گلوکز با مخمر"),
   observations: [loc("Bubbles of carbon dioxide rise and a faint alcohol smell appears", "حباب‌های کربن دی‌اکسید بالا می‌آیند و بوی ملایم الکل ظاهر می‌شود")] });
 addReaction(["C6H12O6"], ["C3H6O3"], { type: "biological", name: loc("Lactic acid fermentation", "تخمیر لاکتیک اسید") });
-addReaction(["CO2", "H2O"], ["C6H12O6", "O2"], { type: "biological", name: loc("Photosynthesis stores sunlight", "فتوسنتز نور خورشید را ذخیره می‌کند"),
+addReaction(["CO2", "H2O"], ["C6H12O6", "O2"], { type: "biological", energyDirection: "endothermic", name: loc("Photosynthesis stores sunlight", "فتوسنتز نور خورشید را ذخیره می‌کند"),
   conditions: loc("In green leaves with sunlight and chlorophyll", "در برگ‌های سبز با نور خورشید و کلروفیل"),
   observations: [loc("Oxygen bubbles rise from the leaf", "حباب‌های اکسیژن از برگ بالا می‌آیند")] });
 addReaction(["C6H12O6", "O2"], ["CO2", "H2O"], { type: "biological", name: loc("Cellular respiration releases energy", "تنفس سلولی انرژی آزاد می‌کند") });
 
 export const reactions: ReactionDataLike[] = list;
-export function findReaction(reactants: string[]): ReactionDataLike | undefined { return usedReactantSets.get([...reactants].sort().join("+")); }
+export function findReactions(reactants: string[]): ReactionDataLike[] { return byReactantSet.get([...reactants].sort().join("+")) ?? []; }
+export function findReaction(reactants: string[]): ReactionDataLike | undefined { return findReactions(reactants)[0]; }
 export function reactantFormulas(): string[] { return Array.from(new Set(list.flatMap((reaction) => reaction.reactants))).sort(); }
 export function reactionTypes(): string[] { return Array.from(new Set(list.map((reaction) => reaction.reactants.length === 2 ? "mix" : "single"))); }
+export function reactionCategories(): ReactionCategory[] { return Array.from(new Set(list.map((reaction) => reaction.category))); }

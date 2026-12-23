@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { addAtom, addBond, bondOrderSum, createGraph, netFormalCharge, targetValence } from "@atomia/chem";
-import { compounds, compoundByFormula, compoundCategoryLabels, recognizeCompound } from "./compounds";
+import { compounds, compoundByFormula, compoundsByFormula, compoundCategoryLabels, recognizeCompound } from "./compounds";
 import { compoundSchema, validateDatasets } from "./index";
 const EXPANDED_MAX: Record<string, number> = { S: 6, P: 5, Cl: 7, N: 4 };
 describe("curated compound database", () => {
-  it("has 62 hand-curated compounds with unique ids, sources and valid schemas", () => {
-    expect(compounds.length).toBe(62);
+  it("has 65 hand-curated compounds with unique ids, sources and valid schemas", () => {
+    expect(compounds.length).toBe(65);
     expect(new Set(compounds.map((c) => c.id)).size).toBe(compounds.length);
     for (const compound of compounds) {
       expect(() => compoundSchema.parse(compound)).not.toThrow();
@@ -13,10 +13,15 @@ describe("curated compound database", () => {
       expect(compound.sourceNote.en.length).toBeGreaterThan(10);
       expect(compound.sourceNote.fa.length).toBeGreaterThan(10);
       expect(compound.funFact.fa.length).toBeGreaterThan(5);
+      expect(Object.keys(compound.properties).length, `${compound.name.en} properties`).toBeGreaterThan(0);
+      expect(compound.uses.length, `${compound.name.en} uses`).toBeGreaterThan(0);
+      expect(compound.hazards.length, `${compound.name.en} hazards`).toBeGreaterThan(0);
+      expect(compound.uses.every((entry) => entry.en.trim().length > 0 && entry.fa.trim().length > 0)).toBe(true);
+      expect(compound.hazards.every((entry) => entry.en.trim().length > 0 && entry.fa.trim().length > 0)).toBe(true);
     }
   });
   it("validates all datasets together", () => {
-    expect(validateDatasets().compounds.length).toBe(62);
+    expect(validateDatasets().compounds.length).toBe(65);
   });
   it("balances formal charge and valence for structured molecules", () => {
     for (const compound of compounds) {
@@ -57,5 +62,23 @@ describe("curated compound database", () => {
     expect(compoundByFormula("not-a-formula")).toBeUndefined();
     expect(recognizeCompound(addAtom(createGraph(), "Og").graph)).toBeNull();
     expect(compoundCategoryLabels["ionic-salt"].fa.length).toBeGreaterThan(0);
+  });
+  it("distinguishes isomers by structure and reports ambiguity honestly by formula", () => {
+    const ethanol = compoundByFormula("C2H6O");
+    expect(ethanol?.name.en.toLowerCase()).toContain("ethanol");
+    const dme = compounds.find((item) => item.name.en === "Dimethyl ether");
+    expect(dme).toBeTruthy();
+    expect(dme?.graph.atoms.length).toBe(ethanol?.graph.atoms.length);
+    expect(recognizeCompound(dme!.graph)?.match).toBe("structure");
+    expect(recognizeCompound(dme!.graph)?.compound.name.en).toBe("Dimethyl ether");
+    let sameFormulaGraph = createGraph();
+    for (const element of ["C", "C", "O", "H", "H", "H", "H", "H", "H"]) sameFormulaGraph = addAtom(sameFormulaGraph, element).graph;
+    sameFormulaGraph = addBond(sameFormulaGraph, 0, 1);
+    sameFormulaGraph = addBond(sameFormulaGraph, 1, 2);
+    const ambiguous = recognizeCompound(sameFormulaGraph);
+    expect(ambiguous?.match).toBe("formula");
+    expect(ambiguous?.formulaMatches?.length).toBe(2);
+    expect(ambiguous?.formulaMatches?.map((item) => item.name.en).sort()).toEqual(["Dimethyl ether", "Ethanol"]);
+    expect(compoundsByFormula("C6H12O6").length).toBe(2);
   });
 });

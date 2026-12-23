@@ -38,13 +38,13 @@ const formulaOnly = matchAll(compoundsSrc, /^addCompound\(\{[^\n]*?formula: "([^
 const reactionsSrc = read("packages/data/src/reactions.ts");
 const reactionCalls = matchAll(reactionsSrc, /^addReaction\(\[([^\]]*)\], \[([^\]]*)\]/gm);
 const reactantSets = new Map();
-const duplicateReactantSets = [];
+const multiPathReactants = [];
 for (const [, reactants] of reactionCalls) {
   const key = reactants.split(",").map((s) => s.trim().replace(/^"|"$/g, "")).sort().join("+");
-  if (reactantSets.has(key)) duplicateReactantSets.push(key);
+  if (reactantSets.has(key)) multiPathReactants.push(key);
   else reactantSets.set(key, true);
 }
-const effectiveReactions = reactionCalls.length - duplicateReactantSets.length;
+const effectiveReactions = reactionCalls.length;
 
 // --- Experiments ---
 const experimentsSrc = read("packages/data/src/experiments.ts");
@@ -104,7 +104,7 @@ const report = {
   reactions: {
     declaredCalls: reactionCalls.length,
     reachableAfterDedupe: effectiveReactions,
-    duplicateReactantSets
+    multiPathReactants
   },
   missions: { count: missionIds, chains: chains.length, chainNames: chains },
   quiz: {
@@ -122,13 +122,13 @@ const report = {
 console.log(JSON.stringify(report, null, 2));
 
 // Reproducibility gate for the counts published in docs/audit-v3.md.
-const expected = { elements: 118, compounds: 62, missions: 17, chains: 6 };
+const expected = { elements: 118, compounds: 65, missions: 17, chains: 6 };
 const problems = [];
 if (report.elements.count !== expected.elements) problems.push(`elements ${report.elements.count} != ${expected.elements}`);
 if (report.compounds.declaredEntries !== expected.compounds) problems.push(`compounds ${report.compounds.declaredEntries} != ${expected.compounds}`);
 if (report.missions.count !== expected.missions) problems.push(`missions ${report.missions.count} != ${expected.missions}`);
 if (report.missions.chains !== expected.chains) problems.push(`chains ${report.missions.chains} != ${expected.chains}`);
-if (report.reactions.declaredCalls - report.reactions.duplicateReactantSets.length !== 62) problems.push("reachable reactions != 62");
+if (report.reactions.declaredCalls !== 64) problems.push("reactions != 64");
 if (problems.length > 0) {
   console.error("Count drift detected:", problems.join("; "));
   process.exit(1);

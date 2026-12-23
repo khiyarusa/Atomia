@@ -32,9 +32,9 @@ Workspace layout: `apps/studio` (React + Vite + Tauri), `packages/chem` (pure TS
 ## Data (honest counts)
 | Dataset | Real count (Stage 20 audit) |
 | --- | ---: |
-| Elements | 118 |
-| Compounds | 62 hand-curated (v2 Stage 23; v1 had 933 incl. 784 templates) |
-| Reactions | 62 hand-curated, atom-balanced (v2 Stage 23; v1 had 331 incl. 271 templates) |
+| Elements | 118 with electron configuration, standard state, uses, hazards and predicted-value provenance |
+| Compounds | 65 hand-curated, including 3 common isomer pairs (Stage 33; v2 had 62) |
+| Reactions | 64 hand-curated, atom-balanced, categorized with energy direction (Stage 33; v2 had 62) |
 | Quests | 17 hand-designed missions across 6 story chains (v2 Stage 25) |
 
 See `docs/audit-v2.md` for the honest v1 audit and the v2 replacement plan. v2 replaces

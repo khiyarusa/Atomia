@@ -36,3 +36,20 @@ with hand-authored, sourced entries. Quality over quantity.
   round-trip, independent atom balance, lookup order independence.
 - `packages/chem/src/chem.test.ts`: charge balance helpers.
 - `packages/data/src/content.test.ts`: published counts cannot drift.
+
+
+## Stage 33 — v3 content depth update
+- Elements: all 118 now include electron configuration (noble-gas shorthand with known exceptions),
+  standard state at 25 °C, property status (`measured` vs `predicted` for superheavy/astatine),
+  honest property notes (As sublimation, missing values), and fa/en uses + safety notes.
+- Compounds: **65** hand-curated entries (added Dimethyl ether, Methyl formate, Fructose as explicit
+  common isomers; Ethanol/Dimethyl ether, Acetic acid/Methyl formate and Glucose/Fructose share
+  formulas but have distinct structures). Gypsum/Epsom-salt entries renamed to Calcium sulfate /
+  Magnesium sulfate with hydrate facts; every compound has non-empty properties/uses/hazards.
+  Formula-only matches now return all matching isomers (`formulaMatches`) and the builder says so.
+- Reactions: **64** curated balanced reactions (fixed 3 silently dropped declarations: removed duplicate
+  HCl+NH3, kept both glucose fermentation pathways and both CO2+H2O pathways via multi-path lookup
+  `findReactions`). Every reaction now carries a category (all 8 categories covered) and energy
+  direction; UI exposes pathways, stoichiometry/limiting reagent, pH scale and titration basics.
+- New math module `packages/chem/src/solutions.ts` with unit tests for pH, dilution and titration
+  known values.

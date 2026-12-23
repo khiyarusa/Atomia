@@ -1,15 +1,18 @@
-import { useMemo, useState } from "react";
-import { compoundByFormula, findReaction, reactantFormulas, reactions, type ReactionDataLike } from "@atomia/data";
-import { formatNumber, isolateLtr, t, type Lang } from "@atomia/ui";
+import { useEffect, useMemo, useState } from "react";
+import { balanceEquation, humanizeMessage, stoichiometry } from "@atomia/chem";
+import { compoundByFormula, findReactions, reactantFormulas, reactions, type ReactionDataLike } from "@atomia/data";
+import { formatNumber, isolateLtr, t, type Lang, type StringKey } from "@atomia/ui";
 import { markReactionDiscovered, reactionsDiscovered } from "./modeProgress";
 import { playSound } from "./sounds";
 import { pushToast } from "./toast";
+import { SolutionTools } from "./SolutionTools";
 const SUGGESTIONS: Array<[string, string]> = [["H2", "O2"], ["HCl", "NaOH"], ["Zn", "HCl"], ["AgNO3", "NaCl"], ["H2O2", ""]];
 export function ReactionsLab({ lang }: { lang: Lang }) {
   const formulas = useMemo(() => reactantFormulas(), []);
   const [first, setFirst] = useState("H2");
   const [second, setSecond] = useState("O2");
   const [result, setResult] = useState<ReactionDataLike | null>(null);
+  const [pathways, setPathways] = useState<ReactionDataLike[]>([]);
   const [tried, setTried] = useState(false);
   const [animationKey, setAnimationKey] = useState(0);
   const [discovered, setDiscovered] = useState<string[]>(() => reactionsDiscovered().filter((id) => reactions.some((reaction) => reaction.id === id)));
@@ -17,12 +20,19 @@ export function ReactionsLab({ lang }: { lang: Lang }) {
   function nameFor(formula: string): string { return compoundByFormula(formula)?.name[lang] ?? formula; }
   function mix(a = first, b = second) {
     if (!a) return;
-    const found = (b && b !== a ? findReaction([a, b]) : undefined) ?? findReaction([a]) ?? null;
+    const candidates = b && b !== a ? findReactions([a, b]) : (!b ? findReactions([a]) : []);
+    const found = candidates[0] ?? null;
     playSound(found ? "mix" : "soft");
-    setResult(found); setTried(true); setAnimationKey((key) => key + 1); setCopied(false);
+    setResult(found); setPathways(candidates); setTried(true); setAnimationKey((key) => key + 1); setCopied(false);
     if (found) setDiscovered(markReactionDiscovered(found.id).filter((id) => reactions.some((reaction) => reaction.id === id)));
   }
   function pick(a: string, b: string) { setFirst(a); setSecond(b); mix(a, b); }
+  function choosePathway(reaction: ReactionDataLike) {
+    setResult(reaction);
+    setAnimationKey((key) => key + 1);
+    setCopied(false);
+    setDiscovered(markReactionDiscovered(reaction.id).filter((id) => reactions.some((item) => item.id === id)));
+  }
   function surprise() {
     const twoReactant = reactions.filter((reaction) => reaction.reactants.length === 2);
     const single = reactions.filter((reaction) => reaction.reactants.length === 1);
@@ -90,7 +100,7 @@ export function ReactionsLab({ lang }: { lang: Lang }) {
           </div>
           {result && (
             <div className="effect-badges" aria-hidden="true">
-              {result.effects.map((item) => <span key={item} className="effect-badge">{t(`effect_${item}` as Parameters<typeof t>[0], lang)}</span>)}
+              {result.effects.map((item) => <span key={item} className="effect-badge">{t(`effect_${item}` as StringKey, lang)}</span>)}
             </div>
           )}
         </section>
@@ -98,12 +108,12 @@ export function ReactionsLab({ lang }: { lang: Lang }) {
           <section className="panel-card">
             <h2>{t("pickReactants", lang)}</h2>
             <label className="flask-select"><span>{t("flaskA", lang)}</span>
-              <select value={first} onChange={(event) => { setFirst(event.target.value); setResult(null); setTried(false); }}>
+              <select value={first} onChange={(event) => { setFirst(event.target.value); setResult(null); setPathways([]); setTried(false); }}>
                 {formulas.map((formula) => <option key={formula} value={formula}>{formula} — {nameFor(formula)}</option>)}
               </select>
             </label>
             <label className="flask-select"><span>{t("flaskB", lang)}</span>
-              <select value={second} onChange={(event) => { setSecond(event.target.value); setResult(null); setTried(false); }}>
+              <select value={second} onChange={(event) => { setSecond(event.target.value); setResult(null); setPathways([]); setTried(false); }}>
                 <option value="">{t("singleSubstance", lang)}</option>
                 {formulas.map((formula) => <option key={formula} value={formula}>{formula} — {nameFor(formula)}</option>)}
               </select>
@@ -136,15 +146,28 @@ export function ReactionsLab({ lang }: { lang: Lang }) {
             <h2>{result.name[lang]}</h2>
             <div className="row-actions">
               <button className="chip small-chip" onClick={() => void copySummary()}>{copied ? t("copied", lang) : t("copyText", lang)}</button>
-              <span className={`hazard-chip ${result.hazardLevel}`}>{t(`hazard_${result.hazardLevel}` as Parameters<typeof t>[0], lang)}</span>
+              <span className="match-badge formula">{t(`category_${result.category}` as StringKey, lang)}</span>
+              <span className="match-badge structure">{t(`energy_${result.energyDirection}` as StringKey, lang)}</span>
+              <span className={`hazard-chip ${result.hazardLevel}`}>{t(`hazard_${result.hazardLevel}` as StringKey, lang)}</span>
             </div>
           </div>
+          {pathways.length > 1 && (
+            <div className="pathway-row" role="group" aria-label={t("reactionPathways", lang)}>
+              <span className="muted small">{t("reactionPathways", lang)}:</span>
+              {pathways.map((pathway) => (
+                <button key={pathway.id} className={`chip small-chip ${result.id === pathway.id ? "active" : ""}`} aria-pressed={result.id === pathway.id} onClick={() => choosePathway(pathway)}>
+                  {pathway.name[lang]}
+                </button>
+              ))}
+            </div>
+          )}
           <p className="equation" dir="ltr">{isolateLtr(result.equation)}</p>
           <div className="result-grid">
             <div><h3>{t("conditions", lang)}</h3><p>{result.conditions[lang]}</p></div>
             <div><h3>{t("observations", lang)}</h3><ul className="compact-list">{result.observations.map((item, index) => <li key={index}>{item[lang]}</li>)}</ul></div>
             <div><h3>{t("explanation", lang)}</h3><p>{result.explanation[lang]}</p></div>
           </div>
+          <StoichiometryCard reaction={result} lang={lang} />
           <div className="compound-props hazard-box"><h3>{t("safetyInfo", lang)}</h3><p>{result.safety[lang]}</p></div>
           <p className="muted small"><strong>{t("sourceNote", lang)}:</strong> {result.sourceNote[lang]}</p>
         </section>
@@ -153,6 +176,58 @@ export function ReactionsLab({ lang }: { lang: Lang }) {
       ) : (
         <p className="empty">{t("mixHint", lang)}</p>
       )}
+      <SolutionTools lang={lang} />
     </main>
+  );
+}
+
+function StoichiometryCard({ reaction, lang }: { reaction: ReactionDataLike; lang: Lang }) {
+  const balanced = useMemo(() => {
+    try { return balanceEquation(reaction.reactants, reaction.products); } catch { return null; }
+  }, [reaction]);
+  const [moles, setMoles] = useState<number[]>(() => reaction.reactants.map(() => 1));
+  const [productIndex, setProductIndex] = useState(0);
+  useEffect(() => {
+    setMoles(reaction.reactants.map(() => 1));
+    setProductIndex(0);
+  }, [reaction.id, reaction.reactants]);
+  if (!balanced) return null;
+  const currentMoles = reaction.reactants.map((_, index) => { const value = moles[index]; return Number.isFinite(value) ? value : 1; });
+  let computed: ReturnType<typeof stoichiometry> | null = null;
+  let error: string | null = null;
+  try {
+    computed = stoichiometry(balanced, { reactantMoles: currentMoles, productIndex });
+  } catch (caught) {
+    error = humanizeMessage(caught)[lang];
+  }
+  const productFormula = reaction.products[productIndex] ?? reaction.products[0];
+  return (
+    <div className="stoich-card">
+      <h3>{t("stoichiometry", lang)}</h3>
+      <div className="solution-inputs">
+        {reaction.reactants.map((formula, index) => (
+          <label key={`${formula}-${index}`} className="flask-select">
+            <span>{t("molesOf", lang).replace("{substance}", formula)}</span>
+            <input type="number" min={0} step={0.1} value={currentMoles[index]}
+              onChange={(event) => setMoles((previous) => reaction.reactants.map((_, i) => i === index ? Number(event.target.value) : (previous[i] ?? 1)))} />
+          </label>
+        ))}
+        {reaction.products.length > 1 && (
+          <label className="flask-select"><span>{t("theoreticalYield", lang)}</span>
+            <select value={productIndex} onChange={(event) => setProductIndex(Number(event.target.value))}>
+              {reaction.products.map((product, index) => <option key={`${product}-${index}`} value={index}>{product}</option>)}
+            </select>
+          </label>
+        )}
+      </div>
+      {error ? (
+        <p className="valence-message danger" role="status">{error}</p>
+      ) : computed ? (
+        <div className="result-grid">
+          <div><h3>{t("limitingReagent", lang)}</h3><p dir="ltr">{isolateLtr(reaction.reactants[computed.limitingReactantIndex])}</p></div>
+          <div><h3>{t("theoreticalYield", lang)}</h3><p dir="ltr">{isolateLtr(productFormula)} · {isolateLtr(formatNumber(computed.productMoles, lang, 3))} mol · {isolateLtr(formatNumber(computed.productMassGrams, lang, 2))} g</p></div>
+        </div>
+      ) : null}
+    </div>
   );
 }

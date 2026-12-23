@@ -250,6 +250,13 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
                 <span className={`match-badge ${recognition.match}`}>{t(recognition.match === "structure" ? "structureMatch" : "formulaMatch", lang)}</span>
                 <h2>{recognition.compound.name[lang]}</h2>
                 <p className="formula-line" dir="ltr">{isolateLtr(recognition.compound.formula)}</p>
+                {recognition.formulaMatches && recognition.formulaMatches.length > 1 && (
+                  <div className="ambiguity-box" role="note">
+                    <strong>{t("ambiguousFormulaTitle", lang)}:</strong>{" "}
+                    {recognition.formulaMatches.map((item) => item.name[lang]).join(" · ")}
+                    <p className="muted small">{t("ambiguousFormulaHint", lang)}</p>
+                  </div>
+                )}
                 <p className="muted small">{compoundCategoryLabels[recognition.compound.category]?.[lang] ?? recognition.compound.category}</p>
                 {Object.keys(recognition.compound.properties).length > 0 && (
                   <div className="compound-props">

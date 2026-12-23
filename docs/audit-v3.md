@@ -209,3 +209,8 @@ fallback.
 | 37 | hostile fuzzing (all parsers/storage/state machines), UI/e2e/a11y tests, bug-sweep doc |
 | 38 | a11y full pass, axe, touch targets, narration, RTL/number fixes, beginner proof |
 | 39 | 3.0.0 version/changelog/readme/installers/release |
+
+## Stage 33 counts note (historical audit kept as written)
+Stage 33 added 3 curated isomers and fixed the dropped reaction declarations: the current script
+output is now **118 elements, 65 compounds, 64 reactions, 17 missions / 6 chains**; README and
+PROGRESS reflect the new script output. Stage 30 numbers above describe the v2 baseline.

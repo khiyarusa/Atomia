@@ -24,6 +24,10 @@ const list: CompoundData[] = [];
 const idCounts = new Map<string, number>();
 const exactHashIndex = new Map<string, CompoundData>();
 const formulaIndex = new Map<string, CompoundData>();
+const formulaMatchesIndex = new Map<string, CompoundData[]>();
+const UNKNOWN_PROPERTY = loc("Not listed", "ثبت نشده");
+const FALLBACK_USES = loc("Uses not listed — treat as a learning example only.", "کاربرد ثبت نشده — فقط به عنوان نمونه آموزشی در نظر گرفته شود.");
+const FALLBACK_HAZARDS = loc("No specific hazard listed — follow standard lab safety.", "خطر خاصی ثبت نشده — اصول استاندارد ایمنی آزمایشگاه را رعایت کنید.");
 function slugify(text: string): string { return text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "compound"; }
 function graphFromCounts(formula: string): MoleculeGraph {
   const counts = parseFormula(formula); let graph = createGraph();
@@ -38,9 +42,12 @@ function addCompound(spec: CompoundSpec): CompoundData {
   const count = (idCounts.get(baseId) ?? 0) + 1;
   idCounts.set(baseId, count);
   const id = count === 1 ? baseId : `${baseId}-${count}`;
+  const properties = spec.properties && Object.keys(spec.properties).length > 0 ? spec.properties : { state: UNKNOWN_PROPERTY };
+  const uses = spec.uses && spec.uses.length > 0 ? spec.uses : [FALLBACK_USES];
+  const hazards = spec.hazards && spec.hazards.length > 0 ? spec.hazards : [FALLBACK_HAZARDS];
   const compound: CompoundData = {
     id, formula: displayFormula, name: loc(spec.en, spec.fa), graph, category: spec.category,
-    properties: spec.properties ?? {}, uses: spec.uses ?? [], hazards: spec.hazards ?? [],
+    properties, uses, hazards,
     funFact: spec.funFact ?? loc(`${spec.en} has the formula ${displayFormula}.`, `${spec.fa} فرمول ${displayFormula} را دارد.`),
     curation: "curated",
     sourceNote: spec.sourceNote ?? COMPOUND_SOURCE_STANDARD
@@ -49,6 +56,9 @@ function addCompound(spec: CompoundSpec): CompoundData {
   if (spec.smiles) { const hash = canonicalHash(graph); if (!exactHashIndex.has(hash)) exactHashIndex.set(hash, compound); }
   const formulaKey = hillFormula(parseFormula(displayFormula));
   if (!formulaIndex.has(formulaKey)) formulaIndex.set(formulaKey, compound);
+  const matches = formulaMatchesIndex.get(formulaKey) ?? [];
+  if (!matches.some((item) => item.id === compound.id)) matches.push(compound);
+  formulaMatchesIndex.set(formulaKey, matches);
   return compound;
 }
 
@@ -87,6 +97,7 @@ addCompound({ en: "Carbon dioxide", fa: "کربن دی‌اکسید", smiles: "O
   funFact: loc("Plants turn carbon dioxide and water into sugar using sunlight.", "گیاهان با نور خورشید کربن دی‌اکسید و آب را به قند تبدیل می‌کنند."), sourceNote: COMPOUND_SOURCE_ELEMENTARY });
 addCompound({ en: "Carbon monoxide", fa: "کربن مونوکسید", smiles: "[C-]#[O+]", category: "oxide",
   properties: { state: loc("Colorless, odorless gas", "گاز بی‌رنگ و بی‌بو"), boiling: loc("-191 °C", "منفی ۱۹۱ درجه") },
+  uses: [loc("Industrial chemical feedstock and fuel gas (only with strict ventilation)", "خوارک شیمیایی صنعتی و گاز سوخت (فقط با تهویه بسیار قوی)")],
   hazards: [loc("Toxic — never breathe it; it blocks oxygen in blood.", "سمی — هرگز تنفس نکنید؛ اکسیژن خون را مسدود می‌کند.")],
   funFact: loc("Carbon monoxide binds to hemoglobin much more strongly than oxygen.", "کربن مونوکسید خیلی محکم‌تر از اکسیژن به هموگلوبین می‌چسبد.") });
 addCompound({ en: "Hydrogen chloride", fa: "هیدروژن کلرید", smiles: "Cl", category: "acid",
@@ -96,6 +107,7 @@ addCompound({ en: "Hydrogen chloride", fa: "هیدروژن کلرید", smiles: 
   funFact: loc("Your stomach makes hydrochloric acid to digest food.", "معده تو اسید کلریدریک می‌سازد تا غذا را هضم کند.") });
 addCompound({ en: "Hydrogen sulfide", fa: "هیدروژن سولفید", smiles: "S", category: "gas",
   properties: { state: loc("Gas at room temperature", "گاز در دمای اتاق"), odor: loc("Rotten eggs", "تخم‌مرغ فاسد") },
+  uses: [loc("Chemical analysis and laboratory demonstrations (sealed systems only)", "تحلیل شیمیایی و نمایش آزمایشگاهی (فقط سیستم بسته)")],
   hazards: [loc("Toxic and smells of rotten eggs.", "سمی است و بوی تخم‌مرغ فاسد می‌دهد.")],
   funFact: loc("Volcanoes and hot springs often release hydrogen sulfide.", "آتشفشان‌ها و چشمه‌های آب گرم اغلب هیدروژن سولفید آزاد می‌کنند.") });
 addCompound({ en: "Sulfur dioxide", fa: "سولفور دی‌اکسید", smiles: "O=S=O", category: "oxide",
@@ -105,6 +117,7 @@ addCompound({ en: "Sulfur dioxide", fa: "سولفور دی‌اکسید", smiles
   funFact: loc("Burning sulfur in air makes sulfur dioxide.", "سوزاندن گوگرد در هوا سولفور دی‌اکسید می‌سازد.") });
 addCompound({ en: "Sulfur trioxide", fa: "سولفور تری‌اکسید", smiles: "O=S(=O)=O", category: "oxide",
   properties: { state: loc("Liquid/gas that fumes in air", "مایع/گازی که در هوا دود می‌کند") },
+  uses: [loc("Intermediate for making sulfuric acid in industry", "واسطه ساخت سولفوریک اسید در صنعت")],
   hazards: [loc("Reacts violently with water.", "با آب به‌شدت واکنش می‌دهد.")],
   funFact: loc("Sulfur trioxide plus water is how factories make sulfuric acid.", "سولفور تری‌اکسید به‌علاوه آب روش ساخت سولفوریک اسید در کارخانه‌هاست.") });
 addCompound({ en: "Nitric oxide", fa: "نیتریک اکسید", formula: "NO", category: "gas",
@@ -113,6 +126,7 @@ addCompound({ en: "Nitric oxide", fa: "نیتریک اکسید", formula: "NO", 
   funFact: loc("Your blood vessels release nitric oxide to relax and widen.", "رگ‌های خونی برای شل شدن و گشاد شدن نیتریک اکسید آزاد می‌کنند.") });
 addCompound({ en: "Nitrogen dioxide", fa: "نیتروژن دی‌اکسید", formula: "NO2", category: "gas",
   properties: { state: loc("Red-brown gas", "گاز قهوه‌ای مایل به قرمز"), odor: loc("Sharp, choking smell", "بوی تند و خفه‌کننده") },
+  uses: [loc("Intermediate for nitric acid and rocket propellants", "واسطه ساخت نیتریک اسید و پیشرانه‌های موشک")],
   hazards: [loc("Toxic brown gas — avoid breathing it.", "گاز قهوه‌ای سمی — از تنفس آن دوری کنید.")],
   funFact: loc("Nitrogen dioxide gives smog its brownish haze.", "نیتروژن دی‌اکسید به مه دود رنگ قهوه‌ای می‌دهد.") });
 addCompound({ en: "Ozone", fa: "اوزون", formula: "O3", category: "gas",
@@ -149,8 +163,10 @@ addCompound({ en: "Phosphoric acid", fa: "فسفریک اسید", smiles: "OP(=O
   funFact: loc("The sharp tang of cola drinks comes partly from phosphoric acid.", "طعم تند نوشابه‌های کولا تا حدی از فسفریک اسید است.") });
 addCompound({ en: "Carbonic acid", fa: "کربنیک اسید", smiles: "OC(=O)O", category: "acid",
   properties: { state: loc("Exists only in water solution", "فقط در محلول آبی وجود دارد") },
+  uses: [loc("Fizzy drinks and the weak acid in rain and blood", "نوشابه‌های گازدار و اسید ضعیف باران و خون")],
   funFact: loc("Carbon dioxide dissolved in water forms weak carbonic acid — that is what makes rain slightly acidic.", "کربن دی‌اکسید حل‌شده در آب کربنیک اسید ضعیف می‌سازد — باران را کمی اسیدی می‌کند.") });
 addCompound({ en: "Hydrofluoric acid", fa: "هیدروفلوئوریک اسید", formula: "HF", category: "acid",
+  uses: [loc("Etching glass and cleaning metal in controlled industry", "حکاکی شیشه و تمیز کردن فلز در صنایع کنترل‌شده")],
   hazards: [loc("Very dangerous — etches glass and burns skin deeply.", "بسیار خطرناک — شیشه را می‌خورد و پوست را عمیق می‌سوزاند.")],
   funFact: loc("Hydrofluoric acid is the only common acid that dissolves glass.", "هیدروفلوئوریک اسید تنها اسید رایجی است که شیشه را حل می‌کند.") });
 addCompound({ en: "Acetic acid", fa: "استیک اسید", smiles: "CC(=O)O", category: "acid",
@@ -199,6 +215,7 @@ addCompound({ en: "Formaldehyde", fa: "فرمالدهید", smiles: "C=O", categ
   funFact: loc("Formaldehyde is the simplest aldehyde — one carbon, two hydrogens and an oxygen.", "فرمالدهید ساده‌ترین آلدهید است — یک کربن، دو هیدروژن و یک اکسیژن.") });
 addCompound({ en: "Benzene", fa: "بنزن", smiles: "C1=CC=CC=C1", category: "aromatic",
   properties: { state: loc("Colorless liquid with sweet smell", "مایع بی‌رنگ با بوی شیرین"), boiling: loc("80 °C", "۸۰ درجه سانتی‌گراد") },
+  uses: [loc("Industrial precursor for plastics and resins (closed systems only)", "پیش‌ماده صنعتی پلاستیک و رزین (فقط سیستم بسته)")],
   hazards: [loc("Carcinogenic — never use indoors.", "سرطان‌زا — هرگز در محیط بسته استفاده نکنید.")],
   funFact: loc("Benzene has a flat hexagonal ring of six carbons.", "بنزن یک حلقه شش‌گوش مسطح از شش کربن دارد.") });
 addCompound({ en: "Toluene", fa: "تولوئن", smiles: "CC1=CC=CC=C1", category: "aromatic",
@@ -214,7 +231,7 @@ addCompound({ en: "Phenol", fa: "فنل", smiles: "OC1=CC=CC=C1", category: "aro
 addCompound({ en: "Benzoic acid", fa: "بنزوئیک اسید", smiles: "OC(=O)C1=CC=CC=C1", category: "acid",
   uses: [loc("Food preservative and making dyes", "نگه‌دارنده غذا و ساخت رنگ")],
   funFact: loc("Benzoic acid occurs naturally in many berries and is used as a preservative.", "بنزوئیک اسید به‌طور طبیعی در بسیاری از توت‌ها وجود دارد و به عنوان نگه‌دارنده استفاده می‌شود.") });
-addCompound({ en: "Glucose", fa: "گلوکز", formula: "C6H12O6", category: "biomolecule",
+addCompound({ en: "Glucose", fa: "گلوکز", smiles: "OCC(O)C(O)C(O)C(O)C=O", category: "biomolecule",
   properties: { state: loc("White crystalline solid", "جامد بلوری سفید") },
   uses: [loc("Main energy sugar in cells and food", "قند اصلی انرژی در سلول‌ها و غذا")],
   funFact: loc("Glucose is the sugar cells burn for energy.", "گلوکز قندی است که سلول‌ها برای انرژی می‌سوزانند.") });
@@ -272,12 +289,12 @@ addCompound({ en: "Calcium oxide", fa: "کلسیم اکسید", formula: "CaO", 
 addCompound({ en: "Slaked lime", fa: "آهک هیدراته", formula: "Ca(OH)2", category: "base",
   uses: [loc("Mortar, plaster and adjusting soil acidity", "ملات، گچ‌کاری و تنظیم اسیدیته خاک")],
   funFact: loc("Slaked lime is used to make mortar and adjust soil acidity.", "آهک هیدراته برای ساختن ملات و تنظیم اسیدیته خاک استفاده می‌شود.") });
-addCompound({ en: "Gypsum", fa: "گچ", formula: "CaSO4", category: "ionic-salt",
-  uses: [loc("Plasterboard, plaster casts and cement", "دیوار گچی، گچ پزشکی و سیمان")],
-  funFact: loc("Gypsum is the mineral used to make plasterboard.", "گچ همان کانی است که برای ساخت دیوار گچی استفاده می‌شود.") });
-addCompound({ en: "Epsom salt", fa: "نمک اپسوم", formula: "MgSO4", category: "ionic-salt",
-  uses: [loc("Warm bath soaks and plant magnesium", "حمام گرم و منیزیم گیاه")],
-  funFact: loc("Epsom salt is a magnesium sulfate crystal that easily dissolves in warm water.", "نمک اپسوم بلور منیزیم سولفات است که در آب گرم راحت حل می‌شود.") });
+addCompound({ en: "Calcium sulfate", fa: "کلسیم سولفات", formula: "CaSO4", category: "ionic-salt",
+  uses: [loc("Plasterboard, plaster casts, cement and drying agents", "دیوار گچی، گچ پزشکی، سیمان و خشک‌کننده")],
+  funFact: loc("Mineral gypsum is the dihydrate CaSO4·2H2O; the anhydrous form here is used in plaster and cement.", "کانی گچ همان دی‌هیدرات CaSO4·2H2O است؛ شکل بی‌آب اینجا در گچ‌کاری و سیمان استفاده می‌شود.") });
+addCompound({ en: "Magnesium sulfate", fa: "منیزیم سولفات", formula: "MgSO4", category: "ionic-salt",
+  uses: [loc("Drying agent and magnesium salts; Epsom salt is the heptahydrate MgSO4·7H2O", "خشک‌کننده و نمک‌های منیزیم؛ نمک اپسوم همان هپتاهیدرات MgSO4·7H2O است")],
+  funFact: loc("Epsom salt is the heptahydrate MgSO4·7H2O; anhydrous MgSO4 is a lab drying agent.", "نمک اپسوم همان هپتاهیدرات MgSO4·7H2O است؛ MgSO4 بی‌آب خشک‌کننده آزمایشگاهی است.") });
 addCompound({ en: "Copper sulfate", fa: "مس سولفات", formula: "CuSO4", category: "ionic-salt",
   properties: { state: loc("Bright blue crystals when hydrated", "بلور آبی روشن وقتی آبدار است") },
   uses: [loc("Swimming pool algae control and crystal growing", "کنترل جلبک استخر و رشد بلور")],
@@ -315,16 +332,38 @@ addCompound({ en: "Magnesium oxide", fa: "منیزیم اکسید", formula: "Mg
   uses: [loc("Heat-resistant bricks and antacids", "آجرهای مقاوم به حرارت و آنتی‌اسید")],
   funFact: loc("Magnesium oxide has a very high melting point and is used in furnace linings.", "منیزیم اکسید نقطه ذوب بسیار بالایی دارد و در آستر کوره‌ها استفاده می‌شود.") });
 
+
+// --- Common isomers & extra curated molecules (Stage 33) ---
+addCompound({ en: "Dimethyl ether", fa: "دی‌متیل اتر", smiles: "COC", category: "organic",
+  properties: { state: loc("Colorless gas at room temperature", "گاز بی‌رنگ در دمای اتاق"), boiling: loc("-24 °C", "منفی ۲۴ درجه سانتی‌گراد") },
+  uses: [loc("Aerosol propellant and refrigerant (industrial grades)", "پیشرانه افشانه و مبرد (گرید صنعتی)")],
+  hazards: [loc("Highly flammable gas — keep away from flames and sparks.", "گاز به‌شدت قابل اشتعال — از شعله و جرقه دور نگه دارید.")],
+  funFact: loc("Dimethyl ether is a structural isomer of ethanol: same C2H6O formula, different bonds and boiling point.", "دی‌متیل اتر یک ایزومر ساختاری اتانول است: فرمول C2H6O یکی است اما پیوندها و نقطه جوش متفاوت‌اند.") });
+addCompound({ en: "Methyl formate", fa: "متیل فرمات", smiles: "COC=O", category: "organic",
+  properties: { state: loc("Colorless liquid", "مایع بی‌رنگ"), boiling: loc("32 °C", "۳۲ درجه سانتی‌گراد") },
+  uses: [loc("Solvent and intermediate for some industrial chemicals", "حلال و واسطه برای برخی مواد شیمیایی صنعتی")],
+  hazards: [loc("Flammable and irritating to eyes and lungs.", "قابل اشتعال و محرک چشم و ریه است.")],
+  funFact: loc("Methyl formate shares the C2H4O2 formula with acetic acid but is a different structure.", "متیل فرمات فرمول C2H4O2 مشترک با استیک اسید دارد اما ساختارش متفاوت است.") });
+addCompound({ en: "Fructose", fa: "فروکتوز", smiles: "OCC(=O)C(O)C(O)C(O)CO", category: "biomolecule",
+  properties: { state: loc("White crystalline solid", "جامد بلوری سفید") },
+  uses: [loc("Fruit sugar and sweetener in foods", "قند میوه و شیرین‌کننده در غذاها")],
+  funFact: loc("Fructose is an isomer of glucose — same C6H12O6 formula, different carbonyl position.", "فروکتوز ایزومر گلوکز است — فرمول C6H12O6 یکی است اما جای گروه کربنیل تفاوت دارد.") });
+
 export const compounds: CompoundData[] = list;
 export function compoundByFormula(formula: string): CompoundData | undefined {
   try { return formulaIndex.get(hillFormula(parseFormula(formula))); } catch { return undefined; }
 }
-export interface RecognitionResult { compound: CompoundData; match: "structure" | "formula"; }
+export function compoundsByFormula(formula: string): CompoundData[] {
+  try { return formulaMatchesIndex.get(hillFormula(parseFormula(formula))) ?? []; } catch { return []; }
+}
+export interface RecognitionResult { compound: CompoundData; match: "structure" | "formula"; formulaMatches?: CompoundData[]; }
 export function recognizeCompound(graph: MoleculeGraph): RecognitionResult | null {
   if (graph.atoms.length === 0) return null;
   const exact = exactHashIndex.get(canonicalHash(graph));
   if (exact) return { compound: exact, match: "structure" };
-  const byFormula = formulaIndex.get(formulaOfGraph(graph));
-  if (byFormula) return { compound: byFormula, match: "formula" };
+  const formulaKey = formulaOfGraph(graph);
+  const matches = formulaMatchesIndex.get(formulaKey) ?? [];
+  const byFormula = formulaIndex.get(formulaKey) ?? matches[0];
+  if (byFormula) return { compound: byFormula, match: "formula", ...(matches.length > 1 ? { formulaMatches: matches } : {}) };
   return null;
 }

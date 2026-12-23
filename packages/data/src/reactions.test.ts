@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { balanceEquation, parseFormula } from "@atomia/chem";
-import { findReaction, reactions, reactantFormulas } from "./reactions";
+import { findReaction, findReactions, reactionCategories, reactions, reactantFormulas } from "./reactions";
 import { reactionSchema, validateDatasets } from "./index";
 describe("curated reaction database", () => {
-  it("has 62 hand-curated, atom- and charge-balanced reactions with names and sources", () => {
-    expect(reactions.length).toBe(62);
+  it("has 64 hand-curated, atom- and charge-balanced reactions with names and sources", () => {
+    expect(reactions.length).toBe(64);
     expect(new Set(reactions.map((r) => r.id)).size).toBe(reactions.length);
     for (const reaction of reactions) {
       expect(() => reactionSchema.parse(reaction)).not.toThrow();
@@ -27,7 +27,11 @@ describe("curated reaction database", () => {
       expect(reaction.observations.length).toBeGreaterThan(0);
       expect(reaction.explanation.fa.length).toBeGreaterThan(0);
       expect(reaction.safety.en.length).toBeGreaterThan(0);
+      expect(reaction.conditions.fa.length).toBeGreaterThan(0);
+      expect(reaction.observations.every((entry) => entry.en.length > 0 && entry.fa.length > 0)).toBe(true);
+      expect(["exothermic", "endothermic", "neutral"]).toContain(reaction.energyDirection);
     }
+    expect(reactionCategories().sort()).toEqual(["acid-base", "combustion", "decomposition", "displacement", "gas-evolution", "precipitation", "redox", "synthesis"].sort());
   });
   it("finds reactions by reactant set in any order", () => {
     const water = findReaction(["O2", "H2"]);
@@ -40,7 +44,15 @@ describe("curated reaction database", () => {
     expect(reactantFormulas()).toContain("O2");
     expect(reactantFormulas().length).toBeGreaterThan(20);
   });
+  it("keeps multi-pathway reactions reachable from the same reactants", () => {
+    expect(findReactions(["C6H12O6"]).length).toBe(2);
+    expect(findReactions(["O2", "CO2", "H2O"]).length).toBe(0);
+    expect(findReactions(["CO2", "H2O"]).length).toBe(2);
+    expect(findReactions(["CO2", "H2O"]).some((reaction) => reaction.name.en.includes("Photosynthesis"))).toBe(true);
+    expect(findReactions(["C6H12O6"]).some((reaction) => reaction.name.en.includes("Lactic"))).toBe(true);
+    expect(findReactions(["H2", "O2"]).length).toBe(1);
+  });
   it("validates reactions together with other datasets", () => {
-    expect(validateDatasets().reactions.length).toBe(62);
+    expect(validateDatasets().reactions.length).toBe(64);
   });
 });

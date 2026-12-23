@@ -88,7 +88,8 @@ try {
         else if (mode === "builder") {
           await openMode(page, "builder");
           await page.locator(".primary", { hasText: lang === "en" ? "Start with Oxygen" : "شروع با اکسیژن" }).click();
-          await page.waitForTimeout(500);
+          await page.waitForSelector(".molecule-canvas canvas");
+          await page.waitForTimeout(1100);
         } else if (mode === "periodic") {
           await openMode(page, "periodic");
         } else if (mode === "sandbox") {

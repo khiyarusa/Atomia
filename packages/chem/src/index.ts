@@ -6,3 +6,4 @@ export * from "./mass";
 export * from "./reaction";
 export * from "./states";
 export * from "./errors";
+export * from "./solutions";
