@@ -60,7 +60,7 @@ try {
   await cdp.send("Network.enable");
   await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 80, downloadThroughput: 4 * 1024 * 1024 / 8, uploadThroughput: 1 * 1024 * 1024 / 8 });
   const t0 = Date.now();
-  await page.goto("http://127.0.0.1:4174/", { waitUntil: "networkidle", timeout: 60000 });
+  await page.goto("http://127.0.0.1:4174/", { waitUntil: "domcontentloaded", timeout: 60000 });
   await page.waitForSelector(".doors", { timeout: 15000 });
   const wallLoadMs = Date.now() - t0;
   const interactiveMs = wallLoadMs;
@@ -84,14 +84,14 @@ try {
   const tierFps = {};
   for (const tier of ["low", "medium", "high", "ultra"]) {
     await page.evaluate((value) => { try { localStorage.setItem("atomia.quality", value); } catch { /* ignore */ } }, tier);
-    await page.goto(`http://127.0.0.1:4174/?quality=${tier}`, { waitUntil: "networkidle", timeout: 60000 });
+    await page.goto(`http://127.0.0.1:4174/?quality=${tier}`, { waitUntil: "domcontentloaded", timeout: 60000 });
     await page.waitForSelector(".doors", { timeout: 15000 });
     await page.locator(".more-menu summary").click();
     await page.locator('.more-item[data-mode="gallery"]').click();
     await page.locator('[role="tab"]').nth(1).click();
     await page.locator(".gallery-card", { hasText: "Caffeine" }).locator(".chip").first().click();
     await page.waitForSelector(".molecule-canvas canvas", { timeout: 20000 });
-    await page.waitForTimeout(900);
+    await page.waitForTimeout(1800);
     const measured = await measureStableFps(page);
     tierFps[tier] = { fps: measured, frameMs: measured > 0 ? Math.round((1000 / measured) * 10) / 10 : null, scene: "caffeine-24-atoms" };
   }

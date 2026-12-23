@@ -102,6 +102,7 @@ jobs:
       - name: Throttled perf report and budgets
         run: node scripts/perf-report.mjs
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: perf-report
           path: |
