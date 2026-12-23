@@ -153,7 +153,7 @@ export function createLabEnvironment(renderer: THREE.WebGLRenderer, scene: THREE
   const glassMat = new THREE.MeshStandardMaterial({
     color: 0xbfe6ff, roughness: 0.06, metalness: 0.0,
     transparent: true, opacity: theme === "day" ? 0.34 : 0.26, envMapIntensity: 1.25,
-    transmission: 0.35, thickness: 0.4, depthWrite: false
+    depthWrite: false
   });
   glassMaterials.push(glassMat);
   const liquidMat = new THREE.MeshStandardMaterial({
