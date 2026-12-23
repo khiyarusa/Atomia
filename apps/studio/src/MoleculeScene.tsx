@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import type { MoleculeRenderer, MoleculeVisual } from "@atomia/render";
+import { elementBySymbol } from "@atomia/data";
 import { t, type Lang } from "@atomia/ui";
 
 type Tier = "low" | "medium" | "high" | "ultra";
@@ -80,6 +81,8 @@ export function MoleculeScene({
   const [failed, setFailed] = useState<"unsupported" | "lost" | null>(null);
   const [retryKey, setRetryKey] = useState(0);
   const [ready, setReady] = useState(false);
+  const [hovered, setHovered] = useState<{ index: number; x: number; y: number } | null>(null);
+  const pointerRef = useRef({ x: 0, y: 0 });
   const callbacksRef = useRef({ onAtomClick, onSnapBond, onHoverAtom, onContextLost, onReady, onQualityChange });
   callbacksRef.current = { onAtomClick, onSnapBond, onHoverAtom, onContextLost, onReady, onQualityChange };
   const description = useMemo(() => describeMolecule(visual, lang), [visual, lang]);
@@ -103,7 +106,11 @@ export function MoleculeScene({
           showLabels,
           onAtomClick: (index) => { if (interactive) callbacksRef.current.onAtomClick?.(index); },
           onSnapBond: (from, to) => { if (interactive) callbacksRef.current.onSnapBond?.(from, to); },
-          onHoverAtom: (index) => { if (interactive) callbacksRef.current.onHoverAtom?.(index); },
+          onHoverAtom: (index) => {
+            if (!interactive) return;
+            callbacksRef.current.onHoverAtom?.(index);
+            setHovered(index === null ? null : { index, x: pointerRef.current.x, y: pointerRef.current.y });
+          },
           onQualityChange: (tier) => callbacksRef.current.onQualityChange?.(tier),
           onContextLost: () => {
             callbacksRef.current.onContextLost?.();
@@ -178,6 +185,12 @@ export function MoleculeScene({
       </div>
     );
   }
+  function handlePointerMove(event: ReactPointerEvent<HTMLDivElement>) {
+    const rect = event.currentTarget.getBoundingClientRect();
+    pointerRef.current = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+  }
+  const hoveredAtom = hovered ? visual.atoms[hovered.index] : null;
+  const hoveredInfo = hoveredAtom ? elementBySymbol(hoveredAtom.element) : null;
   return (
     <div
       ref={containerRef}
@@ -187,6 +200,17 @@ export function MoleculeScene({
       aria-label={ariaLabel ?? t("molecule3dView", lang)}
       data-scene-ready={ready ? "1" : "0"}
       tabIndex={0}
-    />
+      onPointerMove={handlePointerMove}
+      onPointerLeave={() => setHovered(null)}
+    >
+      {hovered && hoveredAtom && (
+        <div className="scene-hover-badge" style={{ left: hovered.x + 14, top: hovered.y - 30 }} aria-hidden="true">
+          <strong dir="ltr">{hoveredAtom.element}</strong>
+          <span>{hoveredInfo?.name[lang] ?? hoveredAtom.label ?? hoveredAtom.element}</span>
+        </div>
+      )}
+    </div>
   );
 }
+
+export const prefQuality = preferredQuality;

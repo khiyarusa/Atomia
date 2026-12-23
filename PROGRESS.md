@@ -586,3 +586,25 @@ deb/AppImage/rpm, macOS dmg and screenshots archive. No inflated counts, no stub
   edge density, backdrop not near-white, flat-fixture negative test) used as the v5 gate.
 - CI evidence: all jobs green on `30caf1d` in
   [51418650673](https://github.com/khiyarusa/Atomia/actions/runs/51418650673).
+
+## Stage 51 — True 3D core ✅
+- Commit `4113ccd` (plus fixes `3e47fa9`, `1b4c682`, `d6bfe7d`, `a615502`, `d46f21b`, `4d9b6de`, `25bb6cf`, `1a8093d`, `4b07a5b`, `6a45d5a`, `aac0ab8`); all jobs green on `4113ccd` in
+  [51442284219](https://github.com/khiyarusa/Atomia/actions/runs/51442284219).
+- Shared `MoleculeScene` (`apps/studio/src/MoleculeScene.tsx`) is now the one true-3D molecule surface:
+  Home hero water molecule alive before any click (glossy skeleton on weak devices, WebGL deferred
+  1.8 s so home TTI stays ~2.5 s), Builder, Gallery featured turntable + real WebGL-rendered card
+  thumbnails, Periodic element detail. `SchematicMolecule` (flat SVG fallback) was removed from the
+  user path; WebGL loss/absence shows an honest fa/en message + plain text description + retry.
+- Renderer: generated equirect environment (no external HDR), key + rim + fill + hemisphere lights,
+  MeshPhysicalMaterial clearcoat atoms, ACES tone mapping, sRGB, perspective camera, orbit/zoom/pan
+  inertia, closer framing; shared WebGL lab backdrop (`scene-env.ts`: gradient, glossy bench,
+  glassware silhouettes, bokeh) with day/night themes and deeper day-theme shadows; low tier keeps
+  lighting/rim/contact shadow/gloss (no flat tier); WebGL contexts released with `forceContextLoss`.
+- CI anti-paper gate (`scripts/visual-proof.mjs` + `scripts/visual-assert.mjs`) runs on every push:
+  canvas-region distinct colors, luminance range, bright specular, shadow, edge density, non-paper
+  backdrop, 500 ms frame diff; deliberate flat 2D fixture fails as expected. Screenshot harness uses
+  auto-rotate/life (no longer reduced-motion frozen), builds water in Builder, waits for real canvases
+  and uploads screenshots + motion pairs + reports. Baselines refreshed from CI artifact.
+- Perf evidence (run 51442284219): initial JS 83,293 B gzip, total JS 345,261 B gzip, TTI 2,538 ms,
+  FCP 1,260 ms, soak peak growth 0 B, low-tier measured 12 fps under 4x-throttled SwiftShader.
+- Tests: updated WebGL robustness tests assert honest fallback/text description instead of 2D SVG.

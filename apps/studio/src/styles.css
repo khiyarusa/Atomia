@@ -939,3 +939,32 @@ html[data-theme="light"] .scene-hover-badge strong { color: #0369a1; }
 
 /* Scalable typography guard: root rem bump must always scale body text */
 body { font-size: 1rem; }
+
+/* Stage 53 — 3D reaction + states scenes fill the canvas-first stages */
+.reaction-3d-scene, .states-3d-scene, .sandbox-canvas.molecule-scene { position: absolute; inset: 0; }
+.reaction-stage .reaction-3d-scene { z-index: 1; }
+.reaction-stage .effect-badges { position: absolute; inset-inline-start: 14px; bottom: 14px; z-index: 4; pointer-events: none; }
+.chamber-3d { position: relative; min-height: 250px; border-radius: var(--radius-card); overflow: hidden; border: 1px solid var(--v5-glass-border); box-shadow: inset 0 1px 0 rgba(255,255,255,0.06); }
+.chamber-3d .states-3d-scene { position: absolute; inset: 0; }
+.reaction-stage, .chamber { background: transparent; }
+.reaction-fallback, .states-fallback { position: absolute; inset: 0; z-index: 5; }
+
+/* Stage 55 — all modes on real 3D: periodic spotlight, quest target ghost, quiz clue, share */
+.periodic-spotlight { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: var(--space-2); align-items: center; padding: var(--space-2); }
+.periodic-spotlight-stage { position: relative; width: 190px; height: 190px; border-radius: var(--radius-card); overflow: hidden; border: 1px solid var(--v5-glass-border); box-shadow: var(--elevation-2); }
+.periodic-spotlight-stage .atom-3d { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0; }
+.periodic-spotlight-copy { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.periodic-spotlight-copy p { margin: 0; }
+.spotlight-name { font-size: var(--text-lg); color: var(--text); }
+.spotlight-name strong { font-size: var(--text-xl); color: var(--accent-explore); }
+.quest-target { display: grid; grid-template-columns: minmax(0, 1fr) minmax(180px, 0.8fr); gap: var(--space-2); align-items: center; }
+.quest-target-stage { position: relative; height: 190px; border-radius: var(--radius-card); overflow: hidden; border: 1px solid var(--v5-glass-border); box-shadow: var(--elevation-2); }
+.quest-target p { margin: 0; }
+.quiz-3d { position: relative; width: 100%; height: 220px; border-radius: var(--radius-card); overflow: hidden; border: 1px solid var(--v5-glass-border); box-shadow: var(--elevation-2); }
+@media (max-width: 640px) {
+  .periodic-spotlight, .quest-target { grid-template-columns: 1fr; }
+  .quiz-3d { height: 180px; }
+}
+
+/* Gallery search should not stretch in the column flex layout */
+.gallery > .search { flex: 0 0 auto; width: 100%; }

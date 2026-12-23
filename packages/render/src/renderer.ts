@@ -5,7 +5,7 @@ import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { AdaptiveQuality, deviceTierHint, qualityProfile, type QualityTier } from "./quality";
-import { atomLifeTransform, popEnvelope } from "./life";
+import { atomLifeTransform, bondSpringScale, popEnvelope, springSettle } from "./life";
 import { nextRenderScale, shouldRenderFrame } from "./scaling";
 import type { AtomVisual, MoleculeRenderer, MoleculeVisual, RendererOptions } from "./types";
 
@@ -127,7 +127,8 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
   controls.addEventListener("start", () => { controls.autoRotate = false; });
 
   const initialTheme: LabTheme = typeof document !== "undefined" && (document.documentElement.dataset.labTheme === "day" || document.documentElement.dataset.theme === "light") ? "day" : "night";
-  const env = createLabEnvironment(renderer, scene, initialTheme);
+  const qualityHint = options.quality ?? deviceTierHint();
+  const env = createLabEnvironment(renderer, scene, initialTheme, qualityHint !== "low");
   let currentTheme: LabTheme = initialTheme;
   const key = env.key;
 
@@ -138,7 +139,7 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
   const orbitals = new THREE.Group();
   scene.add(orbitals);
 
-  const initialHint = options.quality ?? deviceTierHint();
+  const initialHint = qualityHint;
   const adaptive = new AdaptiveQuality({ initial: initialHint });
   let currentTier: QualityTier = adaptive.getTier();
   let manualTier: QualityTier | null = options.quality ?? null;
@@ -148,6 +149,7 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
   const showLabels = options.showLabels ?? true;
   let atomMesh: THREE.InstancedMesh | null = null;
   let ghostMesh: THREE.InstancedMesh | null = null;
+  let chargeMesh: THREE.InstancedMesh | null = null;
   let rimMesh: THREE.InstancedMesh | null = null;
   let bondMesh: THREE.InstancedMesh | null = null;
   let bondCapMesh: THREE.InstancedMesh | null = null;
@@ -155,6 +157,13 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
   let electronMesh: THREE.InstancedMesh | null = null;
   let lonePairMesh: THREE.InstancedMesh | null = null;
   let selectionRing: THREE.Mesh | null = null;
+  let ghostBond: THREE.Mesh | null = null;
+  let ghostBondGeometry: THREE.CylinderGeometry | null = null;
+  let ghostBondMaterial: THREE.MeshBasicMaterial | null = null;
+  let bondSegmentsData: Array<{ position: THREE.Vector3; quaternion: THREE.Quaternion; length: number; start: THREE.Vector3; end: THREE.Vector3; unit: THREE.Vector3 }> = [];
+  let hoveredIndex: number | null = null;
+  let shakeStartedAt = -1000;
+  const rootBasePosition = new THREE.Vector3();
   let particlePoints: THREE.Points | null = null;
   let cloudPoints: THREE.Points | null = null;
   let labelPoints: THREE.Points | null = null;
@@ -239,40 +248,33 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
   function animateLife(time: number) {
     if (!atomMesh) return;
     const pop = popEnvelope((performance.now() - popStartedAt) / 1000);
+    const settle = springSettle((performance.now() - popStartedAt) / 1000);
     const lifeActive = lifeEnabled && !reducedMotion && currentVisual.atoms.length > 0;
-    if (!lifeActive && pop <= 0.0001) { bondMaterial.emissiveIntensity = 0; return; }
     const atoms = currentVisual.atoms;
     let slot = 0;
     atoms.forEach((atom, i) => {
       if (atom.ghost) return;
       const motion = lifeActive ? atomLifeTransform(i, time, temperature, reducedMotion) : { dx: 0, dy: 0, dz: 0, scale: 1 };
       const selected = selectedIndex === i;
-      const base = atomRadius(atom) * (selected ? 1.14 : 1);
+      const hovered = hoveredIndex === i;
+      const base = atomRadius(atom) * (selected ? 1.14 : hovered ? 1.09 : 1);
       const radius = base * motion.scale * (1 + pop * 0.09);
       lifeDummy.position.set(atom.position[0] + motion.dx, atom.position[1] + motion.dy, atom.position[2] + motion.dz);
       lifeDummy.rotation.set(0, 0, 0);
       lifeDummy.scale.setScalar(radius);
       lifeDummy.updateMatrix();
       atomMesh!.setMatrixAt(slot, lifeDummy.matrix);
-      if (rimMesh) {
-        lifeDummy.scale.setScalar(radius * 1.055);
+      if (rimMesh && slot < rimMesh.count) {
+        lifeDummy.scale.setScalar(radius * (hovered ? 1.085 : 1.055));
         lifeDummy.updateMatrix();
         rimMesh.setMatrixAt(slot, lifeDummy.matrix);
-      }
-      if (ghostMesh) {
-        const ghostSlot = atoms.slice(0, i).filter((entry) => entry.ghost).length;
-        if (atom.ghost) {
-          lifeDummy.scale.setScalar(radius);
-          lifeDummy.updateMatrix();
-          ghostMesh.setMatrixAt(ghostSlot, lifeDummy.matrix);
-        }
       }
       slot++;
     });
     atomMesh.instanceMatrix.needsUpdate = true;
     if (rimMesh) rimMesh.instanceMatrix.needsUpdate = true;
     if (ghostMesh) {
-      // ghost atoms are excluded from solid loop above; animate them gently here
+      const ghostTarget = ghostMesh;
       let gSlot = 0;
       atoms.forEach((atom, i) => {
         if (!atom.ghost) return;
@@ -280,23 +282,62 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
         const radius = atomRadius(atom) * motion.scale;
         lifeDummy.position.set(atom.position[0] + motion.dx, atom.position[1] + motion.dy, atom.position[2] + motion.dz);
         lifeDummy.rotation.set(0, 0, 0); lifeDummy.scale.setScalar(radius); lifeDummy.updateMatrix();
-        ghostMesh!.setMatrixAt(gSlot++, lifeDummy.matrix);
+        ghostTarget.setMatrixAt(gSlot++, lifeDummy.matrix);
       });
-      ghostMesh.instanceMatrix.needsUpdate = true;
+      ghostTarget.instanceMatrix.needsUpdate = true;
     }
-    bondMaterial.emissiveIntensity = pop * 1.6;
+    if (chargeMesh) {
+      const chargeTarget = chargeMesh;
+      let cSlot = 0;
+      atoms.forEach((atom, i) => {
+        if (!atom.charge) return;
+        const motion = lifeActive ? atomLifeTransform(i, time, temperature, reducedMotion) : { dx: 0, dy: 0, dz: 0, scale: 1 };
+        const radius = atomRadius(atom) * motion.scale * 1.24 * (1 + Math.sin(time * 2.4 + i) * 0.035);
+        lifeDummy.position.set(atom.position[0] + motion.dx, atom.position[1] + motion.dy, atom.position[2] + motion.dz);
+        lifeDummy.rotation.set(0, 0, 0); lifeDummy.scale.setScalar(radius); lifeDummy.updateMatrix();
+        chargeTarget.setMatrixAt(cSlot++, lifeDummy.matrix);
+      });
+      chargeTarget.instanceMatrix.needsUpdate = true;
+    }
+    if (bondMesh && bondCapMesh && bondSegmentsData.length > 0) {
+      const bondTarget = bondMesh;
+      const capTarget = bondCapMesh;
+      bondSegmentsData.forEach((segment, i) => {
+        const spring = bondSpringScale(i, time, temperature, reducedMotion) * settle * (1 + pop * 0.06);
+        const length = segment.length * spring;
+        lifeDummy.position.copy(segment.position);
+        lifeDummy.quaternion.copy(segment.quaternion);
+        lifeDummy.scale.set(BOND_RADIUS, length, BOND_RADIUS);
+        lifeDummy.updateMatrix();
+        bondTarget.setMatrixAt(i, lifeDummy.matrix);
+        const capR = BOND_RADIUS * 1.35;
+        const half = length / 2 - BOND_RADIUS;
+        lifeDummy.quaternion.identity();
+        lifeDummy.scale.setScalar(capR);
+        lifeDummy.position.copy(segment.position).addScaledVector(segment.unit, half);
+        lifeDummy.updateMatrix(); capTarget.setMatrixAt(i * 2, lifeDummy.matrix);
+        lifeDummy.position.copy(segment.position).addScaledVector(segment.unit, -half);
+        lifeDummy.updateMatrix(); capTarget.setMatrixAt(i * 2 + 1, lifeDummy.matrix);
+      });
+      bondTarget.instanceMatrix.needsUpdate = true;
+      capTarget.instanceMatrix.needsUpdate = true;
+    }
+    if (ghostBond && ghostBond.visible) {
+      ghostBondMaterial!.opacity = 0.34 + Math.sin(time * 7) * 0.12;
+    }
+    bondMaterial.emissiveIntensity = pop * 1.9;
   }
 
   const atomMaterial = new THREE.MeshPhysicalMaterial({
-    color: 0xffffff, roughness: 0.16, metalness: 0.05, clearcoat: 1,
-    clearcoatRoughness: 0.06, envMapIntensity: 1.35, sheen: 0.5, sheenRoughness: 0.4
+    color: 0xffffff, roughness: 0.18, metalness: 0.06, clearcoat: 1,
+    clearcoatRoughness: 0.07, envMapIntensity: 1.35
   });
-  const ghostMaterial = new THREE.MeshPhysicalMaterial({
-    color: 0xffffff, roughness: 0.25, metalness: 0.1, clearcoat: 0.8, transparent: true, opacity: 0.42,
+  const ghostMaterial = new THREE.MeshStandardMaterial({
+    color: 0xffffff, roughness: 0.25, metalness: 0.1, transparent: true, opacity: 0.42,
     emissive: new THREE.Color("#7dd3fc"), emissiveIntensity: 0.35, depthWrite: false
   });
-  const bondMaterial = new THREE.MeshPhysicalMaterial({
-    color: BOND_COLOR, emissive: new THREE.Color("#7dd3fc"), emissiveIntensity: 0, roughness: 0.3, metalness: 0.14, clearcoat: 0.4, envMapIntensity: 0.85
+  const bondMaterial = new THREE.MeshStandardMaterial({
+    color: BOND_COLOR, emissive: new THREE.Color("#7dd3fc"), emissiveIntensity: 0, roughness: 0.3, metalness: 0.14, envMapIntensity: 0.85
   });
   const orbitalMaterial = new THREE.MeshBasicMaterial({
     color: 0x7dd3fc, transparent: true, opacity: 0.26, blending: THREE.AdditiveBlending, depthWrite: false
@@ -309,6 +350,9 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
   const lonePairMaterial = new THREE.MeshBasicMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.92 });
   const ringMaterial = new THREE.MeshBasicMaterial({
     color: 0x38bdf8, transparent: true, opacity: 0.88, blending: THREE.AdditiveBlending, depthWrite: false
+  });
+  const chargeHaloMaterial = new THREE.MeshBasicMaterial({
+    color: 0xffffff, transparent: true, opacity: 0.26, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.BackSide
   });
   const glowTexture = makeGlowTexture();
   const contactTexture = makeContactShadowTexture();
@@ -378,9 +422,9 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
   }
 
   function rebuildGeometry(detail: number) {
-    disposeMesh(atomMesh); disposeMesh(ghostMesh); disposeMesh(rimMesh); disposeMesh(bondMesh); disposeMesh(bondCapMesh);
+    disposeMesh(atomMesh); disposeMesh(ghostMesh); disposeMesh(chargeMesh); disposeMesh(rimMesh); disposeMesh(bondMesh); disposeMesh(bondCapMesh);
     disposeMesh(orbitalMesh); disposeMesh(electronMesh); disposeMesh(lonePairMesh); disposeMesh(selectionRing);
-    atomMesh = ghostMesh = rimMesh = bondMesh = bondCapMesh = null;
+    atomMesh = ghostMesh = chargeMesh = rimMesh = bondMesh = bondCapMesh = null;
     orbitalMesh = electronMesh = lonePairMesh = null; selectionRing = null;
     atomGeometry?.dispose(); bondGeometry?.dispose(); capGeometry?.dispose();
     orbitalGeometry?.dispose(); electronGeometry?.dispose(); lonePairGeometry?.dispose();
@@ -520,9 +564,10 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
   }
 
   function rebuildMeshes() {
-    disposeMesh(atomMesh); disposeMesh(ghostMesh); disposeMesh(rimMesh); disposeMesh(bondMesh); disposeMesh(bondCapMesh);
+    disposeMesh(atomMesh); disposeMesh(ghostMesh); disposeMesh(chargeMesh); disposeMesh(rimMesh); disposeMesh(bondMesh); disposeMesh(bondCapMesh);
     disposeMesh(orbitalMesh); disposeMesh(electronMesh); disposeMesh(lonePairMesh);
-    atomMesh = ghostMesh = rimMesh = bondMesh = bondCapMesh = orbitalMesh = electronMesh = lonePairMesh = null;
+    atomMesh = ghostMesh = chargeMesh = rimMesh = bondMesh = bondCapMesh = orbitalMesh = electronMesh = lonePairMesh = null;
+    bondSegmentsData = [];
     disposeLabels();
     if (!atomGeometry || !bondGeometry || !capGeometry) return;
     const profile = qualityProfile(currentTier);
@@ -572,6 +617,23 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
         root.add(rimMesh);
       }
       if (showLabels) buildLabelPoints();
+
+      const charged = atoms.filter((atom) => Boolean(atom.charge));
+      if (charged.length > 0) {
+        chargeMesh = new THREE.InstancedMesh(atomGeometry, chargeHaloMaterial, charged.length);
+        charged.forEach((atom, slot) => {
+          lifeDummy.position.set(atom.position[0], atom.position[1], atom.position[2]);
+          lifeDummy.rotation.set(0, 0, 0);
+          lifeDummy.scale.setScalar(atomRadius(atom) * 1.24);
+          lifeDummy.updateMatrix();
+          chargeMesh!.setMatrixAt(slot, lifeDummy.matrix);
+          chargeMesh!.setColorAt(slot, color.set((atom.charge ?? 0) > 0 ? "#22d3ee" : "#c084fc"));
+        });
+        chargeMesh.instanceMatrix.needsUpdate = true;
+        if (chargeMesh.instanceColor) chargeMesh.instanceColor.needsUpdate = true;
+        chargeMesh.renderOrder = 2;
+        root.add(chargeMesh);
+      }
       if (ghostAtoms.length > 0) {
         ghostMesh = new THREE.InstancedMesh(atomGeometry, ghostMaterial, ghostAtoms.length);
         ghostAtoms.forEach(({ atom }, slot) => {
@@ -650,6 +712,7 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
         bondSegments.push({ position: midpoint, quaternion, length, start: start.clone().addScaledVector(perpendicular, offset), end: end.clone().addScaledVector(perpendicular, offset), unit });
       }
     }
+    bondSegmentsData = bondSegments;
     if (bondSegments.length > 0 && bondGeometry && capGeometry) {
       bondMesh = new THREE.InstancedMesh(bondGeometry, bondMaterial, bondSegments.length);
       bondMesh.castShadow = true;
@@ -738,7 +801,8 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
     const center = box.getCenter(new THREE.Vector3());
     const size = box.getSize(new THREE.Vector3());
     const extent = Math.max(size.x, size.y, size.z, 1.2);
-    root.position.set(-center.x, -center.y, -center.z);
+    rootBasePosition.set(-center.x, -center.y, -center.z);
+    root.position.copy(rootBasePosition);
     labels.position.copy(root.position);
     orbitals.position.copy(root.position);
     env.layout(extent, new THREE.Vector3(0, 0, 0));
@@ -798,29 +862,93 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
       renderer.setAnimationLoop(renderFrame);
     }
   }
+  function updateGhostBond(clientX: number, clientY: number, startIndex: number) {
+    const startAtom = currentVisual.atoms[startIndex];
+    if (!startAtom) return;
+    if (!ghostBond) {
+      ghostBondGeometry = new THREE.CylinderGeometry(1, 1, 1, 12, 1, true);
+      ghostBondMaterial = new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending, depthWrite: false });
+      ghostBond = new THREE.Mesh(ghostBondGeometry, ghostBondMaterial);
+      ghostBond.renderOrder = 6;
+      root.add(ghostBond);
+    }
+    const rect = renderer.domElement.getBoundingClientRect();
+    pointer.x = ((clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
+    pointer.y = -((clientY - rect.top) / Math.max(1, rect.height)) * 2 + 1;
+    raycaster.setFromCamera(pointer, camera);
+    const target = pickAtom(clientX, clientY);
+    let end: THREE.Vector3;
+    if (target !== null && target !== startIndex && currentVisual.atoms[target]) {
+      const p = currentVisual.atoms[target].position;
+      end = new THREE.Vector3(p[0], p[1], p[2]);
+    } else {
+      const start = new THREE.Vector3(...startAtom.position);
+      const normal = camera.getWorldDirection(new THREE.Vector3());
+      const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(normal, start);
+      const hit = new THREE.Vector3();
+      if (!raycaster.ray.intersectPlane(plane, hit)) return;
+      end = hit;
+    }
+    const startVec = new THREE.Vector3(...startAtom.position);
+    const dir = end.clone().sub(startVec);
+    const length = dir.length();
+    if (length < 0.08) { ghostBond.visible = false; return; }
+    ghostBond.visible = true;
+    const unit = dir.clone().normalize();
+    ghostBond.position.copy(startVec).addScaledVector(dir, 0.5);
+    ghostBond.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), unit);
+    const girth = target !== null && target !== startIndex ? 0.095 : 0.06;
+    ghostBond.scale.set(girth, length, girth);
+  }
+  function clearGhostBond() {
+    if (ghostBond) ghostBond.visible = false;
+  }
+  function setHovered(next: number | null) {
+    if (hoveredIndex === next) return;
+    hoveredIndex = next;
+    renderer.domElement.style.cursor = next === null ? "" : "pointer";
+    options.onHoverAtom?.(next);
+  }
   function onPointerDown(event: PointerEvent) {
     markInteraction();
     if (event.button !== 0) return;
-    pointerStart = { x: event.clientX, y: event.clientY, index: pickAtom(event.clientX, event.clientY) };
+    const index = pickAtom(event.clientX, event.clientY);
+    pointerStart = { x: event.clientX, y: event.clientY, index };
+  }
+  function onPointerMove(event: PointerEvent) {
+    const index = pickAtom(event.clientX, event.clientY);
+    setHovered(index);
+    if (pointerStart && pointerStart.index !== null) {
+      const moved = Math.hypot(event.clientX - pointerStart.x, event.clientY - pointerStart.y);
+      if (moved > 8) updateGhostBond(event.clientX, event.clientY, pointerStart.index);
+    }
+  }
+  function onPointerLeave() {
+    clearGhostBond();
+    setHovered(null);
+    pointerStart = null;
   }
   function onPointerUp(event: PointerEvent) {
     if (!pointerStart) return;
     const start = pointerStart;
     pointerStart = null;
+    clearGhostBond();
     const target = pickAtom(event.clientX, event.clientY);
     const moved = Math.hypot(event.clientX - start.x, event.clientY - start.y);
     if (moved > 16 && start.index !== null && target !== null && target !== start.index) {
       options.onSnapBond?.(start.index, target);
       return;
     }
-    if (target !== null) options.onAtomClick?.(target);
+    if (moved <= 16 && target !== null) options.onAtomClick?.(target);
   }
   function onContextLost(event: Event) {
     event.preventDefault();
     options.onContextLost?.();
   }
   renderer.domElement.addEventListener("pointerdown", onPointerDown);
+  renderer.domElement.addEventListener("pointermove", onPointerMove);
   renderer.domElement.addEventListener("pointerup", onPointerUp);
+  renderer.domElement.addEventListener("pointerleave", onPointerLeave);
   renderer.domElement.addEventListener("wheel", onWheel, { passive: true });
   renderer.domElement.addEventListener("touchstart", markInteraction, { passive: true });
   window.addEventListener("keydown", onWindowKey);
@@ -887,6 +1015,15 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
       selectionRing.scale.setScalar(scale);
       selectionRing.quaternion.copy(camera.quaternion);
     }
+    const shakeAge = now - shakeStartedAt;
+    if (shakeAge >= 0 && shakeAge < 440) {
+      const decay = 1 - shakeAge / 440;
+      root.position.copy(rootBasePosition);
+      root.position.x += Math.sin(shakeAge / 1000 * 58) * 0.055 * decay;
+      root.position.y += Math.cos(shakeAge / 1000 * 47) * 0.018 * decay;
+    } else if (shakeAge >= 440 && shakeAge < 500) {
+      root.position.copy(rootBasePosition);
+    }
     controls.update(Math.min(0.1, delta / 1000));
     const nextTheme: LabTheme = typeof document !== "undefined" && (document.documentElement.dataset.labTheme === "day" || document.documentElement.dataset.theme === "light") ? "day" : "night";
     if (nextTheme !== currentTheme) { currentTheme = nextTheme; env.setTheme(currentTheme); }
@@ -937,6 +1074,8 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
     },
     setLife(enabled: boolean) { lifeEnabled = enabled; rebuildMeshes(); },
     setTemperature(value: number) { temperature = Math.max(0, Math.min(1, value)); },
+    setHover(index: number | null) { setHovered(index); },
+    shake() { shakeStartedAt = performance.now(); markInteraction(); },
     resetView() {
       markInteraction();
       frameMolecule();
@@ -955,7 +1094,9 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
       disposed = true;
       renderer.setAnimationLoop(null);
       renderer.domElement.removeEventListener("pointerdown", onPointerDown);
+      renderer.domElement.removeEventListener("pointermove", onPointerMove);
       renderer.domElement.removeEventListener("pointerup", onPointerUp);
+      renderer.domElement.removeEventListener("pointerleave", onPointerLeave);
       renderer.domElement.removeEventListener("wheel", onWheel);
       renderer.domElement.removeEventListener("touchstart", markInteraction);
       window.removeEventListener("keydown", onWindowKey);
@@ -967,14 +1108,15 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
       disposeLabels();
       disposeCloud();
       disposeBurst();
-      disposeMesh(atomMesh); disposeMesh(ghostMesh); disposeMesh(rimMesh); disposeMesh(bondMesh); disposeMesh(bondCapMesh);
-      disposeMesh(orbitalMesh); disposeMesh(electronMesh); disposeMesh(lonePairMesh); disposeMesh(selectionRing);
+      disposeMesh(atomMesh); disposeMesh(ghostMesh); disposeMesh(chargeMesh); disposeMesh(rimMesh); disposeMesh(bondMesh); disposeMesh(bondCapMesh);
+      disposeMesh(orbitalMesh); disposeMesh(electronMesh); disposeMesh(lonePairMesh); disposeMesh(selectionRing); disposeMesh(ghostBond);
+      ghostBondGeometry?.dispose(); ghostBondMaterial?.dispose();
       if (particlePoints) { particlePoints.geometry.dispose(); (particlePoints.material as THREE.PointsMaterial).dispose(); scene.remove(particlePoints); }
       if (contactShadow) { scene.remove(contactShadow); shadowPlaneGeometry.dispose(); shadowPlaneMaterial.dispose(); }
       contactTexture.dispose();
       atomGeometry?.dispose(); bondGeometry?.dispose(); capGeometry?.dispose();
       orbitalGeometry?.dispose(); electronGeometry?.dispose(); lonePairGeometry?.dispose();
-      atomMaterial.dispose(); ghostMaterial.dispose(); bondMaterial.dispose(); orbitalMaterial.dispose();
+      atomMaterial.dispose(); ghostMaterial.dispose(); bondMaterial.dispose(); chargeHaloMaterial.dispose(); orbitalMaterial.dispose();
       electronMaterial.dispose(); rimMaterial.dispose(); lonePairMaterial.dispose();
       ringMaterial.dispose(); glowTexture.dispose();
       bloomPass?.dispose(); renderPass?.dispose(); bloomComposer?.dispose();

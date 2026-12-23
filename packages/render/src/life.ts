@@ -8,9 +8,9 @@ export interface AtomLife { dx: number; dy: number; dz: number; scale: number; }
 export function atomLifeTransform(index: number, elapsedSeconds: number, temperature: number, reducedMotion: boolean): AtomLife {
   if (reducedMotion) return { dx: 0, dy: 0, dz: 0, scale: 1 };
   const warmth = Math.max(0, Math.min(1, temperature));
-  const speed = 0.7 + warmth * 1.9;
-  const wobble = 0.008 + warmth * 0.022;
-  const breathe = 0.012 + warmth * 0.03;
+  const speed = 0.8 + warmth * 2.1;
+  const wobble = 0.012 + warmth * 0.03;
+  const breathe = 0.016 + warmth * 0.042;
   const phase = index * 1.7;
   return {
     dx: Math.sin(elapsedSeconds * speed + phase) * wobble,
@@ -25,4 +25,21 @@ export function popEnvelope(ageSeconds: number, durationSeconds = 0.42): number 
   if (ageSeconds < 0 || ageSeconds >= durationSeconds) return 0;
   const progress = ageSeconds / durationSeconds;
   return Math.sin(progress * Math.PI) * Math.exp(-progress * 2.4);
+}
+
+/**
+ * Springy bond stretch (1 = rest length). Oscillates damped after a snap-in pop
+ * and keeps a gentle temperature-scaled breathing motion while idle.
+ */
+export function bondSpringScale(index: number, elapsedSeconds: number, temperature: number, reducedMotion: boolean): number {
+  if (reducedMotion) return 1;
+  const warmth = Math.max(0, Math.min(1, temperature));
+  const phase = index * 2.13;
+  return 1 + Math.sin(elapsedSeconds * (1.2 + warmth * 2.4) + phase) * (0.008 + warmth * 0.022);
+}
+
+/** Damped oscillation for a freshly formed bond (starts stretched, settles to 1). */
+export function springSettle(ageSeconds: number): number {
+  if (ageSeconds <= 0 || ageSeconds > 1.2) return 1;
+  return 1 + Math.exp(-ageSeconds * 5.5) * Math.sin(ageSeconds * 26) * 0.14;
 }

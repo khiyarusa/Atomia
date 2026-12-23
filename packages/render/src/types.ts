@@ -25,6 +25,7 @@ export interface MoleculeRenderer {
   resetView(): void;
   resize(): void;
   setHover?(index: number | null): void;
+  shake?(): void;
   getStats?(): RendererStats;
   captureImage?(): string;
   dispose(): void;

@@ -12,7 +12,7 @@ import { playSound } from "./sounds";
 import { ErrorState } from "./Feedback";
 import { pushToast } from "./toast";
 import { GuidedHint } from "./GuidedHint";
-import { MoleculeScene } from "./MoleculeScene";
+import { MoleculeScene, preferredQuality } from "./MoleculeScene";
 const PALETTE = ["H", "C", "N", "O", "Na", "Cl", "S", "P", "F", "Ca", "Fe", "Mg", "K", "Cu", "Zn", "Ag", "He", "Ne", "Ar", "I"];
 const PROPERTY_KEYS: Record<string, StringKey> = { state: "propState", melting: "propMelting", boiling: "propBoiling", odor: "propOdor" };
 const TIER_KEYS: Record<string, StringKey> = { low: "tierLite", medium: "tierBalanced", high: "tierHigh", ultra: "tierUltra" };
@@ -45,7 +45,8 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
     if (query && ["low", "medium", "high", "ultra"].includes(query)) return query;
     try { return localStorage.getItem("atomia.quality") ?? "auto"; } catch { return "auto"; }
   });
-  const [showOrbitals, setShowOrbitals] = useState(true);
+  const [showOrbitals, setShowOrbitals] = useState<boolean>(() => preferredQuality() !== "low");
+  const orbitalsTouched = useRef(false);
   const [showParticles, setShowParticles] = useState(true);
   const [showCloud, setShowCloud] = useState(false);
   const [lifeEnabled, setLifeEnabled] = useState<boolean>(() => {
@@ -90,6 +91,7 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
   }), [graph, layout]);
   function reportBondFailed() {
     playSound("wrong");
+    rendererRef.current?.shake?.();
     setBondError(true);
     pushToast(t("bondFailedHint", lang), "info");
     if (shakeTimer.current !== null) window.clearTimeout(shakeTimer.current);
@@ -133,7 +135,10 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
     if (value === "auto") renderer.setQuality(renderer.getQuality() as "low" | "medium" | "high" | "ultra", false);
     else if (["low", "medium", "high", "ultra"].includes(value)) renderer.setQuality(value as "low" | "medium" | "high" | "ultra", true);
   }
-  function toggleOrbitals(next: boolean) { setShowOrbitals(next); rendererRef.current?.setOrbitals?.(next); }
+  function toggleOrbitals(next: boolean) { orbitalsTouched.current = true; setShowOrbitals(next); rendererRef.current?.setOrbitals?.(next); }
+  useEffect(() => {
+    if (qualityMode === "auto" && quality === "low" && !orbitalsTouched.current) setShowOrbitals(false);
+  }, [quality, qualityMode]);
   function toggleParticles(next: boolean) { setShowParticles(next); rendererRef.current?.setParticles?.(next); }
   function toggleCloud(next: boolean) { setShowCloud(next); rendererRef.current?.setCloud?.(next); }
   const formula = formulaOfGraph(graph);
@@ -258,6 +263,12 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
             {shownStatus ? (
               <p className={`valence-message ${shownStatus.satisfied ? "ok" : shownStatus.over ? "danger" : "warn"}`}>{shownStatus.message[lang]}</p>
             ) : <p className="muted">{t("emptyBuilderHint", lang)}</p>}
+            {graph.atoms.length > 0 && (
+              <div className="charge-legend" aria-label={t("chargeLegendPositive", lang)}>
+                <span className="legend-item"><span className="halo-dot halo-positive" aria-hidden="true">+</span>{t("chargeLegendPositive", lang)}</span>
+                <span className="legend-item"><span className="halo-dot halo-negative" aria-hidden="true">−</span>{t("chargeLegendNegative", lang)}</span>
+              </div>
+            )}
             {graph.atoms.length > 0 && (
               <dl className="mini-stats">
                 <div><dt>{t("formula", lang)}</dt><dd dir="ltr">{formula}</dd></div>
