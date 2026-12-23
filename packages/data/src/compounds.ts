@@ -176,6 +176,60 @@ for (const cation of CATIONS) {
     addCompound({ en: `${cation.en} ${anion.en}`, fa: `${cation.fa} ${anion.fa}`, formula, category: "ionic-salt" });
   }
 }
+const EXTRA_FUN_FACTS: Record<string, LocalizedText> = {
+  H2O: loc("A water molecule is bent — that shape makes ice float.", "مولکول آب خمیده است — همین شکل باعث می‌شود یخ روی آب شناور بماند."),
+  CH4: loc("Natural gas is mostly methane — one carbon holding four hydrogens.", "گاز طبیعی بیشتر متان است — یک کربن که چهار هیدروژن را نگه داشته."),
+  NH3: loc("Ammonia is made industrially by the Haber process.", "آمونیاک در صنعت با فرایند هابر ساخته می‌شود."),
+  CO2: loc("Carbon dioxide is a greenhouse gas and the fizz in soda.", "کربن دی‌اکسید یک گاز گلخانه‌ای و حباب‌ساز نوشابه است."),
+  O2: loc("Oxygen gas has a double bond between two oxygen atoms.", "گاز اکسیژن یک پیوند دوگانه بین دو اتم اکسیژن دارد."),
+  N2: loc("Nitrogen gas has a very strong triple bond.", "گاز نیتروژن یک پیوند سه‌گانه بسیار قوی دارد."),
+  C2H6O: loc("Ethanol is the alcohol in fermentation and hand sanitisers.", "اتانول الکل تخمیر و ضدعفونی‌کننده‌های دست است."),
+  C2H4O2: loc("Acetic acid gives vinegar its sour taste.", "استیک اسید طعم ترش سرکه را می‌سازد."),
+  C6H12O6: loc("Glucose is the sugar cells burn for energy.", "گلوکز قندی است که سلول‌ها برای انرژی می‌سوزانند."),
+  C6H6: loc("Benzene has a flat hexagonal ring of six carbons.", "بنزن یک حلقه شش‌گوش مسطح از شش کربن دارد."),
+  C8H10N4O2: loc("Caffeine is the wake-up molecule in coffee and tea.", "کافئین مولکول بیدارکننده قهوه و چای است."),
+  C9H8O4: loc("Aspirin comes from a compound once found in willow bark.", "آسپیرین از ترکیبی می‌آید که زمانی در پوست بید پیدا می‌شد."),
+  C6H8O7: loc("Citric acid gives lemons and oranges their tartness.", "سیتریک اسید ترشی لیمو و پرتقال را می‌سازد."),
+  C6H8O6: loc("Vitamin C helps the body build healthy collagen.", "ویتامین ث به بدن برای ساخت کلاژن سالم کمک می‌کند."),
+  C8H18: loc("Octane is a common reference for petrol quality.", "اکتان معیار رایجی برای کیفیت بنزین است."),
+  NaCl: loc("Table salt is an ionic crystal of sodium and chloride.", "نمک خوراکی بلور یونی سدیم و کلرید است."),
+  NaHCO3: loc("Baking soda releases carbon dioxide bubbles in cakes.", "جوش شیرین در کیک حباب‌های کربن دی‌اکسید آزاد می‌کند.")
+};
+for (const compound of list) {
+  if (compound.funFact.en.includes("has the formula") && EXTRA_FUN_FACTS[compound.formula]) {
+    compound.funFact = EXTRA_FUN_FACTS[compound.formula];
+  }
+}
+const EXPANSION_COMPOUNDS: Array<[string, string, string, string, LocalizedText]> = [
+  ["Baking soda", "جوش شیرین", "NaHCO3", "ionic-salt", loc("Baking soda releases bubbles when it meets acid — that is how pancakes rise.", "جوش شیرین با اسید حباب آزاد می‌کند — پنکیک این‌طور پف می‌کند.")],
+  ["Washing soda", "کربنات سدیم", "Na2CO3", "ionic-salt", loc("Used in glass making and water softening.", "در شیشه‌سازی و نرم کردن آب استفاده می‌شود.")],
+  ["Bleach", "سفیدکننده", "NaClO", "ionic-salt", loc("Household bleach oxidises stains; never mix it with acids or ammonia.", "سفیدکننده خانگی لکه‌ها را اکسید می‌کند؛ هرگز آن را با اسید یا آمونیاک مخلوط نکنید.")],
+  ["Slaked lime", "آهک هیدراته", "Ca(OH)2", "base", loc("Slaked lime is used to make mortar and adjust soil acidity.", "آهک هیدراته برای ساختن ملات و تنظیم اسیدیته خاک استفاده می‌شود.")],
+  ["Gypsum", "گچ", "CaSO4", "ionic-salt", loc("Gypsum is the mineral used to make plasterboard.", "گچ همان کانی است که برای ساخت دیوار گچی استفاده می‌شود.")],
+  ["Epsom salt", "نمک اپسوم", "MgSO4", "ionic-salt", loc("Epsom salt is a hydrated magnesium sulfate crystal.", "نمک اپسوم بلور منیزیم سولفات آبدار است.")],
+  ["Blue vitriol", "کات کبود", "CuSO4", "ionic-salt", loc("Copper sulfate is bright blue when hydrated and white when dry.", "سولفات مس وقتی آبدار است آبی روشن و وقتی خشک است سفید است.")],
+  ["Green vitriol", "زاج سبز", "FeSO4", "ionic-salt", loc("Iron sulfate was used in inks and dyes for centuries.", "سولفات آهن قرن‌ها در جوهر و رنگ استفاده می‌شد.")],
+  ["Saltpetre", "شوره", "KNO3", "ionic-salt", loc("Potassium nitrate is an oxidiser used in fertilisers and fireworks.", "پتاسیم نیترات اکسیدکننده‌ای است که در کود و آتش‌بازی استفاده می‌شود.")],
+  ["Permanganate", "پرمنگنات پتاسیم", "KMnO4", "ionic-salt", loc("Potassium permanganate is a deep purple oxidising crystal.", "پتاسیم پرمنگنات بلور اکسیدکننده بنفش تیره است.")],
+  ["Dichromate", "دیکرومات پتاسیم", "K2Cr2O7", "ionic-salt", loc("Orange dichromate is a strong oxidiser and a hazardous waste.", "دیکرومات نارنجی اکسیدکننده قوی و پسماند خطرناک است.")],
+  ["Lunar caustic", "نیترات نقره", "AgNO3", "ionic-salt", loc("Silver nitrate darkens in light and tests for chloride ions.", "نقره نیترات در نور تیره می‌شود و برای آزمایش یون کلرید است.")],
+  ["Barite", "باریم سولفات", "BaSO4", "ionic-salt", loc("Barite is very insoluble — it blocks X-rays in medical scans.", "باریم سولفات بسیار نامحلول است — در تصویربرداری پزشکی پرتو ایکس را مسدود می‌کند.")],
+  ["Bone phosphate", "کلسیم فسفات", "Ca3(PO4)2", "ionic-salt", loc("Calcium phosphate is the mineral part of bones and teeth.", "کلسیم فسفات بخش معدنی استخوان و دندان است.")],
+  ["Ammonium nitrate", "آمونیوم نیترات", "NH4NO3", "ionic-salt", loc("A common nitrogen fertiliser that must be stored and handled safely.", "کود نیتروژنی رایجی که باید ایمن نگهداری و استفاده شود.")],
+  ["Sal ammoniac", "آمونیوم کلرید", "NH4Cl", "ionic-salt", loc("Ammonium chloride is used in dry cells and salty-sweet sweets.", "آمونیوم کلرید در باتری خشک و شیرینی‌های شور‌وشیرین استفاده می‌شود.")],
+  ["White vitriol", "روی سولفات", "ZnSO4", "ionic-salt", loc("Zinc sulfate is used in skin lotions and zinc plating.", "روی سولفات در لوسیون پوست و آبکاری روی استفاده می‌شود.")],
+  ["Hypo", "تیوسولفات سدیم", "Na2S2O3", "ionic-salt", loc("Photographers used sodium thiosulfate as a fixer for film.", "عکاسان از سدیم تیوسولفات به عنوان ثبوت‌کننده فیلم استفاده می‌کردند.")],
+  ["Sodium peroxide", "سدیم پراکسید", "Na2O2", "oxide", loc("Sodium peroxide releases oxygen and reacts vigorously with water.", "سدیم پراکسید اکسیژن آزاد می‌کند و با آب شدید واکنش می‌دهد.")],
+  ["Alum", "آلوم", "Al2(SO4)3", "ionic-salt", loc("Aluminium sulfate helps purify drinking water.", "آلومینیوم سولفات به تصفیه آب آشامیدنی کمک می‌کند.")],
+  ["Borax", "بوراکس", "Na2B4O7", "ionic-salt", loc("Borax is a borax mineral used in glass, detergents and slime.", "بوراکس کانی‌ای است که در شیشه، شوینده و لجن‌بازی استفاده می‌شود."],
+  ["Caustic potash", "پتاسیم هیدروکسید", "KOH", "base", loc("Potassium hydroxide is a strong base used to make soap.", "پتاسیم هیدروکسید باز قوی است که برای ساخت صابون استفاده می‌شود.")],
+  ["Limewater", "آب آهک", "CaO", "oxide", loc("Quicklime reacts with water releasing heat to form slaked lime.", "آهک زنده با آب واکنش می‌دهد و با آزاد کردن گرما آهک هیدراته می‌سازد.")],
+  ["Alum crystal", "کریستال آلوم", "KAl(SO4)2", "ionic-salt", loc("Potassium alum has been used to clarify water for centuries.", "آلوم پتاسیم قرن‌ها برای شفاف کردن آب استفاده شده است.")],
+  ["Milk of magnesia", "شیر منیزیم", "Mg(OH)2", "base", loc("Magnesium hydroxide neutralises stomach acid gently.", "منیزیم هیدروکسید اسید معده را آرام خنثی می‌کند.")],
+  ["Stearic acid", "استئاریک اسید", "C18H36O2", "acid", loc("Stearic acid is a long-chain fatty acid used in soaps and candles.", "استئاریک اسید یک اسید چرب زنجیره‌بلند است که در صابون و شمع استفاده می‌شود.")]
+];
+for (const [en, fa, formula, category, funFact] of EXPANSION_COMPOUNDS) addCompound({ en, fa, formula, category, funFact });
+
 export const compounds: CompoundData[] = list;
 export function compoundByFormula(formula: string): CompoundData | undefined {
   try { return formulaIndex.get(hillFormula(parseFormula(formula))); } catch { return undefined; }

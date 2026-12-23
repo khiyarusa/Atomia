@@ -59,4 +59,7 @@
 - Gallery/share, home/tour, sound+motion, accessibility/i18n audit and enforced performance budgets are in place.
 
 ## Stage 16 — Bug sweep I ✅
-- Seeded fuzz tests for random graphs, formula round-trips and reaction balancing atom conservation; bilingual humanized error mapper with tests for all engine error classes.
+- Seeded fuzz tests for random graphs, formula round-trips and reaction balancing atom conservation; bilingual humanized error mapper with tests.
+
+## Stage 17 — Content expansion ✅
+- Added curated everyday compounds with fa/en fun facts, 300+ balanced reactions, 135+ quests including bonus non-blocking missions.

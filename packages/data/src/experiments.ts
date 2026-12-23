@@ -92,6 +92,39 @@ QUIZ_TOPICS.forEach(([en, fa, enInstr, faInstr], index) => {
       step(2, loc("Reflect", "فکر کن"), loc("Say why the right answer is right.", "بگو چرا پاسخ درست، درست است."), loc("Reviewing helps memory stick.", "مرور به ماندگاری حافظه کمک می‌کند."), "quiz")
     ]);
 });
+
+// --- Bonus non-blocking quests (Stage 17) ----------------------------------
+const BONUS_BUILDS: Array<[string, string, string]> = [
+  ["H2SO4", "Sulfuric acid", "سولفوریک اسید"], ["HNO3", "Nitric acid", "نیتریک اسید"], ["H3PO4", "Phosphoric acid", "فسفریک اسید"],
+  ["C12H22O11", "Sucrose", "ساکارز"], ["C18H36O2", "Stearic acid", "استئاریک اسید"], ["C8H18", "Octane", "اکتان"],
+  ["C7H8", "Toluene", "تولوئن"], ["C7H6O2", "Benzoic acid", "بنزوئیک اسید"], ["C4H10", "Butane", "بوتان"], ["C5H12", "Pentane", "پنتان"]
+];
+BONUS_BUILDS.forEach(([formula, enName, faName], index) => {
+  list.push({
+    id: `quest-build-bonus-${index + 1}`,
+    title: loc(`Bonus build: ${enName}`, `ساخت جایزه: ${faName}`),
+    summary: loc(`Build ${enName} (${formula}) and check its name card.`, `${faName} (${formula}) را بساز و کارت نامش را ببین.`),
+    goal: loc("Connect every atom until the valence panel is green.", "اتم‌ها را وصل کن تا پنل ظرفیت سبز شود."),
+    difficulty: "medium", stars: 3, target: formula, unlockAfter: null,
+    steps: [
+      step(1, loc("Add atoms", "اتم‌ها را اضافه کن"), loc(`Add the atoms for ${formula}.`, `اتم‌های ${formula} را اضافه کن.`), loc("Use the formula subscripts.", "از زیرنویس‌های فرمول استفاده کن."), "build"),
+      step(2, loc("Bond and check", "پیوند بزن و بررسی کن"), loc("Snap the bonds and read the compound card.", "پیوندها را وصل کن و کارت ترکیب را بخوان."), loc("Try double bonds if the card is not found.", "اگر کارت پیدا نشد پیوند دوگانه را امتحان کن."), "build")
+    ]
+  });
+});
+const BONUS_EXPLORE = ["Li","F","Mg","Al","Pb"];
+BONUS_EXPLORE.forEach((symbol, index) => {
+  const element = elementBySymbol(symbol); if (!element) return;
+  list.push({
+    id: `quest-explore-bonus-${index + 1}`,
+    title: loc(`Bonus element: ${element.name.en}`, `عنصر جایزه: ${element.name.fa}`),
+    summary: loc(`Find ${element.name.en} and read its fun fact.`, `${element.name.fa} را پیدا کن و نکته جالبش را بخوان.`),
+    goal: loc("Meet one more building block of the universe.", "با یک عنصر دیگر جهان آشنا شو."),
+    difficulty: "beginner", stars: 1, target: symbol, unlockAfter: null,
+    steps: [step(1, loc("Find it", "پیدایش کن"), loc(`Search ${symbol} in the periodic table.`, `${symbol} را در جدول تناوبی جستجو کن.`), loc("Use the search box.", "از کادر جستجو استفاده کن."), "explore")]
+  });
+});
+
 export const experiments: ExperimentData[] = list;
 export function experimentById(id: string): ExperimentData | undefined { return list.find((item) => item.id === id); }
 export function experimentCategories(): string[] { return ["build", "react", "explore", "states", "sandbox", "quiz"]; }

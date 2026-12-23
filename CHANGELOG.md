@@ -1,10 +1,13 @@
 # Changelog
 
+## [0.18.0] — Stage 17 Content expansion
+- More curated compounds with fa/en fun facts, 300+ reactions, bonus quests.
+
 ## [0.17.0] — Stage 16 Bug sweep I
-- Fuzz tests and humanized fa/en error messages for chemistry engine edge cases.
+- Fuzz tests and humanized fa/en error messages.
 
 ## [0.16.0] — Stage 15 Performance & lightness
-- Gzip bundle budget gate, rendering tier budget tests, perf docs.
+- Gzip bundle budget gate, tier budget tests, perf docs.
 
 ## [0.15.0] — Stage 14 Accessibility & i18n deep
 - Skip link, SR narration, contrast tests, fa/en parity audit.
