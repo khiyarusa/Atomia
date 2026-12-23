@@ -1,16 +1,20 @@
 // Stage 45 — simple VSEPR-inspired geometry label for the central atom (teaching guide only).
 import type { MoleculeGraph } from "./types";
-import { targetValence } from "./valence";
 
 export type GeometryKey = "linear" | "bent" | "trigonal-planar" | "trigonal-pyramidal" | "tetrahedral" | "octahedral";
 export interface GeometryResult { key: GeometryKey; centerIndex: number; domains: number; }
 
+const VALENCE_ELECTRONS: Record<string, number> = {
+  H: 1, He: 2, B: 3, C: 4, N: 5, O: 6, F: 7, Ne: 8, Si: 4, P: 5, S: 6, Cl: 7,
+  Ar: 8, Br: 7, Kr: 8, I: 7, Xe: 8, Se: 6, As: 5, Te: 6
+};
 function domainsAt(graph: MoleculeGraph, index: number): number {
   const atom = graph.atoms[index];
   const neighbors = graph.bonds.filter((bond) => bond.a === index || bond.b === index).length;
   const bondSum = graph.bonds.reduce((sum, bond) => sum + (bond.a === index || bond.b === index ? bond.order : 0), 0);
-  const freeElectrons = Math.max(0, targetValence(atom.element, atom.charge ?? 0) - bondSum);
-  return neighbors + Math.floor(freeElectrons / 2);
+  const electrons = (VALENCE_ELECTRONS[atom.element] ?? (atom.element === "H" ? 1 : 4)) - (atom.charge ?? 0);
+  const lonePairs = Math.floor(Math.max(0, electrons - bondSum) / 2);
+  return neighbors + lonePairs;
 }
 function keyFor(domains: number, lonePairs: number): GeometryKey {
   if (domains <= 1) return "linear";

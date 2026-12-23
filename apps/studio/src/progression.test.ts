@@ -25,7 +25,8 @@ describe("v4 progression (stage 45)", () => {
     expect(evaluateAchievements(emptyStats).every((item) => !item.unlocked)).toBe(true);
     const stats = { ...emptyStats, builder: 1, reactions: 3, periodic: 10, states: 2, sandbox: 1, stars: 5, quizAnswered: 10, quizCorrect: 10 };
     const achievements = evaluateAchievements(stats);
-    expect(achievements.filter((item) => item.unlocked).length).toBe(8);
+    expect(achievements).toHaveLength(9);
+    expect(achievements.every((item) => item.unlocked)).toBe(true);
     expect(achievements.every((item) => item.title.fa.length > 2 && item.hint.fa.length > 4)).toBe(true);
   });
   it("unlocks cosmetic skins by level and persists only unlocked choices", () => {
