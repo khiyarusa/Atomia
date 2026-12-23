@@ -332,5 +332,10 @@ bilingual changelog. No inflated counts, no stubs, no P0/P1 bugs known.
   names, form labels, live regions, lang/dir.
 - Fixed dead code (comingSoon/patternGenerated/settings), raw digits in Quiz/Quests/Builder units,
   periodic detail missing h1, hard-coded English canvas aria-label, stoichiometry stale index clamp,
-  periodic 3D atom context-loss fallback. Full list in `docs/bug-sweep-v3.md`.
-- CI evidence: pending this commit.
+  periodic 3D atom context-loss fallback, plus canonical structure hash made independent of bond
+  endpoint direction (P1 bug found by real-browser E2E). Full list in `docs/bug-sweep-v3.md`.
+- CI evidence: all jobs green on commit `9ab488a` in
+  [51315869223](https://github.com/khiyarusa/Atomia/actions/runs/51315869223):
+  quality (audit counts, data, **134 tests / 33 files**, engine coverage 98.09% lines /
+  98.46% functions / 95.23% branches), E2E beginner scenarios PASS (en+fa), A11y PASS 48 screens /
+  1363 controls, 54 screenshots, perf budgets/soak. Merged to main in the following commit.

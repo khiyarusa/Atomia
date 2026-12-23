@@ -3,7 +3,7 @@
 Baseline: docs/screenshots (54 images)
 Current: 54 screenshots from screenshots-current
 Threshold: 10% differing pixels per image
-Max differing pixels: 0.3%
+Max differing pixels: 0.4%
 
 | Screenshot | Dimensions | Pixel diff | Review |
 | --- | --- | ---: | --- |
@@ -45,9 +45,9 @@ Max differing pixels: 0.3%
 | quests-en.png | 1280x800 | 0% | ok |
 | quests-fa-light.png | 1280x800 | 0% | ok |
 | quests-fa.png | 1280x800 | 0% | ok |
-| quiz-en-light.png | 1280x800 | 0.1% | ok |
+| quiz-en-light.png | 1280x800 | 0.2% | ok |
 | quiz-en.png | 1280x800 | 0.3% | ok |
-| quiz-fa-light.png | 1280x800 | 0.2% | ok |
+| quiz-fa-light.png | 1280x800 | 0.4% | ok |
 | quiz-fa.png | 1280x800 | 0.3% | ok |
 | reactions-en-light.png | 1280x800 | 0% | ok |
 | reactions-en.png | 1280x800 | 0% | ok |

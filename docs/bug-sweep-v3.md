@@ -49,3 +49,14 @@ remains `packages/chem` and is reported as-is by CI.
   shared bundle budgets, 54-image visual diff, per-tier frame budgets and long-session soak.
 
 Coverage is reported honestly by the CI `coverage` job (engine scope defined in `vitest.config.ts`).
+
+## Measured CI results (run 51315869223, branch stage37-sweep)
+
+- **134 tests passing across 33 test files** (added torture fuzz, state-machine fuzz, robustness
+  suites; all deterministic seeded).
+- Honest engine coverage (`coverage-summary.json` committed under `docs/reports/`):
+  **lines 98.09% (566/577), statements 98.09% (566/577), functions 98.46% (64/65),
+  branches 95.23% (340/357)**. Coverage scope remains `packages/chem` as declared in `vitest.config.ts`.
+- **E2E beginner scenarios PASS** (en + fa) against production build in CI job `e2e`.
+- **A11y checks PASS across 48 screens** (fa/en × dark/light + periodic detail), **1,363 visible
+  controls checked**.
