@@ -220,6 +220,52 @@ for (const [base, chloride, nitrate] of extraBases) {
   addReaction(["HCl", base], [chloride, "H2O"], { type: "neutralization" });
   addReaction(["HNO3", base], [nitrate, "H2O"], { type: "neutralization" });
 }
+
+// --- Expansion set (Stage 17) ----------------------------------------------
+const expansionAcidOxides: Array<[string, string, string, string]> = [
+  ["CuO","H2SO4","CuSO4","H2O"], ["MgO","HCl","MgCl2","H2O"], ["CaO","HCl","CaCl2","H2O"],
+  ["ZnO","H2SO4","ZnSO4","H2O"], ["Na2O","HCl","NaCl","H2O"], ["K2O","HNO3","KNO3","H2O"]
+];
+for (const [oxide, acid, salt, water] of expansionAcidOxides) addReaction([oxide, acid], [salt, water], { type: "neutralization" });
+addReaction(["Fe2O3", "HCl"], ["FeCl3", "H2O"], { type: "neutralization" });
+addReaction(["Al2O3", "HCl"], ["AlCl3", "H2O"], { type: "neutralization" });
+addReaction(["CuO", "HNO3"], ["Cu(NO3)2", "H2O"], { type: "neutralization" });
+addReaction(["Fe2O3", "H2SO4"], ["Fe2(SO4)3", "H2O"], { type: "neutralization" });
+addReaction(["Zn", "H3PO4"], ["Zn3(PO4)2", "H2"], { type: "metal-acid" });
+addReaction(["Mg", "H3PO4"], ["Mg3(PO4)2", "H2"], { type: "metal-acid" });
+addReaction(["Ca", "H3PO4"], ["Ca3(PO4)2", "H2"], { type: "metal-acid" });
+addReaction(["Al", "H3PO4"], ["AlPO4", "H2"], { type: "metal-acid" });
+addReaction(["Ba", "S"], ["BaS"], { type: "synthesis" });
+addReaction(["Ca", "S"], ["CaS"], { type: "synthesis" });
+addReaction(["Mg", "S"], ["MgS"], { type: "synthesis" });
+addReaction(["Al", "S"], ["Al2S3"], { type: "synthesis" });
+addReaction(["Fe", "Br2"], ["FeBr3"], { type: "halogen" });
+addReaction(["Cu", "Br2"], ["CuBr2"], { type: "halogen" });
+addReaction(["Zn", "I2"], ["ZnI2"], { type: "halogen" });
+addReaction(["Mg", "I2"], ["MgI2"], { type: "halogen" });
+addReaction(["Pb(NO3)2"], ["PbO", "NO2", "O2"], { type: "decomposition" });
+addReaction(["CuCO3"], ["CuO", "CO2"], { type: "decomposition" });
+addReaction(["ZnCO3"], ["ZnO", "CO2"], { type: "decomposition" });
+addReaction(["BaCO3"], ["BaO", "CO2"], { type: "decomposition" });
+addReaction(["Fe(OH)2"], ["FeO", "H2O"], { type: "decomposition" });
+addReaction(["Mg(OH)2"], ["MgO", "H2O"], { type: "decomposition" });
+addReaction(["Ca", "CuSO4"], ["CaSO4", "Cu"], { type: "displacement" });
+addReaction(["Mg", "AgNO3"], ["Mg(NO3)2", "Ag"], { type: "displacement" });
+addReaction(["Al", "AgNO3"], ["Al(NO3)3", "Ag"], { type: "displacement" });
+addReaction(["Zn", "Cu(NO3)2"], ["Zn(NO3)2", "Cu"], { type: "displacement" });
+addReaction(["Fe", "Cu(NO3)2"], ["Fe(NO3)2", "Cu"], { type: "displacement" });
+addReaction(["Na2S", "CuSO4"], ["CuS", "Na2SO4"], { type: "precipitation" });
+addReaction(["K2SO4", "BaCl2"], ["BaSO4", "KCl"], { type: "precipitation" });
+addReaction(["FeCl3", "KOH"], ["Fe(OH)3", "KCl"], { type: "precipitation" });
+addReaction(["CuCl2", "NaOH"], ["Cu(OH)2", "NaCl"], { type: "precipitation" });
+addReaction(["ZnCl2", "NaOH"], ["Zn(OH)2", "NaCl"], { type: "precipitation" });
+addReaction(["Ca(NO3)2", "Na2CO3"], ["CaCO3", "NaNO3"], { type: "precipitation" });
+addReaction(["P4", "Cl2"], ["PCl3"], { type: "synthesis" });
+addReaction(["C3H6", "H2"], ["C3H8"], { type: "organic" });
+addReaction(["C2H2", "H2"], ["C2H4"], { type: "organic" });
+addReaction(["C2H2", "HCl"], ["C2H3Cl"], { type: "organic" });
+addReaction(["C6H6", "Cl2"], ["C6H5Cl", "HCl"], { type: "organic" });
+
 export const reactions: ReactionDataLike[] = list;
 export function findReaction(reactants: string[]): ReactionDataLike | undefined { return usedReactantSets.get([...reactants].sort().join("+")); }
 export function reactantFormulas(): string[] { return Array.from(new Set(list.flatMap((reaction) => reaction.reactants))).sort(); }
