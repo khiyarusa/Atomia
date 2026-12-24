@@ -12,8 +12,8 @@
     "height": 800
   },
   "seed": 20261224,
-  "appVersion": "6.0.0",
-  "commit": "313196156e48c2e5b3427655fe0616dcf3b37abb",
+  "appVersion": "7.0.0",
+  "commit": "84da4fad2031c94925562af663fb6074c2f28b2c",
   "reducedMotion": false,
   "census": {
     "scene": "home",

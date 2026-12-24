@@ -17,8 +17,8 @@
     "height": 800
   },
   "seed": 20261224,
-  "appVersion": "6.0.0",
-  "commit": "313196156e48c2e5b3427655fe0616dcf3b37abb",
+  "appVersion": "7.0.0",
+  "commit": "84da4fad2031c94925562af663fb6074c2f28b2c",
   "reducedMotion": false,
   "census": {
     "scene": "reactions",
@@ -43,36 +43,36 @@
     "canvas": {
       "width": 1190,
       "height": 484,
-      "uniqueColors": 3922,
+      "uniqueColors": 3963,
       "entropy": 6.76,
       "luminanceMean": 117,
       "luminanceStdDev": 40.7,
       "edgeDensity": 0.0439,
-      "saturatedShare": 0.9442,
-      "largestFlatShare": 0.129,
-      "highlightShare": 0.0036,
+      "saturatedShare": 0.9447,
+      "largestFlatShare": 0.1296,
+      "highlightShare": 0.0034,
       "shadowShare": 0.0272,
-      "subjectCoverage": 0.4307,
-      "subjectBboxShare": 0.4307,
+      "subjectCoverage": 0.4266,
+      "subjectBboxShare": 0.4266,
       "hueBins": 9
     },
     "fullFrame": {
       "width": 1280,
       "height": 800,
-      "uniqueColors": 4216,
+      "uniqueColors": 4255,
       "entropy": 7.18,
       "luminanceMean": 164.5,
       "luminanceStdDev": 64.3,
       "edgeDensity": 0.0588,
-      "saturatedShare": 0.5632,
-      "largestFlatShare": 0.0726,
-      "highlightShare": 0.1469,
+      "saturatedShare": 0.5635,
+      "largestFlatShare": 0.0729,
+      "highlightShare": 0.1468,
       "shadowShare": 0.0153,
       "subjectCoverage": 0.8203,
       "subjectBboxShare": 0.8203,
       "hueBins": 9
     },
-    "animationDelta": 0.0595,
+    "animationDelta": 0.0717,
     "tierFloors": {
       "uniqueColors": 800,
       "entropy": 5.5,
@@ -93,7 +93,7 @@
     },
     "fails": [],
     "fullFrameFails": [
-      "highlightShare 0.1469 outside 0.001-0.12"
+      "highlightShare 0.1468 outside 0.001-0.12"
     ],
     "pass": true,
     "census": {

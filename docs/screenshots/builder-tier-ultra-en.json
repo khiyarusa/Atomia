@@ -17,8 +17,8 @@
     "height": 800
   },
   "seed": 20261224,
-  "appVersion": "6.0.0",
-  "commit": "313196156e48c2e5b3427655fe0616dcf3b37abb",
+  "appVersion": "7.0.0",
+  "commit": "84da4fad2031c94925562af663fb6074c2f28b2c",
   "reducedMotion": false,
   "census": {
     "scene": "builder",
@@ -32,10 +32,10 @@
     "lights": 6
   },
   "subjectBox": {
-    "x": 506,
+    "x": 505,
     "y": 268,
-    "w": 712,
-    "h": 412
+    "w": 711,
+    "h": 411
   },
   "sidecar": "builder-tier-ultra-en.json",
   "metrics": {
@@ -48,37 +48,37 @@
     "canvas": {
       "width": 1190,
       "height": 526,
-      "uniqueColors": 3652,
+      "uniqueColors": 3580,
       "entropy": 7.62,
-      "luminanceMean": 109.3,
-      "luminanceStdDev": 57,
-      "edgeDensity": 0.0704,
-      "saturatedShare": 0.8584,
-      "largestFlatShare": 0.0221,
-      "highlightShare": 0.0278,
-      "shadowShare": 0.0072,
-      "subjectCoverage": 0.4686,
-      "subjectBboxShare": 0.5953,
+      "luminanceMean": 109.2,
+      "luminanceStdDev": 57.1,
+      "edgeDensity": 0.0747,
+      "saturatedShare": 0.8583,
+      "largestFlatShare": 0.0226,
+      "highlightShare": 0.0279,
+      "shadowShare": 0.0073,
+      "subjectCoverage": 0.4669,
+      "subjectBboxShare": 0.617,
       "hueBins": 8,
       "subjectCoverageSource": "live-projection"
     },
     "fullFrame": {
       "width": 1280,
       "height": 800,
-      "uniqueColors": 3810,
+      "uniqueColors": 3741,
       "entropy": 7.24,
-      "luminanceMean": 82.4,
+      "luminanceMean": 82.3,
       "luminanceStdDev": 58.6,
-      "edgeDensity": 0.0786,
+      "edgeDensity": 0.0812,
       "saturatedShare": 0.905,
       "largestFlatShare": 0.0293,
       "highlightShare": 0.0202,
-      "shadowShare": 0.0053,
+      "shadowShare": 0.0054,
       "subjectCoverage": 0.4087,
       "subjectBboxShare": 0.4087,
-      "hueBins": 6
+      "hueBins": 5
     },
-    "animationDelta": 0.1133,
+    "animationDelta": 0.1041,
     "tierFloors": {
       "uniqueColors": 800,
       "entropy": 5.5,
@@ -98,7 +98,9 @@
       "phashMinDistance": 12
     },
     "fails": [],
-    "fullFrameFails": [],
+    "fullFrameFails": [
+      "hueBins 5 < 6"
+    ],
     "pass": true,
     "census": {
       "live": {
