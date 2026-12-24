@@ -964,3 +964,45 @@ fps, installers unsigned.
   **19** missions / **6** chains, **808** strings, **64 test files / 263 cases**, 54 refreshed desktop
   screenshots + 36 compact + 18 mobile + 4 color-blind sims.
 - Creator corner preserved: Amin — Telegram @mozrd — Rubika @angosht0.
+- **Final verification:** CI green on release commit `61855cf` in run
+  [51504821565](https://github.com/khiyarusa/Atomia/actions/runs/51504821565) (quality, screenshots +
+  anti-paper proof + visual diff + mobile/color-blind artifact, perf with new gates, e2e en/fa + 52-screen
+  a11y). Tag **`v6.0.0`** pushed at `61855cf`; **Release workflow green** in run
+  [51506887100](https://github.com/khiyarusa/Atomia/actions/runs/51506887100) (quality, screenshots,
+  installers ubuntu/windows/macos-15-intel, publish with checksums).
+- Published release verified from GitHub: **https://github.com/khiyarusa/Atomia/releases/tag/v6.0.0**
+  (published 2026-12-24T04:20:53Z), name "Atomia 6.0.0 — Living Colorful 3D Lab". Assets & sizes:
+  - `Atomia_6.0.0_amd64.AppImage` — 82.84 MB
+  - `Atomia_6.0.0_amd64.deb` — 3.30 MB
+  - `Atomia-6.0.0-1.x86_64.rpm` — 3.30 MB
+  - `Atomia_6.0.0_x64-setup.exe` — 2.19 MB
+  - `Atomia_6.0.0_x64_en-US.msi` — 3.13 MB
+  - `Atomia_6.0.0_x64.dmg` — 3.74 MB
+  - `atomia-6.0.0-screenshots.tar.gz` — 22.29 MB (54 CI screenshots)
+  - `SHA256SUMS.txt` — checksums for all assets
+  Installers are **unsigned** (owner signing step: Windows certificate/TAURI_SIGNING_PRIVATE_KEY, macOS
+  Developer ID + notarization; no signing secrets were available in the repo — documented blocker for
+  signed builds, unsigned CI artifacts shipped and verified).
+
+## Milestone v6 — Stages 60–69 complete ✅
+Atomia 6.0.0 is the spacious, tidy, lively, deeper pass on the true-3D v5 core: design system 3.0 with 8
+mode hues + motion tokens + weak/reduced variants; simplified Home (one primary CTA, 2 quiet paths, 8-card
+mode grid with mini visuals, daily molecule, cross-mode quests, collapsed journey) and slim topbar with
+grouped Settings sheet + `?` shortcuts + focus traps + fuzzy palette/deep links; animated builder tray
+(search/recents/drag ghost/valence meter/formula tokens/celebration/templates/tidy/measure); living
+reactions (pour/energy cues labelled visual-only), states gauges + phase-change status, sandbox trails +
+honest particle counter, pooled GPU caps 500/2000/6000; hand-authored chemistry grown to **118** elements,
+**85** compounds, **82** balanced reactions, **19** missions/6 chains, **15** everyday bridges, **808**
+fa/en strings, plus rule-based plain-language explanations and palette reaction deep links; all 8 modes
+deepened with quiz 6 generators/focus/timer/session summary, mission path/hint ladder/stars/solvability
+test, periodic quick filters/detail slide, gallery living hover + duplicate + schema v3, builder templates/
+tidy/measure; weak-first budgets enforced (initial JS 168,473 B gzip, total 379,457 B, TTI 1,849 ms,
+soak 0 B growth over 5 min, weak p95 100 ms software ceiling, mode switch median 20 ms, 25 draw calls,
+battery saver) and CI artifacts (54 desktop screenshots + 36 compact + 18 mobile 390×844 + 4 color-blind
+simulations). **64 tests files / 263 cases**, E2E en+fa, 52-screen a11y, hostile suite all green. Known
+limits stay honest: rule-based valence/bonds + curated data only, idealized layouts, 1 atm phase points,
+sandbox instruments are teaching models, formula-only compounds marked "structure not verified", measure
+overlay approximate, SwiftShader cannot measure hardware GPU fps (stall ceilings enforced), NVDA/VoiceOver
+human session is a manual checklist, installers unsigned. Release **v6.0.0** published and verified with
+Windows exe+msi, Linux deb/AppImage/rpm, macOS dmg, SHA256SUMS and screenshots archive. Creator corner:
+Amin — Telegram @mozrd — Rubika @angosht0.
