@@ -860,3 +860,107 @@ fps, installers unsigned.
   CI for new home/settings/design layout.
 
 ## Stage 63 — Animated 3D lab core: atoms, bonds, dragging that feels alive (in progress)
+
+## Stage 63 — Animated 3D lab core: atoms, bonds, dragging that feels alive ✅
+- Commit `660ae6a`; CI run [51501949772](https://github.com/khiyarusa/Atomia/actions/runs/51501949772)
+  green (quality, screenshots/anti-paper, perf, e2e/a11y) on final v6 head `1c6c7b3` (contains all stage 63–69 code).
+- `MoleculeBuilder.tsx` + `builderExtras.ts` + `styles-v6.css`: tray search (symbol + fa/en names),
+  recently-used row with distinct accessible names, family-colored atom borders, pointer drag-out ghost
+  dropping onto the 3D stage, valence progressbar meter, animated formula tokens, compound celebration
+  banner, duplicate atom, clear confirm with undo, bond list + export/import behind disclosures,
+  double-click camera reset; `helpers` unit tests (`builderExtras` formula tokens/filter/recents/valence)
+  and UI tests in `builder-v6.test.tsx`.
+- Honest deviation: generic stage asked for a 2D SVG lab fallback; v5 deliberately replaced flat
+  fallback with honest fa/en message + text description + retry + accessible controls. That decision is
+  kept (no flat-paper regression); chemistry paths remain fully usable with keyboard/selects.
+- Tests at this stage: +8 cases (`builder-v6.test.tsx`). a11y/fa-en green; screenshots refreshed in run 51501949772.
+
+## Stage 64 — Reactions, states, sandbox: particles, glassware, living T/P ✅
+- Commit `a49e996`; CI run 51501949772 green.
+- `quality.ts`: added `fxParticleCap` 500/2000/6000 per tier + `particleCapForTier`; all three pooled lab
+  scenes (`lab-renderer.ts` reaction/states/sandbox) allocate their `ParticlePool` from it; budget tests
+  assert caps. `lab-renderer.ts`: reaction pour/rise + gentle centre swirl on Mix, exothermic warm /
+  endothermic cool-frost visual cues with slower motion (label "visual cue only — no invented heat
+  numbers"), sandbox `setTrails` pooled atom trails (off by default on weak/Lite device, cleared on disable).
+- `ReactionsLab.tsx`/`ReactionScene.tsx`: energy direction passed to 3D + CSS cue class/note.
+  `StatesLab.tsx`: live T/P/V gauges with animated bars, phase-change status announcement, logical
+  tick markers for RTL. `SandboxLab.tsx`: trails toggle + honest `particles / 360` counter; hard-coded
+  default experiment name removed. Sound default changed to muted (matches settings copy + test).
+- Tests: `living-v6.test.tsx` (4 cases: exothermic cue note, deep-linked pair auto-mix, states gauges +
+  phase change, pooled cap/trails source assertions), budget + sounds updated. Total tests at this stage
+  including stage 65/66 additions **64 files / 263 cases** final.
+
+## Stage 65 — Chemistry depth, honest and hand-authored ✅
+- Commit `e24a568`; CI run 51501949772 green. `docs/chemistry-v6.md` published.
+- `compounds.ts`: **85** curated compounds (+8 hand-authored: propane, butane, urea, glycerol, ethylene
+  glycol, potassium iodide, sodium nitrate, hydrogen bromide; 8 structured SMILES where valid, others
+  honestly formula-only with source notes). `reactions.ts`: **82** curated balanced reactions (+8:
+  Fe+Cl₂→FeCl₃, butane combustion, CO combustion, KI+Cl₂→KCl+I₂, KNO₃ decomposition, HBr+NaOH,
+  CuCl₂+NaOH, NH₄Cl+Ca(OH)₂→CaCl₂+NH₃+H₂O; propane duplicate avoided). Tests assert counts, validity,
+  balance, categories, safety list (`v6-data.test.ts`).
+- `everyday.ts`: 15 real everyday bridges linked to curated ids (existence/uniqueness/fa-en tested);
+  Builder compound card shows "Where you see it" with Missions/Gallery shortcuts. `explain.ts`: rule-based
+  plain fa/en explanation engine (empty/over-valence/under-valence/curated/formula-only/unknown/charge)
+  using i18n templates, tested in `explain.test.ts`. Palette searches reactions with deep links into
+  Reactions Lab (auto-mix). Molecule/gallery JSON export schema v3 with legacy v1/v2 compatibility and
+  future-version rejection (`share.ts`, `share.test.ts`). Counts updated in data tests + audit script.
+
+## Stage 66 — All 8 modes deepened + unified progression ✅
+- Commit `426d440`; CI run 51501949772 green. `docs/modes-v6.md` + ui-decisions updated.
+- `progression.ts`: deterministic offline daily molecule (`dailyMoleculeFor`, date-seeded from structured
+  curated compounds, lazy-loaded on Home to keep initial bundle small) and cross-mode quests computed
+  only from real LabStats (`evaluateCrossModeQuests`), tests added. Home shows Today's molecule card with
+  flame streak, Build-it shortcut loading the real graph, and cross-mode quest progress ring + step list;
+  `docs/declutter-v6.md` post-v6 control counts recorded (home 36/43→31/32 total, 26/27→15/16 above fold;
+  exceptions honestly documented).
+- Periodic: quick filter chips (All/Metals/Nonmetals/Gases), detailed filters/heatmaps/trends behind
+  "More filters & trends", tile wave animation, slide-in detail, Add to builder + Quiz me. Missions:
+  chain path map nodes, 3-level hint ladder, animated stars; `v6-data.test.ts` validates chain solvability
+  (starters, no cycles, valid checks). Quiz: 6 generators (+ reaction product, state at 298 K derived from
+  curated data), focus selector, optional stopwatch, animated feedback, session summary + review links;
+  quizEngine tests added (audit counts generatorKinds 6). Gallery: hover lift, duplicate copy clearly
+  named; builder: quick templates (Water/Methane/CO2/Ammonia/Ethanol), undoable Tidy layout, approximate
+  Measure overlay labelled not lab-measured. `modes-v6.test.tsx` (5 cases) + home-v6 updates. CI gained
+  opt-in `workflow_dispatch refresh_baselines=true` (anti-paper proof still runs; normal push strict).
+
+## Stage 67 — Performance & lightness: weak systems first ✅
+- Commit `7a668ac` (+ robustness fix `1ca42a5`, `52f6a76`); CI run 51501949772 green. `docs/perf-v6.md`
+  updated with implementation + final measured table; reports committed `docs/reports/perf-report-v6.md/.json`,
+  `perf-compression-v6.json`, `visual-proof-report-v6.md`, `visual-diff-report-v6.md`.
+- Enforced gates: initial JS 168,473 B gzip ≤ 307,200; total JS 379,457 B ≤ 1,572,864; TTI 1,849 ms
+  ≤ 2,500; FCP 2,044 ms ≤ 3,500; DCL 1,537 ms; heap 10.6 MB ≤ 180 MB; 5-min soak 32 switches/326 s
+  growth **0 B** ≤ 30 MB (tightened from 128 MB); weak p95 **100 ms** ≤ 300 ms software ceiling (33 ms
+  hardware target reported); molecule scene **25 draw calls / 6,016 triangles** ≤ 60; low-tier FPS 27;
+  perceived mode switch median **20 ms** (max 32 ms) ≤ 300 ms; Three.js not initial; tier particle caps
+  500/2000/6000; bundle budget + installer size budgets. Battery saver toggle in Settings forces Lite +
+  weak flag without changing chemistry (tested in home-v6). Perf script failure path now logs runtime
+  error and guards report fields. Hot-loop bench unchanged (TS meets budget); disposals/visibility/soak
+  green. Weak vs high tier screenshots persisted in CI (`builder-tier-{low,medium,high,ultra}-{en,fa}`).
+
+## Stage 68 — fa/en parity, accessibility, hostile QA, screenshot proof ✅
+- Commit `243229a` (+ `1c6c7b3` instant-scroll screenshot fix); CI run 51501949772 green. Docs:
+  `docs/bug-sweep-v6.md`, `docs/copy-v6.md`, `docs/a11y-audit.md` updated.
+- `trapFocus` applied to Confirm/Settings/Help/Palette; `?` shortcuts dialog; 500-atom cap in store with
+  friendly fa/en toast; removed hard-coded experiment name; Ba/Sr etc no new errors. Tests:
+  `hostile-v6.test.tsx` (cap/focus trap/help/rapid clicks), `i18n-v6.test.ts` (808-key parity, no literal
+  placeholders/aria-labels/default-name, no TODO/FIXME). E2E now asserts first molecule < 180 s and logs
+  measured time. A11y check targets explicit periodic close action (fix-forward from run 51494837472).
+- CI artifact `a11y-visual`: **18** mobile 390×844 screenshots (home + 8 modes × fa/en, Lite+battery saver
+  deterministic, 600–1900 distinct color buckets) + **4** color-blind simulations (deuteranopia/protanopia
+  × home en/fa) with rich-color checks (`a11y-visual-v6.json`); `scripts/a11y-visual.mjs`. Deterministic
+  screenshot capture disables decorative CSS loops + uses instant scroll for speed/consistency; WebGL
+  500 ms motion proof still PASS, flat fixture still FAIL as expected. A11y 52-screen suite PASS.
+- Honest limits recorded: NVDA/VoiceOver human session not run on shared CI box (manual checklist in
+  a11y-audit.md); color-blind simulation is a pixel matrix approximation; mobile captures use en/fa dark
+  with Lite profile.
+
+## Stage 69 — Release 6.0.0: polish, docs, installers, handover (release prepared; verification below)
+- Commit `b668030` (+ CI/docs commits above): versions **6.0.0** in root/studio package.json, lockfile,
+  Tauri config, Cargo.toml, `APP_VERSION`, `dataVersion`; bilingual `docs/RELEASE-6.0.md`; `CHANGELOG.md`
+  6.0.0 en/fa; refreshed `README.md` + `README.fa.md` with real counts/screenshots/requirements/install/
+  limits/creator corner; `docs/handover-v6.md`; `docs/RELEASE.md`; release workflow writes
+  `SHA256SUMS.txt`, archives `atomia-6.0.0-screenshots.tar.gz`, publishes with 6.0.0 notes. Final repo
+  counts verified by `scripts/audit-counts.mjs`: **118** elements, **85** compounds, **82** reactions,
+  **19** missions / **6** chains, **808** strings, **64 test files / 263 cases**, 54 refreshed desktop
+  screenshots + 36 compact + 18 mobile + 4 color-blind sims.
+- Creator corner preserved: Amin — Telegram @mozrd — Rubika @angosht0.

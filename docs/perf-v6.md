@@ -66,4 +66,21 @@ Profile: CI weak-system profile — headless Chromium SwiftShader (no GPU), 4× 
   modes 56 times over 5 minutes measuring peak heap growth (last run 0 B).
 - Weak vs high parity: CI keeps `builder-tier-low/medium/high/ultra` screenshots in fa/en + anti-paper proof;
   weak tier only reduces particles/shadows/segments/pixel ratio, never labels/colors/chemistry.
-- Final v6 measured numbers are recorded in PROGRESS from the green CI run after stage 67/68.
+## Final v6 measured numbers (green CI run 51501949772 on `1c6c7b3`, weak profile)
+
+| Metric | v6 measured | Gate |
+| --- | ---: | ---: |
+| Initial JS gzip | 168,473 B | ≤ 307,200 B |
+| Total JS gzip | 379,457 B | ≤ 1,572,864 B |
+| TTI (doors visible) | 1,849 ms | ≤ 2,500 ms |
+| FCP | 2,044 ms | ≤ 3,500 ms |
+| DOMContentLoaded | 1,537 ms | ≤ 5,000 ms |
+| JS heap after load | 10.6 MB | ≤ 180 MB |
+| 5-min soak (32 mode switches, 326 s) | growth 0 B | ≤ 30 MB |
+| Weak-tier p95 (software GL, 4× CPU) | 100 ms | ≤ 300 ms ceiling (33 ms HW target reported) |
+| Low-tier FPS (software GL) | 27 | ≥ 1 stall floor |
+| Molecule scene draw calls / triangles | 25 / 6,016 | ≤ 60 calls |
+| Perceived mode switch (8 switches) | median 20 ms, max 32 ms | ≤ 300 ms |
+
+Reports: `docs/reports/perf-report-v6.md/.json`, `perf-compression-v6.json`,
+`visual-proof-report-v6.md`, `visual-diff-report-v6.md`, `a11y-visual-v6.json`.

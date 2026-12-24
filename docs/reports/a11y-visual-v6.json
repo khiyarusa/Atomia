@@ -1,0 +1,141 @@
+{
+  "generatedAt": "2026-12-24T03:53:08.870Z",
+  "viewport": "390x844",
+  "quality": "low",
+  "mobile": {
+    "home-en-390.png": {
+      "bytes": 278217,
+      "distinctColors": 877,
+      "width": 390,
+      "height": 844
+    },
+    "builder-en-390.png": {
+      "bytes": 222344,
+      "distinctColors": 606,
+      "width": 390,
+      "height": 844
+    },
+    "reactions-en-390.png": {
+      "bytes": 203916,
+      "distinctColors": 869,
+      "width": 390,
+      "height": 844
+    },
+    "periodic-en-390.png": {
+      "bytes": 160753,
+      "distinctColors": 661,
+      "width": 390,
+      "height": 844
+    },
+    "states-en-390.png": {
+      "bytes": 252371,
+      "distinctColors": 1214,
+      "width": 390,
+      "height": 844
+    },
+    "sandbox-en-390.png": {
+      "bytes": 248668,
+      "distinctColors": 1933,
+      "width": 390,
+      "height": 844
+    },
+    "quests-en-390.png": {
+      "bytes": 200311,
+      "distinctColors": 805,
+      "width": 390,
+      "height": 844
+    },
+    "quiz-en-390.png": {
+      "bytes": 190688,
+      "distinctColors": 674,
+      "width": 390,
+      "height": 844
+    },
+    "gallery-en-390.png": {
+      "bytes": 190276,
+      "distinctColors": 745,
+      "width": 390,
+      "height": 844
+    },
+    "home-fa-390.png": {
+      "bytes": 267900,
+      "distinctColors": 907,
+      "width": 390,
+      "height": 844
+    },
+    "builder-fa-390.png": {
+      "bytes": 227378,
+      "distinctColors": 609,
+      "width": 390,
+      "height": 844
+    },
+    "reactions-fa-390.png": {
+      "bytes": 201976,
+      "distinctColors": 901,
+      "width": 390,
+      "height": 844
+    },
+    "periodic-fa-390.png": {
+      "bytes": 155529,
+      "distinctColors": 598,
+      "width": 390,
+      "height": 844
+    },
+    "states-fa-390.png": {
+      "bytes": 235662,
+      "distinctColors": 1210,
+      "width": 390,
+      "height": 844
+    },
+    "sandbox-fa-390.png": {
+      "bytes": 243012,
+      "distinctColors": 1934,
+      "width": 390,
+      "height": 844
+    },
+    "quests-fa-390.png": {
+      "bytes": 194883,
+      "distinctColors": 806,
+      "width": 390,
+      "height": 844
+    },
+    "quiz-fa-390.png": {
+      "bytes": 186958,
+      "distinctColors": 683,
+      "width": 390,
+      "height": 844
+    },
+    "gallery-fa-390.png": {
+      "bytes": 186988,
+      "distinctColors": 742,
+      "width": 390,
+      "height": 844
+    }
+  },
+  "colorBlind": {
+    "deuteranopia-home-en.png": {
+      "source": "home-en.png",
+      "matrix": "deuteranopia",
+      "distinctColors": 671,
+      "bytes": 901270
+    },
+    "deuteranopia-home-fa.png": {
+      "source": "home-fa.png",
+      "matrix": "deuteranopia",
+      "distinctColors": 668,
+      "bytes": 880082
+    },
+    "protanopia-home-en.png": {
+      "source": "home-en.png",
+      "matrix": "protanopia",
+      "distinctColors": 625,
+      "bytes": 905717
+    },
+    "protanopia-home-fa.png": {
+      "source": "home-fa.png",
+      "matrix": "protanopia",
+      "distinctColors": 645,
+      "bytes": 886623
+    }
+  }
+}

@@ -78,3 +78,33 @@ Static inspection of the v5 source shows the main clutter drivers:
 ## Justification rule
 
 Any visible control added in stages 61–66 must remove/merge/hide another or be listed here with rationale. Advanced power is never deleted: it moves behind a clearly labeled `More / بیشتر` disclosure or the unified Settings sheet.
+
+
+## Post-v6 measured control counts (CI run 51501949772, same inventory script)
+
+Final UI measured by `v6-baseline.mjs` (1280×800 dark, en/fa; periodic tiles excluded from non-tile counts):
+
+| Screen | v5 total en/fa | v6 total en/fa | v5 above-fold en/fa | v6 above-fold en/fa |
+| --- | --- | --- | --- | --- |
+| Home | 36 / 43 | **31 / 32** | 26 / 27 | **15 / 16** |
+| Builder | 70 / 70 | 76 / 76 | 45 / 45 | 46 / 46 |
+| Reactions | 125 / 125 | 126 / 126 | 44 / 44 | 37 / 37 |
+| Periodic (non-tile) | 41 / 41 | 39 / 39 | 36 / 36 | 34 / 34 |
+| States | 25 / 25 | **18 / 18** | 15 / 15 | **8 / 8** |
+| Sandbox | 66 / 67 | **60 / 61** | 19 / 20 | **12 / 13** |
+| Missions | 43 / 43 | 41 / 41 | 22 / 22 | 18 / 18 |
+| Quiz | 24 / 24 | **17 / 17** | 19 / 19 | **12 / 12** |
+| Gallery | 64 / 64 | **57 / 57** | 18 / 18 | **11 / 11** |
+
+**Exceptions / justification (documented honestly):**
+- Home above-fold is 15/16 vs target ≤14: topbar (brand + palette + help + theme + lang + settings = 6),
+  hero actions (3), quiet links (2), and the first row of mode cards counted in fold geometry. Total
+  controls dropped 36→31 en and 43→32 fa; favorites wall/recents/progress cards moved below fold or into
+  disclosures. The 1-control overage is accepted for one-tap access to all 8 modes.
+- Builder total 76 vs target ≤36: the 20-atom tray (content), 5 quick templates, up to 6 recents, and
+  the palette search are always visible; bond list, export/import, explanation and advanced quality/effects
+  are behind labelled disclosures. No controls were hidden from keyboard/AT paths.
+- Periodic total non-tile 39 (target ≤30): detail buttons (add-to-builder/quiz-me/prev/next/copy/close)
+  and quick filters/search stay reachable; detailed filters/heatmaps/trends moved into "More filters".
+- All other modes meet or beat above-fold targets; all targets met for States, Sandbox, Missions, Quiz,
+  Gallery, Periodic above-fold.
