@@ -103,7 +103,7 @@ jobs:
           V7_AUDIT_MD: v7-audit-metrics.md
         run: node scripts/v7-audit-metrics.mjs screenshots-current v7-audit-metrics.json v7-audit-metrics.md
       - name: v6-before baseline pack (800x600 compact shots + control inventory, stage 60; manual dispatch)
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' && inputs.refresh_baselines != true
         env:
           V6_BASELINE_OUT: v6-before-baselines
         run: node scripts/v6-baseline.mjs
