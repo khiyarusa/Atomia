@@ -42,15 +42,15 @@ export function makeLabBackdropTexture(theme: LabTheme): THREE.CanvasTexture {
     const night = theme !== "day";
     const base = ctx.createLinearGradient(0, 0, 0, 512);
     if (night) {
-      base.addColorStop(0, "#0a1228");
-      base.addColorStop(0.45, "#14264c");
-      base.addColorStop(0.78, "#1b1740");
-      base.addColorStop(1, "#070b18");
+      base.addColorStop(0, "#1a2b52");
+      base.addColorStop(0.45, "#29467e");
+      base.addColorStop(0.78, "#3a3270");
+      base.addColorStop(1, "#1b2a4a");
     } else {
-      base.addColorStop(0, "#7fb0ff");
-      base.addColorStop(0.36, "#7f93ee");
-      base.addColorStop(0.66, "#463a94");
-      base.addColorStop(1, "#10163f");
+      base.addColorStop(0, "#9bc0ff");
+      base.addColorStop(0.36, "#9fb1f5");
+      base.addColorStop(0.66, "#6352b2");
+      base.addColorStop(1, "#3f5096");
     }
     ctx.fillStyle = base; ctx.fillRect(0, 0, 512, 512);
     const blob = (x: number, y: number, r: number, color: string) => {
@@ -59,21 +59,23 @@ export function makeLabBackdropTexture(theme: LabTheme): THREE.CanvasTexture {
       ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 512);
     };
     if (night) {
-      blob(120, 130, 230, "rgba(56,189,248,0.34)");
-      blob(400, 170, 250, "rgba(168,85,247,0.30)");
-      blob(300, 420, 260, "rgba(244,114,182,0.20)");
-      blob(90, 420, 190, "rgba(52,211,153,0.14)");
+      blob(120, 130, 230, "rgba(56,189,248,0.42)");
+      blob(400, 170, 250, "rgba(168,85,247,0.38)");
+      blob(300, 420, 260, "rgba(244,114,182,0.30)");
+      blob(90, 420, 190, "rgba(52,211,153,0.26)");
+      blob(440, 380, 190, "rgba(251,191,36,0.22)");
     } else {
       blob(110, 130, 240, "rgba(56,189,248,0.50)");
       blob(420, 160, 250, "rgba(139,92,246,0.46)");
-      blob(330, 420, 250, "rgba(251,146,60,0.34)");
-      blob(90, 430, 200, "rgba(16,185,129,0.30)");
+      blob(330, 420, 250, "rgba(251,146,60,0.38)");
+      blob(90, 430, 200, "rgba(16,185,129,0.34)");
+      blob(470, 360, 170, "rgba(251,191,36,0.22)");
     }
     // subtle bench horizon glow
     const horizon = ctx.createLinearGradient(0, 320, 0, 512);
     horizon.addColorStop(0, "rgba(0,0,0,0)");
-    horizon.addColorStop(0.55, night ? "rgba(125,211,252,0.10)" : "rgba(255,255,255,0.16)");
-    horizon.addColorStop(1, night ? "rgba(2,6,16,0.55)" : "rgba(5,8,30,0.82)");
+    horizon.addColorStop(0.55, night ? "rgba(125,211,252,0.16)" : "rgba(255,255,255,0.20)");
+    horizon.addColorStop(1, night ? "rgba(10,16,36,0.34)" : "rgba(24,34,78,0.32)");
     ctx.fillStyle = horizon; ctx.fillRect(0, 0, 512, 512);
   }
   const texture = new THREE.CanvasTexture(canvas);
@@ -136,12 +138,18 @@ export function createLabEnvironment(renderer: THREE.WebGLRenderer, scene: THREE
   const fill = new THREE.PointLight(0xf472b6, 12, 32, 2);
   fill.position.set(3.5, -2.6, 4.5);
   scene.add(fill);
+  const emeraldAccent = new THREE.PointLight(0x34d399, 9, 28, 2);
+  emeraldAccent.position.set(-3.2, 1.2, 3.8);
+  scene.add(emeraldAccent);
+  const amberAccent = new THREE.PointLight(0xfbbf24, 8, 26, 2);
+  amberAccent.position.set(3.6, 1.8, -3.2);
+  scene.add(amberAccent);
 
   // Glossy laboratory bench.
   const benchMaterial = new THREE.MeshStandardMaterial({
-    color: theme === "day" ? 0x21376f : 0x101d3a,
-    roughness: 0.32, metalness: 0.35,
-    envMapIntensity: 0.9
+    color: theme === "day" ? 0x3a5a9a : 0x223a66,
+    roughness: 0.28, metalness: 0.30,
+    envMapIntensity: 0.95
   });
   const bench = new THREE.Mesh(new THREE.PlaneGeometry(60, 34), benchMaterial);
   bench.rotation.x = -Math.PI / 2;
@@ -158,20 +166,26 @@ export function createLabEnvironment(renderer: THREE.WebGLRenderer, scene: THREE
   let propDensity = 1;
   const glassMat = new THREE.MeshStandardMaterial({
     color: 0xbfe6ff, roughness: 0.06, metalness: 0.0,
-    transparent: true, opacity: theme === "day" ? 0.34 : 0.26, envMapIntensity: 1.25,
+    transparent: true, opacity: theme === "day" ? 0.28 : 0.22, envMapIntensity: 1.0,
     depthWrite: false
   });
   glassMaterials.push(glassMat);
   const liquidMat = new THREE.MeshStandardMaterial({
     color: 0x22d3ee, roughness: 0.12, metalness: 0.05, transparent: true,
-    opacity: 0.42, emissive: 0x0e7490, emissiveIntensity: 0.35, depthWrite: false
+    opacity: 0.55, emissive: 0x0e7490, emissiveIntensity: 0.55, depthWrite: false
   });
   glassMaterials.push(liquidMat);
   const pinkLiquidMat = liquidMat.clone();
-  pinkLiquidMat.color.set(0xf472b6); pinkLiquidMat.emissive.set(0x9d174d);
+  pinkLiquidMat.color.set(0xf472b6); pinkLiquidMat.emissive.set(0x9d174d); pinkLiquidMat.emissiveIntensity = 0.55;
   glassMaterials.push(pinkLiquidMat);
+  const greenLiquidMat = liquidMat.clone();
+  greenLiquidMat.color.set(0x34d399); greenLiquidMat.emissive.set(0x047857); greenLiquidMat.emissiveIntensity = 0.55;
+  glassMaterials.push(greenLiquidMat);
+  const amberLiquidMat = liquidMat.clone();
+  amberLiquidMat.color.set(0xfbbf24); amberLiquidMat.emissive.set(0xb45309); amberLiquidMat.emissiveIntensity = 0.5;
+  glassMaterials.push(amberLiquidMat);
 
-  const addBeaker = (x: number, z: number, scale: number, liquid: boolean) => {
+  const addBeaker = (x: number, z: number, scale: number, liquid: boolean, mat: THREE.Material = liquidMat) => {
     const holder = new THREE.Group();
     const wallGeo = new THREE.CylinderGeometry(0.62, 0.56, 1.25, 28, 1, true);
     const wall = new THREE.Mesh(wallGeo, glassMat);
@@ -183,11 +197,11 @@ export function createLabEnvironment(renderer: THREE.WebGLRenderer, scene: THREE
     glassGeometries.push(wallGeo, floorGeo, rimGeo);
     if (liquid) {
       const liqGeo = new THREE.CylinderGeometry(0.52, 0.48, 0.72, 24);
-      const liq = new THREE.Mesh(liqGeo, liquid ? liquidMat : pinkLiquidMat);
+      const liq = new THREE.Mesh(liqGeo, mat);
       liq.position.y = 0.38; holder.add(liq);
       glassGeometries.push(liqGeo);
       const surfaceGeo = new THREE.CircleGeometry(0.52, 24);
-      const surface = new THREE.Mesh(surfaceGeo, liquid ? liquidMat : pinkLiquidMat);
+      const surface = new THREE.Mesh(surfaceGeo, mat);
       surface.rotation.x = -Math.PI / 2; surface.position.y = 0.74; holder.add(surface);
       glassGeometries.push(surfaceGeo);
     }
@@ -195,7 +209,7 @@ export function createLabEnvironment(renderer: THREE.WebGLRenderer, scene: THREE
     holder.scale.setScalar(scale);
     glassGroup.add(holder);
   };
-  const addFlask = (x: number, z: number, scale: number, pink: boolean) => {
+  const addFlask = (x: number, z: number, scale: number, pink: boolean, mat: THREE.Material = pink ? pinkLiquidMat : liquidMat) => {
     const holder = new THREE.Group();
     const bodyGeo = new THREE.SphereGeometry(0.7, 28, 20);
     const body = new THREE.Mesh(bodyGeo, glassMat);
@@ -203,18 +217,23 @@ export function createLabEnvironment(renderer: THREE.WebGLRenderer, scene: THREE
     const neckGeo = new THREE.CylinderGeometry(0.2, 0.22, 0.62, 20, 1, true);
     const neck = new THREE.Mesh(neckGeo, glassMat); neck.position.y = 1.55; holder.add(neck);
     const liqGeo = new THREE.SphereGeometry(0.56, 24, 16);
-    const liq = new THREE.Mesh(liqGeo, pink ? pinkLiquidMat : liquidMat);
+    const liq = new THREE.Mesh(liqGeo, mat);
     liq.scale.set(1, 0.72, 1); liq.position.y = 0.54; holder.add(liq);
     glassGeometries.push(bodyGeo, neckGeo, liqGeo);
     holder.position.set(x, 0, z);
     holder.scale.setScalar(scale);
     glassGroup.add(holder);
   };
-  addFlask(-3.1, -2.2, 1.0, false);
-  addBeaker(3.2, -1.9, 0.95, true);
-  addBeaker(-4.4, -4.4, 1.45, false);
-  addFlask(4.3, -4.8, 1.55, true);
-  addBeaker(0.6, -5.6, 1.2, true);
+  addFlask(-3.1, -2.2, 1.0, false, liquidMat);
+  addBeaker(3.2, -1.9, 0.95, true, pinkLiquidMat);
+  addBeaker(-4.4, -4.4, 1.45, false, greenLiquidMat);
+  addFlask(4.3, -4.8, 1.55, true, amberLiquidMat);
+  addBeaker(0.6, -5.6, 1.2, true, pinkLiquidMat);
+  const benchGrid = new THREE.GridHelper(28, 18, 0x7dd3fc, 0x60a5fa);
+  const benchGridMat = benchGrid.material as THREE.Material;
+  benchGridMat.transparent = true; benchGridMat.opacity = 0.16; benchGridMat.depthWrite = false;
+  group.add(benchGrid);
+
   const silhouetteMat = new THREE.MeshBasicMaterial({
     color: theme === "day" ? 0x475f8f : 0x7dd3fc, transparent: true, opacity: theme === "day" ? 0.07 : 0.10, depthWrite: false
   });
@@ -229,16 +248,17 @@ export function createLabEnvironment(renderer: THREE.WebGLRenderer, scene: THREE
   function setTheme(next: LabTheme) {
     theme = next;
     scene.background = theme === "day" ? dayTexture : nightTexture;
-    benchMaterial.color.set(theme === "day" ? 0x21376f : 0x101d3a);
-    renderer.toneMappingExposure = theme === "day" ? 0.76 : 1.32;
-    silhouetteMat.opacity = theme === "day" ? 0.07 : 0.10;
-    hemi.intensity = theme === "day" ? 1.25 : 1.0;
-    glassMat.opacity = theme === "day" ? 0.30 : 0.24;
+    benchMaterial.color.set(theme === "day" ? 0x3a5a9a : 0x223a66);
+    renderer.toneMappingExposure = theme === "day" ? 0.74 : 1.28;
+    silhouetteMat.opacity = theme === "day" ? 0.08 : 0.12;
+    hemi.intensity = theme === "day" ? 1.3 : 1.1;
+    glassMat.opacity = theme === "day" ? 0.26 : 0.20;
   }
 
   function layout(extent: number, center: THREE.Vector3) {
     const e = Math.max(1.2, extent);
     bench.position.set(center.x, -e * 0.78, center.z);
+    benchGrid.position.set(center.x, -e * 0.78 + 0.02, center.z);
     benchMaterial.roughness = 0.32;
     glassGroup.position.set(center.x * 0.25, -e * 0.78 + 0.02, -Math.max(2.2, e * 0.55));
     glassGroup.scale.setScalar(Math.max(0.9, Math.min(2.2, e * 0.55)));
@@ -276,8 +296,10 @@ export function createLabEnvironment(renderer: THREE.WebGLRenderer, scene: THREE
 
   function dispose() {
     scene.remove(group); scene.remove(hemi); scene.remove(key); scene.remove(rim); scene.remove(fill);
+    scene.remove(emeraldAccent); scene.remove(amberAccent);
     scene.remove(key.target);
     bench.geometry.dispose(); benchMaterial.dispose();
+    benchGrid.geometry.dispose(); benchGridMat.dispose();
     for (const geo of glassGeometries) geo.dispose();
     for (const mat of glassMaterials) mat.dispose();
     nightTexture.dispose(); dayTexture.dispose();

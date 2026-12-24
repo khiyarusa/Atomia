@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Stage 70 — Atomia v7 audit metrics (plan §5.2 metric set).
-// Report-only in stage 70; stage 75 locks thresholds. Computes metrics on the
-// provided screenshot directory (optionally using a manifest for canvas regions)
-// and writes JSON + Markdown. No hand-made numbers: everything is measured.
+// Stage 75 — Atomia v7 screenshot truth metrics (plan §5.2).
+// Pure functions + CLI. Computes the full plan §5.2 metric set on a screenshot
+// (or its 3D canvas region), optional 500 ms motion frame, and scene hash.
+// Thresholds are locked in scripts/v7-gates.config.json at or above plan floors.
 import fs from "node:fs";
 import path from "node:path";
 import { PNG } from "pngjs";
@@ -25,6 +25,8 @@ export const V7_METRIC_FLOORS = {
   animationDeltaMax: 0.4,
   phashMinDistance: 12
 };
+
+const SOBEL_THRESHOLD = 24; // normalized Sobel magnitude (0..255) above which a pixel counts as an edge
 
 function lum(r, g, b) { return 0.2126 * r + 0.7152 * g + 0.0722 * b; }
 function rgbToHsv(r, g, b) {
@@ -49,54 +51,105 @@ export function analyzeAuditPng(png, region) {
   const y0 = Math.max(0, Math.min(height - 1, Math.floor(r.y)));
   const x1 = Math.max(x0 + 1, Math.min(width, x0 + Math.floor(r.w)));
   const y1 = Math.max(y0 + 1, Math.min(height, y0 + Math.floor(r.h)));
+  const w = x1 - x0, h = y1 - y0;
   const colors = new Map();
-  const lumHist = new Array(32).fill(0);
+  const lumHist = new Array(256).fill(0);
   const hueHist = new Array(12).fill(0);
-  let n = 0, lumSum = 0, lumSq = 0, sat = 0, hi = 0, sh = 0, edges = 0, edgePairs = 0;
-  let minX = x1, minY = y1, maxX = x0, maxY = y0;
-  let borderR = 0, borderG = 0, borderB = 0, borderN = 0;
-  const borderPixels = [];
-  for (let y = y0; y < y1; y++) {
-    for (let x = x0; x < x1; x++) {
-      const i = (y * width + x) * 4;
+  let n = 0, lumSum = 0, lumSq = 0, sat = 0, hi = 0, sh = 0;
+  const L = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = ((y + y0) * width + (x + x0)) * 4;
       const R = data[i], G = data[i + 1], B = data[i + 2];
       const l = lum(R, G, B);
-      const l256 = Math.max(0, Math.min(255, l));
-      lumHist[Math.min(31, Math.floor((l256 / 256) * 32))]++;
-      const [h, s] = rgbToHsv(R, G, B);
-      if (s > 0.25) { sat++; hueHist[Math.min(11, Math.floor(h / 30))]++; }
+      L[y * w + x] = l;
+      const lumIndex = Math.max(0, Math.min(255, Math.round(l)));
+      lumHist[lumIndex]++;
+      const [hue, s] = rgbToHsv(R, G, B);
+      if (s > 0.25) { sat++; hueHist[Math.min(11, Math.floor(hue / 30))]++; }
       if (l > 0.92 * 255) hi++;
       if (l < 0.08 * 255) sh++;
       const key = ((R >> 3) << 10) | ((G >> 3) << 5) | (B >> 3);
       colors.set(key, (colors.get(key) ?? 0) + 1);
-      if (x > x0 && y > y0) {
-        const left = lum(data[i - 4], data[i - 3], data[i - 2]);
-        const up = lum(data[i - width * 4], data[i - width * 4 + 1], data[i - width * 4 + 2]);
-        // Sobel-like gradient magnitude approximation
-        const gx = Math.abs(l - left), gy = Math.abs(l - up);
-        edgePairs++;
-        if (Math.sqrt(gx * gx + gy * gy) > 24) edges++;
-      }
       n++; lumSum += l; lumSq += l * l;
-      if (x === x0 || y === y0 || x === x1 - 1 || y === y1 - 1) {
-        borderR += R; borderG += G; borderB += B; borderN++;
-        if (borderPixels.length < 2048) borderPixels.push([R, G, B]);
-      }
     }
   }
-  // Subject coverage: pixels differing from mean border colour by > 24 (approx non-background bbox).
-  const bR = borderN ? borderR / borderN : 0, bG = borderN ? borderG / borderN : 0, bB = borderN ? borderB / borderN : 0;
-  const boxTotal = (x1 - x0) * (y1 - y0);
-  let subject = 0;
-  const step = Math.max(1, Math.floor(Math.min(x1 - x0, y1 - y0) / 160));
-  let sampleN = 0;
-  for (let y = y0; y < y1; y += step) {
-    for (let x = x0; x < x1; x += step) {
-      const i = (y * width + x) * 4;
-      const d = Math.abs(data[i] - bR) + Math.abs(data[i + 1] - bG) + Math.abs(data[i + 2] - bB);
-      sampleN++;
-      if (d > 72) { subject++; if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y; }
+  // Sobel 3x3 edge density on luminance (threshold documented in SOBEL_THRESHOLD).
+  let edges = 0, edgePairs = 0;
+  const at = (x, y) => L[y * w + x];
+  for (let y = 1; y < h - 1; y++) {
+    for (let x = 1; x < w - 1; x++) {
+      const gx = (at(x + 1, y - 1) + 2 * at(x + 1, y) + at(x + 1, y + 1)) - (at(x - 1, y - 1) + 2 * at(x - 1, y) + at(x - 1, y + 1));
+      const gy = (at(x - 1, y + 1) + 2 * at(x, y + 1) + at(x + 1, y + 1)) - (at(x - 1, y - 1) + 2 * at(x, y - 1) + at(x + 1, y - 1));
+      edgePairs++;
+      if (Math.hypot(gx, gy) / 4 > SOBEL_THRESHOLD) edges++;
     }
+  }
+  // Subject coverage: bounding box of significant salient components over a local blurred background (plan §3.6 / §5.2).
+  const I = new Float64Array((w + 1) * (h + 1));
+  for (let y = 0; y < h; y++) {
+    let row = 0;
+    for (let x = 0; x < w; x++) {
+      row += L[y * w + x];
+      I[(y + 1) * (w + 1) + x + 1] = I[y * (w + 1) + x + 1] + row;
+    }
+  }
+  const rad = Math.max(8, Math.round(Math.min(w, h) / 10));
+  const boxMean = (x, y) => {
+    const xa = Math.max(0, x - rad), xb = Math.min(w - 1, x + rad);
+    const ya = Math.max(0, y - rad), yb = Math.min(h - 1, y + rad);
+    const area = (xb - xa + 1) * (yb - ya + 1);
+    return (I[(yb + 1) * (w + 1) + xb + 1] - I[ya * (w + 1) + xb + 1] - I[(yb + 1) * (w + 1) + xa] + I[ya * (w + 1) + xa]) / area;
+  };
+  const cell = Math.max(2, Math.floor(Math.min(w, h) / 80));
+  const gw = Math.ceil(w / cell), gh = Math.ceil(h / cell);
+  const mask = new Uint8Array(gw * gh);
+  for (let gy = 0; gy < gh; gy++) {
+    for (let gx = 0; gx < gw; gx++) {
+      let count = 0, maxL = 0;
+      for (let yy = gy * cell; yy < Math.min(h, (gy + 1) * cell); yy++) {
+        for (let xx = gx * cell; xx < Math.min(w, (gx + 1) * cell); xx++) {
+          const l = L[yy * w + xx];
+          if (l - boxMean(xx, yy) > 20) count++;
+          if (l > maxL) maxL = l;
+        }
+      }
+      if (count >= cell * cell * 0.35 && maxL > 55) mask[gy * gw + gx] = 1;
+    }
+  }
+  const seen = new Uint8Array(gw * gh);
+  const comps = [];
+  const neighbors = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]];
+  for (let i = 0; i < gw * gh; i++) {
+    if (!mask[i] || seen[i]) continue;
+    const stack = [i]; seen[i] = 1;
+    let count = 0, minx = gw, maxx = 0, miny = gh, maxy = 0;
+    while (stack.length) {
+      const q = stack.pop();
+      const qx = q % gw, qy = Math.floor(q / gw);
+      count++;
+      if (qx < minx) minx = qx; if (qx > maxx) maxx = qx;
+      if (qy < miny) miny = qy; if (qy > maxy) maxy = qy;
+      for (const [dx, dy] of neighbors) {
+        const nx = qx + dx, ny = qy + dy;
+        if (nx < 0 || ny < 0 || nx >= gw || ny >= gh) continue;
+        const ni = ny * gw + nx;
+        if (mask[ni] && !seen[ni]) { seen[ni] = 1; stack.push(ni); }
+      }
+    }
+    comps.push({ n: count, minx, maxx, miny, maxy });
+  }
+  comps.sort((a, b) => b.n - a.n);
+  const minArea = Math.max(4, Math.round(gw * gh * 0.0008));
+  const kept = comps.filter((c) => c.n >= minArea).slice(0, 6);
+  let subjectBboxShare = 0;
+  if (kept.length) {
+    let minx = gw, maxx = 0, miny = gh, maxy = 0;
+    for (const c of kept) {
+      minx = Math.min(minx, c.minx); maxx = Math.max(maxx, c.maxx);
+      miny = Math.min(miny, c.miny); maxy = Math.max(maxy, c.maxy);
+    }
+    subjectBboxShare = ((maxx - minx + 1) * cell * (maxy - miny + 1) * cell) / (w * h);
   }
   let entropy = 0;
   for (const c of lumHist) { if (c > 0) { const p = c / n; entropy -= p * Math.log2(p); } }
@@ -104,11 +157,9 @@ export function analyzeAuditPng(png, region) {
   const variance = n ? Math.max(0, lumSq / n - mean * mean) : 0;
   let largest = 0;
   for (const c of colors.values()) if (c > largest) largest = c;
-  const hueBins = hueHist.filter((c) => n > 0 && c / n > 0.01).length;
-  const subjectCoverage = sampleN ? subject / sampleN : 0;
-  const subjectBboxShare = (maxX >= minX && maxY >= minY) ? ((maxX - minX + 1) * (maxY - minY + 1)) / boxTotal : 0;
+  const hueBins = hueHist.filter((c) => sat > 0 && c / sat > 0.01).length;
   return {
-    width, height,
+    width: w, height: h,
     uniqueColors: colors.size,
     entropy: Math.round(entropy * 100) / 100,
     luminanceMean: Math.round(mean * 10) / 10,
@@ -118,10 +169,9 @@ export function analyzeAuditPng(png, region) {
     largestFlatShare: Math.round(largest / n * 10000) / 10000,
     highlightShare: Math.round(hi / n * 10000) / 10000,
     shadowShare: Math.round(sh / n * 10000) / 10000,
-    subjectCoverage: Math.round(subjectCoverage * 10000) / 10000,
+    subjectCoverage: Math.round(subjectBboxShare * 10000) / 10000,
     subjectBboxShare: Math.round(subjectBboxShare * 10000) / 10000,
-    hueBins,
-    borderColors: new Set((borderN ? [((Math.round(bR) >> 3) << 10) | ((Math.round(bG) >> 3) << 5) | (Math.round(bB) >> 3)] : [])).size
+    hueBins
   };
 }
 
@@ -142,35 +192,61 @@ export function frameDelta(pngA, pngB, region) {
   return total ? changed / total : 0;
 }
 
+/** 64-bit perceptual hash (32x32 grayscale DCT, top-left 8x8 low frequencies, median threshold). */
 export function phash(png, size = 8) {
-  // Grayscale average hash on downsampled grid (64-bit).
   const { width, height, data } = png;
-  const cells = [];
-  let sum = 0;
-  for (let cy = 0; cy < size; cy++) {
-    for (let cx = 0; cx < size; cx++) {
-      let v = 0, c = 0;
-      const sx = Math.floor((cx / size) * width), ex = Math.max(sx + 1, Math.floor(((cx + 1) / size) * width));
-      const sy = Math.floor((cy / size) * height), ey = Math.max(sy + 1, Math.floor(((cy + 1) / size) * height));
+  const N = 32;
+  const grid = new Float64Array(N * N);
+  for (let gy = 0; gy < N; gy++) {
+    for (let gx = 0; gx < N; gx++) {
+      const sx = Math.floor((gx / N) * width), ex = Math.max(sx + 1, Math.floor(((gx + 1) / N) * width));
+      const sy = Math.floor((gy / N) * height), ey = Math.max(sy + 1, Math.floor(((gy + 1) / N) * height));
+      let sum = 0, count = 0;
       for (let y = sy; y < ey; y += Math.max(1, Math.floor((ey - sy) / 4))) {
         for (let x = sx; x < ex; x += Math.max(1, Math.floor((ex - sx) / 4))) {
           const i = (y * width + x) * 4;
-          v += lum(data[i], data[i + 1], data[i + 2]); c++;
+          sum += lum(data[i], data[i + 1], data[i + 2]); count++;
         }
       }
-      const avg = c ? v / c : 0;
-      cells.push(avg); sum += avg;
+      grid[gy * N + gx] = count ? sum / count : 0;
     }
   }
-  const mean = sum / cells.length;
-  let hash = "";
-  for (const v of cells) hash += v >= mean ? "1" : "0";
-  return hash;
+  const coeffs = [];
+  for (let v = 0; v < size; v++) {
+    for (let u = 0; u < size; u++) {
+      if (u === 0 && v === 0) continue;
+      let sum = 0;
+      for (let y = 0; y < N; y++) {
+        const cy = Math.cos(((2 * y + 1) * v * Math.PI) / (2 * N));
+        for (let x = 0; x < N; x++) {
+          sum += grid[y * N + x] * cy * Math.cos(((2 * x + 1) * u * Math.PI) / (2 * N));
+        }
+      }
+      coeffs.push(sum);
+    }
+  }
+  const sorted = [...coeffs].sort((a, b) => a - b);
+  const median = sorted[Math.floor(sorted.length / 2)];
+  let hash = "0"; // DC bit placeholder so total = 64 bits
+  for (const c of coeffs) hash += c >= median ? "1" : "0";
+  return hash.slice(0, 64);
 }
 export function hamming(a, b) { let d = 0; for (let i = 0; i < Math.min(a.length, b.length); i++) if (a[i] !== b[i]) d++; return d; }
 
-export function evaluateFloors(m, delta) {
-  const f = V7_METRIC_FLOORS;
+/** Tier floors: Low is ~25% lower on colour/edge/particle-driven metrics only (plan §5.2). */
+export function tierFloors(tier = "high") {
+  const f = { ...V7_METRIC_FLOORS };
+  if (tier === "low") {
+    f.uniqueColors = Math.round(f.uniqueColors * 0.75);
+    f.edgeDensity = Math.round(f.edgeDensity * 0.75 * 10000) / 10000;
+    f.saturatedShare = Math.round(f.saturatedShare * 0.75 * 10000) / 10000;
+    f.hueBins = Math.ceil(f.hueBins * 0.75);
+  }
+  return f;
+}
+
+export function evaluateFloors(m, delta, tier = "high") {
+  const f = tierFloors(tier);
   const fails = [];
   if (m.uniqueColors < f.uniqueColors) fails.push(`uniqueColors ${m.uniqueColors} < ${f.uniqueColors}`);
   if (m.entropy < f.entropy) fails.push(`entropy ${m.entropy} < ${f.entropy}`);
@@ -200,6 +276,7 @@ function runCli() {
     const png = PNG.sync.read(fs.readFileSync(path.join(dir, file)));
     const entry = manifest?.shots?.[file];
     const region = entry?.scene ?? null;
+    const tier = entry?.tier ?? "high";
     const m = analyzeAuditPng(png, region);
     let delta = null;
     if (entry?.motion) {
@@ -209,12 +286,11 @@ function runCli() {
         delta = Math.round(frameDelta(png, mpng, region) * 10000) / 10000;
       }
     }
-    const fails = evaluateFloors(m, delta);
+    const fails = evaluateFloors(m, delta, tier);
     hashes[file] = phash(png);
-    rows.push({ file, region: region ?? "full-image", ...m, animationDelta: delta, floorsFailed: fails.length, fails });
+    rows.push({ file, region: region ?? "full-image", tier, ...m, animationDelta: delta, floorsFailed: fails.length, fails });
     console.log(`${fails.length === 0 ? "PASS" : "FAIL"} ${file} colors=${m.uniqueColors} entropy=${m.entropy} std=${m.luminanceStdDev} edge=${m.edgeDensity} sat=${m.saturatedShare} flat=${m.largestFlatShare} hi=${m.highlightShare} sh=${m.shadowShare} subj=${m.subjectCoverage} hues=${m.hueBins} delta=${delta ?? "n/a"} fails=${fails.length}`);
   }
-  // Cross-scene diversity: pairwise hash distance between canonical hero scenes (dark, en).
   const heroFiles = ["home-en.png", "builder-en.png", "reactions-en.png", "periodic-en.png", "states-en.png", "sandbox-en.png", "gallery-en.png", "quests-en.png", "quiz-en.png"].filter((f) => hashes[f]);
   let minPair = 64, minPairNames = "";
   for (let i = 0; i < heroFiles.length; i++) {
@@ -236,16 +312,16 @@ function runCli() {
   };
   fs.writeFileSync(outJson, JSON.stringify(summary, null, 2));
   const md = [
-    "# Atomia v7 — audit pixel metrics (plan §5.2, report-only in stage 70)",
+    "# Atomia v7 — pixel metrics (plan §5.2)",
     "",
     `Generated: ${summary.generatedAt}`,
     `Directory: ${summary.dir} · manifest: ${summary.manifestUsed ? "yes (canvas regions + motion frames)" : "no (full-image metrics)"}`,
     `Rows: ${summary.total} · pass all floors: ${summary.passingFloors} · fail at least one floor: ${summary.failingFloors}`,
-    `Cross-scene diversity (hash hamming, hero scenes): min ${summary.crossSceneDiversity.minPairHamming}/64 (${summary.crossSceneDiversity.minPair || "n/a"}) floor ≥12`,
+    `Cross-scene diversity (DCT pHash hamming, hero scenes): min ${summary.crossSceneDiversity.minPairHamming}/64 (${summary.crossSceneDiversity.minPair || "n/a"}) floor ≥${V7_METRIC_FLOORS.phashMinDistance}`,
     "",
-    "| Shot | Region | Colors ≥800 | Entropy ≥5.5 | LumStd ≥28 | Edges ≥2.5% | Sat ≥8% | MaxFlat ≤45% | Hi 0.1–12% | Sh 0.1–12% | Subj 20–85% | Hues ≥6 | Anim 0.5–40% | Floors failed |",
-    "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
-    ...rows.map((r) => `| ${r.file} | ${typeof r.region === "string" ? r.region : `${r.region.w}x${r.region.h}`} | ${r.uniqueColors} | ${r.entropy} | ${r.luminanceStdDev} | ${(r.edgeDensity * 100).toFixed(2)}% | ${(r.saturatedShare * 100).toFixed(1)}% | ${(r.largestFlatShare * 100).toFixed(1)}% | ${(r.highlightShare * 100).toFixed(2)}% | ${(r.shadowShare * 100).toFixed(2)}% | ${(r.subjectCoverage * 100).toFixed(1)}% | ${r.hueBins} | ${r.animationDelta == null ? "n/a" : `${(r.animationDelta * 100).toFixed(2)}%`} | ${r.floorsFailed} |`)
+    "| Shot | Region | Tier | Colors ≥800 | Entropy ≥5.5 | LumStd ≥28 | Edges ≥2.5% | Sat ≥8% | MaxFlat ≤45% | Hi 0.1–12% | Sh 0.1–12% | Subj 20–85% | Hues ≥6 | Anim 0.5–40% | Floors failed |",
+    "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ...rows.map((r) => `| ${r.file} | ${typeof r.region === "string" ? r.region : `${r.region.w}x${r.region.h}`} | ${r.tier} | ${r.uniqueColors} | ${r.entropy} | ${r.luminanceStdDev} | ${(r.edgeDensity * 100).toFixed(2)}% | ${(r.saturatedShare * 100).toFixed(1)}% | ${(r.largestFlatShare * 100).toFixed(1)}% | ${(r.highlightShare * 100).toFixed(2)}% | ${(r.shadowShare * 100).toFixed(2)}% | ${(r.subjectCoverage * 100).toFixed(1)}% | ${r.hueBins} | ${r.animationDelta == null ? "n/a" : `${(r.animationDelta * 100).toFixed(2)}%`} | ${r.floorsFailed} |`)
   ].join("\n") + "\n";
   fs.writeFileSync(outMd, md);
   console.log(`Wrote ${outJson} and ${outMd}`);

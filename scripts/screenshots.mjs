@@ -19,7 +19,16 @@ const server = http.createServer((req, res) => {
   fs.createReadStream(filePath).pipe(res);
 });
 async function startServer() { await new Promise((resolve, reject) => { server.once("error", reject); server.listen(4173, "127.0.0.1", resolve); }); }
-const manifest = { generatedAt: new Date().toISOString(), viewport: { width: 1280, height: 800 }, shots: {} };
+const appVersion = (() => { try { return JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).version; } catch { return "unknown"; } })();
+const manifest = {
+  generatedAt: new Date().toISOString(),
+  viewport: { width: 1280, height: 800 },
+  seed: 20261224,
+  appVersion,
+  commit: process.env.GITHUB_SHA || "",
+  shots: {}
+};
+let captureMeta = { theme: "dark", lang: "en", tier: "medium", sceneId: null };
 async function boxFor(page, selector) {
   if (!selector) return null;
   try {
@@ -45,8 +54,16 @@ async function shot(page, name, options = {}) {
     motion = path.join(motionDir, name);
     await page.screenshot({ path: motion, fullPage: false });
   }
-  manifest.shots[name] = { file: name, scene, motion: motion ? path.relative(outDir, motion).replaceAll("\\", "/") : null, selector: options.sceneSelector ?? null };
-  console.log("Captured", name, size, scene ? `scene=${scene.w}x${scene.h}` : "", motion ? "motion=yes" : "");
+  let census = null;
+  try { census = await page.evaluate(() => window.__ATOMIA_CENSUS__?.active ?? null); } catch { /* ignore */ }
+  const meta = { ...captureMeta, ...(options.meta ?? {}) };
+  manifest.shots[name] = {
+    file: name, scene, motion: motion ? path.relative(outDir, motion).replaceAll("\\", "/") : null,
+    selector: options.sceneSelector ?? null, sceneId: meta.sceneId, tier: meta.tier, theme: meta.theme, lang: meta.lang,
+    viewport: manifest.viewport, seed: manifest.seed, appVersion: manifest.appVersion, commit: manifest.commit,
+    reducedMotion: Boolean(options.reducedMotion), census
+  };
+  console.log("Captured", name, size, scene ? `scene=${scene.w}x${scene.h}` : "", motion ? "motion=yes" : "", census ? `census=${census.atoms}atoms/${census.elements}el/${census.bonds}bonds` : "");
 }
 async function goHome(page) {
   const brand = page.locator(".brand");
@@ -119,11 +136,11 @@ async function tierShots(page, lang) {
     await page.locator(".gallery-card .chip").nth(1).click();
     await waitScene(page, ".stage-panel .molecule-canvas");
     await page.waitForTimeout(1000);
-    await shot(page, `builder-tier-${tier}-${lang}.png`, { sceneSelector: ".stage-panel .molecule-canvas canvas", motion: true });
+    await shot(page, `builder-tier-${tier}-${lang}.png`, { sceneSelector: ".stage-panel .molecule-canvas canvas", motion: true, meta: { sceneId: "builder", tier, theme: "dark", lang } });
     await goHome(page);
     await waitScene(page, ".home-hero-molecule", 20000);
     await page.waitForTimeout(600);
-    await shot(page, `home-tier-${tier}-${lang}.png`, { sceneSelector: ".home-hero-molecule canvas", motion: true });
+    await shot(page, `home-tier-${tier}-${lang}.png`, { sceneSelector: ".home-hero-molecule canvas", motion: true, meta: { sceneId: "home", tier, theme: "dark", lang } });
   }
   await page.evaluate(() => localStorage.removeItem("atomia.quality"));
   await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
@@ -142,8 +159,10 @@ try {
     ["states", "states"], ["sandbox", "sandbox"], ["quests", "quests"], ["quiz", "quiz"],
     ["gallery", "gallery"], ["design", "design"], ["about", "about"]
   ];
+  const sceneIdFor = { home: "home", builder: "builder", reactions: "reactions", periodic: "periodic", states: "states", sandbox: "sandbox", quests: "quests", quiz: "quiz", gallery: "gallery" };
   for (const lang of ["en", "fa"]) {
     for (const theme of ["dark", "light"]) {
+      captureMeta = { theme, lang, tier: "medium", sceneId: null };
       await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
       await page.waitForSelector(".doors");
       await setLang(page, lang);
@@ -190,7 +209,7 @@ try {
         } else {
           await openMode(page, mode);
         }
-        await shot(page, `${name}-${lang}${suffix}.png`, { sceneSelector, motion: Boolean(sceneSelector) });
+        await shot(page, `${name}-${lang}${suffix}.png`, { sceneSelector, motion: Boolean(sceneSelector), meta: { sceneId: sceneSelector ? sceneIdFor[name] ?? null : null, theme, lang, tier: "medium" } });
       }
     }
     await setTheme(page, "dark");
@@ -203,10 +222,12 @@ try {
   await page.locator('.element-tile[data-z="8"]').first().click();
   await waitScene(page, ".atom-3d");
   await page.waitForTimeout(700);
-  await shot(page, "periodic-detail-en.png", { sceneSelector: ".atom-3d canvas", motion: true });
+  captureMeta = { theme: "dark", lang: "en", tier: "medium", sceneId: "periodic-detail" };
+  await shot(page, "periodic-detail-en.png", { sceneSelector: ".atom-3d canvas", motion: true, meta: { sceneId: "periodic-detail", theme: "dark", lang: "en", tier: "medium" } });
   await goHome(page);
   await page.locator('[data-action="settings"]').click();
   await page.waitForTimeout(300);
+  captureMeta = { theme: "dark", lang: "en", tier: "medium", sceneId: null };
   await shot(page, "more-menu-en.png");
   await browser.close();
 } catch (error) { console.error(error); process.exitCode = 1; } finally {

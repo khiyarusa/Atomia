@@ -135,7 +135,7 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
   const env = createLabEnvironment(renderer, scene, initialTheme, qualityHint !== "low");
   let currentTheme: LabTheme = initialTheme;
   const key = env.key;
-  const specLight = new THREE.DirectionalLight(0xffffff, 26);
+  const specLight = new THREE.DirectionalLight(0xffffff, 16);
   specLight.position.set(2, 3, 5);
   specLight.visible = false;
   scene.add(specLight);
@@ -395,7 +395,7 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
   pedestal.visible = false;
   scene.add(pedestal);
   const shadowPlaneGeometry = new THREE.PlaneGeometry(1, 1);
-  const shadowPlaneMaterial = new THREE.MeshBasicMaterial({ map: contactTexture, transparent: true, opacity: 0.5, depthWrite: false });
+  const shadowPlaneMaterial = new THREE.MeshBasicMaterial({ map: contactTexture, transparent: true, opacity: 0.34, depthWrite: false });
   contactShadow = new THREE.Mesh(shadowPlaneGeometry, shadowPlaneMaterial);
   contactShadow.rotation.x = -Math.PI / 2;
   contactShadow.renderOrder = -2;
@@ -477,6 +477,8 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
     if (particlePoints) { scene.remove(particlePoints); particlePoints.geometry.dispose(); (particlePoints.material as THREE.PointsMaterial).dispose(); particlePoints = null; }
     if (!showParticles || max <= 0) return;
     const positions = new Float32Array(max * 3);
+    const colors = new Float32Array(max * 3);
+    const palette = [[0.49, 0.83, 0.99], [0.96, 0.45, 0.71], [0.98, 0.75, 0.14], [0.2, 0.83, 0.6], [0.65, 0.55, 0.98]];
     let seed = 1337;
     const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
     for (let i = 0; i < max; i++) {
@@ -486,12 +488,15 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
       positions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
       positions[i * 3 + 1] = radius * Math.cos(phi) * 0.7;
       positions[i * 3 + 2] = radius * Math.sin(phi) * Math.sin(theta);
+      const c = palette[i % palette.length];
+      colors[i * 3] = c[0]; colors[i * 3 + 1] = c[1]; colors[i * 3 + 2] = c[2];
     }
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
     const material = new THREE.PointsMaterial({
-      size: 0.14, map: glowTexture, transparent: true, opacity: 0.55,
-      blending: THREE.AdditiveBlending, depthWrite: false, color: 0x9bd8ff
+      size: 0.16, map: glowTexture, transparent: true, opacity: 0.62, vertexColors: true,
+      blending: THREE.AdditiveBlending, depthWrite: false
     });
     particlePoints = new THREE.Points(geometry, material);
     particlePoints.renderOrder = -1;
@@ -939,8 +944,8 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
     orbitals.position.copy(root.position);
     env.layout(extent, new THREE.Vector3(0, 0, 0));
     if (contactShadow) {
-      contactShadow.position.set(0, -extent * 0.55, 0);
-      contactShadow.scale.setScalar(Math.max(1.8, extent * 1.25));
+      contactShadow.position.set(0, -extent * 0.52, 0);
+      contactShadow.scale.setScalar(Math.max(0.9, extent * 0.8));
     }
     const distance = extent * 1.15 + 1.35;
     const toPos = new THREE.Vector3(center.x, center.y + distance * 0.28, center.z + distance);

@@ -1,0 +1,31 @@
+{
+  "version": "v7-stage75",
+  "note": "Locked screenshot truth thresholds (plan §5.2). Floors match plan minimums; low-tier floors only lower colour/edge/particle-driven metrics by 25%. Never lower a floor to make a plain scene pass — fix the scene.",
+  "floors": {
+    "uniqueColors": 800,
+    "entropy": 5.5,
+    "luminanceStdDev": 28,
+    "edgeDensity": 0.025,
+    "saturatedShare": 0.08,
+    "largestFlatShare": 0.45,
+    "highlightMin": 0.001,
+    "highlightMax": 0.12,
+    "shadowMin": 0.001,
+    "shadowMax": 0.12,
+    "subjectCoverageMin": 0.2,
+    "subjectCoverageMax": 0.85,
+    "hueBins": 6,
+    "animationDeltaMin": 0.005,
+    "animationDeltaMax": 0.4,
+    "phashMinDistance": 12
+  },
+  "lowTierFactor": 0.75,
+  "sobelThreshold": 24,
+  "requiredScenes": [
+    "home", "builder", "reactions", "periodic", "states", "sandbox", "gallery", "quests", "quiz", "periodic-detail"
+  ],
+  "fixtures": {
+    "dir": "docs/fixtures/v7",
+    "mustFail": ["plain-circles.png", "empty-stage.png", "flat-ui-blank-canvas.png", "frozen-rich.png"]
+  }
+}

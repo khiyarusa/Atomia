@@ -559,3 +559,17 @@ html[data-theme="light"] .reaction-vessel-labels span { background: color-mix(in
 .scene-skeleton span:nth-child(4) { width: 28px; height: 28px; left: 58%; top: 44%; }
 @media (prefers-reduced-motion: reduce) { .scene-skeleton span { animation: none !important; } }
 @keyframes skeletonPulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 0.95; } }
+
+/* Stage 75 — larger hero scene viewports so every mode's hero subject has headroom and detail */
+.periodic-spotlight { grid-template-columns: 270px minmax(0, 1fr); }
+.periodic-spotlight-stage { width: 260px; height: 260px; }
+.quest-target { grid-template-columns: 300px minmax(0, 1fr); }
+.quest-target-stage { height: 250px; }
+.quiz-3d { grid-template-columns: minmax(0, 420px) minmax(0, 1fr); height: 250px; }
+.atom-3d { width: 240px; height: 240px; }
+@media (max-width: 760px) {
+  .periodic-spotlight, .quest-target, .quiz-3d { grid-template-columns: 1fr; }
+  .periodic-spotlight-stage { width: 100%; height: 220px; }
+  .quest-target-stage { height: 200px; }
+  .quiz-3d { height: auto; }
+}

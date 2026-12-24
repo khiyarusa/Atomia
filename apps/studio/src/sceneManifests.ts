@@ -65,6 +65,12 @@ export const SCENE_MANIFESTS: Record<string, SceneManifest> = {
     environment: "bench, backdrop depth, glassware props, contact shadow", min: HERO_MIN,
     censusWaiver: "Random quiz cards may show a single element or small molecule; deterministic capture uses bonded caffeine (24 atoms, 4 elements) and element clues use the detailed atom study."
   },
+  periodic: {
+    scene: "periodic", title: "Periodic element spotlight atom study", cameraPreset: "periodic", tierDefaults: ["low", "medium", "high", "ultra"],
+    animation: "nucleus rotation, electron shell motion, labels, tile hover lift",
+    environment: "bench, backdrop depth, glassware props, contact shadow", min: HERO_MIN,
+    censusWaiver: "Periodic hero is the selected element's atom study (plan §3.1): nucleus cluster, shell rings/electrons, labels and the full element tile wall behind it."
+  },
   "periodic-detail": {
     scene: "periodic-detail", title: "Periodic element atom study", cameraPreset: "periodic-detail", tierDefaults: ["low", "medium", "high", "ultra"],
     animation: "nucleus rotation, electron shell motion, labels",
@@ -105,8 +111,8 @@ export function moleculeCensus(scene: string, visual: MoleculeVisual, opts: { ti
     bonds,
     labels: opts.labels === false ? 0 : visual.atoms.length,
     particles: opts.particles === false ? 0 : 2,
-    props: opts.props ?? 6,
-    lights: opts.lights ?? 4
+    props: opts.props ?? (opts.tier === "low" ? 2 : opts.tier === "medium" ? 3 : 5),
+    lights: opts.lights ?? 6
   };
 }
 

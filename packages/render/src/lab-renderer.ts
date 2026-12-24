@@ -225,6 +225,8 @@ function createStageCore(container: HTMLElement, options: LabRendererOptions, ca
   // Stage 73 — ambient dust motes (plan §3.4): pooled Points, tier-budgeted, quiet under reduced motion.
   const MAX_DUST = 220;
   const dustPositions = new Float32Array(MAX_DUST * 3);
+  const dustColors = new Float32Array(MAX_DUST * 3);
+  const dustPalette = [[0.49, 0.83, 0.99], [0.96, 0.45, 0.71], [0.98, 0.75, 0.14], [0.2, 0.83, 0.6], [0.65, 0.55, 0.98]];
   {
     let seed = 4242;
     const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -234,13 +236,16 @@ function createStageCore(container: HTMLElement, options: LabRendererOptions, ca
       dustPositions[i * 3] = Math.cos(angle) * radius;
       dustPositions[i * 3 + 1] = -2.4 + rand() * 7.2;
       dustPositions[i * 3 + 2] = Math.sin(angle) * radius * 0.7 - 2.0;
+      const c = dustPalette[i % dustPalette.length];
+      dustColors[i * 3] = c[0]; dustColors[i * 3 + 1] = c[1]; dustColors[i * 3 + 2] = c[2];
     }
   }
   const dustGeometry = new THREE.BufferGeometry();
   dustGeometry.setAttribute("position", new THREE.BufferAttribute(dustPositions, 3));
+  dustGeometry.setAttribute("color", new THREE.BufferAttribute(dustColors, 3));
   const dustMaterial = new THREE.PointsMaterial({
-    size: 0.12, map: getGlowTexture(), transparent: true, opacity: 0.42,
-    blending: THREE.AdditiveBlending, depthWrite: false, color: 0xbfe6ff
+    size: 0.16, map: getGlowTexture(), transparent: true, opacity: 0.5, vertexColors: true,
+    blending: THREE.AdditiveBlending, depthWrite: false
   });
   const dustPoints = new THREE.Points(dustGeometry, dustMaterial);
   dustPoints.frustumCulled = false;

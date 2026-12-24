@@ -80,6 +80,15 @@ jobs:
         env:
           SCREENSHOT_OUT: screenshots-current
         run: node scripts/visual-proof.mjs
+      - name: Screenshot truth gates (v7 plan §5.2–§5.3)
+        env:
+          SCREENSHOT_OUT: screenshots-current
+        run: node scripts/v7-gates.mjs
+      - name: Contact sheet artifact (v7 plan §5.4)
+        if: always()
+        env:
+          SCREENSHOT_OUT: screenshots-current
+        run: node scripts/v7-contact-sheet.mjs screenshots-current contact-sheet-v7.png
       - name: Visual diff review
         env:
           SCREENSHOT_OUT: screenshots-current
@@ -100,11 +109,12 @@ jobs:
         env:
           SCREENSHOT_OUT: screenshots-current
         run: node scripts/a11y-visual.mjs
-      - name: Refresh docs/screenshots from CI (main or explicit refresh dispatch)
-        if: success() && github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.refresh_baselines == true)
+      - name: Refresh docs/screenshots (explicit reviewed dispatch only — plan §5.5 retired push auto-refresh)
+        if: success() && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.refresh_baselines == true
         continue-on-error: true
         run: |
           cp screenshots-current/*.png docs/screenshots/
+          for f in screenshots-current/*.json; do base=$(basename "$f"); [ "$base" = "manifest.json" ] || cp "$f" "docs/screenshots/$base"; done
           rm -f docs/screenshots/manifest.json
           git config user.name "atomia-ci"
           git config user.email "ci@atomia.local"
@@ -127,6 +137,9 @@ jobs:
             visual-diff-report.md
             v7-audit-metrics.json
             v7-audit-metrics.md
+            v7-gates-report.md
+            v7-gates-report.json
+            contact-sheet-v7.png
             v6-before-baselines
             a11y-visual
   perf:
