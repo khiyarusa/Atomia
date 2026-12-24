@@ -75,7 +75,7 @@ export function makeLabBackdropTexture(theme: LabTheme): THREE.CanvasTexture {
     const horizon = ctx.createLinearGradient(0, 320, 0, 512);
     horizon.addColorStop(0, "rgba(0,0,0,0)");
     horizon.addColorStop(0.55, night ? "rgba(125,211,252,0.16)" : "rgba(255,255,255,0.20)");
-    horizon.addColorStop(1, night ? "rgba(10,16,36,0.34)" : "rgba(24,34,78,0.32)");
+    horizon.addColorStop(1, night ? "rgba(16,24,52,0.20)" : "rgba(30,44,94,0.22)");
     ctx.fillStyle = horizon; ctx.fillRect(0, 0, 512, 512);
   }
   const texture = new THREE.CanvasTexture(canvas);
@@ -147,7 +147,7 @@ export function createLabEnvironment(renderer: THREE.WebGLRenderer, scene: THREE
 
   // Glossy laboratory bench.
   const benchMaterial = new THREE.MeshStandardMaterial({
-    color: theme === "day" ? 0x3a5a9a : 0x223a66,
+    color: theme === "day" ? 0x4a6dab : 0x2e4a80,
     roughness: 0.28, metalness: 0.30,
     envMapIntensity: 0.95
   });
@@ -261,31 +261,31 @@ export function createLabEnvironment(renderer: THREE.WebGLRenderer, scene: THREE
     const pctx = posterCanvas.getContext("2d");
     if (pctx) {
       pctx.fillStyle = "#0c1630"; pctx.fillRect(0, 0, 512, 280);
-      const hues = [0, 28, 52, 92, 140, 172, 205, 232, 262, 292, 322];
-      const cols = 11, rows = 5, pad = 12;
-      const tw = (512 - pad * 2 - (cols - 1) * 5) / cols;
-      const th = (280 - pad * 2 - 52 - (rows - 1) * 5) / rows;
+      const hues = [0, 35, 58, 120, 172, 210, 272, 322];
+      const cols = 4, rows = 2, pad = 14;
+      const tw = (512 - pad * 2 - (cols - 1) * 10) / cols;
+      const th = (280 - pad * 2 - 46 - (rows - 1) * 10) / rows;
       pctx.fillStyle = "#e2e8f0";
-      pctx.fillRect(pad, pad, 150, 16);
-      pctx.font = "bold 15px system-ui, sans-serif";
-      pctx.fillText("PERIODIC TABLE", pad, 62);
+      pctx.fillRect(pad, pad, 150, 14);
+      pctx.font = "bold 14px system-ui, sans-serif";
+      pctx.fillText("PERIODIC TABLE", pad, 56);
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
-          const hue = hues[(c + r * 3) % hues.length];
-          const light = r === 0 ? 58 : r === 4 ? 46 : 52;
-          pctx.fillStyle = `hsl(${hue} 82% ${light}%)`;
-          const x = pad + c * (tw + 5);
-          const y = pad + 50 + r * (th + 5);
+          const hue = hues[(c + r * 4) % hues.length];
+          pctx.fillStyle = `hsl(${hue} 90% 42%)`;
+          const x = pad + c * (tw + 10);
+          const y = pad + 44 + r * (th + 10);
           pctx.fillRect(x, y, tw, th);
-          pctx.fillStyle = "rgba(255,255,255,0.82)";
-          pctx.fillRect(x + 5, y + th - 12, Math.max(8, tw - 16), 4);
+          pctx.fillStyle = "rgba(255,255,255,0.9)";
+          pctx.fillRect(x + 10, y + 14, 24, 24);
+          pctx.fillRect(x + 10, y + th - 24, Math.max(12, tw - 24), 8);
         }
       }
     }
   }
   const posterTexture = new THREE.CanvasTexture(posterCanvas);
   posterTexture.colorSpace = THREE.SRGBColorSpace;
-  const posterMat = new THREE.MeshBasicMaterial({ map: posterTexture, transparent: true, opacity: 0.6 });
+  const posterMat = new THREE.MeshBasicMaterial({ map: posterTexture, transparent: true, opacity: 0.86 });
   const posterGeo = new THREE.PlaneGeometry(18, 9.8);
   const poster = new THREE.Mesh(posterGeo, posterMat);
   poster.position.set(0, 1.6, -11.5);
@@ -293,7 +293,7 @@ export function createLabEnvironment(renderer: THREE.WebGLRenderer, scene: THREE
 
   const benchGrid = new THREE.GridHelper(28, 18, 0x7dd3fc, 0x60a5fa);
   const benchGridMat = benchGrid.material as THREE.Material;
-  benchGridMat.transparent = true; benchGridMat.opacity = 0.16; benchGridMat.depthWrite = false;
+  benchGridMat.transparent = true; benchGridMat.opacity = 0.22; benchGridMat.depthWrite = false;
   group.add(benchGrid);
 
   const silhouetteMat = new THREE.MeshBasicMaterial({
@@ -310,8 +310,8 @@ export function createLabEnvironment(renderer: THREE.WebGLRenderer, scene: THREE
   function setTheme(next: LabTheme) {
     theme = next;
     scene.background = theme === "day" ? dayTexture : nightTexture;
-    benchMaterial.color.set(theme === "day" ? 0x3a5a9a : 0x223a66);
-    renderer.toneMappingExposure = theme === "day" ? 0.74 : 1.28;
+    benchMaterial.color.set(theme === "day" ? 0x4a6dab : 0x2e4a80);
+    renderer.toneMappingExposure = theme === "day" ? 0.86 : 1.42;
     silhouetteMat.opacity = theme === "day" ? 0.08 : 0.12;
     hemi.intensity = theme === "day" ? 1.3 : 1.1;
     glassMat.opacity = theme === "day" ? 0.26 : 0.20;

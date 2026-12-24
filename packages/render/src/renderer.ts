@@ -135,7 +135,7 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
   const env = createLabEnvironment(renderer, scene, initialTheme, qualityHint !== "low");
   let currentTheme: LabTheme = initialTheme;
   const key = env.key;
-  const specLight = new THREE.DirectionalLight(0xffffff, 16);
+  const specLight = new THREE.DirectionalLight(0xffffff, 22);
   specLight.position.set(2, 3, 5);
   specLight.visible = false;
   scene.add(specLight);
@@ -395,7 +395,7 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
   pedestal.visible = false;
   scene.add(pedestal);
   const shadowPlaneGeometry = new THREE.PlaneGeometry(1, 1);
-  const shadowPlaneMaterial = new THREE.MeshBasicMaterial({ map: contactTexture, transparent: true, opacity: 0.34, depthWrite: false });
+  const shadowPlaneMaterial = new THREE.MeshBasicMaterial({ map: contactTexture, transparent: true, opacity: 0.88, depthWrite: false });
   contactShadow = new THREE.Mesh(shadowPlaneGeometry, shadowPlaneMaterial);
   contactShadow.rotation.x = -Math.PI / 2;
   contactShadow.renderOrder = -2;
@@ -944,8 +944,8 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
     orbitals.position.copy(root.position);
     env.layout(extent, new THREE.Vector3(0, 0, 0));
     if (contactShadow) {
-      contactShadow.position.set(0, -extent * 0.52, 0);
-      contactShadow.scale.setScalar(Math.max(0.9, extent * 0.8));
+      contactShadow.position.set(0, -extent * 0.58, 0);
+      contactShadow.scale.setScalar(Math.max(1.6, extent * 1.35));
     }
     const distance = extent * 1.15 + 1.35;
     const toPos = new THREE.Vector3(center.x, center.y + distance * 0.28, center.z + distance);
