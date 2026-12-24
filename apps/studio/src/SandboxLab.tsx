@@ -18,7 +18,7 @@ import { markSandboxSolved, sandboxSolved } from "./modeProgress";
 import { playSound } from "./sounds";
 import { pushToast } from "./toast";
 import { GuidedHint } from "./GuidedHint";
-import { preferredQuality } from "./MoleculeScene";
+import { isWeakDevice, preferredQuality } from "./MoleculeScene";
 import { createSandboxRenderer, type SandboxRenderer } from "@atomia/render/lab-renderer";
 
 const ADDABLE = ["H", "C", "N", "O", "Cl", "Na", "S", "Mg", "Fe", "Cu", "He", "Ar"];
@@ -48,13 +48,14 @@ export function SandboxLab({ lang }: { lang: Lang }) {
   const historyRef = useRef<TimelineEntry[]>([]);
   const futureRef = useRef<TimelineEntry[]>([]);
   const lastParamPushRef = useRef(0);
-  const nameRef = useRef("My experiment");
+  const nameRef = useRef("");
   const [heat, setHeat] = useState(0.25);
   const [gravity, setGravity] = useState(0.15);
   const [pressure, setPressure] = useState(1);
   const [container, setContainer] = useState<SandboxContainer>("beaker");
   const [catalyst, setCatalyst] = useState(false);
   const [magnifier, setMagnifier] = useState(false);
+  const [trails, setTrails] = useState<boolean>(() => preferredQuality() !== "low" && !isWeakDevice());
   const [paused, setPaused] = useState(false);
   const [stats, setStats] = useState<{ particles: number; bonds: number; speed: number; counts: Record<string, number> }>({ particles: 0, bonds: 0, speed: 0, counts: {} });
   const [elapsedMs, setElapsedMs] = useState(0);
@@ -165,9 +166,11 @@ export function SandboxLab({ lang }: { lang: Lang }) {
       renderer = createSandboxRenderer(container, {
         reducedMotion: reduced,
         quality: preference === "auto" ? undefined : preference as "low" | "medium" | "high" | "ultra",
+        trails,
         onContextLost: () => setRenderFailed(true)
       });
       rendererRef.current = renderer;
+      renderer.setTrails?.(trails);
       setRenderFailed(false);
     } catch { setRenderFailed(true); }
     let last = performance.now(); let lastStats = 0; let lastAnalysis = 0; let raf = 0;
@@ -229,6 +232,11 @@ export function SandboxLab({ lang }: { lang: Lang }) {
       renderer?.dispose();
     };
   }, [renderRetryKey]);
+
+  useEffect(() => {
+    rendererRef.current?.setTrails?.(trails);
+    dirtyRef.current = true;
+  }, [trails]);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -469,7 +477,7 @@ export function SandboxLab({ lang }: { lang: Lang }) {
             </div>
           )}
           <div className="sandbox-stats">
-            <span className="stat">{t("particlesLabel", lang)}: {formatNumber(stats.particles, lang)}</span>
+            <span className="stat">{t("particlesLabel", lang)}: {formatNumber(stats.particles, lang)} / {formatNumber(SANDBOX_MAX_PARTICLES, lang)}</span>
             <span className="stat">{t("bondsLabel", lang)}: {formatNumber(stats.bonds, lang)}</span>
             <span className="stat">{t("sandboxLoad", lang)}: {qualityLabel}</span>
           </div>
@@ -521,6 +529,7 @@ export function SandboxLab({ lang }: { lang: Lang }) {
             <div className="builder-actions">
               <button className={`chip ${catalyst ? "active" : ""}`} aria-pressed={catalyst} onClick={() => runTool("catalyst")}>{t("tool_catalyst", lang)}</button>
               <button className={`chip ${magnifier ? "active" : ""}`} aria-pressed={magnifier} onClick={() => setMagnifier((value) => !value)}>{t("magnifier", lang)}</button>
+              <button className={`chip ${trails ? "active" : ""}`} aria-pressed={trails} onClick={() => setTrails((value) => !value)} title={t("trailsHint", lang)}>{t("trailsToggle", lang)}</button>
               <button className="chip" onClick={undoAtom} disabled={stats.particles === 0}>{t("undoAdd", lang)}</button>
               <button className="chip" onClick={resetSim}>{t("resetSim", lang)}</button>
             </div>

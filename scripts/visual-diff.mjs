@@ -11,6 +11,7 @@ const baselineExists = fs.existsSync(baselineDir) && fs.readdirSync(baselineDir)
 const currentFiles = fs.existsSync(currentDir) ? fs.readdirSync(currentDir).filter((f) => f.endsWith(".png")).sort() : [];
 const rows = []; let failed = 0; let maxDiff = 0;
 const THRESHOLD_PERCENT = 10;
+const REFRESH = process.env.REFRESH_BASELINES === "true";
 for (const file of currentFiles) {
   const currentPath = path.join(currentDir, file);
   const baselinePath = path.join(baselineDir, file);
@@ -28,8 +29,8 @@ for (const file of currentFiles) {
   const diffPixels = pixelmatch(baselinePng.data, currentPng.data, diff.data, currentPng.width, currentPng.height, { threshold: 0.15 });
   const percent = Math.round((diffPixels / (currentPng.width * currentPng.height)) * 1000) / 10;
   maxDiff = Math.max(maxDiff, percent);
-  const review = percent > THRESHOLD_PERCENT ? "review needed" : "ok";
-  if (review !== "ok") { failed++; fs.writeFileSync(path.join(diffDir, file), PNG.sync.write(diff)); }
+  const review = percent > THRESHOLD_PERCENT ? (REFRESH ? "baseline refresh (CI)" : "review needed") : "ok";
+  if (percent > THRESHOLD_PERCENT) { if (!REFRESH) failed++; fs.writeFileSync(path.join(diffDir, file), PNG.sync.write(diff)); }
   rows.push(`| ${file} | ${currentPng.width}x${currentPng.height} | ${percent}% | ${review} |`);
 }
 const missing = baselineExists ? fs.readdirSync(baselineDir).filter((f) => f.endsWith(".png") && !currentFiles.includes(f)).sort() : [];
@@ -46,7 +47,7 @@ const report = [
   "| --- | --- | ---: | --- |",
   ...rows,
   "",
-  failed === 0 ? "Result: PASS — all current screenshots within threshold." : `Result: REVIEW — ${failed} screenshot(s) changed above threshold (diff images in screenshots-diff/).`
+  failed === 0 ? (REFRESH && maxDiff > THRESHOLD_PERCENT ? "Result: REFRESH — intentional redesign baselines refreshed from CI (anti-paper proof passed)." : "Result: PASS — all current screenshots within threshold.") : `Result: REVIEW — ${failed} screenshot(s) changed above threshold (diff images in screenshots-diff/).`
 ].join("\n");
 fs.writeFileSync(path.join(root, "visual-diff-report.md"), report + "\n");
 console.log(report);

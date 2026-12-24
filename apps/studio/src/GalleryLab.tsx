@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { MoleculeGraph } from "@atomia/chem";
 import { molarMassOfGraph } from "@atomia/chem";
 import { compoundByFormula, type CompoundData } from "@atomia/data";
-import { loadGallery, persistGallery, removeFromGallery, renameInGallery, setMoleculeCollection, type SavedMolecule } from "./gallery";
+import { duplicateInGallery, loadGallery, persistGallery, removeFromGallery, renameInGallery, setMoleculeCollection, type SavedMolecule } from "./gallery";
 import { downloadGalleryJson, downloadShareCardPng, downloadSharePng, parseGalleryJson } from "./share";
 import { useMoleculeStore } from "./store";
 import { formatNumber, isolateLtr, t, type Lang, type ModeId } from "@atomia/ui";
@@ -143,6 +143,10 @@ export function GalleryLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode
     const ok = await downloadSharePng(item, lang);
     pushToast(ok ? t("shareReady", lang) : t("exportFailed", lang), ok ? "success" : "error");
   }
+  function handleDuplicate(item: SavedMolecule) {
+    setItems(duplicateInGallery(item.id));
+    pushToast(t("duplicatedMolecule", lang), "success");
+  }
   async function handleShareCompound(compound: CompoundData) {
     const ok = await downloadShareCardPng({ name: compound.name, formula: compound.formula, graph: compound.graph, lang }, `atomia-${compound.formula}.png`);
     pushToast(ok ? t("shareReady", lang) : t("exportFailed", lang), ok ? "success" : "error");
@@ -258,6 +262,7 @@ export function GalleryLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode
                     <button className="chip" onClick={() => buildIt(item.graph)}>{t("openInBuilder", lang)}</button>
                     <button className="chip" onClick={() => void handleShare(item)}>{t("sharePng", lang)}</button>
                     <button className="chip" onClick={() => startRename(item)}>{t("renameMolecule", lang)}</button>
+                    <button className="chip" onClick={() => handleDuplicate(item)}>{t("duplicateMolecule", lang)}</button>
                     <button className="chip" onClick={() => startCollection(item)}>{t("collectionLabel", lang)}</button>
                     <button className={`chip ${compareIds.includes(item.id) ? "active" : ""}`} aria-pressed={compareIds.includes(item.id)} onClick={() => toggleCompare(item.id)}>{t("compareAdd", lang)}</button>
                     <button className="chip danger-chip" onClick={() => setPendingDelete(item)}>{t("deleteMolecule", lang)}</button>

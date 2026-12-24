@@ -120,14 +120,14 @@ describe("UI interactions", () => {
     expect(screen.getByRole("heading", { name: "Topic mastery" })).toBeTruthy();
   });
 
-  it("More menu closes after navigating to a room", async () => {
+  it("settings dialog navigates to Design System and closes", async () => {
     const { container } = render(<App />);
-    fireEvent.click(screen.getByText("More"));
-    const details = container.querySelector("details.more-menu")!;
-    expect(details.hasAttribute("open")).toBe(true);
-    fireEvent.click(screen.getByText("Design System"));
+    fireEvent.click(container.querySelector('[data-action="settings"]')!);
+    const dialog = await screen.findByRole("dialog", { name: "Settings" });
+    expect(dialog).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Design system" }));
     await waitFor(() => expect(screen.getByRole("heading", { name: "Design System" })).toBeTruthy());
-    expect(details.hasAttribute("open")).toBe(false);
+    expect(screen.queryByRole("dialog", { name: "Settings" })).toBeNull();
   });
 
   it("theme toggle switches to light theme and persists the choice", async () => {

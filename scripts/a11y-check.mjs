@@ -31,8 +31,8 @@ async function openMode(page, mode) {
   await page.locator(".brand").click();
   await page.waitForSelector(".doors");
   if (!mode) return;
-  if (["builder", "reactions", "periodic"].includes(mode)) await page.locator(`.door[data-mode="${mode}"]`).click();
-  else { await page.locator(".more-menu summary").click(); await page.locator(`.more-item[data-mode="${mode}"]`).click(); }
+  if (["builder", "reactions", "periodic", "states", "sandbox", "quests", "quiz", "gallery"].includes(mode)) await page.locator(`.door[data-mode="${mode}"]`).click();
+  else { await page.locator('[data-action="settings"]').click(); await page.locator(`.settings-dialog [data-mode="${mode}"]`).click(); }
   await page.waitForSelector(`main.${MAIN_CLASS[mode]}`);
   if (mode === "builder") await page.locator(".empty-stage .primary").click().catch(() => undefined);
   await page.waitForTimeout(120);
@@ -169,7 +169,7 @@ try {
       for (const issue of detail.issues) failures.push(`${lang}/${theme}/periodic-detail: ${issue}`);
       // Stage 48 — color is never the only signal on element tiles (symbol + localized name always present).
       const tileSignal = await page.evaluate(() => {
-        const detailsBtn = document.querySelector(".element-detail .chip");
+        const detailsBtn = document.querySelector('.element-detail [data-action="close-element"]');
         if (detailsBtn) detailsBtn.click();
         return true;
       });

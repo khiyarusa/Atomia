@@ -11,6 +11,7 @@ import { formulaOrSymbolVisual } from "./moleculeVisual";
 const CATEGORY_KEY: Record<string, StringKey> = { build: "categoryBuild", react: "categoryReact", explore: "categoryExplore", states: "categoryStates", sandbox: "categorySandbox", quiz: "categoryQuiz" };
 const DIFFICULTY_KEY: Record<string, StringKey> = { beginner: "difficultyBeginner", easy: "difficultyEasy", medium: "difficultyMedium", hard: "difficultyHard" };
 const ROOM_FOR_STEP: Record<string, ModeId> = { build: "builder", react: "reactions", explore: "periodic", quiz: "quiz", states: "states", sandbox: "sandbox" };
+const ROOM_TITLE_KEY: Record<ModeId, StringKey> = { builder: "builderTitle", reactions: "reactionsTitle", periodic: "periodicTitle", quiz: "quizTitle", states: "statesTitle", sandbox: "sandboxTitle", quests: "questsTitle", gallery: "galleryTitle", home: "home", design: "designSystem", about: "about" };
 export function QuestsLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode: ModeId) => void }) {
   const [progress, setProgress] = useState<QuestProgress>(() => loadProgress());
   const [category, setCategory] = useState("build");
@@ -20,6 +21,7 @@ export function QuestsLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode:
   const [copied, setCopied] = useState(false);
   const [checkAnswer, setCheckAnswer] = useState<number | null>(null);
   const [resetOpen, setResetOpen] = useState(false);
+  const [hintLevel, setHintLevel] = useState(0);
   const byCategory = useMemo(() => experiments.filter((experiment) => experiment.id.startsWith(`quest-${category}-`)), [category]);
   const chainOverview = useMemo(() => experimentChains().map((chain) => {
     const missions = experiments.filter((item) => item.chain === chain);
@@ -32,7 +34,7 @@ export function QuestsLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode:
   const selectedUnlocked = selected ? isQuestUnlocked(progress, selected.unlockAfter) : false;
   const completedCount = Object.keys(progress.completed).length;
   const stars = totalStars(progress);
-  function selectQuest(quest: ExperimentData) { setSelectedId(quest.id); setCheckedSteps({}); setCelebrate(null); setCopied(false); setCheckAnswer(null); }
+  function selectQuest(quest: ExperimentData) { setSelectedId(quest.id); setCheckedSteps({}); setCelebrate(null); setCopied(false); setCheckAnswer(null); setHintLevel(0); }
   const nextQuest = selected ? byCategory[byCategory.findIndex((item) => item.id === selected.id) + 1] ?? null : null;
   const chainMissions = selected ? experiments.filter((item) => item.chain === selected.chain) : [];
   const chainDoneCount = chainMissions.filter((item) => Boolean(progress.completed[item.id])).length;
@@ -51,6 +53,13 @@ export function QuestsLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode:
     setSelectedId(null);
     pushToast(t("progressReset", lang), "success");
   }
+  const activeStep = selected ? (selected.steps.find((step, index) => !checkedSteps[`${selected.id}-${step.id}-${index}`]) ?? selected.steps[selected.steps.length - 1]) : null;
+  const activeRoom = activeStep ? ROOM_FOR_STEP[activeStep.completion] ?? "builder" : "builder";
+  const hints = selected && activeStep ? [
+    t("missionHint1", lang).replace("{goal}", selected.goal[lang]),
+    t("missionHint2", lang).replace("{hint}", activeStep.hint[lang]),
+    t("missionHint3", lang).replace("{instruction}", activeStep.instruction[lang]).replace("{room}", t(ROOM_TITLE_KEY[activeRoom], lang))
+  ] : [];
   function finishQuest() {
     if (!selected) return;
     const allDone = selected.steps.every((step, index) => checkedSteps[`${selected.id}-${step.id}-${index}`]);
@@ -91,6 +100,24 @@ export function QuestsLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode:
             <p className="muted small" dir="ltr">{selected.target}</p>
           </div>
         </section>
+      )}
+      {selected && chainMissions.length > 1 && (
+        <nav className="mission-path" aria-label={t("missionMapTitle", lang)}>
+          {chainMissions.map((mission, index) => {
+            const done = Boolean(progress.completed[mission.id]);
+            const unlocked = isQuestUnlocked(progress, mission.unlockAfter);
+            const active = selected.id === mission.id;
+            return (
+              <span key={mission.id} className="mission-node-wrap" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                {index > 0 && <span className="mission-connector" aria-hidden="true" />}
+                <button className={`mission-node ${active ? "active" : ""} ${done ? "done" : ""} ${!unlocked ? "locked" : ""}`}
+                  aria-current={active ? "step" : undefined} title={mission.title[lang]} onClick={() => selectQuest(mission)}>
+                  {done ? "★" : unlocked ? formatNumber(index + 1, lang) : "🔒"}
+                </button>
+              </span>
+            );
+          })}
+        </nav>
       )}
       <section className="panel-card chain-overview" aria-labelledby="arcs-title">
         <h2 id="arcs-title">{t("storyArcsTitle", lang)}</h2>
@@ -153,11 +180,20 @@ export function QuestsLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode:
                           <input type="checkbox" checked={Boolean(checkedSteps[key])} onChange={() => toggleStep(key)} />
                           <span><strong>{step.title[lang]}</strong><br />{step.instruction[lang]}</span>
                         </label>
-                        <p className="muted small">{t("hint", lang)}: {step.hint[lang]}</p>
                       </li>
                     );
                   })}
                 </ol>
+                <div className="hint-ladder-wrap">
+                  <button className="chip small-chip" onClick={() => setHintLevel((level) => Math.min(3, level + 1))} disabled={hintLevel >= 3}>
+                    {t("showNextHint", lang)} ({formatNumber(hintLevel, lang)}/{formatNumber(3, lang)})
+                  </button>
+                  {hintLevel > 0 && (
+                    <ol className="hint-ladder">
+                      {hints.slice(0, hintLevel).map((hint, index) => <li key={index}>{hint}</li>)}
+                    </ol>
+                  )}
+                </div>
                 {selected.learningCheck && (
                   <div className="learning-check">
                     <h3>{t("learningCheck", lang)}: {selected.learningCheck.question[lang]}</h3>
@@ -187,7 +223,11 @@ export function QuestsLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode:
                     <button className="chip" onClick={() => selectQuest(nextQuest)}>{t("nextGoal", lang)}: {nextQuest.title[lang]}</button>
                   )}
                 </div>
-                {celebrate === selected.id && <p className="detail-fact" role="status">🎉 {t("questComplete", lang)} +{formatNumber(selected.stars, lang)} ⭐</p>}
+                {celebrate === selected.id && (
+                  <p className="detail-fact celebrate" role="status">
+                    🎉 {t("questComplete", lang)} <span className="star-rating" aria-hidden="true">{"⭐".repeat(selected.stars)}</span> +{formatNumber(selected.stars, lang)} ⭐
+                  </p>
+                )}
               </>
             )}
           </section>

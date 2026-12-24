@@ -138,8 +138,8 @@ const report = {
   },
   missions: { count: missionIds, chains: chains.length, chainNames: chains },
   quiz: {
-    generatorKinds: 4,
-    generatorKindsList: ["molecule", "element", "balance", "flashcard"],
+    generatorKinds: 6,
+    generatorKindsList: ["molecule", "element", "balance", "flashcard", "reaction", "state"],
     pools: { compounds: compoundCalls, elements: elementRows.length, balancedEquations: effectiveReactions },
     fixedItemBank: 0
   },
@@ -154,13 +154,13 @@ const report = {
 console.log(JSON.stringify(report, null, 2));
 
 // Reproducibility gate for the counts published in docs/audit-v3.md.
-const expected = { elements: 118, compounds: 77, missions: 19, chains: 6 };
+const expected = { elements: 118, compounds: 85, missions: 19, chains: 6 };
 const problems = [];
 if (report.elements.count !== expected.elements) problems.push(`elements ${report.elements.count} != ${expected.elements}`);
 if (report.compounds.declaredEntries !== expected.compounds) problems.push(`compounds ${report.compounds.declaredEntries} != ${expected.compounds}`);
 if (report.missions.count !== expected.missions) problems.push(`missions ${report.missions.count} != ${expected.missions}`);
 if (report.missions.chains !== expected.chains) problems.push(`chains ${report.missions.chains} != ${expected.chains}`);
-if (report.reactions.declaredCalls !== 74) problems.push("reactions != 74");
+if (report.reactions.declaredCalls !== 82) problems.push("reactions != 82");
 if (problems.length > 0) {
   console.error("Count drift detected:", problems.join("; "));
   process.exit(1);

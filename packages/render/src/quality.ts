@@ -2,20 +2,24 @@ export type QualityTier = "low" | "medium" | "high" | "ultra";
 
 export interface QualityProfile {
   tier: QualityTier; pixelRatioCap: number; atomDetail: number; particleMax: number;
+  /** Stage 64 pooled-lab particle cap (weak 500 / mid 2000 / high 6000 per v6 plan). */
+  fxParticleCap: number;
   shadows: boolean; bloom: boolean; antialias: boolean;
   rim: boolean; contactShadow: boolean; lonePairs: boolean; shadowMapSize: number;
   cloudPerAtom: number; frameBudgetMs: number;
 }
 
 const PROFILES: Record<QualityTier, QualityProfile> = {
-  low: { tier: "low", pixelRatioCap: 1, atomDetail: 12, particleMax: 120, shadows: false, bloom: false, antialias: true, rim: true, contactShadow: true, lonePairs: true, shadowMapSize: 512, cloudPerAtom: 0, frameBudgetMs: 1000 / 30 },
-  medium: { tier: "medium", pixelRatioCap: 1.5, atomDetail: 18, particleMax: 300, shadows: true, bloom: false, antialias: true, rim: true, contactShadow: true, lonePairs: true, shadowMapSize: 1024, cloudPerAtom: 18, frameBudgetMs: 1000 / 60 },
-  high: { tier: "high", pixelRatioCap: 2, atomDetail: 28, particleMax: 700, shadows: true, bloom: true, antialias: true, rim: true, contactShadow: true, lonePairs: true, shadowMapSize: 2048, cloudPerAtom: 40, frameBudgetMs: 1000 / 60 },
-  ultra: { tier: "ultra", pixelRatioCap: 2.0, atomDetail: 40, particleMax: 1400, shadows: true, bloom: true, antialias: true, rim: true, contactShadow: true, lonePairs: true, shadowMapSize: 2048, cloudPerAtom: 64, frameBudgetMs: 1000 / 60 }
+  low: { tier: "low", pixelRatioCap: 1, atomDetail: 12, particleMax: 120, fxParticleCap: 500, shadows: false, bloom: false, antialias: true, rim: true, contactShadow: true, lonePairs: true, shadowMapSize: 512, cloudPerAtom: 0, frameBudgetMs: 1000 / 30 },
+  medium: { tier: "medium", pixelRatioCap: 1.5, atomDetail: 18, particleMax: 300, fxParticleCap: 2000, shadows: true, bloom: false, antialias: true, rim: true, contactShadow: true, lonePairs: true, shadowMapSize: 1024, cloudPerAtom: 18, frameBudgetMs: 1000 / 60 },
+  high: { tier: "high", pixelRatioCap: 2, atomDetail: 28, particleMax: 700, fxParticleCap: 6000, shadows: true, bloom: true, antialias: true, rim: true, contactShadow: true, lonePairs: true, shadowMapSize: 2048, cloudPerAtom: 40, frameBudgetMs: 1000 / 60 },
+  ultra: { tier: "ultra", pixelRatioCap: 2.0, atomDetail: 40, particleMax: 1400, fxParticleCap: 6000, shadows: true, bloom: true, antialias: true, rim: true, contactShadow: true, lonePairs: true, shadowMapSize: 2048, cloudPerAtom: 64, frameBudgetMs: 1000 / 60 }
 };
 const ORDER: QualityTier[] = ["low", "medium", "high", "ultra"];
 
 export function qualityProfile(tier: QualityTier): QualityProfile { return PROFILES[tier]; }
+/** Pooled-lab particle cap per tier (v6 plan: 500 weak / 2000 mid / 6000 high). */
+export function particleCapForTier(tier: QualityTier): number { return PROFILES[tier].fxParticleCap; }
 export function tierFromFps(fps: number): QualityTier {
   if (fps >= 58) return "ultra";
   if (fps >= 48) return "high";

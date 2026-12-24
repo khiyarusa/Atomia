@@ -10,10 +10,10 @@ import { reactionVisuals } from "./reactionEffects";
 import { GuidedHint } from "./GuidedHint";
 import { ReactionScene } from "./ReactionScene";
 const SUGGESTIONS: Array<[string, string]> = [["H2", "O2"], ["HCl", "NaOH"], ["Zn", "HCl"], ["AgNO3", "NaCl"], ["H2O2", ""]];
-export function ReactionsLab({ lang }: { lang: Lang }) {
+export function ReactionsLab({ lang, initialPair = null }: { lang: Lang; initialPair?: [string, string] | null }) {
   const formulas = useMemo(() => reactantFormulas(), []);
-  const [first, setFirst] = useState("H2");
-  const [second, setSecond] = useState("O2");
+  const [first, setFirst] = useState(initialPair ? initialPair[0] : "H2");
+  const [second, setSecond] = useState(initialPair ? initialPair[1] ?? "" : "O2");
   const [result, setResult] = useState<ReactionDataLike | null>(null);
   const [pathways, setPathways] = useState<ReactionDataLike[]>([]);
   const [tried, setTried] = useState(false);
@@ -33,6 +33,15 @@ export function ReactionsLab({ lang }: { lang: Lang }) {
     if (found) setDiscovered(markReactionDiscovered(found.id).filter((id) => reactions.some((reaction) => reaction.id === id)));
   }
   function pick(a: string, b: string) { setFirst(a); setSecond(b); setPrediction(null); mix(a, b); }
+  useEffect(() => {
+    if (!initialPair) return;
+    setFirst(initialPair[0]);
+    setSecond(initialPair[1] ?? "");
+    setPrediction(null);
+    mix(initialPair[0], initialPair[1] ?? "");
+    // Deep-link pair is stable while the room is mounted.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialPair?.[0], initialPair?.[1]]);
   function replayAnimation() {
     if (!result) return;
     playSound("mix");
@@ -81,7 +90,7 @@ export function ReactionsLab({ lang }: { lang: Lang }) {
       <GuidedHint id="reactions" lang={lang} messageKey="hintReactions" />
       <div className="ds-progress" aria-label={t("reactionCatalog", lang)}><span style={{ width: `${Math.round((discovered.length / Math.max(1, reactions.length)) * 100)}%` }} /></div>
       <div className="reaction-layout">
-        <section className={`stage-panel reaction-stage phase-${fx.pace}`} style={fxStyle} data-fx-rate={fx.rate} data-fx-glow={fx.glow} aria-label={t("reactionsTitle", lang)}>
+        <section className={`stage-panel reaction-stage phase-${fx.pace} energy-${result?.energyDirection ?? "neutral"}`} style={fxStyle} data-fx-rate={fx.rate} data-fx-glow={fx.glow} aria-label={t("reactionsTitle", lang)}>
           <ReactionScene
             effects={result?.effects ?? []}
             rate={fx.rate}
@@ -93,6 +102,7 @@ export function ReactionsLab({ lang }: { lang: Lang }) {
             shimmer={fx.shimmer}
             active={Boolean(result)}
             lang={lang}
+            energyDirection={result?.energyDirection ?? "neutral"}
           />
           <div className="reaction-bottles sr-only" dir="ltr">{first}{second ? ` + ${second}` : ""}</div>
           {result && (
@@ -203,6 +213,7 @@ export function ReactionsLab({ lang }: { lang: Lang }) {
               <input type="range" min={200} max={1000} step={5} value={temperature} onChange={(event) => setTemperature(Number(event.target.value))} aria-label={t("temperature", lang)} />
             </label>
             <p className="muted small">{t(result.energyDirection === "exothermic" ? "tempEffectExo" : result.energyDirection === "endothermic" ? "tempEffectEndo" : "tempEffectNeutral", lang)} {t("reactionRateHint", lang)}</p>
+            <p className="muted small">{t("energyCueNote", lang)}</p>
           </div>
           <RateModelCard lang={lang} temperature={temperature} />
           <div className="compound-props hazard-box"><h3>{t("safetyInfo", lang)}</h3><p>{result.safety[lang]}</p><p className="small"><strong>{t("hazard_" + result.hazardLevel as StringKey, lang)}:</strong> {hazardStyle(result.hazardLevel).guide[lang]}</p></div>

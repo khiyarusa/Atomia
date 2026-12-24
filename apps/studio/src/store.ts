@@ -14,18 +14,23 @@ interface MoleculeState {
   clear: () => void; undo: () => void; redo: () => void;
   loadGraph: (graph: MoleculeGraph) => void; addAtomsCount: (element: string, count: number) => void;
 }
+export const BUILDER_MAX_ATOMS = 500;
 function snapshot(state: MoleculeState, next: MoleculeGraph): Partial<MoleculeState> {
   return { graph: next, history: [...state.history, state.graph], future: [] };
 }
 export const useMoleculeStore = create<MoleculeState>((set) => ({
   graph: createGraph(), selectedAtom: null, bondOrder: 1, history: [], future: [],
   addAtom: (element) => set((state) => {
+    if (state.graph.atoms.length >= BUILDER_MAX_ATOMS) return {};
     const result = addAtomToGraph(state.graph, element);
     return { ...snapshot(state, result.graph), selectedAtom: result.index };
   }),
   addAtomsCount: (element, count) => set((state) => {
+    const available = Math.max(0, BUILDER_MAX_ATOMS - state.graph.atoms.length);
+    const safeCount = Math.min(Math.max(0, Math.floor(count)), available);
+    if (safeCount <= 0) return {};
     let graph = state.graph; let lastIndex = 0;
-    for (let i = 0; i < count; i++) { const result = addAtomToGraph(graph, element); graph = result.graph; lastIndex = result.index; }
+    for (let i = 0; i < safeCount; i++) { const result = addAtomToGraph(graph, element); graph = result.graph; lastIndex = result.index; }
     return { ...snapshot(state, graph), selectedAtom: lastIndex };
   }),
   selectAtom: (index) => set({ selectedAtom: index }),

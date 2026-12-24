@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { createGraph } from "@atomia/chem";
 import { App } from "./App";
 import { GalleryLab } from "./GalleryLab";
@@ -38,8 +38,8 @@ describe("v4 first-run, command palette and favorites", () => {
     expect(dialog).toBeTruthy();
     const input = screen.getByRole("searchbox", { name: "Search rooms, elements and compounds" });
     fireEvent.change(input, { target: { value: "Periodic" } });
-    expect(await screen.findByRole("button", { name: /Periodic Table/ })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: /Molecule Builder/ })).toBeNull();
+    expect(await within(dialog).findByRole("button", { name: /Periodic Table/ })).toBeTruthy();
+    expect(within(dialog).queryByRole("button", { name: /Molecule Builder/ })).toBeNull();
     fireEvent.keyDown(window, { key: "Escape" });
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Search the lab" })).toBeNull());
   });
@@ -52,9 +52,10 @@ describe("v4 first-run, command palette and favorites", () => {
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Search the lab" })).toBeNull());
   });
 
-  it("day/night lab theme toggles and persists", async () => {
+  it("day/night lab theme toggles from settings and persists", async () => {
     const { container } = render(<App />);
     await waitFor(() => expect(document.documentElement.dataset.labTheme).toBe("night"));
+    fireEvent.click(container.querySelector('[data-action="settings"]')!);
     fireEvent.click(container.querySelector('[data-action="labTheme"]')!);
     await waitFor(() => expect(document.documentElement.dataset.labTheme).toBe("day"));
     expect(localStorage.getItem("atomia.labTheme")).toBe("day");

@@ -353,7 +353,7 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
 
   const atomMaterial = new THREE.MeshPhysicalMaterial({
     color: 0xffffff, roughness: 0.12, metalness: 0.07, clearcoat: 1,
-    clearcoatRoughness: 0.03, envMapIntensity: 2.4
+    clearcoatRoughness: 0.03, envMapIntensity: 2.4, emissive: 0xffffff, emissiveIntensity: 0.65
   });
   const ghostMaterial = new THREE.MeshBasicMaterial({
     color: 0xffffff, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false

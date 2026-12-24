@@ -1,6 +1,77 @@
 # Changelog
 
-# Changelog
+## 6.0.0 — Living Colorful 3D Lab (2026-12-24)
+
+### English
+- **Stage 60 — truth audit + frozen baselines:** every v5 claim verified/marked; `docs/audit-v6.md`,
+  `docs/declutter-v6.md` with CI-measured control counts and budgets; `docs/perf-v6.md`; 54 desktop
+  baselines hashed + 36 compact 800×600 baselines and control inventory in CI artifact; flat fixture
+  still fails anti-paper proof.
+- **Stage 61 — design system 3.0:** roomy spacing, 8 mode hues (AA dark/light), semantic info, motion
+  tokens 120/200/320/480 ms + springs, animated primitives (Toggle/Skeleton/Tooltip/Tabs/Slider),
+  refreshed Component Gallery, ambient orbs/hero glow, weak/reduced-motion token variants.
+- **Stage 62 — home & simplified entry:** one primary CTA + two quieter paths + 8-card calm mode grid
+  with CSS-only living mini visuals; slim topbar; grouped Settings sheet; `?` shortcuts help; skeleton
+  Suspense fallback; ErrorBoundary copy-diagnostics; fuzzy palette with settings/help actions and
+  element deep-links; Continue chip 44px fix-forward.
+- **Stage 63 — animated builder core:** tray search, recently used, drag-out ghost, valence meter,
+  animated formula tokens, compound celebration, clear confirm, duplicate atom, bond list/export
+  behind disclosures, double-click camera reset.
+- **Stage 64 — living reactions/states/sandbox:** reaction pour/rise + swirl, exothermic/endothermic
+  visual cues labelled visual-only; states live T/P/V gauges + phase-change status + logical RTL ticks;
+  sandbox pooled atom trails (weak off) + honest particle counter; pooled tier caps 500/2000/6000;
+  sound muted by default.
+- **Stage 65 — chemistry depth:** +8 curated compounds (85 total) and +8 balanced reactions (82 total);
+  15 everyday bridges; rule-based plain-language explanation engine; reaction search + deep links;
+  molecule/gallery JSON schema v3 with legacy compatibility.
+- **Stage 66 — all modes deepened + unified progression:** daily molecule, cross-mode quests from real
+  stats; periodic quick filters/slide-in detail/add-to-builder/quiz-me; missions path map + 3-level
+  hint ladder + star animation + solvability test; quiz 6 generators + focus + optional timer + session
+  summary; gallery hover lift + duplicate; builder templates + Tidy layout + approximate Measure.
+- **Stage 67 — weak systems first:** soak growth gate 30 MB, perceived mode-switch ≤300 ms gate,
+  Battery saver Lite profile, particle caps enforced, perf/bundle gates green.
+- **Stage 68 — a11y/i18n/hostile:** dialog focus traps, 500-atom cap + message, i18n/no-hardcoded/
+  no-TODO tests, mobile 390×844 + color-blind simulation CI artifacts, a11y fixes, copy/bug-sweep docs.
+- **Stage 69 — release 6.0.0:** version bumps, bilingual changelog/readmes/release notes, installer
+  checksums + screenshots archive, handover doc, tag/release verification.
+- **Quality:** 118 elements, 85 compounds, 82 reactions, 19 missions in 6 chains, 15 everyday bridges,
+  808 bilingual strings, **64 test files / 263 cases**, 52-screen a11y + E2E fa/en, 54 desktop + 36
+  compact + 18 mobile + 4 color-blind CI artifacts. Rule-based valence/bonds + curated data only;
+  installers unsigned (owner step).
+
+### فارسی
+- **مرحله ۶۰ — ممیزی حقیقت و پایه‌های ثابت:** بررسی همه ادعاهای v5؛ `docs/audit-v6.md`،
+  `docs/declutter-v6.md` با شمار کنترل‌های اندازه‌گیری‌شده CI و بودجه‌ها؛ `docs/perf-v6.md`؛ ۵۴ پایه
+  دسکتاپ هش‌شده + ۳۶ پایه ۸۰۰×۶۰۰ و فهرست کنترل در خروجی CI؛ فیکسچر تخت همچنان رد می‌شود.
+- **مرحله ۶۱ — سیستم طراحی ۳٫۰:** فاصله جادار، ۸ رنگ اتاق (AA تیره/روشن)، رنگ معنایی، توکن حرکت
+  ۱۲۰/۲۰۰/۳۲۰/۴۸۰ms + فنر، اجزای متحرک (کلید/اسکلت/راهنما/زبانه/نوار)، گالری اجزای تازه، ذرات
+  محیطی و درخشش قهرمان، حالت‌های ضعیف/کاهش حرکت.
+- **مرحله ۶۲ — خانه و ورود ساده:** یک دکمه اصلی + دو مسیر آرام + شبکه ۸ کارتی با تصویرک‌های متحرک
+  سبک؛ نوار بالای سبک؛ پنجره تنظیمات گروه‌بندی‌شده؛ راهنمای میان‌برها با `?`؛ اسکلت بارگذاری؛ کپی
+  اطلاعات خطا؛ جستجوی فازی با تنظیمات/راهنما و پیوند عمیق عنصر؛ اصلاح هدف لمسی ۴۴px دکمه ادامه.
+- **مرحله ۶۳ — هسته متحرک مولکول‌ساز:** جستجوی جعبه اتم، اخیرها، شبح کشیدن، سنجه رضایت پیوندی،
+  توکن‌های فرمول متحرک، جشن کشف ترکیب، تأیید پاک‌کردن، کپی اتم، پنهان‌سازی فهرست پیوند/خروجی پشت
+  بخش‌های بازشو، بازنشانی دوربین با دوبار کلیک.
+- **مرحله ۶۴ — واکنش/حالت/جعبه زنده:** ریختن و چرخش واکنش + نشانه گرم/سرد با برچسب «فقط تصویری»؛
+  نشانگرهای زنده T/P/V حالت‌ها + اعلام تغییر حالت + نشانه‌های منطقی RTL؛ رد ذرات جعبه (ضعیف خاموش) +
+  شمارنده صادقانه ذرات؛ سقف رده‌ای ۵۰۰/۲۰۰۰/۶۰۰۰؛ صدا پیش‌فرض خاموش.
+- **مرحله ۶۵ — عمق شیمی:** +۸ ترکیب دست‌چین (۸۵) و +۸ واکنش موازنه‌شده (۸۲)؛ ۱۵ پل شیمی روزمره؛
+  موتور توضیح ساده بر پایه قواعد؛ جستجو و پیوند عمیق واکنش‌ها؛ طرح‌واره ۳ خروجی مولکول/گالری با
+  سازگاری نسخه‌های قبلی.
+- **مرحله ۶۶ — تعمیق ۸ حالت + پیشرفت یکپارچه:** مولکول امروز، مأموریت‌های چنداتاقی از آمار واقعی؛
+  صافی سریع/کارت کشویی/افزودن به سازنده/آزمونم کن در جدول تناوبی؛ نقشه مسیر مأموریت + نردبان ۳ راهنما
+  + ستاره متحرک + تست حل‌پذیری؛ ۶ نوع سؤال آزمون + تمرکز + زمان‌سنج اختیاری + خلاصه دور؛ بالاآمدن و
+  کپی گالری؛ الگوهای سریع + مرتب‌سازی + اندازه‌گیری تقریبی سازنده.
+- **مرحله ۶۷ — اول سیستم‌های ضعیف:** دروازه رشد خیساندن ۳۰MB، جابه‌جایی اتاق ≤۳۰۰ms، پروفایل سبک با
+  ذخیره باتری، اعمال سقف ذرات، دروازه‌های کارایی/باندل سبز.
+- **مرحله ۶۸ — دسترس‌پذیری/i18n/خصمانه:** محبوس‌کردن فوکوس پنجره‌ها، سقف ۵۰۰ اتم + پیام، تست‌های
+  i18n/بدون رشته ثابت/بدون TODO، خروجی موبایل ۳۹۰×۸۴۴ + شبیه‌سازی کوررنگی، اصلاح‌های دسترس‌پذیری،
+  اسناد کپی و رفع اشکال.
+- **مرحله ۶۹ — انتشار ۶٫۰٫۰:** نسخه‌ها، تغییرات/README/یادداشت انتشار دوزبانه، چک‌سام نصب‌کننده‌ها +
+  آرشیو اسکرین‌شات، سند تحویل، تأیید برچسب/انتشار.
+- **کیفیت:** ۱۱۸ عنصر، ۸۵ ترکیب، ۸۲ واکنش، ۱۹ مأموریت در ۶ زنجیره، ۱۵ پل روزمره، ۸۰۸ رشته دوزبانه،
+  **۶۴ فایل تست / ۲۶۳ مورد**، دسترس‌پذیری ۵۲ صفحه + E2E fa/en، ۵۴ دسکتاپ + ۳۶ فشرده + ۱۸ موبایل +
+  ۴ کوررنگی در CI. فقط قواعد ظرفیت/پیوند + داده گردآوری‌شده؛ نصب‌کننده‌ها امضا نشده (گام مالک).
 
 ## 5.0.0 — True 3D Animated Colorful Lab (2026-12-23)
 

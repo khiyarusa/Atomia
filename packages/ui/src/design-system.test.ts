@@ -22,4 +22,9 @@ describe("design system tokens", () => {
     expect(tokens).toContain("prefers-reduced-motion");
     expect(tokens).toContain(":focus-visible");
   });
+  it("ships v6 motion tokens and eight mode hues", () => {
+    for (const token of ["--motion-120:", "--motion-200:", "--motion-320:", "--motion-480:", "--spring-snap:", "--spring-celebrate:", "--mode-builder:", "--mode-states:"]) {
+      expect(tokens).toContain(token);
+    }
+  });
 });

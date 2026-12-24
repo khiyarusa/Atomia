@@ -13,11 +13,12 @@ export interface ReactionSceneProps {
   shimmer: number;
   active: boolean;
   lang: Lang;
+  energyDirection?: "exothermic" | "endothermic" | "neutral";
   onContextLost?: () => void;
 }
 
 type Renderer = {
-  setReaction(state: { active: boolean; effects: string[]; rate: number; glow: number; color: string; temperature: number; steam: boolean; colorWave: boolean; shimmer: number }): void;
+  setReaction(state: { active: boolean; effects: string[]; rate: number; glow: number; color: string; temperature: number; steam: boolean; colorWave: boolean; shimmer: number; energyDirection?: "exothermic" | "endothermic" | "neutral" }): void;
   setQuality(tier: "low" | "medium" | "high" | "ultra", manual?: boolean): void;
   resize(): void;
   dispose(): void;
@@ -62,9 +63,10 @@ export function ReactionScene(props: ReactionSceneProps) {
     if (!ready || !rendererRef.current) return;
     rendererRef.current.setReaction({
       active: props.active, effects: props.effects, rate: props.rate, glow: props.glow, color: props.color,
-      temperature: props.temperature, steam: props.steam, colorWave: props.colorWave, shimmer: props.shimmer
+      temperature: props.temperature, steam: props.steam, colorWave: props.colorWave, shimmer: props.shimmer,
+      energyDirection: props.energyDirection ?? "neutral"
     });
-  }, [ready, props.active, props.effects, props.rate, props.glow, props.color, props.temperature, props.steam, props.colorWave, props.shimmer]);
+  }, [ready, props.active, props.effects, props.rate, props.glow, props.color, props.temperature, props.steam, props.colorWave, props.shimmer, props.energyDirection]);
 
   if (failed) {
     return (

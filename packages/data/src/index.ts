@@ -53,7 +53,7 @@ export type ReactionData = z.infer<typeof reactionSchema>;
 export type ExperimentStep = z.infer<typeof experimentStepSchema>;
 export type LearningCheck = z.infer<typeof learningCheckSchema>;
 export type ExperimentData = z.infer<typeof experimentSchema>;
-export const dataVersion = "4.0.0";
+export const dataVersion = "6.0.0";
 export { indicators, indicatorReadingAt, INDICATOR_NOTE } from "./indicators";
 export type { IndicatorData, IndicatorReading } from "./indicators";
 export { solubilityRules, solubilityExamples } from "./solubility";
@@ -68,6 +68,8 @@ export type { RecognitionResult } from "./compounds";
 export { reactions, findReaction, findReactions, reactantFormulas, reactionCategories } from "./reactions";
 export type { ReactionDataLike } from "./reactions";
 export { experiments, experimentById, experimentCategories, experimentChains } from "./experiments";
+export { everydayBridges, everydayBridgeFor } from "./everyday";
+export type { EverydayBridge } from "./everyday";
 export function validateDatasets() {
   return {
     elements: z.array(elementSchema).parse(elements),

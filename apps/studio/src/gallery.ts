@@ -1,6 +1,6 @@
 import type { MoleculeGraph } from "@atomia/chem";
 import type { LocalizedText } from "@atomia/data";
-export interface SavedMolecule { id: string; graph: MoleculeGraph; formula: string; name: LocalizedText; savedAt: number; collection?: string; }
+export interface SavedMolecule { id: string; graph: MoleculeGraph; formula: string; name: LocalizedText; savedAt: number; collection?: string; schemaVersion?: number; }
 const STORAGE_KEY = "atomia.gallery.v1";
 function sanitizeGraph(raw: unknown): MoleculeGraph | null {
   if (!raw || typeof raw !== "object") return null;
@@ -82,3 +82,17 @@ export function setMoleculeCollection(id: string, collection: string): SavedMole
   return next;
 }
 export function clearGallery(): void { if (typeof localStorage === "undefined") return; try { localStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ } }
+export function duplicateInGallery(id: string): SavedMolecule[] {
+  const items = loadGallery();
+  const found = items.find((item) => item.id === id);
+  if (!found) return items;
+  const copy: SavedMolecule = {
+    ...found,
+    id: `mol-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
+    savedAt: Date.now(),
+    name: { en: `${found.name.en} (copy)`, fa: `${found.name.fa} (کپی)` }
+  };
+  const next = [copy, ...items].slice(0, 500);
+  persistGallery(next);
+  return next;
+}

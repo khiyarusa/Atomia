@@ -76,3 +76,34 @@
   dark/light), controls, labels, landmarks, rem scaling (20px root → body 20px), reduced-motion
   durations ≤0.05s, skip-link keyboard path, RTL/LTR direction. Updated hostile/3D tests in
   `apps/studio/src/v5-hostile.test.tsx`.
+
+## Stage 68 — v6 accessibility, i18n & visual proof
+
+- **Focus trap**: `trapFocus` helper in `Feedback.tsx` now cycles Tab / Shift+Tab inside ConfirmDialog,
+  SettingsDialog, HelpDialog and CommandPalette; Escape closes and restores the trigger focus. Tested in
+  `hostile-v6.test.tsx`.
+- **Keyboard**: `?` opens the shortcuts help (ignored while typing in an input); `?` button in topbar too;
+  full journey Home → Builder → add/bond/save works with native buttons/selects (verified by E2E en+fa).
+- **Screen-reader narration**: Builder live molecule sentence, Reactions result narration, States phase
+  announcement + `phaseChanged` status, Sandbox goals, Quiz feedback + session summary, Online/offline and
+  toast live regions; icon controls have aria-label + title; all new controls have localized names.
+- **Visual a11y**: 200% zoom/rem scaling gate unchanged (52 screens × fa/en × dark/light);
+  44px targets enforced including new Continue chip (fix-forward 133896e), daily/cross-quest buttons,
+  filter pills, mission nodes, hint button, quiz focus/timer, duplicate/template/measure controls.
+  New CI artifact `a11y-visual` contains 18 mobile 390×844 captures (home + 8 modes × en/fa, Lite/battery-
+  saver deterministic) and deuteranopia/protanopia simulations of CI home screenshots with color-richness
+  assertions (`scripts/a11y-visual.mjs`).
+- **Honest limits**: NVDA/VoiceOver human sessions were not possible on the shared CI box; automated
+  roles/names/labels/live-region/touch/contrast/RTL checks + keyboard walk are the gate. Documented as
+  manual checklist below.
+- **Manual NVDA/VoiceOver checklist (for a human reviewer)**: (1) Home headings read H1 → H2; (2) Ctrl+K
+  dialog traps focus, announces "Search the lab", Esc returns to trigger; (3) Builder atom palette reads
+  "Add Hydrogen", Bond mode + connect selects form H₂O and polite status announces "Water"; (4) Reactions
+  Mix announces equation + observation; (5) States slider changes announce phase change; (6) Quiz option
+  feedback announces correct/wrong + why; (7) Delete dialog focuses Cancel first; (8) ? dialog lists
+  shortcuts.
+- **fa/en parity**: catalog ≥760 keys parity test + Persian script; new keys for daily molecule, cross
+  quests, periodic quick filters, mission hints, quiz focus/timer/summary, duplication, builder
+  templates/measure, battery saver, explanations, atom cap, all translated; no literal placeholder
+  attributes/literal aria-labels/hard-coded default experiment name (test `i18n-v6.test.ts`); no TODO/FIXME
+  in shipped source.

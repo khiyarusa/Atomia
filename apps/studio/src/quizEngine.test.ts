@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { balanceEquation } from "@atomia/chem";
-import { createQuizStats, createTopicStats, difficultyFromStreak, dueSrsItems, makeBalanceQuestion, makeElementQuestion, makeFlashcard, makeMoleculeQuestion, makeReviewQuestion, nextQuizQuestion, recordAnswer, recordTopicAnswer, scheduleFlashcard, topicMastery } from "./quizEngine";
+import { createQuizStats, createTopicStats, difficultyFromStreak, dueSrsItems, makeBalanceQuestion, makeElementQuestion, makeFlashcard, makeMoleculeQuestion, makeReactionQuestion, makeReviewQuestion, makeStateQuestion, nextQuizQuestion, recordAnswer, recordTopicAnswer, scheduleFlashcard, topicMastery } from "./quizEngine";
 function seeded(seed: number): () => number { let value = seed; return () => { value = (value * 1664525 + 1013904223) % 4294967296; return value / 4294967296; }; }
 describe("quiz engine", () => {
   it("creates molecule questions with 4 unique options", () => {
@@ -60,5 +60,31 @@ describe("quiz engine", () => {
     stats = recordAnswer(stats, false); expect(stats.streak).toBe(0); expect(stats.correct).toBe(6);
     stats = recordAnswer(stats, false); expect(stats.difficulty).toBe("easy"); expect(stats.answered).toBe(8);
     expect(nextQuizQuestion("en", "easy", "molecule", seeded(4)).kind).toBe("molecule");
+  });
+});
+
+describe("v6 reaction product and state questions", () => {
+  it("builds reaction product questions from curated balanced reactions with unique options", () => {
+    for (let i = 0; i < 12; i++) {
+      const q = makeReactionQuestion(i % 2 === 0 ? "en" : "fa", "medium", seeded(i + 11));
+      expect(q.kind).toBe("reaction");
+      expect(q.prompt).toContain("→ ?");
+      expect(q.options).toHaveLength(4);
+      expect(new Set(q.options).size).toBe(4);
+      expect(q.options[q.correctIndex]).toBe(q.answer);
+      expect(q.explanation.en.length).toBeGreaterThan(10);
+      expect(q.explanation.fa.length).toBeGreaterThan(10);
+    }
+  });
+  it("builds state questions from curated standard state data only", () => {
+    for (let i = 0; i < 12; i++) {
+      const q = makeStateQuestion(i % 2 === 0 ? "en" : "fa", "easy", seeded(i + 17));
+      expect(q.kind).toBe("state");
+      expect(q.prompt).toContain("298 K");
+      expect(q.options).toHaveLength(4);
+      expect(new Set(q.options).size).toBe(4);
+      expect(q.options[q.correctIndex]).toBe(q.answer);
+      expect(["Solid", "Liquid", "Gas", "Plasma", "جامد", "مایع", "گاز", "پلاسما"]).toContain(q.answer);
+    }
   });
 });

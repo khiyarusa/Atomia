@@ -1,6 +1,6 @@
 import { compounds, elements, reactions, type LocalizedText } from "@atomia/data";
 export type QuizDifficulty = "easy" | "medium" | "hard";
-export type QuizKind = "molecule" | "element" | "balance" | "flashcard";
+export type QuizKind = "molecule" | "element" | "balance" | "flashcard" | "reaction" | "state";
 export interface QuizQuestion {
   id: string; kind: QuizKind; prompt: string; helper: LocalizedText; options: string[]; correctIndex: number;
   answer: string; explanation: LocalizedText; difficulty: QuizDifficulty; front: string; back: string;
@@ -96,11 +96,50 @@ export function makeFlashcard(lang: "en" | "fa", random: RandomFn = Math.random)
     front: compound.formula, back: `${compound.name[lang]} — ${compound.funFact[lang]}`,
     flashRef: { kind: "compound", id: compound.id } };
 }
+export function makeReactionQuestion(lang: "en" | "fa", difficulty: QuizDifficulty, random: RandomFn = Math.random): QuizQuestion {
+  const pool = reactions.filter((reaction) => reaction.reactants.length >= 2 && reaction.products.length > 0);
+  const target = pick(pool, random);
+  const correct = target.products[0];
+  const distractors = pool.flatMap((reaction) => reaction.products);
+  const { options, correctIndex } = uniqueOptions(correct, distractors, random);
+  const prompt = `${target.reactants.join(" + ")} → ?`;
+  return {
+    id: `rxn-${target.id}-${Math.floor(random() * 1e6)}`, kind: "reaction", prompt,
+    helper: { en: "Which product forms in this curated reaction?", fa: "در این واکنش گردآوری‌شده کدام فرآورده تشکیل می‌شود؟" },
+    options, correctIndex, answer: correct,
+    explanation: { en: `${target.equation}. ${target.explanation.en}`, fa: `${target.equation}. ${target.explanation.fa}` },
+    difficulty, front: prompt, back: target.equation
+  };
+}
+export function makeStateQuestion(lang: "en" | "fa", difficulty: QuizDifficulty, random: RandomFn = Math.random): QuizQuestion {
+  const known = elements.filter((el) => el.standardState !== "unknown");
+  const pool = difficulty === "easy" ? known.slice(0, 36) : difficulty === "medium" ? known.slice(0, 80) : known;
+  const target = pick(pool, random);
+  const labels: Record<string, { en: string; fa: string }> = {
+    solid: { en: "Solid", fa: "جامد" }, liquid: { en: "Liquid", fa: "مایع" },
+    gas: { en: "Gas", fa: "گاز" }, plasma: { en: "Plasma", fa: "پلاسما" }
+  };
+  const correct = labels[target.standardState]?.[lang] ?? labels.solid[lang];
+  const optionPool = Object.values(labels).map((label) => label[lang]);
+  const { options, correctIndex } = uniqueOptions(correct, optionPool.filter((label) => label !== correct), random);
+  const points = target.melting !== null || target.boiling !== null
+    ? (lang === "fa" ? ` (نقطه ذوب ${target.melting ?? "—"} کلوین، نقطه جوش ${target.boiling ?? "—"} کلوین)` : ` (melting ${target.melting ?? "—"} K, boiling ${target.boiling ?? "—"} K)`)
+    : "";
+  return {
+    id: `state-${target.z}-${Math.floor(random() * 1e6)}`, kind: "state", prompt: `${target.symbol} · 298 K`,
+    helper: { en: "What state is this element at room temperature (about 298 K)?", fa: "این عنصر در دمای اتاق (حدود ۲۹۸ کلوین) چه حالتی دارد؟" },
+    options, correctIndex, answer: correct,
+    explanation: { en: `${target.name.en} is ${target.standardState} at room temperature${points}.`, fa: `${target.name.fa} در دمای اتاق ${labels[target.standardState]?.fa ?? "نامعلوم"} است${points}.` },
+    difficulty, front: target.symbol, back: correct
+  };
+}
 export function nextQuizQuestion(lang: "en" | "fa", difficulty: QuizDifficulty, kind?: QuizKind, random: RandomFn = Math.random): QuizQuestion {
-  const chosen = kind ?? pick<QuizKind>(["molecule", "element", "balance", "molecule", "element"], random);
+  const chosen = kind ?? pick<QuizKind>(["molecule", "element", "balance", "reaction", "state", "molecule", "element"], random);
   if (chosen === "molecule") return makeMoleculeQuestion(lang, difficulty, random);
   if (chosen === "element") return makeElementQuestion(lang, difficulty, random);
   if (chosen === "balance") return makeBalanceQuestion(difficulty, random);
+  if (chosen === "reaction") return makeReactionQuestion(lang, difficulty, random);
+  if (chosen === "state") return makeStateQuestion(lang, difficulty, random);
   return makeFlashcard(lang, random);
 }
 
@@ -166,8 +205,8 @@ export function nextDueFlashcard(lang: "en" | "fa", queue: SrsQueue, now = Date.
 }
 export function topicOfQuestion(kind: QuizKind): QuizTopic {
   if (kind === "molecule") return "molecules";
-  if (kind === "element") return "elements";
-  if (kind === "balance") return "equations";
+  if (kind === "element" || kind === "state") return "elements";
+  if (kind === "balance" || kind === "reaction") return "equations";
   return "memory";
 }
 export function createTopicStats(): TopicStats {

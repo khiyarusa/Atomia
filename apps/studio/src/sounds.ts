@@ -2,8 +2,8 @@ export type SoundName = "pop" | "bond" | "correct" | "wrong" | "mix" | "fanfare"
 const SOUND_KEY = "atomia.sound";
 let audioContext: AudioContext | null = null;
 export function loadSoundEnabled(): boolean {
-  if (typeof localStorage === "undefined") return true;
-  try { return localStorage.getItem(SOUND_KEY) !== "off"; } catch { return true; }
+  if (typeof localStorage === "undefined") return false;
+  try { return localStorage.getItem(SOUND_KEY) === "on"; } catch { return false; }
 }
 export function saveSoundEnabled(enabled: boolean): void {
   if (typeof localStorage === "undefined") return;

@@ -3,12 +3,18 @@ import { elementBySymbol, type LocalizedText } from "@atomia/data";
 import { renderMoleculeDataUrls } from "@atomia/render/thumbnail";
 import { graphToVisual } from "./moleculeVisual";
 import type { SavedMolecule } from "./gallery";
-export function exportGalleryJson(items: SavedMolecule[]): string { return JSON.stringify({ app: "Atomia", version: 1, items }, null, 2); }
+export const GALLERY_SCHEMA_VERSION = 3;
+export function exportGalleryJson(items: SavedMolecule[]): string {
+  return JSON.stringify({ app: "Atomia", version: GALLERY_SCHEMA_VERSION, schemaVersion: GALLERY_SCHEMA_VERSION, items: items.map((item) => ({ ...item, schemaVersion: GALLERY_SCHEMA_VERSION })) }, null, 2);
+}
 export function parseGalleryJson(text: string): SavedMolecule[] {
   let parsed: unknown;
   try { parsed = JSON.parse(text); } catch { throw new Error("File is not valid JSON."); }
   if (!parsed || typeof parsed !== "object") throw new Error("File is not an Atomia gallery.");
-  const rawItems = Array.isArray(parsed) ? parsed : Array.isArray((parsed as { items?: unknown }).items) ? (parsed as { items: unknown[] }).items : null;
+  const meta = Array.isArray(parsed) ? null : parsed as { version?: unknown; schemaVersion?: unknown; items?: unknown };
+  const fileVersion = typeof meta?.schemaVersion === "number" ? meta.schemaVersion : typeof meta?.version === "number" ? meta.version : 1;
+  if (fileVersion > GALLERY_SCHEMA_VERSION) throw new Error("This file was saved by a newer Atomia version.");
+  const rawItems = Array.isArray(parsed) ? parsed : Array.isArray(meta?.items) ? (meta as { items: unknown[] }).items : null;
   if (!rawItems) throw new Error("No molecules found in this file.");
   const items: SavedMolecule[] = [];
   for (const raw of rawItems) {
@@ -33,7 +39,7 @@ export function parseGalleryJson(text: string): SavedMolecule[] {
     };
     const collection = typeof (entry as { collection?: unknown }).collection === "string" && (entry as { collection?: string }).collection!.trim()
       ? (entry as { collection: string }).collection.trim().slice(0, 40) : undefined;
-    items.push({ id: entry.id, graph, formula: typeof entry.formula === "string" ? entry.formula : "", name: entry.name as LocalizedText, savedAt: typeof entry.savedAt === "number" && Number.isFinite(entry.savedAt) ? entry.savedAt : Date.now(), ...(collection ? { collection } : {}) });
+    items.push({ id: entry.id, graph, formula: typeof entry.formula === "string" ? entry.formula : "", name: entry.name as LocalizedText, savedAt: typeof entry.savedAt === "number" && Number.isFinite(entry.savedAt) ? entry.savedAt : Date.now(), schemaVersion: GALLERY_SCHEMA_VERSION, ...(collection ? { collection } : {}) });
   }
   if (items.length === 0) throw new Error("No valid molecules found in this file.");
   return items;

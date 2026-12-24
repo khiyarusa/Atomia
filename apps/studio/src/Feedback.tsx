@@ -1,6 +1,25 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { t, type Lang } from "@atomia/ui";
 import { useToastStore } from "./toast";
+
+/** Keep Tab/Shift+Tab focus inside an open dialog (manual focus trap, no dependency). */
+export function trapFocus(event: ReactKeyboardEvent<HTMLElement>, container: HTMLElement | null): void {
+  if (event.key !== "Tab" || !container) return;
+  const focusable = Array.from(container.querySelectorAll<HTMLElement>(
+    'button:not([disabled]), a[href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+  )).filter((element) => element.getAttribute("aria-hidden") !== "true");
+  if (focusable.length === 0) return;
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  const active = document.activeElement;
+  if (event.shiftKey && (active === first || !container.contains(active))) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && (active === last || !container.contains(active))) {
+    event.preventDefault();
+    first.focus();
+  }
+}
 
 export function ToastHost({ lang }: { lang: Lang }) {
   const toasts = useToastStore((state) => state.toasts);
@@ -52,6 +71,7 @@ export function ConfirmDialog({ open, lang, title, body, confirmLabel, cancelLab
   danger?: boolean; onConfirm: () => void; onCancel: () => void;
 }) {
   const cancelRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const previousFocus = useRef<Element | null>(null);
   const onCancelRef = useRef(onCancel);
   onCancelRef.current = onCancel;
@@ -72,7 +92,8 @@ export function ConfirmDialog({ open, lang, title, body, confirmLabel, cancelLab
   if (!open) return null;
   return (
     <div className="dialog-backdrop" onClick={(event) => { if (event.target === event.currentTarget) onCancel(); }}>
-      <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title" aria-describedby="dialog-body">
+      <div ref={dialogRef} className="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title" aria-describedby="dialog-body"
+        onKeyDown={(event) => trapFocus(event, dialogRef.current)}>
         <h2 id="dialog-title">{title}</h2>
         <p id="dialog-body" className="muted">{body}</p>
         <div className="dialog-actions">

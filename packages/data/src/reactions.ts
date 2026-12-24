@@ -299,6 +299,34 @@ addReaction(["H2O"], ["H2", "O2"], { type: "decomposition", energyDirection: "en
   effects: ["bubbles"], observations: [loc("Bubbles form at both electrodes — twice as much hydrogen as oxygen", "در هر دو الکترود حباب تشکیل می‌شود — هیدروژن دو برابر اکسیژن")],
   safety: loc("Both product gases are flammable — collect them safely and keep flames away.", "هر دو گاز محصول قابل اشتعال‌اند — ایمن جمع کنید و از شعله دور نگه دارید.") });
 
+// --- Stage 65: hand-authored reactions (balanced by tests) ---
+addReaction(["Fe", "Cl2"], ["FeCl3"], { type: "halogen", name: loc("Iron glows in chlorine gas to form iron chloride", "درخشش آهن در گاز کلر و تشکیل آهن کلرید"),
+  effects: ["heat", "color", "smoke"], hazardLevel: "medium", observations: [loc("The metal glows and brown-red iron chloride smoke forms", "فلز می‌درخشد و دود قهوه‌ای-قرمز آهن کلرید تشکیل می‌شود")],
+  safety: loc("Chlorine is toxic and irritating — only in a fume hood with small amounts.", "کلر سمی و محرک است — فقط در هود و با مقدار کم انجام دهید.") });
+addReaction(["C4H10", "O2"], ["CO2", "H2O"], { type: "combustion", name: loc("Butane burns in a lighter flame", "سوختن بوتان در شعله فندک"),
+  observations: [loc("A bright flame forms soot and water vapour", "شعله روشن دوده و بخار آب تولید می‌کند")],
+  safety: loc("Never use in a small closed space — incomplete burning makes toxic carbon monoxide.", "هرگز در فضای بسته کوچک استفاده نکنید — سوختن ناقص کربن مونوکسید سمی می‌سازد.") });
+addReaction(["CO", "O2"], ["CO2"], { type: "combustion", name: loc("Carbon monoxide burns to carbon dioxide", "سوختن کربن مونوکسید به کربن دی‌اکسید"),
+  observations: [loc("A pale blue flame turns the colourless gas into carbon dioxide", "شعله آبی کم‌رنگ گاز بی‌رنگ را به کربن دی‌اکسید تبدیل می‌کند")],
+  safety: loc("Carbon monoxide is odourless and toxic — never test it outside a controlled lab.", "کربن مونوکسید بی‌بو و سمی است — هرگز بیرون آزمایشگاه کنترل‌شده امتحانش نکنید.") });
+addReaction(["KI", "Cl2"], ["KCl", "I2"], { type: "displacement", category: "displacement", name: loc("Chlorine displaces iodine from potassium iodide", "جایگزینی ید توسط کلر در پتاسیم یدید"),
+  effects: ["color"], hazardLevel: "medium", observations: [loc("The clear solution turns brown as purple iodine forms", "محلول شفاف با تشکیل ید بنفش قهوه‌ای می‌شود")],
+  safety: loc("Halogens and iodine stain and irritate — work in a fume hood with gloves.", "هالوژن‌ها و ید لکه می‌گذارند و محرک‌اند — با دستکش در هود کار کنید.") });
+addReaction(["KNO3"], ["KNO2", "O2"], { type: "decomposition", energyDirection: "endothermic", name: loc("Heating potassium nitrate releases oxygen", "آزاد شدن اکسیژن با گرم کردن پتاسیم نیترات"),
+  conditions: loc("Strong heating in a test tube with a delivery tube", "گرمایش شدید در لوله آزمایش با لوله خروجی"),
+  effects: ["bubbles", "heat"], hazardLevel: "medium", observations: [loc("Gas bubbles form and a glowing splint relights", "حباب گاز تشکیل می‌شود و ترکش ملتهب دوباره روشن می‌شود")],
+  safety: loc("Nitrate melts are strongly oxidising — heat small amounts with eye protection.", "دمای ذوب نیترات اکسیدکننده قوی است — مقدار کم را با محافظ چشم گرم کنید.") });
+addReaction(["HBr", "NaOH"], ["NaBr", "H2O"], { type: "neutralization", name: loc("Hydrobromic acid neutralises sodium hydroxide", "خنثی شدن سدیم هیدروکسید با اسید برومیدریک"),
+  effects: ["heat"], observations: [loc("The solution warms slightly and becomes neutral", "محلول کمی گرم و خنثی می‌شود")],
+  safety: loc("Both reactants are corrosive — add slowly with goggles and gloves.", "هر دو واکنش‌دهنده خورنده‌اند — آهسته و با عینک و دستکش اضافه کنید.") });
+addReaction(["CuCl2", "NaOH"], ["Cu(OH)2", "NaCl"], { type: "precipitation", name: loc("Copper chloride and sodium hydroxide make blue gel precipitate", "تشکیل رسوب ژله‌ای آبی از مس کلرید و سدیم هیدروکسید"),
+  effects: ["precipitate", "color"], observations: [loc("A pale blue gelatinous solid appears in the solution", "جامد ژله‌ای آبی روشن در محلول ظاهر می‌شود")],
+  safety: loc("Copper salts are harmful if swallowed — wash hands and dispose properly.", "نمک‌های مس در صورت بلع مضرند — دست‌ها را بشویید و درست دفع کنید.") });
+addReaction(["NH4Cl", "Ca(OH)2"], ["CaCl2", "NH3", "H2O"], { type: "synthesis", category: "gas-evolution", energyDirection: "endothermic", name: loc("Ammonium chloride and slaked lime release ammonia", "آزاد شدن آمونیاک از آمونیوم کلرید و آهک هیدراته"),
+  conditions: loc("Warm the mixture gently in a fume hood", "مخلوط را با ملایمت در هود آزمایشگاه گرم کنید"),
+  effects: ["bubbles"], hazardLevel: "medium", observations: [loc("A pungent gas turns damp red litmus paper blue", "گاز تند و تیز کاغذ تورنسل قرمز مرطوب را آبی می‌کند")],
+  safety: loc("Ammonia gas is irritating — do this only in a fume hood with small amounts.", "گاز آمونیاک محرک است — فقط در هود و با مقدار کم انجام دهید.") });
+
 export const reactions: ReactionDataLike[] = list;
 export function findReactions(reactants: string[]): ReactionDataLike[] { return byReactantSet.get([...reactants].sort().join("+")) ?? []; }
 export function findReaction(reactants: string[]): ReactionDataLike | undefined { return findReactions(reactants)[0]; }
