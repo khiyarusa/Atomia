@@ -142,8 +142,11 @@ export function analyzeAuditPng(png, region) {
   comps.sort((a, b) => b.n - a.n);
   const minArea = Math.max(4, Math.round(gw * gh * 0.0008));
   const notBorder = (c) => c.minx > 1 && c.miny > 1 && c.maxx < gw - 2 && c.maxy < gh - 2;
-  let kept = comps.filter((c) => c.n >= minArea && notBorder(c)).slice(0, 6);
-  if (kept.length === 0) kept = comps.filter((c) => c.n >= minArea).slice(0, 6);
+  const candidates = comps.filter((c) => c.n >= minArea && notBorder(c));
+  const largestKept = candidates[0]?.n ?? 0;
+  // Ignore tiny speckle components (<12% of the main cluster) so dust/props don't inflate the subject bbox.
+  let kept = candidates.filter((c) => c.n >= Math.max(minArea, Math.round(largestKept * 0.12))).slice(0, 12);
+  if (kept.length === 0) kept = comps.filter((c) => c.n >= minArea).slice(0, 12);
   let subjectBboxShare = 0;
   if (kept.length) {
     let minx = gw, maxx = 0, miny = gh, maxy = 0;

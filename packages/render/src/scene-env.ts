@@ -147,8 +147,9 @@ export function createLabEnvironment(renderer: THREE.WebGLRenderer, scene: THREE
 
   // Glossy laboratory bench.
   const benchMaterial = new THREE.MeshStandardMaterial({
-    color: theme === "day" ? 0x4a6dab : 0x2e4a80,
+    color: theme === "day" ? 0x5576b5 : 0x35528f,
     roughness: 0.28, metalness: 0.30,
+    emissive: theme === "day" ? 0x223a66 : 0x18305c, emissiveIntensity: theme === "day" ? 0.35 : 0.45,
     envMapIntensity: 0.95
   });
   const bench = new THREE.Mesh(new THREE.PlaneGeometry(60, 34), benchMaterial);
@@ -312,8 +313,10 @@ export function createLabEnvironment(renderer: THREE.WebGLRenderer, scene: THREE
   function setTheme(next: LabTheme) {
     theme = next;
     scene.background = theme === "day" ? dayTexture : nightTexture;
-    benchMaterial.color.set(theme === "day" ? 0x4a6dab : 0x2e4a80);
-    renderer.toneMappingExposure = theme === "day" ? 0.94 : 1.42;
+    benchMaterial.color.set(theme === "day" ? 0x5576b5 : 0x35528f);
+    benchMaterial.emissive.set(theme === "day" ? 0x223a66 : 0x18305c);
+    benchMaterial.emissiveIntensity = theme === "day" ? 0.35 : 0.45;
+    renderer.toneMappingExposure = theme === "day" ? 1.02 : 1.48;
     silhouetteMat.opacity = theme === "day" ? 0.08 : 0.12;
     hemi.intensity = theme === "day" ? 1.3 : 1.1;
     glassMat.opacity = theme === "day" ? 0.26 : 0.20;

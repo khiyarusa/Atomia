@@ -504,7 +504,7 @@ export function createReactionRenderer(container: HTMLElement, options: LabRende
   pool.gravity = 0.0; pool.drag = 0.05;
   scene.add(pool.points);
   const flameGeo = new THREE.ConeGeometry(0.28, 0.7, 16, 1, true);
-  const flameMat = new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending, depthWrite: false });
+  const flameMat = new THREE.MeshBasicMaterial({ color: 0xfff0c8, transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending, depthWrite: false });
   const flame = new THREE.Mesh(flameGeo, flameMat);
   flame.position.set(0, 0.55, 0);
   scene.add(flame);
@@ -569,7 +569,7 @@ export function createReactionRenderer(container: HTMLElement, options: LabRende
       (vessel.ring.material as THREE.MeshBasicMaterial).opacity = 0.24 + reaction.glow * 0.5;
     }
     centerFlask.group.rotation.z = swirl;
-    flameMat.opacity = reaction.active && reaction.effects.includes("flame") && !endothermic ? 0.45 + Math.sin(t * 8) * 0.18 : 0;
+    flameMat.opacity = reaction.active && reaction.effects.includes("flame") && !endothermic ? 0.78 + Math.sin(t * 8) * 0.16 : 0;
     flame.scale.y = 1 + Math.sin(t * 7) * 0.16;
     glowLight.intensity = reaction.active ? reaction.glow * (reaction.effects.includes("flame") && !endothermic ? 16 : 8) : 0;
     glowLight.color.set(endothermic ? 0x7dd3fc : reaction.effects.includes("flame") ? 0xf97316 : color);
@@ -680,7 +680,7 @@ export function createStatesRenderer(container: HTMLElement, options: LabRendere
 
   const MAX_PARTICLES = 220;
   const sphereGeo = new THREE.SphereGeometry(1, 22, 16);
-  const atomMat = createAtomMaterial({ emissiveIntensity: 0.45, envMapIntensity: 1.55 });
+  const atomMat = createAtomMaterial({ emissiveIntensity: 0.85, envMapIntensity: 1.55 });
   const mesh = new THREE.InstancedMesh(sphereGeo, atomMat, MAX_PARTICLES);
   mesh.castShadow = true; mesh.receiveShadow = true;
   mesh.frustumCulled = false;
@@ -910,7 +910,7 @@ export function createSandboxRenderer(container: HTMLElement, options: LabRender
 
   const MAX_PARTICLES = 360;
   const atomGeo = new THREE.SphereGeometry(1, 20, 14);
-  const atomMat = createAtomMaterial({ emissiveIntensity: 0.45, envMapIntensity: 1.55 });
+  const atomMat = createAtomMaterial({ emissiveIntensity: 0.85, envMapIntensity: 1.55 });
   const atomMesh = new THREE.InstancedMesh(atomGeo, atomMat, MAX_PARTICLES);
   atomMesh.castShadow = true; atomMesh.receiveShadow = true; atomMesh.frustumCulled = false;
   scene.add(atomMesh);
