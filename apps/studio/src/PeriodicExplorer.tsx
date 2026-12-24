@@ -59,7 +59,7 @@ export function commonIsotopeNeutrons(element: ElementData): number {
 function ElementAtom3D({ element, lang }: { element: ElementData; lang: Lang }) {
   const visual = useMemo(() => ({
     atoms: [{
-      element: element.symbol, color: element.color, position: [0, 0, 0] as [number, number, number], label: element.symbol,
+      element: element.symbol, color: element.color, position: [0, 0, 0] as [number, number, number], radius: 0.62, label: element.symbol,
       atomicNumber: element.z, neutrons: commonIsotopeNeutrons(element), electronShells: element.shells
     }],
     bonds: []

@@ -797,7 +797,7 @@ export function createStatesRenderer(container: HTMLElement, options: LabRendere
         if (pos[iy] < floorY) { pos[iy] = floorY; vel[iy] = Math.abs(vel[iy]) * 0.7 + 0.15; }
         if (pos[iy] > ceilY) { pos[iy] = ceilY; vel[iy] = -Math.abs(vel[iy]) * 0.7; }
       }
-      const radiusBase = phase === "gas" ? 0.155 : phase === "solid" ? 0.185 : 0.18;
+      const radiusBase = phase === "gas" ? 0.18 : phase === "solid" ? 0.215 : 0.21;
       const radius = radiusBase * (1 + Math.sin(elapsed * 2.1 + phaseOffset) * 0.035);
       dummy.position.set(pos[ix], pos[iy] + 0.35, pos[iz]);
       dummy.rotation.set(0, 0, 0);
