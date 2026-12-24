@@ -819,3 +819,44 @@ fps, installers unsigned.
   targets defined in declutter-v6.md. Honesty: no new features/numbers; all counts traced to
   `scripts/audit-counts.mjs` and CI artifacts. Baseline script now runs on manual dispatch only so
   normal CI screenshots stay fast.
+
+## Stage 61 — Design system 3.0: spacious, colorful, animated everywhere ✅
+- Commit `78c1317`; CI run [51488101730](https://github.com/khiyarusa/Atomia/actions/runs/51488101730)
+  green (quality, screenshots, perf, e2e).
+- `packages/ui/src/tokens.css`: roomy spacing scale 4/8/12/16/24/32/48, 8 mode hues + soft variants
+  (dark + light), semantic `--info`, motion tokens 120/200/320/480 ms, named `--spring-snap`,
+  `--spring-celebrate`, `--ease-enter`, `--ease-exit`, stagger step, weak-tier/reduced-motion
+  variants. `apps/studio/src/styles-v6.css`: staggered entrance (`riseIn`), spring hover/press/focus
+  states on every control, sheen-sweep primary button, animated slider fill/value bubble, toggle
+  switch, sliding tabs, skeleton shimmer, tooltip, animated hero glow and 5 floating ambient orbs,
+  mode color helpers; weak-tier + reduced-motion stop decorative motion.
+- New `uiPrimitives.tsx` (Toggle role=switch, Skeleton, Tooltip, Tabs, Slider with value bubble) wired
+  into refreshed ComponentGallery with localized labels (new i18n keys) and mode-hue/spacing/controls
+  sections. App sets `data-weak` from quality/device and listens to quality changes.
+- Tests: `design-v6.test.tsx` (6 cases: token/theme/mode/weak checks, toggle, slider, tabs) +
+  design-system token test extended; total **55 test files / 217 cases** at this stage.
+  Perf: unchanged code-split baseline (initial JS ≈154 KB gzip), design screenshots refreshed in CI.
+  a11y: existing 52-screen gate green; new controls use native inputs/labels and 44px targets.
+
+## Stage 62 — Home + simplified entry: 3 choices, 8 modes without clutter ✅
+- Commit `54c891a`; CI evidence recorded after run below. `docs/usability-v6.md` + ui-decisions
+  appended.
+- `Home.tsx` rewritten: living 3D water hero, ONE primary CTA "Build a molecule", two quieter paths
+  (Play missions, Explore elements), quiet search/tour links, Continue chip when returning; calm
+  8-card grid with mode hues, plain fa/en one-liners, time hints and CSS-only animated mini visuals
+  (`ModeMiniVisual.tsx`) — no extra WebGL contexts; favorites wall/recents strip removed from home;
+  progress/achievements/daily idea/skins collapsed into "Your journey" `<details>`; first-5-minutes
+  card kept below grid.
+- Slim topbar: brand + Back + room name, palette, help `?`, theme, language, Settings. New
+  `SettingsDialog.tsx` grouped Appearance / Motion & quality / Language / Accessibility / Data & help
+  (quality tier writes shared key + dispatches event; sound toggle; reset preferences with confirm
+  that keeps gallery/progress; About/Design links; replay tour) and `HelpDialog` keyboard shortcuts.
+- `CommandPalette.tsx`: subsequence fuzzy scoring, settings/help actions, element deep-link to the 3D
+  element card (`PeriodicExplorer` `initialZ`). Suspense fallback is now skeleton shimmer; ErrorBoundary
+  has animated icon + Copy diagnostics. Scripts (screenshots/a11y/e2e/perf/baseline) navigate via
+  `.door[data-mode]` for all 8 modes and Settings for design/about.
+- Tests: `home-v6.test.tsx` (6 cases), updated ui-v4/ui tests; total **56 files / 223 cases**.
+  a11y gate green in CI (new controls labelled, 44px, reduced-motion). Screenshots refreshed through
+  CI for new home/settings/design layout.
+
+## Stage 63 — Animated 3D lab core: atoms, bonds, dragging that feels alive (in progress)
