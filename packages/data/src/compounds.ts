@@ -243,7 +243,7 @@ addCompound({ en: "Aspirin", fa: "آسپیرین", formula: "C9H8O4", category: 
   uses: [loc("Pain relief and fever reduction (take as directed)", "تسکین درد و پایین‌آوردن تب (طبق دستور مصرف کنید)")],
   hazards: [loc("Medicine — follow a doctor's or label's directions.", "دارو — طبق دستور پزشک یا برچسب مصرف کنید.")],
   funFact: loc("Aspirin comes from a compound once found in willow bark.", "آسپیرین از ترکیبی می‌آید که زمانی در پوست بید پیدا می‌شد.") });
-addCompound({ en: "Caffeine", fa: "کافئین", formula: "C8H10N4O2", category: "biomolecule",
+addCompound({ en: "Caffeine", fa: "کافئین", smiles: "CN1C=NC2=C1C(=O)N(C)C(=O)N2C", formula: "C8H10N4O2", category: "biomolecule",
   uses: [loc("Natural stimulant in coffee, tea and cocoa", "محرک طبیعی در قهوه، چای و کاکائو")],
   hazards: [loc("Large doses cause jitters and trouble sleeping.", "دوز زیاد باعث بی‌قراری و بی‌خوابی می‌شود.")],
   funFact: loc("Caffeine is the wake-up molecule in coffee and tea.", "کافئین مولکول بیدارکننده قهوه و چای است.") });

@@ -12,7 +12,36 @@ import { pushToast } from "./toast";
 import { GuidedHint } from "./GuidedHint";
 import { MoleculeScene } from "./MoleculeScene";
 import { formulaOrSymbolVisual } from "./moleculeVisual";
+import { compounds } from "@atomia/data";
 const BEST_KEY = "atomia.quiz.best.v1";
+
+/**
+ * Scene shown by the deterministic CI capture (screenshots.mjs sets __ATOMIA_DETERMINISTIC__).
+ * Chosen by stable compound id, never by position in the curated list: the preview is resolved
+ * through compoundByFormula, so the entry must carry a real bonded graph (atoms + bonds).
+ */
+const CAPTURE_COMPOUND_ID = "caffeine";
+
+/** The compound the deterministic capture shows, or null when it is missing from the data. */
+export function captureCompound(): (typeof compounds)[number] | null {
+  return compounds.find((compound) => compound.id === CAPTURE_COMPOUND_ID) ?? null;
+}
+
+/**
+ * Deterministic first flashcard for screenshots and tests. Uses the ordinary makeFlashcard
+ * path with a seeded RandomFn, so the question is a real flashcard (same shape, SRS ref and
+ * explanation as any other) and every call with the same inputs returns the same question.
+ */
+export function deterministicQuizQuestion(lang: Lang): QuizQuestion {
+  const target = captureCompound();
+  if (!target) return makeFlashcard(lang, () => 0.25);
+  // makeFlashcard draws random() for: branch test, list pick, id suffix.
+  const index = compounds.indexOf(target);
+  const pickValue = (index + 0.5) / compounds.length;
+  const sequence = [0.25, pickValue, 0.25];
+  let call = 0;
+  return makeFlashcard(lang, () => sequence[call++ % sequence.length]);
+}
 function loadBest(): number { if (typeof localStorage === "undefined") return 0; try { return Number.parseInt(localStorage.getItem(BEST_KEY) ?? "0", 10) || 0; } catch { return 0; } }
 function saveBest(value: number): void { if (typeof localStorage === "undefined") return; try { localStorage.setItem(BEST_KEY, String(value)); } catch { /* ignore */ } }
 const KIND_KEY: Record<string, StringKey> = { molecule: "questionMolecule", element: "questionElement", balance: "questionBalance", flashcard: "questionFlashcard", reaction: "questionReaction", state: "questionState" };
@@ -29,7 +58,7 @@ export function QuizLab({ lang }: { lang: Lang }) {
   const [totals, setTotals] = useState(() => loadQuizTotals());
   const [question, setQuestion] = useState<QuizQuestion>(() => {
     const deterministic = typeof window !== "undefined" && Boolean((window as unknown as { __ATOMIA_DETERMINISTIC__?: boolean }).__ATOMIA_DETERMINISTIC__);
-    if (deterministic) return makeFlashcard(lang, () => 0.25);
+    if (deterministic) return deterministicQuizQuestion(lang);
     const due = nextDueFlashcard(lang, loadSrsQueue());
     return due ?? makeFlashcard(lang);
   });
@@ -141,7 +170,7 @@ export function QuizLab({ lang }: { lang: Lang }) {
       <GuidedHint id="quiz" lang={lang} messageKey="hintQuiz" />
       {questionPreview && (
         <section className="quiz-3d panel-card" aria-label={`${t("quizMolecule3d", lang)} ${questionPreview.label}`}>
-          <MoleculeScene visual={questionPreview.visual} lang={lang} showLabels={false} showOrbitals={false} showParticles={false} autoRotate accentColor="#c084fc" ariaLabel={`${t("quizMolecule3d", lang)} ${questionPreview.label}`} />
+          <MoleculeScene visual={questionPreview.visual} lang={lang} showLabels showOrbitals={false} showParticles autoRotate accentColor="#c084fc" ariaLabel={`${t("quizMolecule3d", lang)} ${questionPreview.label}`} />
           <p className="muted small">{t("quizMoleculeHint", lang)}</p>
         </section>
       )}
