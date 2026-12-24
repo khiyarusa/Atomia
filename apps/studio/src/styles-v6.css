@@ -372,3 +372,6 @@ html[data-theme="light"] .mini-visual { background: radial-gradient(circle at 30
 @keyframes errorBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px) rotate(-4deg); } }
 .state-error-bounce { animation: errorBounce 1.6s var(--spring-snap) infinite; }
 @media (prefers-reduced-motion: reduce) { .state-error-bounce { animation: none !important; } }
+
+/* Stage 62 a11y fix-forward: Continue chip needs a 44px touch target */
+.continue-chip { display: inline-flex; align-items: center; min-height: var(--control-height); padding-inline: 14px; }
