@@ -134,10 +134,22 @@ try {
   for (const mode of soakModes) {
     await page.locator(".brand").click();
     await page.waitForSelector(".doors", { timeout: 15000 });
-    const switchStart = Date.now();
-    await page.locator(`.door[data-mode="${mode}"]`).click();
-    await page.waitForFunction(() => { const main = document.querySelector("main"); return Boolean(main) && !main.classList.contains("home"); }, { timeout: 10000 }).catch(() => undefined);
-    modeSwitchSamples.push(Date.now() - switchStart);
+    const elapsedMs = await page.evaluate(async (targetMode) => {
+      const start = performance.now();
+      const door = document.querySelector(`.door[data-mode="${targetMode}"]`);
+      if (!door) return 9999;
+      door.click();
+      await new Promise((resolve) => {
+        const check = () => {
+          const main = document.querySelector("main");
+          if (main && !main.classList.contains("home")) resolve();
+          else setTimeout(check, 0);
+        };
+        check();
+      });
+      return performance.now() - start;
+    }, mode);
+    modeSwitchSamples.push(Math.round(elapsedMs));
     await page.waitForTimeout(120);
   }
   const sortedSwitch = modeSwitchSamples.slice().sort((a, b) => a - b);
