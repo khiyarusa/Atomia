@@ -1,9 +1,9 @@
-# ⚛️ Atomia 6.0
+# ⚛️ Atomia 7.0
 **A true 3D, animated, colourful chemistry laboratory anyone can play with — now tidier, livelier and deeper.**
 
 Open the app and one big button says **Build a molecule**. Build water, watch reactions bubble and glow, explore all 118 elements, run a free 3D sandbox, complete short story missions, practice with friendly quizzes and keep your creations in a living 3D gallery. No account, no cost, works offline, full English + Persian (RTL), light and dark lab themes, web and desktop (Windows / macOS / Linux).
 
-[فارسی](README.fa.md) · [Release 6.0.0](https://github.com/khiyarusa/Atomia/releases/tag/v6.0.0)
+[فارسی](README.fa.md) · [Release 7.0.0](https://github.com/khiyarusa/Atomia/releases/tag/v7.0.0)
 
 ## Screenshots (real CI captures — desktop 1280×800, mobile 390×844, light/dark, anti-paper pixel proof)
 ![Atomia home — true 3D lab hero](docs/screenshots/home-en.png)
@@ -15,7 +15,14 @@ Open the app and one big button says **Build a molecule**. Build water, watch re
 ![Home in Persian (RTL)](docs/screenshots/home-fa.png)
 ![Light lab theme](docs/screenshots/home-en-light.png)
 
-## What makes v6 special
+## What v7 adds (real living 3D scenes + screenshot truth gates)
+- **Richer lab everywhere:** glossy PBR element materials with procedural bump/roughness + rim, key/fill/rim/hemisphere lights + generated environment, lab bench/grid, glassware with coloured liquids, periodic-table wall poster, coloured ambient dust, contact shadows, ACES tone-mapped post pipeline (bloom/DOF/vignette by tier), closer deterministic framing.
+- **Atom & molecule detail:** detailed nucleus cluster (protons = Z, common-isotope neutrons), electron shell rings with moving electrons and highlighted valence shell in Periodic detail/spotlight, chemically correct bond geometry (water 104.5°, methane tetrahedral, CO₂ linear, ammonia ~107°), visible bond orders, collision-avoided labels with ion notation, VSEPR-inspired layouts (honest limit).
+- **Living scenes:** N₂/H₂O/CO₂/CH₄-style home trio, builder example hologram + rich templates, glowing caffeine gallery piece, micro-atomic element study, glassware reactions with data-driven bubbles/heat/precipitate/flame (no reaction = no fireworks) + teaching timeline scrub/pause/step, temperature/pressure state chamber, 54-particle sandbox, live 3D quiz clue and mission target.
+- **Screenshot truth system:** every CI screenshot has scene/tier/theme/lang/viewport/seed/commit/census/metrics provenance + sidecar JSON; `scripts/v7-gates.mjs` enforces plan §5.2 pixel floors (colours, entropy, luminance, edges, saturation, flat share, highlights/shadows, subject coverage, hue diversity, animation delta, cross-scene DIVERSITY) on canvas regions plus live census vs committed manifests, and four committed negative fixtures (plain circles, empty stage, flat UI, frozen rich) that must fail at every tier floor. Baselines change only through explicit reviewed refresh dispatch; contact sheet artifact; metrics/property tests.
+- **UI & words:** home shows max 3 primary choices with all labs behind one quiet disclosure; Comfortable/Compact spacing setting; creator corner links in About (Telegram @mozrd, Rubika @angosht0); copy lint purge list; 84-combo fa/en × sizes × 200% vertical-text DOM regression (0 violations across 9,575 text elements) + random-string property test.
+
+## What makes v7 special
 - 🧹 **Spacious, uncluttered, beginner-first:** home has one primary CTA (Build a molecule), two quieter
   paths (Play missions, Explore elements) and a calm 8-card mode grid with CSS-only living mini-visuals.
   Progress, achievements, daily idea and cosmetic skins live in a collapsed "Your journey" panel. The
@@ -50,7 +57,7 @@ Open the app and one big button says **Build a molecule**. Build water, watch re
   chains; **15** everyday chemistry bridges. Rule-based plain-language explanation engine for
   valid/over-valence/unknown/formula-only/charged structures. Unknown shapes say unknown plainly and
   never get invented names/properties. Not a quantum simulator.
-- 🌍 **English + Persian (full RTL):** **808** catalog strings with fa/en parity, Persian-script and
+- 🌍 **English + Persian (full RTL):** **819** catalog strings with fa/en parity, Persian-script and
   placeholder tests, localized digits, LTR-isolated formulas/equations, light+dark WCAG AA tokens.
 - ♿ **Accessibility:** full keyboard paths, skip link, visible focus, dialog focus traps + Esc restore,
   `?` shortcuts help, screen-reader narration, reduced motion, 44px touch targets, rem text scaling,
@@ -78,11 +85,11 @@ npm run build          # outputs apps/studio/dist
 npm run preview        # serve locally on :4173
 ```
 ### Desktop installers (built by GitHub Actions on Windows / macOS / Linux)
-Download from [Release 6.0.0](https://github.com/khiyarusa/Atomia/releases/tag/v6.0.0):
+Download from [Release 7.0.0](https://github.com/khiyarusa/Atomia/releases/tag/v7.0.0):
 - Windows: `.exe` (NSIS setup) and `.msi`
 - Linux: `.AppImage`, `.deb`, `.rpm`
 - macOS: `.dmg` (Intel build; unsigned)
-- `SHA256SUMS.txt` checksums and `atomia-6.0.0-screenshots.tar.gz`
+- `SHA256SUMS.txt` checksums and `atomia-7.0.0-screenshots.tar.gz`
 Installers are **unsigned** (owner signing step). Desktop bundles are built only on GitHub Actions.
 
 ### System requirements
@@ -99,9 +106,9 @@ Installers are **unsigned** (owner signing step). Desktop bundles are built only
 | Reactions | **82** hand-curated, atom-balanced, 8 categories, observations, safety |
 | Missions | **19** hand-designed missions across **6** story chains |
 | Everyday bridges | **15** linked to real curated compounds |
-| Strings | **808** bilingual catalog strings with parity tests |
-| Tests | **64** test files / **263** cases + Playwright E2E (en/fa) + 52-screen a11y gate in CI |
-| CI screenshots | **54** desktop 1280×800 + 36 compact 800×600 baseline pack + 18 mobile 390×844 + 4 color-blind simulations |
+| Strings | **819** bilingual catalog strings with parity tests |
+| Tests | **72** test files / **304** cases + Playwright E2E (en/fa) + 52-screen a11y gate in CI |
+| CI screenshots | **62** desktop 1280×800 (each with sidecar manifest JSON + v7 pixel gates) + 36 compact 800×600 baseline pack + 18 mobile 390×844 + 4 color-blind simulations |
 
 ## Development & quality gates
 ```bash
@@ -122,12 +129,12 @@ node scripts/perf-report.mjs         # throttled weak-profile budgets + 5-minute
 Workspace layout: `apps/studio` (React + Vite + Tauri), `packages/chem` (pure TS engine), `packages/data`
 (validated datasets), `packages/render` (Three.js renderer/lab scenes), `packages/ui` (tokens/i18n/a11y).
 Heavy builds, screenshots, perf and installers run on GitHub Actions; local weak machines run typecheck +
-unit tests only. See `docs/handover-v6.md` for architecture, adding content, tiers and CI maps.
+unit tests only. See `docs/handover-v7.md` for architecture, adding content, tiers and CI maps.
 
 ## Reports & docs
 `docs/audit-v6.md` · `docs/declutter-v6.md` · `docs/perf-v6.md` · `docs/chemistry-v6.md` ·
 `docs/modes-v6.md` · `docs/usability-v6.md` · `docs/bug-sweep-v6.md` · `docs/copy-v6.md` ·
-`docs/a11y-audit.md` · `docs/handover-v6.md` · `docs/RELEASE-6.0.md` · `docs/screenshots/`
+`docs/a11y-audit.md` · `docs/handover-v7.md` · `docs/RELEASE-7.0.md` · `docs/screenshots/`
 (`docs/reports/` holds CI visual-proof, diff and perf reports).
 
 ## Honest limits

@@ -1,5 +1,52 @@
 # Changelog
 
+## 7.0.0 — Real Living 3D Lab (2026-12-24)
+
+### English
+- **Real scenes, not circles:** richer lab backdrop with bench grid, coloured glassware liquids, periodic-table
+  wall poster and ambient dust; PBR atom materials with bump/roughness + rim; contact shadows; ACES OutputPass
+  color pipeline fix; tier-gated bloom/DOF/vignette; deterministic closer framing for hero subjects.
+- **Atom & molecule detail:** nucleus clusters (protons = Z, common-isotope neutrons), shell rings/electrons,
+  highlighted valence shell in Periodic detail/spotlight; correct VSEPR angles; bond orders; collision-avoided
+  labels; builder empty-state ethanol hologram; caffeine gallery/quiz pieces; ethanol builder capture.
+- **Living lab:** pooled tier-budgeted ambient dust, brighter state particles, reaction flame/bubbles/steam
+  effects driven by engine outcomes + teaching timeline scrub/pause/step, states temperature/pressure spacing
+  and speed data model with monotonic property tests, reduced-motion calm scenes.
+- **Screenshot truth gates:** per-shot provenance + sidecar JSON + live census; `scripts/v7-gates.mjs` enforces
+  plan §5.2 floors on canvas regions, animation delta, cross-scene pHash diversity ≥12, census vs committed
+  manifests, and four negative fixtures (plain circles/empty/flat/frozen) that must fail at every tier floor;
+  contact sheet artifact; auto-refresh retired (explicit reviewed dispatch only); metrics + fixture tests.
+- **UI & words:** home max 3 primary choices + quiet More labs disclosure; Comfortable/Compact spacing; creator
+  corner links (Telegram @mozrd, Rubika @angosht0); copy lint purge list; 84-combo vertical-text DOM
+  regression (0 violations, 9,575 elements) + random fa/en string property test; a11y 52 screens / 2,519 controls.
+- **Engine depth & docs:** contracts doc + property tests (chemistry/layout/tiers/persistence/rendering),
+  perf v7 report (initial JS 169,669 B gzip, TTI 1,876 ms, soak growth 0 B, weak p95 99.9 ms software GL),
+  visual QA, handover v7, bug sweep v7.
+- **Quality:** **72 test files / 304 tests**, Playwright E2E beginner en+fa (first molecule 7.1 s en / 7.7 s fa),
+  62 desktop CI screenshots with sidecars + contact sheet + tiers, a11y/vertical-text gates green. Chemistry
+  remains honest rule-based valence/bonds + curated data (not quantum); installers unsigned (owner step).
+
+### فارسی
+- **صحنه‌های واقعی به‌جای دایره‌های ساده:** پس‌زمینه آزمایشگاه با میز شبکه‌دار، شیشه‌آلات با مایع‌های رنگی،
+  پوستر جدول تناوبی و غبار محیطی؛ متریال PBR با برجستگی/زبری و رینگ نور؛ سایه تماس؛ اصلاح خط رنگ ACES؛
+  بلوم/عمق میدان/وینیت بر اساس رده؛ کادربندی نزدیک‌تر و قطعی برای سوژه اصلی.
+- **جزئیات اتم و مولکول:** خوشه هسته (پروتون = Z و نوترون ایزوتوپ رایج)، پوسته‌ها و الکترون‌های متحرک و
+  پوسته ظرفیتی برجسته در جزئیات جدول تناوبی؛ زاویه‌های VSEPR درست؛ مرتبه پیوند؛ برچسب بدون برخورد؛ شبح
+  نمونه در مولکول‌ساز خالی؛ کافئین در گالری و آزمون؛ الگوی اتانول در ضبط مولکول‌ساز.
+- **آزمایشگاه زنده:** غبار محیطی مخزنی بر اساس رده، ذرات حالت روشن‌تر، شعله/حباب/بخار واکنش از نتیجه موتور
+  + خط زمانی آموزش (کشیدن/توقف/قدم)، مدل داده سرعت و فاصله حالت‌ها با تست‌های یکنواختی، آرام در کاهش حرکت.
+- **دروازه‌های حقیقت تصویر:** سرشماری زنده + مانیفست کنار هر PNG؛ `scripts/v7-gates.mjs` کف‌های پلان §۵.۲ را
+  روی ناحیه بوم، تغییر انیمیشن، تنوع صحنه‌ها ≥۱۲، سرشماری در برابر مانیفست و چهار نمونه منفی (دایره ساده،
+  خالی، صاف، یخ‌زده) را در هر رده بررسی می‌کند؛ برگه تماس؛ حذف به‌روزرسانی خودکار؛ تست معیارها و نمونه‌ها.
+- **رابط و کلمات:** صفحه اصلی حداکثر ۳ انتخاب اصلی + بخش آرام «بیشتر»؛ فاصله راحت/فشرده؛ پیوندهای سازنده
+  در درباره؛ لینت متن؛ رگرسیون متن عمودی ۸۴ ترکیب (۰ تخلف در ۹٬۵۷۵ عنصر) + تست ویژگی رشته تصادفی؛ دسترس‌پذیری
+  ۵۲ صفحه / ۲٬۵۱۹ کنترل.
+- **عمق موتور و مستندات:** قراردادها + تست‌های ویژگی (شیمی/چیدمان/رده‌ها/ذخیره‌سازی/رندر)، گزارش کارایی
+  نسخه ۷، کیفیت بصری، تحویل و رفع اشکال نسخه ۷.
+- **کیفیت:** **۷۲ فایل تست / ۳۰۴ تست**، E2E مبتدی fa+en، ۶۲ تصویر CI با مانیفست کنار هر کدام + برگه تماس،
+  دروازه‌های دسترس‌پذیری و متن عمودی سبز. شیمی همچنان قواعد ظرفیت/پیوند + داده گردآوری‌شده است (نه کوانتومی)؛
+  نصب‌کننده‌ها بدون امضای دیجیتال (گام مالک).
+
 ## 6.0.0 — Living Colorful 3D Lab (2026-12-24)
 
 ### English
