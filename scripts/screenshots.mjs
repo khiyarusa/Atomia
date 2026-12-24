@@ -32,7 +32,7 @@ async function boxFor(page, selector) {
 }
 async function shot(page, name, options = {}) {
   await page.waitForTimeout(options.settle ?? 500);
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.evaluate(() => { document.documentElement.dataset.screenshot = "1"; window.scrollTo(0, 0); });
   await page.waitForTimeout(80);
   const file = path.join(outDir, name);
   const scene = await boxFor(page, options.sceneSelector);
@@ -122,7 +122,7 @@ try {
   const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"] });
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, reducedMotion: "no-preference", colorScheme: "dark" });
   // Deterministic UI captures: fix the auto quality probe to Balanced unless a tier shot overrides it.
-  await context.addInitScript(() => { try { if (!localStorage.getItem("atomia.quality")) localStorage.setItem("atomia.quality", "medium"); window.__ATOMIA_DETERMINISTIC__ = true; } catch { /* ignore */ } });
+  await context.addInitScript(() => { try { if (!localStorage.getItem("atomia.quality")) localStorage.setItem("atomia.quality", "medium"); window.__ATOMIA_DETERMINISTIC__ = true; document.addEventListener("DOMContentLoaded", () => { document.documentElement.dataset.screenshot = "1"; }); } catch { /* ignore */ } });
   const page = await context.newPage();
   const modes = [
     ["home", null], ["builder", "builder"], ["reactions", "reactions"], ["periodic", "periodic"],

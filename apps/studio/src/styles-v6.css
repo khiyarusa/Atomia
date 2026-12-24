@@ -535,3 +535,11 @@ html[data-weak="1"] .periodic-grid .element-tile, html[data-weak="1"] .mission-n
   .topbar { padding: 8px 10px; }
   .topbar-actions { width: 100%; justify-content: flex-end; }
 }
+
+/* Deterministic CI screenshot capture: stop decorative CSS loops so software GL screenshots stay fast.
+   WebGL canvas motion (500ms motion pairs) is unaffected and still proven by the anti-paper gate. */
+html[data-screenshot="1"] *, html[data-screenshot="1"] *::before, html[data-screenshot="1"] *::after {
+  animation: none !important;
+}
+html[data-screenshot="1"] .ambient-orbs { display: none; }
+html[data-screenshot="1"] .home-hero::after { display: none; }

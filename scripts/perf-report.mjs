@@ -173,6 +173,7 @@ try {
 } catch (error) {
   report.runtime.error = String(error);
   report.violations.push("perf run failed: " + String(error));
+  console.error("PERF RUN FAILED:", error);
 } finally {
   try { server.close(); } catch { /* ignore */ }
 }
@@ -182,10 +183,10 @@ if (report.runtime.domContentLoadedMs === null || report.runtime.domContentLoade
 if (report.runtime.interactiveMs === null || report.runtime.interactiveMs > budgets.interactiveMs) report.violations.push(`interactive ${report.runtime.interactiveMs} > ${budgets.interactiveMs}`);
 if (report.runtime.moleculeStats && report.runtime.moleculeStats.drawCalls > budgets.moleculeDrawCalls) report.violations.push(`molecule draw calls ${report.runtime.moleculeStats.drawCalls} > ${budgets.moleculeDrawCalls}`);
 if (!report.runtime.moleculeStats || report.runtime.moleculeStats.drawCalls === 0) report.violations.push("molecule draw calls not measured");
-if (report.runtime.soak.cycles < 2) report.violations.push("soak cycles < 2");
+if (!report.runtime.soak || report.runtime.soak.cycles < 2) report.violations.push("soak cycles < 2");
 if (report.runtime.lowTierP95Ms && report.runtime.lowTierP95Ms > budgets.weakP95CeilingMs) report.violations.push(`weak-tier p95 frame time ${report.runtime.lowTierP95Ms} ms > ${budgets.weakP95CeilingMs} ms software-GL stall ceiling (hardware target ${budgets.weakP95TargetMs} ms)`);
 if (report.runtime.usedJSHeapBytes !== null && report.runtime.usedJSHeapBytes > budgets.jsHeapBytes) report.violations.push(`JS heap ${report.runtime.usedJSHeapBytes} > ${budgets.jsHeapBytes}`);
-if (report.runtime.soak?.endHeapBytes !== null && report.runtime.soak?.endHeapBytes > budgets.soakHeapBytes) report.violations.push(`soak heap ${report.runtime.soak.endHeapBytes} > ${budgets.soakHeapBytes}`);
+if (report.runtime.soak && report.runtime.soak.endHeapBytes !== null && report.runtime.soak.endHeapBytes > budgets.soakHeapBytes) report.violations.push(`soak heap ${report.runtime.soak.endHeapBytes} > ${budgets.soakHeapBytes}`);
 if (report.runtime.soak && report.runtime.soak.growthBytes > budgets.soakGrowthBytes) report.violations.push(`soak heap growth ${report.runtime.soak.growthBytes} > ${budgets.soakGrowthBytes}`);
 if (report.runtime.modeSwitch && report.runtime.modeSwitch.medianMs > budgets.modeSwitchMs) report.violations.push(`mode switch median ${report.runtime.modeSwitch.medianMs} ms > ${budgets.modeSwitchMs} ms`);
 if (!report.runtime.lowTierFpsMeasured || report.runtime.lowTierFpsMeasured < budgets.lowTierFpsFloor) report.violations.push(`low-tier FPS ${report.runtime.lowTierFpsMeasured} < ${budgets.lowTierFpsFloor}`);

@@ -89,7 +89,7 @@ try {
   await startServer();
   const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"] });
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, reducedMotion: "no-preference", colorScheme: "dark" });
-  await context.addInitScript(() => { try { localStorage.setItem("atomia.quality", "low"); localStorage.setItem("atomia.batterySaver", "on"); window.__ATOMIA_DETERMINISTIC__ = true; } catch { /* ignore */ } });
+  await context.addInitScript(() => { try { localStorage.setItem("atomia.quality", "low"); localStorage.setItem("atomia.batterySaver", "on"); window.__ATOMIA_DETERMINISTIC__ = true; } catch { /* ignore */ } document.addEventListener("DOMContentLoaded", () => { document.documentElement.dataset.screenshot = "1"; }); });
   const page = await context.newPage();
   for (const lang of ["en", "fa"]) {
     await page.goto("http://127.0.0.1:4179/", { waitUntil: "networkidle" });
