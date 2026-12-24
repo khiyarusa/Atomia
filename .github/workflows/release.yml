@@ -108,14 +108,16 @@ jobs:
         run: |
           mkdir -p release
           find dist-assets -type f \( -name "*.AppImage" -o -name "*.deb" -o -name "*.rpm" -o -name "*.msi" -o -name "*.exe" -o -name "*.dmg" \) ! -name "linuxdeploy*" -exec cp {} release/ \;
-          tar czf release/atomia-5.0.0-screenshots.tar.gz dist-assets/screenshots
+          tar czf release/atomia-6.0.0-screenshots.tar.gz dist-assets/screenshots
           ls -la release
       - name: Installer size budgets (Stage 47)
         run: node scripts/check-installer-size.mjs release
-      - name: Publish GitHub Release 5.0.0
+      - name: Checksums (SHA-256)
+        run: cd release && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - name: Publish GitHub Release 6.0.0
         uses: softprops/action-gh-release@v2
         with:
-          name: Atomia 5.0.0 — True 3D Animated Colorful Lab
-          body_path: docs/RELEASE-5.0.md
+          name: Atomia 6.0.0 — Living Colorful 3D Lab
+          body_path: docs/RELEASE-6.0.md
           files: release/*
           fail_on_unmatched_files: false
