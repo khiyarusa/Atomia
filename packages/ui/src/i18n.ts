@@ -618,7 +618,29 @@ const strings = {
   hintGallery: { en: "Tip: press Compare on two molecules to see them side by side, and sort saves into collections.", fa: "نکته: روی «مقایسه» دو مولکول بزن تا کنار هم ببینی‌شان، و ذخیره‌ها را در مجموعه‌ها مرتب کن." },
   hintQuests: { en: "Tip: pick a story arc, tick each step honestly, then pass the learning check to earn your stars.", fa: "نکته: یک کمان داستانی انتخاب کن، هر مرحله را صادقانه تیک بزن، بعد بررسی یادگیری را رد کن تا ستاره بگیری." },
   hintStates: { en: "Tip: drag temperature past the melting and boiling marks and read the short explanation line under the chamber.", fa: "نکته: دما را از خط ذوب و جوش عبور بده و خط توضیح کوتاه زیر اتاقک را بخوان." },
-  hintSandbox: { en: "Tip: nothing here can break permanently — every action can be undone and you can save a snapshot anytime.", fa: "نکته: اینجا هیچ چیز برای همیشه خراب نمی‌شود — هر کاری برگشت‌پذیر است و هر وقت خواستی می‌توانی عکس‌برداری ذخیره کنی." }
+  hintSandbox: { en: "Tip: nothing here can break permanently — every action can be undone and you can save a snapshot anytime.", fa: "نکته: اینجا هیچ چیز برای همیشه خراب نمی‌شود — هر کاری برگشت‌پذیر است و هر وقت خواستی می‌توانی عکس‌برداری ذخیره کنی." },
+  designKitBadge: { en: "Atomia UI Kit v3", fa: "کیت رابط اتومیا نسخه ۳" },
+  designSpacingTitle: { en: "Spacing scale", fa: "مقیاس فاصله‌ها" },
+  designSpacingCaption: { en: "Roomy rhythm: 4 · 8 · 12 · 16 · 24 · 32 · 48", fa: "ریتم جادار: ۴ · ۸ · ۱۲ · ۱۶ · ۲۴ · ۳۲ · ۴۸" },
+  designModeHuesTitle: { en: "Mode colors", fa: "رنگ اتاق‌ها" },
+  designControlsTitle: { en: "Toggles, sliders, tabs & tooltips", fa: "کلیدها، نوارها، زبانه‌ها و راهنماها" },
+  designToggleLabel: { en: "Living atoms", fa: "اتم‌های زنده" },
+  designToggleHint: { en: "Gentle breathing and spring — turns off with reduced motion.", fa: "تنفس آرام و فنر — با حرکت کمتر خاموش می‌شود." },
+  designTabsTitle: { en: "Animated tabs", fa: "زبانه‌های متحرک" },
+  designTabOne: { en: "Explore", fa: "کشف" },
+  designTabTwo: { en: "Build", fa: "ساختن" },
+  designTabThree: { en: "Learn", fa: "یادگیری" },
+  designTabPanel: { en: "One clear panel at a time.", fa: "هر بار یک پنل روشن." },
+  designTooltipText: { en: "Focus or hover me for a hint", fa: "برای راهنما روی من بایست یا فوکوس کن" },
+  designTooltipTrigger: { en: "What is this?", fa: "این چیست؟" },
+  designSliderTitle: { en: "Temperature with live value", fa: "دما با مقدار زنده" },
+  designSkeletonTitle: { en: "Loading skeleton", fa: "اسکلت بارگذاری" },
+  designSkeletonHint: { en: "Calm shimmer while a room wakes up.", fa: "درخشش آرام تا وقتی اتاق آماده شود." },
+  designTempSample: { en: "298 K", fa: "۲۹۸ کلوین" },
+  designMotionFast: { en: "120 ms micro", fa: "۱۲۰ میلی‌ثانیه" },
+  designMotionBase: { en: "200 ms quick", fa: "۲۰۰ میلی‌ثانیه" },
+  designMotionSlow: { en: "320 ms spring", fa: "۳۲۰ میلی‌ثانیه فنری" },
+  designMotionLong: { en: "480 ms celebrate", fa: "۴۸۰ میلی‌ثانیه جشن" }
 } as const satisfies Record<string, { en: string; fa: string }>;
 export type StringKey = keyof typeof strings;
 export function catalogKeys(): StringKey[] { return Object.keys(strings) as StringKey[]; }

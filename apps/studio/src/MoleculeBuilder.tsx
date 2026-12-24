@@ -131,6 +131,7 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
   function changeQuality(value: string) {
     setQualityMode(value);
     try { localStorage.setItem("atomia.quality", value); } catch { /* ignore */ }
+    if (typeof window !== "undefined") window.dispatchEvent(new Event("atomia-quality-change"));
     const renderer = rendererRef.current; if (!renderer) return;
     if (value === "auto") renderer.setQuality(renderer.getQuality() as "low" | "medium" | "high" | "ultra", false);
     else if (["low", "medium", "high", "ultra"].includes(value)) renderer.setQuality(value as "low" | "medium" | "high" | "ultra", true);

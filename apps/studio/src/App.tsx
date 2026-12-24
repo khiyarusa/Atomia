@@ -21,6 +21,7 @@ import { useUpdateAvailable } from "./useUpdateAvailable";
 import { CommandPalette } from "./CommandPalette";
 import { loadFavorites, loadRecents, recordRecent, toggleFavorite } from "./labPrefs";
 import { loadLabSkin } from "./progression";
+import { isWeakDevice, preferredQuality } from "./MoleculeScene";
 
 const MORE_MODES: ModeId[] = ["states", "sandbox", "quests", "quiz", "gallery", "design", "about"];
 const LAST_MODE_KEY = "atomia.lastMode";
@@ -82,6 +83,16 @@ export function App() {
   useEffect(() => {
     document.documentElement.dataset.labSkin = labSkin;
   }, [labSkin]);
+  useEffect(() => {
+    function applyTier() {
+      const quality = preferredQuality();
+      const weak = quality === "low" || (quality === "auto" && isWeakDevice());
+      document.documentElement.dataset.weak = weak ? "1" : "0";
+    }
+    applyTier();
+    window.addEventListener("atomia-quality-change", applyTier);
+    return () => window.removeEventListener("atomia-quality-change", applyTier);
+  }, [mode]);
   useEffect(() => {
     if (mode !== "home") { setLastRoom(mode); writeStorage(LAST_MODE_KEY, mode); }
   }, [mode]);

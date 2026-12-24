@@ -54,6 +54,7 @@ export function Home({ lang, lastRoom, onNavigate, onStartTour, tourDone, onOpen
   function resumeFirstRun() { setFirstRun(saveFirstRun("active")); }
   return (
     <main className="home">
+      <div className="ambient-orbs" aria-hidden="true"><span /><span /><span /><span /><span /></div>
       <section className="home-hero" aria-label={t("molecule3dView", lang)}>
         <div className="home-hero-copy">
           <h1>{t("tagline", lang)}</h1>
