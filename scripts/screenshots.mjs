@@ -111,6 +111,10 @@ async function tierShots(page, lang) {
     await waitScene(page, ".stage-panel .molecule-canvas");
     await page.waitForTimeout(1000);
     await shot(page, `builder-tier-${tier}-${lang}.png`, { sceneSelector: ".stage-panel .molecule-canvas canvas", motion: true });
+    await goHome(page);
+    await waitScene(page, ".home-hero-molecule", 20000);
+    await page.waitForTimeout(600);
+    await shot(page, `home-tier-${tier}-${lang}.png`, { sceneSelector: ".home-hero-molecule canvas", motion: true });
   }
   await page.evaluate(() => localStorage.removeItem("atomia.quality"));
   await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });

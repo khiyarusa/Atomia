@@ -142,7 +142,7 @@ export function SettingsDialog({ open, lang, theme, labTheme, soundOn, onClose, 
   );
 }
 
-const HELP_KEYS: StringKey[] = ["helpSearch", "helpEscape", "helpOrbit", "helpZoom", "helpTab", "helpSkip"];
+const HELP_KEYS: StringKey[] = ["helpSearch", "helpEscape", "helpOrbit", "helpZoom", "helpTab", "helpSkip", "helpMotion"];
 
 export function HelpDialog({ open, lang, onClose }: { open: boolean; lang: Lang; onClose: () => void }) {
   const closeRef = useRef<HTMLButtonElement>(null);

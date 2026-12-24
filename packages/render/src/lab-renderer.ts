@@ -7,6 +7,8 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { createLabEnvironment, type LabEnvironment, type LabTheme } from "./scene-env";
 import { AdaptiveQuality, deviceTierHint, particleCapForTier, qualityProfile, type QualityTier } from "./quality";
 import { nextRenderScale } from "./scaling";
+import { createAtomMaterial } from "./materials-v7";
+import { cameraPreset } from "./camera-presets";
 
 export interface LabRendererOptions {
   reducedMotion?: boolean;
@@ -202,12 +204,14 @@ function createStageCore(container: HTMLElement, options: LabRendererOptions, ca
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 200);
   camera.position.set(...cameraPosition);
+  const presetFor = cameraPosition[1] > 2.1 && cameraPosition[2] > 7 ? "sandbox" : cameraPosition[2] > 7.4 ? "states" : cameraPosition[2] > 7.9 ? "reactions" : "builder";
+  const preset = cameraPreset(presetFor);
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.075;
   controls.enablePan = false;
-  controls.minDistance = 3.2;
-  controls.maxDistance = 22;
+  controls.minDistance = Math.min(3.2, preset.minDistance);
+  controls.maxDistance = preset.maxDistance;
   controls.target.set(...target);
   controls.autoRotate = !reducedMotion && (options.autoRotate ?? true);
   controls.autoRotateSpeed = 0.75;
@@ -218,7 +222,7 @@ function createStageCore(container: HTMLElement, options: LabRendererOptions, ca
   let currentTheme: LabTheme = theme;
 
   const initialTier = hintTier;
-  const adaptive = new AdaptiveQuality({ initial: initialTier });
+  const adaptive = new AdaptiveQuality({ initial: initialTier, dwellMs: 10_000 });
   let currentTier: QualityTier = adaptive.getTier();
   let manualTier: QualityTier | null = options.quality ?? null;
   let renderScale = hintTier === "low" ? 0.65 : 1;
@@ -246,6 +250,7 @@ function createStageCore(container: HTMLElement, options: LabRendererOptions, ca
     const profile = qualityProfile(tier);
     renderScale = tier === "low" ? 0.65 : 1;
     env.setShadows(profile.shadows, profile.shadowMapSize);
+    env.setPropDensity(profile.propDensity);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, profile.pixelRatioCap));
     for (const listener of qualityListeners) listener(profile);
     resize();
@@ -278,6 +283,7 @@ function createStageCore(container: HTMLElement, options: LabRendererOptions, ca
         currentTier = nextTier;
         const profile = qualityProfile(currentTier);
         env.setShadows(profile.shadows, profile.shadowMapSize);
+        env.setPropDensity(profile.propDensity);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, profile.pixelRatioCap) * renderScale);
         for (const listener of qualityListeners) listener(profile);
         options.onQualityChange?.(currentTier);
@@ -586,7 +592,7 @@ export function createStatesRenderer(container: HTMLElement, options: LabRendere
 
   const MAX_PARTICLES = 220;
   const sphereGeo = new THREE.SphereGeometry(1, 22, 16);
-  const atomMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.16, metalness: 0.05, clearcoat: 1, clearcoatRoughness: 0.07, envMapIntensity: 1.35 });
+  const atomMat = createAtomMaterial({ emissiveIntensity: 0.45, envMapIntensity: 1.55 });
   const mesh = new THREE.InstancedMesh(sphereGeo, atomMat, MAX_PARTICLES);
   mesh.castShadow = true; mesh.receiveShadow = true;
   mesh.frustumCulled = false;
@@ -814,7 +820,7 @@ export function createSandboxRenderer(container: HTMLElement, options: LabRender
 
   const MAX_PARTICLES = 360;
   const atomGeo = new THREE.SphereGeometry(1, 20, 14);
-  const atomMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.16, metalness: 0.05, clearcoat: 1, clearcoatRoughness: 0.07, envMapIntensity: 1.35 });
+  const atomMat = createAtomMaterial({ emissiveIntensity: 0.45, envMapIntensity: 1.55 });
   const atomMesh = new THREE.InstancedMesh(atomGeo, atomMat, MAX_PARTICLES);
   atomMesh.castShadow = true; atomMesh.receiveShadow = true; atomMesh.frustumCulled = false;
   scene.add(atomMesh);

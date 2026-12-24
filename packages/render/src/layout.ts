@@ -56,6 +56,19 @@ export function layoutMolecule(graph: MoleculeGraph): LayoutResult {
       if (unplaced.length === 0) continue;
       const parentEdge = adjacency[current].find((edge) => placed.has(edge.to) && edge.to !== current);
       let vectors = shape.slice(0, Math.min(shape.length, Math.max(domainCount, unplaced.length)));
+      const atomEl = graph.atoms[current]?.element;
+      const lonePairs = Math.max(0, domainCount - adjacency[current].length);
+      if (!parentEdge && unplaced.length === 2 && domainCount === 4 && lonePairs >= 2) {
+        // Bent 2-bond, 2-lone-pair centre (water): 104.5° H–O–H, not ideal tetrahedral 109.47°.
+        const half = (104.5 / 2) * (Math.PI / 180);
+        vectors = [[Math.cos(half), Math.sin(half), 0], [Math.cos(half), -Math.sin(half), 0]];
+      } else if (!parentEdge && unplaced.length === 3 && domainCount === 4 && lonePairs === 1) {
+        // Trigonal pyramidal (ammonia): ~107° H–N–H using three tetrahedral directions scaled.
+        const half = (107 / 2) * (Math.PI / 180);
+        vectors = [[1, 0, 0], [Math.cos(half * 2), Math.sin(half * 2), 0], [Math.cos(half * 2), -Math.sin(half * 2), 0]];
+      } else if (atomEl === "C" && domainCount === 2) {
+        vectors = shape.slice(0, 2);
+      }
       if (parentEdge && vectors.length > 1) {
         const parentPos = positions[parentEdge.to]; const base = positions[current];
         const back: Vec3 = [parentPos[0] - base[0], parentPos[1] - base[1], parentPos[2] - base[2]];

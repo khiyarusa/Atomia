@@ -92,11 +92,14 @@ export interface LabEnvironment {
   setTheme(theme: LabTheme): void;
   layout(extent: number, center: THREE.Vector3): void;
   setShadows(enabled: boolean, mapSize: number): void;
+  /** v7 §4.6: 1 full props, 0.6 reduced (hide distant silhouettes), 0 bench+backdrop only. */
+  setPropDensity(density: number): void;
   dispose(): void;
 }
 
 export function createLabEnvironment(renderer: THREE.WebGLRenderer, scene: THREE.Scene, initialTheme: LabTheme = "night", useEnvMap = true): LabEnvironment {
-  renderer.toneMappingExposure = initialTheme === "day" ? 0.84 : 1.28;
+  // v7 exposure tune: night keeps glossy highlights without clipping; day stays airy but unblown.
+  renderer.toneMappingExposure = initialTheme === "day" ? 0.76 : 1.32;
   const nightTexture = makeLabBackdropTexture("night");
   const dayTexture = makeLabBackdropTexture("day");
   let theme: LabTheme = initialTheme;
@@ -149,7 +152,10 @@ export function createLabEnvironment(renderer: THREE.WebGLRenderer, scene: THREE
   const glassMaterials: THREE.Material[] = [];
   const glassGeometries: THREE.BufferGeometry[] = [];
   const glassGroup = new THREE.Group();
+  const silhouetteGroup = new THREE.Group();
   group.add(glassGroup);
+  glassGroup.add(silhouetteGroup);
+  let propDensity = 1;
   const glassMat = new THREE.MeshStandardMaterial({
     color: 0xbfe6ff, roughness: 0.06, metalness: 0.0,
     transparent: true, opacity: theme === "day" ? 0.34 : 0.26, envMapIntensity: 1.25,
@@ -217,14 +223,14 @@ export function createLabEnvironment(renderer: THREE.WebGLRenderer, scene: THREE
     const geo = new THREE.CylinderGeometry(0.55, 0.8, 2.1, 14, 1, true);
     const mesh = new THREE.Mesh(geo, silhouetteMat);
     mesh.position.set(x, 0.9, z); mesh.scale.setScalar(s);
-    glassGroup.add(mesh); glassGeometries.push(geo);
+    silhouetteGroup.add(mesh); glassGeometries.push(geo);
   }
 
   function setTheme(next: LabTheme) {
     theme = next;
     scene.background = theme === "day" ? dayTexture : nightTexture;
     benchMaterial.color.set(theme === "day" ? 0x21376f : 0x101d3a);
-    renderer.toneMappingExposure = theme === "day" ? 0.84 : 1.28;
+    renderer.toneMappingExposure = theme === "day" ? 0.76 : 1.32;
     silhouetteMat.opacity = theme === "day" ? 0.07 : 0.10;
     hemi.intensity = theme === "day" ? 1.25 : 1.0;
     glassMat.opacity = theme === "day" ? 0.30 : 0.24;
@@ -244,6 +250,18 @@ export function createLabEnvironment(renderer: THREE.WebGLRenderer, scene: THREE
       key.shadow.camera.top = shadowSize; key.shadow.camera.bottom = -shadowSize;
       key.shadow.camera.near = 0.5; key.shadow.camera.far = 40;
       key.shadow.camera.updateProjectionMatrix();
+    }
+  }
+
+  function setPropDensity(density: number) {
+    propDensity = Math.max(0, Math.min(1, Number.isFinite(density) ? density : 1));
+    // Low (0) keeps bench+backdrop only; reduced (0.6) keeps nearby glassware, hides far silhouettes; full (1) shows all.
+    glassGroup.visible = propDensity > 0.05;
+    silhouetteGroup.visible = propDensity >= 0.9;
+    for (let i = 0; i < glassGroup.children.length; i++) {
+      const child = glassGroup.children[i];
+      if (child === silhouetteGroup) continue;
+      child.visible = propDensity >= 0.9 ? true : (i % 2 === 0);
     }
   }
 
@@ -269,5 +287,5 @@ export function createLabEnvironment(renderer: THREE.WebGLRenderer, scene: THREE
     scene.environment = null;
   }
 
-  return { group, bench, key, rim, fill, hemi, setTheme, layout, setShadows, dispose };
+  return { group, bench, key, rim, fill, hemi, setTheme, layout, setShadows, setPropDensity, dispose };
 }

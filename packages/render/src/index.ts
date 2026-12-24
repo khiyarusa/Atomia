@@ -5,3 +5,7 @@ export * from "./sandbox";
 export * from "./scene-budget";
 export * from "./life";
 export * from "./scaling";
+export * from "./materials-v7";
+export * from "./post-v7";
+export * from "./camera-presets";
+export * from "./geometry-cache";

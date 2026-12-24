@@ -52,6 +52,7 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete, on
   const [showOrbitals, setShowOrbitals] = useState<boolean>(() => preferredQuality() !== "low");
   const orbitalsTouched = useRef(false);
   const [showParticles, setShowParticles] = useState(true);
+  const [representation, setRepresentation] = useState<"ball-stick" | "space-filling" | "stick">("ball-stick");
   const [showCloud, setShowCloud] = useState(false);
   const [lifeEnabled, setLifeEnabled] = useState<boolean>(() => {
     try { return localStorage.getItem("atomia.life") !== "off"; } catch { return true; }
@@ -340,6 +341,7 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete, on
             showParticles={showParticles}
             showCloud={showCloud}
             lifeEnabled={lifeEnabled}
+            representation={representation}
             narrate={false}
             temperature={temperature / 100}
             onAtomClick={handleAtomClick}
@@ -617,6 +619,16 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete, on
                 <button className={`chip ${showParticles ? "active" : ""}`} aria-pressed={showParticles} onClick={() => toggleParticles(!showParticles)}>{t("particlesToggle", lang)}</button>
                 <button className={`chip ${showCloud ? "active" : ""}`} aria-pressed={showCloud} onClick={() => toggleCloud(!showCloud)}>{t("orbitalCloudToggle", lang)}</button>
                 <button className={`chip ${lifeEnabled ? "active" : ""}`} aria-pressed={lifeEnabled} onClick={() => toggleLife(!lifeEnabled)}>{t("livingAtoms", lang)}</button>
+              </div>
+            </div>
+            <div className="bond-order-row">
+              <span>{t("modelStyle", lang)}</span>
+              <div className="segmented" role="group" aria-label={t("modelStyle", lang)}>
+                {(["ball-stick", "space-filling", "stick"] as const).map((mode) => (
+                  <button key={mode} className={representation === mode ? "active" : ""} aria-pressed={representation === mode} onClick={() => setRepresentation(mode)}>
+                    {t(mode === "ball-stick" ? "styleBallStick" : mode === "space-filling" ? "styleSpaceFilling" : "styleStick", lang)}
+                  </button>
+                ))}
               </div>
             </div>
             <label className="slider-row">

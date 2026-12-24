@@ -34,6 +34,7 @@ function baseRows(element: ElementData, lang: Lang): Array<[string, string]> {
   const family = categoryLabels[element.category]?.[lang] ?? element.category;
   return [
     [t("atomicNumber", lang), formatNumber(element.z, lang)],
+    [t("nucleusNote", lang).split(":")[0], t("nucleusNote", lang).replace("{protons}", formatNumber(element.z, lang)).replace("{neutrons}", formatNumber(commonIsotopeNeutrons(element), lang))],
     [t("atomicMass", lang), formatNumber(element.mass, lang, 3)],
     [t("category", lang), family],
     [t("period", lang), formatNumber(element.period, lang)],
@@ -51,12 +52,21 @@ function baseRows(element: ElementData, lang: Lang): Array<[string, string]> {
   ];
 }
 
+export function commonIsotopeNeutrons(element: ElementData): number {
+  return Math.max(0, Math.round(element.mass) - element.z);
+}
+
 function ElementAtom3D({ element, lang }: { element: ElementData; lang: Lang }) {
   const visual = useMemo(() => ({
-    atoms: [{ element: element.symbol, color: element.color, position: [0, 0, 0] as [number, number, number], label: element.symbol }],
+    atoms: [{
+      element: element.symbol, color: element.color, position: [0, 0, 0] as [number, number, number], label: element.symbol,
+      atomicNumber: element.z, neutrons: commonIsotopeNeutrons(element), electronShells: element.shells
+    }],
     bonds: []
-  }), [element.symbol, element.color]);
-  return <MoleculeScene className="atom-3d" visual={visual} lang={lang} accentColor={element.color} ariaLabel={`${t("atom3dView", lang)} ${element.name[lang]}`} showLabels={false} showOrbitals={false} autoRotate />;
+  }), [element]);
+  return <MoleculeScene className="atom-3d" visual={visual} lang={lang} accentColor={element.color}
+    ariaLabel={`${t("atom3dView", lang)} ${element.name[lang]} — ${t("nucleusNote", lang).replace("{protons}", String(element.z)).replace("{neutrons}", String(commonIsotopeNeutrons(element)))}`}
+    showLabels showOrbitals autoRotate />;
 }
 
 function ElementDetail({ element, lang, onClose, onPrev, onNext, compareZ, onCompareChange, onAddToBuilder, onQuizMe }: {
@@ -86,6 +96,7 @@ function ElementDetail({ element, lang, onClose, onPrev, onNext, compareZ, onCom
       <div className="element-hero">
         <ElementAtom3D element={element} lang={lang} />
         <div>
+          <p className="muted small">{t("atomStudyHint", lang)}</p>
           <div className="row-actions">
             <h1 tabIndex={-1}>{element.name[lang]}</h1>
             {element.propertyStatus === "predicted" && <span className="match-badge formula">{t("predictedValues", lang)}</span>}

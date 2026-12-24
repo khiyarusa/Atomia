@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
-import type { MoleculeRenderer, MoleculeVisual } from "@atomia/render";
+import type { MoleculeRenderer, MoleculeRepresentation, MoleculeVisual } from "@atomia/render";
 import { elementBySymbol } from "@atomia/data";
 import { t, type Lang } from "@atomia/ui";
 
@@ -61,6 +61,7 @@ export interface MoleculeSceneProps {
   onQualityChange?: (tier: string) => void;
   deferMs?: number;
   accentColor?: string;
+  representation?: MoleculeRepresentation;
   narrate?: boolean;
   rendererRef?: { current: MoleculeRenderer | null };
   onReady?: (renderer: MoleculeRenderer) => void;
@@ -76,7 +77,7 @@ export function MoleculeScene({
   visual, selectedAtom = null, lang, className, ariaLabel, autoRotate = true, interactive = true, showLabels = true,
   showOrbitals = true, showParticles = true, showCloud = false, lifeEnabled = true, temperature = 0.45,
   quality = "auto", reducedMotion, onAtomClick, onSnapBond, onHoverAtom, onContextLost,
-  onQualityChange, deferMs = 0, accentColor, narrate = true, rendererRef, onReady
+  onQualityChange, deferMs = 0, accentColor, representation = "ball-stick", narrate = true, rendererRef, onReady
 }: MoleculeSceneProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const localRendererRef = useRef<MoleculeRenderer | null>(null);
@@ -173,7 +174,8 @@ export function MoleculeScene({
     ref.current.setOrbitals?.(showOrbitals);
     ref.current.setParticles?.(showParticles);
     ref.current.setCloud?.(showCloud);
-  }, [lifeEnabled, temperature, showOrbitals, showParticles, showCloud, ready, ref]);
+    ref.current.setRepresentation?.(representation);
+  }, [lifeEnabled, temperature, showOrbitals, showParticles, showCloud, representation, ready, ref]);
   useEffect(() => {
     if (!ready || !ref.current) return;
     const tier = quality !== "auto" && (TIERS as string[]).includes(quality) ? quality as Tier : ref.current.getQuality() as Tier;
