@@ -29,6 +29,8 @@ jobs:
         run: node scripts/audit-counts.mjs
       - name: Validate data
         run: npm run validate:data --if-present 2>&1 | tee ci-validate.log; exit ${PIPESTATUS[0]}
+      - name: Copy lint (plan §9 purge list)
+        run: node scripts/copy-lint.mjs
       - name: Unit tests
         run: npm test --if-present 2>&1 | tee ci-test.log; exit ${PIPESTATUS[0]}
       - name: Coverage (honest report)
@@ -181,3 +183,5 @@ jobs:
         run: node scripts/e2e-beginner.mjs
       - name: Accessibility checks (all modes fa/en dark/light)
         run: node scripts/a11y-check.mjs
+      - name: Vertical-text DOM geometry regression (plan §8)
+        run: node scripts/v7-vertical-text.mjs

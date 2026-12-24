@@ -89,6 +89,9 @@ export function App() {
     document.documentElement.dataset.labSkin = labSkin;
   }, [labSkin]);
   useEffect(() => {
+    document.documentElement.dataset.density = readStorage("atomia.density") === "compact" ? "compact" : "comfortable";
+  }, []);
+  useEffect(() => {
     function applyTier() {
       const quality = preferredQuality();
       const weak = quality === "low" || (quality === "auto" && isWeakDevice());

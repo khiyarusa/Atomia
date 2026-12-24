@@ -23,7 +23,7 @@ const MAIN_CLASS = { builder: "builder", reactions: "reactions", periodic: "expl
 
 async function openMode(page, mode) {
   await page.locator(".brand").click();
-  await page.waitForSelector(".doors");
+  await page.waitForSelector(".doors", { state: "attached" }); await page.evaluate(() => { const d = document.querySelector("details.home-more-labs"); if (d) d.open = true; });
   await page.locator(`.door[data-mode="${mode}"]`).click();
   await page.waitForSelector(`main.${MAIN_CLASS[mode]}`);
 }
@@ -39,7 +39,10 @@ async function runLanguage(browser, lang) {
   const errors = [];
   page.on("pageerror", (error) => errors.push(String(error)));
   await page.goto(BASE, { waitUntil: "networkidle" });
-  await page.waitForSelector(".doors");
+  await page.waitForSelector(".doors", { state: "attached" });
+  const primaryChoices = await page.evaluate(() => Array.from(document.querySelectorAll(".hero-actions .primary, .hero-actions .hero-secondary, .continue-chip")).filter((el) => !el.closest("details:not([open])")).length);
+  await check(primaryChoices <= 3, `${lang}: home shows ${primaryChoices} primary choices (max 3)`);
+  await page.evaluate(() => { const d = document.querySelector("details.home-more-labs"); if (d) d.open = true; });
   if ((await page.locator("html").getAttribute("lang")) !== lang) {
     await page.locator('[data-action="lang"]').click();
     await page.waitForTimeout(250);
@@ -101,6 +104,14 @@ async function runLanguage(browser, lang) {
   await page.waitForTimeout(200);
   const totals = await page.evaluate(() => JSON.parse(localStorage.getItem("atomia.v2.progress.quiz") || '{"answered":0}'));
   await check(Number(totals.answered) >= 1, `${lang}: quiz practice not persisted`);
+  // 6. Creator corner in About: discreet, external, labelled links fa/en.
+  await page.locator('[data-action="settings"]').click();
+  await page.locator('.settings-dialog [data-mode="about"]').click();
+  await page.waitForSelector("main.about .creator-corner a");
+  const creator = await page.evaluate(() => Array.from(document.querySelectorAll("main.about .creator-corner a")).map((a) => ({ href: a.getAttribute("href"), label: a.getAttribute("aria-label"), target: a.getAttribute("target"), rel: a.getAttribute("rel") })));
+  await check(creator.length === 2, `${lang}: creator corner should have 2 links (got ${creator.length})`);
+  await check(creator[0].href === "https://t.me/mozrd" && creator[1].href === "https://rubika.ir/angosht0", `${lang}: creator links wrong`);
+  await check(creator.every((l) => l.target === "_blank" && (l.rel || "").includes("noreferrer") && (l.label || "").length > 4), `${lang}: creator links need labels/target/rel`);
   await check(errors.length === 0, `${lang}: page errors ${errors.join(" | ")}`);
   await context.close();
   console.log(`E2E beginner scenario PASS (${lang})`);

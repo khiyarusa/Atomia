@@ -29,7 +29,7 @@ const MAIN_CLASS = { builder: "builder", reactions: "reactions", periodic: "expl
 
 async function openMode(page, mode) {
   await page.locator(".brand").click();
-  await page.waitForSelector(".doors");
+  await page.waitForSelector(".doors", { state: "attached" }); await page.evaluate(() => { const d = document.querySelector("details.home-more-labs"); if (d) d.open = true; });
   if (!mode) return;
   if (["builder", "reactions", "periodic", "states", "sandbox", "quests", "quiz", "gallery"].includes(mode)) await page.locator(`.door[data-mode="${mode}"]`).click();
   else { await page.locator('[data-action="settings"]').click(); await page.locator(`.settings-dialog [data-mode="${mode}"]`).click(); }
@@ -103,7 +103,7 @@ try {
   for (const lang of ["en", "fa"]) {
     for (const theme of ["dark", "light"]) {
       await page.goto(BASE, { waitUntil: "networkidle" });
-      await page.waitForSelector(".doors");
+      await page.waitForSelector(".doors", { state: "attached" }); await page.evaluate(() => { const d = document.querySelector("details.home-more-labs"); if (d) d.open = true; });
       if ((await page.locator("html").getAttribute("lang")) !== lang) { await page.locator('[data-action="lang"]').click(); await page.waitForTimeout(150); }
       if ((await page.locator("html").getAttribute("data-theme")) !== theme) { await page.locator('[data-action="theme"]').click(); await page.waitForTimeout(150); }
       const html = await page.evaluate(() => ({ lang: document.documentElement.lang, dir: document.documentElement.dir, bodyDir: getComputedStyle(document.body).direction }));
@@ -138,7 +138,7 @@ try {
       }
       // Keyboard: fresh navigation, first Tab reaches skip link with visible focus ring, Enter reaches main content.
       await page.goto(BASE, { waitUntil: "networkidle" });
-      await page.waitForSelector(".doors");
+      await page.waitForSelector(".doors", { state: "attached" }); await page.evaluate(() => { const d = document.querySelector("details.home-more-labs"); if (d) d.open = true; });
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.keyboard.press("Tab");
       const focusState = await page.evaluate(() => {

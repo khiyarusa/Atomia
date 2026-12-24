@@ -45,6 +45,7 @@ async function goHome(page) {
   const brand = page.locator(".brand");
   if (await brand.count()) await brand.click().catch(() => undefined);
   await page.waitForSelector(".doors", { timeout: 8000 }).catch(() => undefined);
+  await page.evaluate(() => { const d = document.querySelector("details.home-more-labs"); if (d) d.open = true; });
   await page.waitForTimeout(30);
 }
 async function openScreen(page, screen) {
@@ -150,6 +151,7 @@ try {
       for (const scale of SCALES) {
         await page.goto(BASE, { waitUntil: "domcontentloaded" });
         await page.waitForSelector(".doors", { timeout: 10000 }).catch(() => undefined);
+        await page.evaluate(() => { const d = document.querySelector("details.home-more-labs"); if (d) d.open = true; });
         await setLang(page, lang);
         await page.evaluate((s) => { document.documentElement.style.fontSize = `${(16 * s) / 100}px`; }, scale);
         for (const screen of SCREENS) {

@@ -573,3 +573,13 @@ html[data-theme="light"] .reaction-vessel-labels span { background: color-mix(in
   .quest-target-stage { height: 200px; }
   .quiz-3d { height: auto; }
 }
+
+/* Stage 76 — beginner max-3 home disclosure + comfortable/compact density */
+.home-more-labs > summary { cursor: pointer; list-style: none; padding: 2px 0; }
+.home-more-labs > summary::-webkit-details-marker { display: none; }
+.home-more-labs > summary::after { content: "▾"; margin-inline-start: 8px; opacity: 0.7; }
+.home-more-labs[open] > summary::after { content: "▴"; }
+.home-more-labs[open] { display: flex; flex-direction: column; gap: var(--space-2); }
+html[data-density="compact"] .app-shell { gap: 12px; padding: 12px; }
+html[data-density="compact"] .panel-card { padding: 12px; }
+html[data-density="compact"] .builder-side, html[data-density="compact"] .panel-card { gap: 8px; }

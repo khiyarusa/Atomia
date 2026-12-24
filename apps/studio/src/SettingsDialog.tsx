@@ -22,6 +22,7 @@ export function SettingsDialog({ open, lang, theme, labTheme, soundOn, onClose, 
   const previousFocus = useRef<Element | null>(null);
   const [quality, setQuality] = useState("auto");
   const [batterySaver, setBatterySaver] = useState(false);
+  const [density, setDensity] = useState<"comfortable" | "compact">("comfortable");
   const [resetOpen, setResetOpen] = useState(false);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -31,6 +32,7 @@ export function SettingsDialog({ open, lang, theme, labTheme, soundOn, onClose, 
     try {
       setQuality(localStorage.getItem("atomia.quality") ?? "auto");
       setBatterySaver(localStorage.getItem("atomia.batterySaver") === "on");
+      setDensity(localStorage.getItem("atomia.density") === "compact" ? "compact" : "comfortable");
     } catch { /* ignore */ }
     closeRef.current?.focus();
     function onKey(event: KeyboardEvent) {
@@ -57,12 +59,19 @@ export function SettingsDialog({ open, lang, theme, labTheme, soundOn, onClose, 
     } catch { /* ignore */ }
     if (typeof window !== "undefined") window.dispatchEvent(new Event("atomia-quality-change"));
   }
+  function changeDensity(value: "comfortable" | "compact") {
+    setDensity(value);
+    try { localStorage.setItem("atomia.density", value); } catch { /* ignore */ }
+    if (typeof document !== "undefined") document.documentElement.dataset.density = value;
+  }
   function resetPreferences() {
     try {
-      for (const key of ["atomia.quality", "atomia.life", "atomia.batterySaver"]) localStorage.removeItem(key);
+      for (const key of ["atomia.quality", "atomia.life", "atomia.batterySaver", "atomia.density"]) localStorage.removeItem(key);
     } catch { /* ignore */ }
     setQuality("auto");
     setBatterySaver(false);
+    setDensity("comfortable");
+    if (typeof document !== "undefined") document.documentElement.dataset.density = "comfortable";
     setResetOpen(false);
     if (typeof window !== "undefined") window.dispatchEvent(new Event("atomia-quality-change"));
     pushToast(t("settingsResetDone", lang), "success");
@@ -103,6 +112,10 @@ export function SettingsDialog({ open, lang, theme, labTheme, soundOn, onClose, 
                 <button className="chip" aria-pressed={soundOn} data-action="sound" onClick={onToggleSound}>{soundOn ? "🔊" : "🔇"} {t("settingsSound", lang)}</button>
               </div>
               <p className="muted small">{t("settingsSoundHint", lang)}</p>
+              <div className="segmented" role="group" aria-label={t("layoutDensity", lang)}>
+                <button className={density === "comfortable" ? "active" : ""} aria-pressed={density === "comfortable"} onClick={() => changeDensity("comfortable")}>{t("densityComfortable", lang)}</button>
+                <button className={density === "compact" ? "active" : ""} aria-pressed={density === "compact"} onClick={() => changeDensity("compact")}>{t("densityCompact", lang)}</button>
+              </div>
             </section>
             <section className="settings-group" aria-labelledby="settings-language">
               <h3 id="settings-language">{t("settingsLanguage", lang)}</h3>

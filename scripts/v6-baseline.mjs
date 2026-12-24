@@ -42,7 +42,7 @@ async function setTheme(page, theme) {
 async function goHome(page) {
   const brand = page.locator(".brand");
   if (await brand.count()) await brand.click();
-  await page.waitForSelector(".doors");
+  await page.waitForSelector(".doors", { state: "attached" }); await page.evaluate(() => { const d = document.querySelector("details.home-more-labs"); if (d) d.open = true; });
   await page.waitForTimeout(180);
 }
 async function openMode(page, mode) {
@@ -156,7 +156,7 @@ try {
   for (const lang of ["en", "fa"]) {
     for (const theme of ["dark", "light"]) {
       await page.goto("http://127.0.0.1:4174/", { waitUntil: "networkidle" });
-      await page.waitForSelector(".doors");
+      await page.waitForSelector(".doors", { state: "attached" }); await page.evaluate(() => { const d = document.querySelector("details.home-more-labs"); if (d) d.open = true; });
       await setLang(page, lang);
       await setTheme(page, theme);
       const suffix = theme === "dark" ? "" : "-light";
@@ -182,7 +182,7 @@ try {
   const invPage = await inventoryContext.newPage();
   for (const lang of ["en", "fa"]) {
     await invPage.goto("http://127.0.0.1:4174/", { waitUntil: "networkidle" });
-    await invPage.waitForSelector(".doors");
+    await invPage.waitForSelector(".doors", { state: "attached" }); await invPage.evaluate(() => { const d = document.querySelector("details.home-more-labs"); if (d) d.open = true; });
     await setLang(invPage, lang);
     for (const mode of MODES) {
       await openScreen(invPage, mode);

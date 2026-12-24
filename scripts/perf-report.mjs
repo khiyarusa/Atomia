@@ -86,7 +86,7 @@ try {
   await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 80, downloadThroughput: 4 * 1024 * 1024 / 8, uploadThroughput: 1 * 1024 * 1024 / 8 });
   const t0 = Date.now();
   await page.goto("http://127.0.0.1:4174/", { waitUntil: "domcontentloaded", timeout: 60000 });
-  await page.waitForSelector(".doors", { timeout: 15000 });
+  await page.waitForSelector(".doors", { state: "attached", timeout: 15000 }); await page.evaluate(() => { const d = document.querySelector("details.home-more-labs"); if (d) d.open = true; });
   const wallLoadMs = Date.now() - t0;
   const interactiveMs = wallLoadMs;
   await page.waitForTimeout(150);
@@ -114,7 +114,7 @@ try {
   for (const tier of ["low", "medium", "high", "ultra"]) {
     await page.evaluate((value) => { try { localStorage.setItem("atomia.quality", value); } catch { /* ignore */ } }, tier);
     await page.goto(`http://127.0.0.1:4174/?quality=${tier}`, { waitUntil: "domcontentloaded", timeout: 60000 });
-    await page.waitForSelector(".doors", { timeout: 15000 });
+    await page.waitForSelector(".doors", { state: "attached", timeout: 15000 }); await page.evaluate(() => { const d = document.querySelector("details.home-more-labs"); if (d) d.open = true; });
     await page.evaluate(() => { document.querySelector('.door[data-mode="gallery"]')?.click(); });
     await page.locator('[role="tab"]').nth(1).click();
     await page.locator(".gallery-card", { hasText: "Caffeine" }).locator(".chip").nth(1).click();
@@ -133,7 +133,7 @@ try {
   const modeSwitchSamples = [];
   for (const mode of soakModes) {
     await page.locator(".brand").click();
-    await page.waitForSelector(".doors", { timeout: 15000 });
+    await page.waitForSelector(".doors", { state: "attached", timeout: 15000 }); await page.evaluate(() => { const d = document.querySelector("details.home-more-labs"); if (d) d.open = true; });
     const elapsedMs = await page.evaluate(async (targetMode) => {
       const start = performance.now();
       const door = document.querySelector(`.door[data-mode="${targetMode}"]`);
@@ -162,7 +162,7 @@ try {
     soakCycles++;
     for (const mode of soakModes) {
       await page.locator(".brand").click();
-      await page.waitForSelector(".doors", { timeout: 15000 });
+      await page.waitForSelector(".doors", { state: "attached", timeout: 15000 }); await page.evaluate(() => { const d = document.querySelector("details.home-more-labs"); if (d) d.open = true; });
       await page.evaluate((targetMode) => { document.querySelector(`.door[data-mode="${targetMode}"]`)?.click(); }, mode);
       await page.waitForTimeout(80);
       if (mode === "builder") await page.waitForSelector(".stage-panel .molecule-canvas[data-scene-ready='1'] canvas", { timeout: 15000 }).catch(() => undefined);

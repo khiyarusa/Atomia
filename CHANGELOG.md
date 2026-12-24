@@ -177,7 +177,7 @@
 - **Modes, progression & delight (Stage 45):** one new capability per mode (shape insight, reaction
   catalogue, trend chart, story-arc overview, quiz mistake review, gallery collections + compare,
   sandbox quick mixtures, states gas-law chart), XP/levels, streaks, daily suggestion, 9 achievements,
-  and cosmetic lab skins unlocked by level.
+  and cosmetic lab skins earned by level.
 - **Human texts (Stage 46):** 635 bilingual catalog strings rewritten warm and plain with fa/en parity,
   Persian-script and placeholder tests, error messages with cause + fix-it, and dismissible guided
   hints in every mode.

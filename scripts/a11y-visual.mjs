@@ -36,7 +36,7 @@ async function setLang(page, lang) {
 async function goHome(page) {
   const brand = page.locator(".brand");
   if (await brand.count()) await brand.click();
-  await page.waitForSelector(".doors");
+  await page.waitForSelector(".doors", { state: "attached" }); await page.evaluate(() => { const d = document.querySelector("details.home-more-labs"); if (d) d.open = true; });
   await page.waitForTimeout(160);
 }
 async function openMode(page, mode) {
@@ -93,7 +93,7 @@ try {
   const page = await context.newPage();
   for (const lang of ["en", "fa"]) {
     await page.goto("http://127.0.0.1:4179/", { waitUntil: "networkidle" });
-    await page.waitForSelector(".doors");
+    await page.waitForSelector(".doors", { state: "attached" }); await page.evaluate(() => { const d = document.querySelector("details.home-more-labs"); if (d) d.open = true; });
     await setLang(page, lang);
     for (const mode of MODES) {
       if (mode === "home") { await goHome(page); await page.waitForTimeout(480); }

@@ -16,8 +16,8 @@ export function AboutPanel({ lang, onReplayTour }: { lang: Lang; onReplayTour: (
         <div className="creator-corner">
           <h2>{t("creatorCorner", lang)}</h2>
           <p><strong>Amin (امین)</strong></p>
-          <p>{t("telegram", lang)}: <a href="https://t.me/mozrd" target="_blank" rel="noreferrer">@mozrd</a></p>
-          <p>{t("rubika", lang)}: @angosht0</p>
+          <p>{t("telegram", lang)}: <a href="https://t.me/mozrd" target="_blank" rel="noreferrer" aria-label={t("creatorTelegramLabel", lang)}>@mozrd</a></p>
+          <p>{t("rubika", lang)}: <a href="https://rubika.ir/angosht0" target="_blank" rel="noreferrer" aria-label={t("creatorRubikaLabel", lang)}>@angosht0</a></p>
           <p className="muted small">{t("license", lang)}</p>
         </div>
       </section>

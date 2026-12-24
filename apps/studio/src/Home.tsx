@@ -151,6 +151,13 @@ export function Home({ lang, lastRoom, onNavigate, onStartTour, tourDone, onOpen
         </div>
       </section>
 
+      <details className="panel-card home-more-labs">
+        <summary>
+          <span className="journey-summary">
+            <strong>{t("moreLabs", lang)}</strong>
+            <span className="muted small">{t("moreLabsHint", lang)}</span>
+          </span>
+        </summary>
       <section className="home-modes" aria-labelledby="home-modes-title">
         <div className="home-section-head">
           <h2 id="home-modes-title">{t("modesTitle", lang)}</h2>
@@ -228,6 +235,7 @@ export function Home({ lang, lastRoom, onNavigate, onStartTour, tourDone, onOpen
         </div>
       )}
 
+      </details>
       <details className="panel-card journey-card">
         <summary>
           <span className="journey-summary">
