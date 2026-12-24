@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AdaptiveQuality, deviceTierHint, qualityProfile, tierFromFps, type QualityTier } from "./quality";
+import { AdaptiveQuality, deviceTierHint, particleCapForTier, qualityProfile, tierFromFps, type QualityTier } from "./quality";
 import { FIXED_SCENES, TIER_BUDGETS, estimateDrawCalls, estimateTriangles } from "./scene-budget";
 const TIERS: QualityTier[] = ["low", "medium", "high", "ultra"];
 describe("rendering budgets", () => {
@@ -14,6 +14,13 @@ describe("rendering budgets", () => {
       expect(profiles[i].pixelRatioCap).toBeGreaterThanOrEqual(profiles[i - 1].pixelRatioCap);
     }
     expect(profiles[profiles.length - 1].pixelRatioCap).toBeLessThanOrEqual(2.5);
+  });
+  it("caps pooled lab particles per tier at weak 500 / mid 2000 / high 6000", () => {
+    expect(particleCapForTier("low")).toBe(500);
+    expect(particleCapForTier("medium")).toBe(2000);
+    expect(particleCapForTier("high")).toBe(6000);
+    expect(particleCapForTier("ultra")).toBe(6000);
+    expect(particleCapForTier("low")).toBeLessThanOrEqual(particleCapForTier("medium"));
   });
   it("drops to low tier below 30fps so weak machines stay responsive", () => {
     expect(tierFromFps(29.9)).toBe("low");

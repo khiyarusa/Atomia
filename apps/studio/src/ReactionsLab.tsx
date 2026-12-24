@@ -81,7 +81,7 @@ export function ReactionsLab({ lang }: { lang: Lang }) {
       <GuidedHint id="reactions" lang={lang} messageKey="hintReactions" />
       <div className="ds-progress" aria-label={t("reactionCatalog", lang)}><span style={{ width: `${Math.round((discovered.length / Math.max(1, reactions.length)) * 100)}%` }} /></div>
       <div className="reaction-layout">
-        <section className={`stage-panel reaction-stage phase-${fx.pace}`} style={fxStyle} data-fx-rate={fx.rate} data-fx-glow={fx.glow} aria-label={t("reactionsTitle", lang)}>
+        <section className={`stage-panel reaction-stage phase-${fx.pace} energy-${result?.energyDirection ?? "neutral"}`} style={fxStyle} data-fx-rate={fx.rate} data-fx-glow={fx.glow} aria-label={t("reactionsTitle", lang)}>
           <ReactionScene
             effects={result?.effects ?? []}
             rate={fx.rate}
@@ -93,6 +93,7 @@ export function ReactionsLab({ lang }: { lang: Lang }) {
             shimmer={fx.shimmer}
             active={Boolean(result)}
             lang={lang}
+            energyDirection={result?.energyDirection ?? "neutral"}
           />
           <div className="reaction-bottles sr-only" dir="ltr">{first}{second ? ` + ${second}` : ""}</div>
           {result && (
@@ -203,6 +204,7 @@ export function ReactionsLab({ lang }: { lang: Lang }) {
               <input type="range" min={200} max={1000} step={5} value={temperature} onChange={(event) => setTemperature(Number(event.target.value))} aria-label={t("temperature", lang)} />
             </label>
             <p className="muted small">{t(result.energyDirection === "exothermic" ? "tempEffectExo" : result.energyDirection === "endothermic" ? "tempEffectEndo" : "tempEffectNeutral", lang)} {t("reactionRateHint", lang)}</p>
+            <p className="muted small">{t("energyCueNote", lang)}</p>
           </div>
           <RateModelCard lang={lang} temperature={temperature} />
           <div className="compound-props hazard-box"><h3>{t("safetyInfo", lang)}</h3><p>{result.safety[lang]}</p><p className="small"><strong>{t("hazard_" + result.hazardLevel as StringKey, lang)}:</strong> {hazardStyle(result.hazardLevel).guide[lang]}</p></div>

@@ -71,6 +71,8 @@ describe("v6 stage 62 home + simplified entry", () => {
     expect(document.documentElement.dataset.weak).toBe("1");
     const sound = container.querySelector('[data-action="sound"]') as HTMLButtonElement;
     fireEvent.click(sound);
+    expect(localStorage.getItem("atomia.sound")).toBe("on");
+    fireEvent.click(sound);
     expect(localStorage.getItem("atomia.sound")).toBe("off");
     fireEvent.click(screen.getByRole("button", { name: "Reset preferences" }));
     expect(screen.getByRole("dialog", { name: "Reset preferences to defaults?" })).toBeTruthy();

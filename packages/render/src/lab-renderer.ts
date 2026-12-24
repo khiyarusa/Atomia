@@ -5,7 +5,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { createLabEnvironment, type LabEnvironment, type LabTheme } from "./scene-env";
-import { AdaptiveQuality, deviceTierHint, qualityProfile, type QualityTier } from "./quality";
+import { AdaptiveQuality, deviceTierHint, particleCapForTier, qualityProfile, type QualityTier } from "./quality";
 import { nextRenderScale } from "./scaling";
 
 export interface LabRendererOptions {
@@ -14,6 +14,8 @@ export interface LabRendererOptions {
   onQualityChange?: (tier: string) => void;
   onContextLost?: () => void;
   autoRotate?: boolean;
+  /** Sandbox only: pooled atom trails (off by default on weak tier). */
+  trails?: boolean;
 }
 
 export interface LabStats { drawCalls: number; triangles: number; geometries: number; textures: number; }
@@ -339,6 +341,7 @@ export interface ReactionRenderState {
   steam: boolean;
   colorWave: boolean;
   shimmer: number;
+  energyDirection?: "exothermic" | "endothermic" | "neutral";
 }
 export interface ReactionRenderer {
   setReaction(state: ReactionRenderState): void;
@@ -409,7 +412,7 @@ export function createReactionRenderer(container: HTMLElement, options: LabRende
   const centerFlask = buildBeaker(0, 1.08, true, liquidMat);
   const vessels = [beaker, flask, centerFlask];
 
-  const pool = new ParticlePool(stage.getTier() === "ultra" ? 700 : 360);
+  const pool = new ParticlePool(particleCapForTier(stage.getTier()));
   pool.gravity = 0.0; pool.drag = 0.05;
   scene.add(pool.points);
   const flameGeo = new THREE.ConeGeometry(0.28, 0.7, 16, 1, true);
@@ -423,11 +426,14 @@ export function createReactionRenderer(container: HTMLElement, options: LabRende
 
   let reaction: ReactionRenderState = {
     active: false, effects: [], rate: 0.9, glow: 0.25, color: "#38bdf8", temperature: 298,
-    steam: false, colorWave: false, shimmer: 0
+    steam: false, colorWave: false, shimmer: 0, energyDirection: "neutral"
   };
   const tmpColor = new THREE.Color();
+  const coldTint = new THREE.Color(0x93c5fd);
   let spawnCarry = 0;
   let spawnCap = 6;
+  let activeAge = 0;
+  let wasActive = false;
   stage.onQuality((profile) => {
     pool.setPixelRatio(stage.renderer.getPixelRatio());
     spawnCap = profile.tier === "low" ? 2 : profile.tier === "medium" ? 4 : 6;
@@ -438,30 +444,46 @@ export function createReactionRenderer(container: HTMLElement, options: LabRende
   stage.start((dt, elapsed) => {
     const t = elapsed;
     const color = reaction.color || "#38bdf8";
+    const endothermic = reaction.energyDirection === "endothermic";
+    if (reaction.active) {
+      if (!wasActive) activeAge = 0;
+      activeAge += dt;
+      wasActive = true;
+    } else {
+      wasActive = false;
+      activeAge = 0;
+    }
+    // Pour + product morph cue: liquid rises after Mix and the centre vessel swirls.
+    const pour = reaction.active ? Math.min(1, 0.4 + activeAge / 0.9) : 1;
+    const swirl = reaction.active && activeAge < 1.3 ? Math.sin(activeAge * 9) * 0.08 * (1 - activeAge / 1.3) : 0;
     tmpColor.set(color);
-    liquidMat.color.copy(tmpColor).multiplyScalar(0.82);
+    liquidMat.color.copy(tmpColor).multiplyScalar(endothermic ? 0.7 : 0.82);
+    if (endothermic) liquidMat.color.lerp(coldTint, 0.3);
     liquidMat.emissive.copy(tmpColor).multiplyScalar(0.35);
-    liquidMat.emissiveIntensity = 0.35 + reaction.glow * 0.9 + (reaction.effects.includes("heat") ? reaction.shimmer * 0.4 : 0);
-    liquidMatB.color.copy(tmpColor).offsetHSL(0.04, 0.05, 0.02);
+    liquidMat.emissiveIntensity = (endothermic ? 0.2 : 0.35) + reaction.glow * (endothermic ? 0.55 : 0.9) + (reaction.effects.includes("heat") ? reaction.shimmer * 0.4 : 0);
+    liquidMatB.color.copy(tmpColor).offsetHSL(endothermic ? -0.05 : 0.04, 0.05, 0.02);
+    if (endothermic) liquidMatB.color.lerp(coldTint, 0.25);
     liquidMatB.emissive.copy(tmpColor).multiplyScalar(0.3);
-    liquidMatB.emissiveIntensity = 0.3 + reaction.glow * 0.7;
+    liquidMatB.emissiveIntensity = 0.3 + reaction.glow * (endothermic ? 0.4 : 0.7);
     const radius = stage.getTier() === "low" ? 0.9 : 1.0;
     if (reaction.colorWave && reaction.active) {
       liquidMatB.color.offsetHSL(Math.sin(t * 1.6 * radius) * 0.08, 0, Math.sin(t * 2.1) * 0.05);
       centerFlask.liquid.color.offsetHSL(Math.sin(t * 1.2 + 1) * 0.1, 0.05, 0);
     }
+    const motionScale = endothermic ? 0.65 : 1;
     for (const vessel of vessels) {
-      vessel.liq.scale.y = 1 + Math.sin(t * (1.4 + reaction.rate) + vessel.group.position.x) * 0.025;
-      vessel.ring.scale.setScalar(1 + Math.sin(t * 3 + vessel.group.position.x) * 0.05);
+      vessel.liq.scale.y = pour * (1 + Math.sin(t * (1.4 + reaction.rate) * motionScale + vessel.group.position.x) * 0.025);
+      vessel.ring.scale.setScalar(1 + Math.sin(t * 3 * motionScale + vessel.group.position.x) * 0.05);
       (vessel.ring.material as THREE.MeshBasicMaterial).opacity = 0.24 + reaction.glow * 0.5;
     }
-    flameMat.opacity = reaction.active && reaction.effects.includes("flame") ? 0.45 + Math.sin(t * 8) * 0.18 : 0;
+    centerFlask.group.rotation.z = swirl;
+    flameMat.opacity = reaction.active && reaction.effects.includes("flame") && !endothermic ? 0.45 + Math.sin(t * 8) * 0.18 : 0;
     flame.scale.y = 1 + Math.sin(t * 7) * 0.16;
-    glowLight.intensity = reaction.active ? reaction.glow * (reaction.effects.includes("flame") ? 16 : 8) : 0;
-    glowLight.color.set(reaction.effects.includes("flame") ? 0xf97316 : color);
+    glowLight.intensity = reaction.active ? reaction.glow * (reaction.effects.includes("flame") && !endothermic ? 16 : 8) : 0;
+    glowLight.color.set(endothermic ? 0x7dd3fc : reaction.effects.includes("flame") ? 0xf97316 : color);
 
     // Data-driven emitters: rate ties spawn frequency to reaction rate.
-    const rate = Math.max(0.35, reaction.rate);
+    const rate = Math.max(0.35, reaction.rate * (endothermic ? 0.65 : 1));
     spawnCarry += dt * rate * 26;
     const spawns = Math.min(spawnCap, Math.floor(spawnCarry));
     spawnCarry -= spawns;
@@ -569,7 +591,7 @@ export function createStatesRenderer(container: HTMLElement, options: LabRendere
   mesh.castShadow = true; mesh.receiveShadow = true;
   mesh.frustumCulled = false;
   scene.add(mesh);
-  const pool = new ParticlePool(260);
+  const pool = new ParticlePool(particleCapForTier(stage.getTier()));
   scene.add(pool.points);
   const stateLight = new THREE.PointLight(0x38bdf8, 7, 20, 2);
   stateLight.position.set(0, 1.4, 3.2);
@@ -743,6 +765,7 @@ export interface SandboxRenderer {
   resize(): void;
   captureImage(): string;
   getStats(): LabStats;
+  setTrails(enabled: boolean): void;
   dispose(): void;
 }
 
@@ -801,8 +824,9 @@ export function createSandboxRenderer(container: HTMLElement, options: LabRender
   const bondMesh = new THREE.InstancedMesh(bondGeo, bondMat, MAX_BONDS);
   bondMesh.frustumCulled = false;
   scene.add(bondMesh);
-  const pool = new ParticlePool(220);
+  const pool = new ParticlePool(particleCapForTier(stage.getTier()));
   scene.add(pool.points);
+  let trailsEnabled = Boolean(options.trails);
   const dummy = new THREE.Object3D();
   const color = new THREE.Color();
   const up = new THREE.Vector3(0, 1, 0);
@@ -840,6 +864,9 @@ export function createSandboxRenderer(container: HTMLElement, options: LabRender
         atomMesh.setMatrixAt(i, dummy.matrix);
         color.set(SANDBOX_COLORS[p.element] ?? ELEMENT_COLORS[p.element] ?? "#94a3b8");
         atomMesh.setColorAt(i, color);
+        if (trailsEnabled && !stage.reducedMotion && count > 0 && i % Math.max(1, Math.ceil(count / 24)) === 0) {
+          pool.spawn(x, y, z, 0, 0, 0, 0.48, Math.max(5, radius * 1.15), color.r, color.g, color.b);
+        }
       }
       atomMesh.count = count;
       atomMesh.instanceMatrix.needsUpdate = true;
@@ -886,6 +913,7 @@ export function createSandboxRenderer(container: HTMLElement, options: LabRender
     setQuality(tier, manual = true) { stage.setTier(tier, manual); },
     getQuality() { return stage.getTier(); },
     resize() { stage.resize(); },
+    setTrails(enabled: boolean) { trailsEnabled = enabled; if (!enabled) pool.clear(); },
     captureImage() {
       stage.controls.update(0);
       stage.renderer.render(stage.scene, stage.camera);

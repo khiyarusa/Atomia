@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { idealGasVolume, phaseAtTemperature, type Phase } from "@atomia/chem";
 import { elementBySymbol, type LocalizedText } from "@atomia/data";
 import { formatNumber, isolateLtr, t, type Lang, type StringKey } from "@atomia/ui";
@@ -44,6 +44,14 @@ export function StatesLab({ lang }: { lang: Lang }) {
   }
   const substance = SUBSTANCES.find((s) => s.id === substanceId) ?? SUBSTANCES[0];
   const phase = phaseAtTemperature(substance.melting, substance.boiling, temperature);
+  const [phaseNote, setPhaseNote] = useState<string | null>(null);
+  const previousPhaseRef = useRef<Phase>(phase);
+  useEffect(() => {
+    if (previousPhaseRef.current !== phase) {
+      previousPhaseRef.current = phase;
+      setPhaseNote(phase);
+    }
+  }, [phase]);
   const volume = idealGasVolume(moles, temperature, pressure);
   const particleCount = phase === "solid" || phase === "liquid" ? 28 : 34;
   const seed = substance.id.length;
@@ -87,9 +95,32 @@ export function StatesLab({ lang }: { lang: Lang }) {
             <span>{formatNumber(temperature, lang)} K · {formatNumber(temperature - 273.15, lang, 1)} °C</span>
             <span>{formatNumber(substance.melting, lang)} K → {formatNumber(substance.boiling, lang)} K</span>
           </div>
+          {phaseNote && (
+            <p className="phase-change-note pop-in" role="status">≈ {t("phaseChanged", lang).replace("{phase}", t(PHASE_KEY[phase], lang))}</p>
+          )}
           <p className="muted small chamber-why" aria-live="polite"><strong>{t("statesWhy", lang)}:</strong> {t(WHY_KEY[phase], lang)} {t(OBS_KEY[phase], lang)}</p>
         </section>
         <aside className="builder-side">
+          <section className="panel-card state-gauges-card">
+            <h2>{t("statesTitle", lang)} <span className="muted small">· {substance.symbol}</span></h2>
+            <div className="state-gauges">
+              <div className="state-gauge">
+                <span className="gauge-label">{t("temperature", lang)}</span>
+                <strong className="gauge-value" key={`t-${temperature}`}>{formatNumber(temperature, lang)} K</strong>
+                <div className="gauge-bar" aria-hidden="true"><span style={{ width: `${Math.min(100, (temperature / rangeMax) * 100)}%` }} /></div>
+              </div>
+              <div className="state-gauge">
+                <span className="gauge-label">{t("pressure", lang)}</span>
+                <strong className="gauge-value" key={`p-${pressure}`}>{formatNumber(pressure, lang, 1)} atm</strong>
+                <div className="gauge-bar pressure" aria-hidden="true"><span style={{ width: `${Math.min(100, (pressure / 10) * 100)}%` }} /></div>
+              </div>
+              <div className="state-gauge">
+                <span className="gauge-label">{t("volume", lang)}</span>
+                <strong className="gauge-value" key={`v-${volume.toFixed(2)}`}>{formatNumber(volume, lang, 1)} L</strong>
+                <div className="gauge-bar volume" aria-hidden="true"><span style={{ width: `${Math.min(100, (volume / 120) * 100)}%` }} /></div>
+              </div>
+            </div>
+          </section>
           <section className="panel-card">
             <h2>{t("substance", lang)}</h2>
             <label className="flask-select"><span>{t("substance", lang)}</span>
@@ -101,9 +132,9 @@ export function StatesLab({ lang }: { lang: Lang }) {
               <input type="range" min={1} max={rangeMax} step={1} value={Math.min(temperature, rangeMax)} onChange={(event) => setTemperature(Number(event.target.value))} aria-label={t("temperature", lang)} />
             </label>
             <div className="temp-bar" aria-hidden="true">
-              <span className="temp-tick" style={{ left: `${(substance.melting / rangeMax) * 100}%` }} title={t("meltingPoint", lang)} />
-              <span className="temp-tick" style={{ left: `${(substance.boiling / rangeMax) * 100}%` }} title={t("boilingPoint", lang)} />
-              <span className="temp-mark" style={{ left: `${Math.min(100, (temperature / rangeMax) * 100)}%` }} />
+              <span className="temp-tick" style={{ insetInlineStart: `${(substance.melting / rangeMax) * 100}%` }} title={t("meltingPoint", lang)} />
+              <span className="temp-tick" style={{ insetInlineStart: `${(substance.boiling / rangeMax) * 100}%` }} title={t("boilingPoint", lang)} />
+              <span className="temp-mark" style={{ insetInlineStart: `${Math.min(100, (temperature / rangeMax) * 100)}%` }} />
             </div>
             <p className="muted small">{t("statesNote", lang)}</p>
             <p className="muted small">{t("pressurePhaseNote", lang)}</p>

@@ -64,3 +64,18 @@ Patterns recorded per screen (trigger → anchor → settle). Source: open-ui pa
 - Clear asks for confirmation and can be undone immediately; duplicate atom copies the selected element;
   double-clicking the 3D canvas resets the camera. Bond list and export/import moved behind labelled
   disclosures to reduce visible clutter; power is unchanged.
+
+## Stage 64 — Living lab decisions
+
+- Pooled GPU particle caps now follow the v6 plan per tier (`fxParticleCap` 500 / 2000 / 6000) and all
+  three lab scenes (Reactions, States, Sandbox) allocate their `ParticlePool` from that cap. The old
+  ambient molecule particle cap (`particleMax` 120/300/700/1400) stays separate and still respects
+  weak-tier budgets.
+- Reaction 3D renderer adds a pour/rise + gentle centre-vessel swirl on Mix, and Exothermic/Endothermic
+  energy cues: warm glow vs cool frost tint with slower motion for endothermic. The UI says plainly
+  "Visual cue only … no invented heat numbers"; no ΔH values are shown unless hand-authored data exists.
+- States Lab adds live T/P/V gauges with tweened bars, a phase-change status line and logical-property
+  ticks so RTL mirrors correctly. Values still come straight from `idealGasVolume` + curated phase points.
+- Sandbox adds an optional pooled atom trail layer (off by default on weak/Lite devices), keeps its own
+  360-atom cap and now displays `particles / 360` honestly; renderer exposes `setTrails` and clears the
+  pool when disabled. Sound stays opt-in and is now muted by default to match the settings copy.
