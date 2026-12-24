@@ -948,7 +948,7 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
       contactShadow.position.set(0, -extent * 0.58, 0);
       contactShadow.scale.setScalar(Math.max(0.45, extent * 0.85));
     }
-    const distance = currentVisual.atoms.length === 1 ? extent * 0.5 + 0.55 : currentVisual.atoms.length <= 4 ? extent * 1.0 + 0.95 : extent * 1.02 + 1.1;
+    const distance = currentVisual.atoms.length === 1 ? extent * 0.4 + 0.45 : currentVisual.atoms.length <= 4 ? extent * 1.0 + 0.95 : extent * 1.02 + 1.1;
     const toPos = new THREE.Vector3(center.x, center.y + distance * 0.28, center.z + distance);
     const toTarget = new THREE.Vector3(0, 0, 0);
     if (reducedMotion) {

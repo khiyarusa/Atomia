@@ -216,6 +216,7 @@ interface StageCore {
 
 function createStageCore(container: HTMLElement, options: LabRendererOptions, cameraPosition: [number, number, number], target: [number, number, number]): StageCore {
   const reducedMotion = Boolean(options.reducedMotion);
+  if (typeof window !== "undefined") (window as unknown as { __ATOMIA_SUBJECT_BOX__?: unknown }).__ATOMIA_SUBJECT_BOX__ = null;
   resetFxRandom();
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -680,7 +681,7 @@ export function createStatesRenderer(container: HTMLElement, options: LabRendere
 
   const MAX_PARTICLES = 220;
   const sphereGeo = new THREE.SphereGeometry(1, 22, 16);
-  const atomMat = createAtomMaterial({ emissiveIntensity: 0.85, envMapIntensity: 1.55 });
+  const atomMat = createAtomMaterial({ emissiveIntensity: 1.35, envMapIntensity: 1.55 });
   const mesh = new THREE.InstancedMesh(sphereGeo, atomMat, MAX_PARTICLES);
   mesh.castShadow = true; mesh.receiveShadow = true;
   mesh.frustumCulled = false;
