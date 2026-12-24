@@ -52,9 +52,9 @@ function makeContactShadowTexture(): THREE.CanvasTexture {
   const ctx = canvas.getContext("2d");
   if (ctx) {
     const gradient = ctx.createRadialGradient(64, 64, 4, 64, 64, 64);
-    gradient.addColorStop(0, "rgba(2, 6, 16, 0.7)");
-    gradient.addColorStop(0.55, "rgba(2, 6, 16, 0.28)");
-    gradient.addColorStop(1, "rgba(2, 6, 16, 0)");
+    gradient.addColorStop(0, "rgba(0, 0, 0, 0.98)");
+    gradient.addColorStop(0.55, "rgba(0, 0, 0, 0.82)");
+    gradient.addColorStop(1, "rgba(0, 0, 0, 0)");
     ctx.fillStyle = gradient; ctx.fillRect(0, 0, 128, 128);
   }
   return new THREE.CanvasTexture(canvas);
@@ -395,7 +395,7 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
   pedestal.visible = false;
   scene.add(pedestal);
   const shadowPlaneGeometry = new THREE.PlaneGeometry(1, 1);
-  const shadowPlaneMaterial = new THREE.MeshBasicMaterial({ map: contactTexture, transparent: true, opacity: 0.88, depthWrite: false });
+  const shadowPlaneMaterial = new THREE.MeshBasicMaterial({ map: contactTexture, transparent: true, opacity: 1, depthWrite: false });
   contactShadow = new THREE.Mesh(shadowPlaneGeometry, shadowPlaneMaterial);
   contactShadow.rotation.x = -Math.PI / 2;
   contactShadow.renderOrder = -2;
@@ -945,9 +945,9 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
     env.layout(extent, new THREE.Vector3(0, 0, 0));
     if (contactShadow) {
       contactShadow.position.set(0, -extent * 0.58, 0);
-      contactShadow.scale.setScalar(Math.max(1.6, extent * 1.35));
+      contactShadow.scale.setScalar(Math.max(2.0, extent * 1.6));
     }
-    const distance = extent * 1.15 + 1.35;
+    const distance = currentVisual.atoms.length <= 4 ? extent * 0.72 + 0.75 : extent * 1.02 + 1.1;
     const toPos = new THREE.Vector3(center.x, center.y + distance * 0.28, center.z + distance);
     const toTarget = new THREE.Vector3(0, 0, 0);
     if (reducedMotion) {

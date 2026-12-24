@@ -195,14 +195,18 @@ export function frameDelta(pngA, pngB, region) {
 }
 
 /** 64-bit perceptual hash (32x32 grayscale DCT, top-left 8x8 low frequencies, median threshold). */
-export function phash(png, size = 8) {
+export function phash(png, size = 8, region = null) {
   const { width, height, data } = png;
+  const rx = region ? Math.max(0, Math.floor(region.x)) : 0;
+  const ry = region ? Math.max(0, Math.floor(region.y)) : 0;
+  const rw = region ? Math.min(width - rx, Math.floor(region.w)) : width;
+  const rh = region ? Math.min(height - ry, Math.floor(region.h)) : height;
   const N = 32;
   const grid = new Float64Array(N * N);
   for (let gy = 0; gy < N; gy++) {
     for (let gx = 0; gx < N; gx++) {
-      const sx = Math.floor((gx / N) * width), ex = Math.max(sx + 1, Math.floor(((gx + 1) / N) * width));
-      const sy = Math.floor((gy / N) * height), ey = Math.max(sy + 1, Math.floor(((gy + 1) / N) * height));
+      const sx = rx + Math.floor((gx / N) * rw), ex = Math.max(sx + 1, rx + Math.floor(((gx + 1) / N) * rw));
+      const sy = ry + Math.floor((gy / N) * rh), ey = Math.max(sy + 1, ry + Math.floor(((gy + 1) / N) * rh));
       let sum = 0, count = 0;
       for (let y = sy; y < ey; y += Math.max(1, Math.floor((ey - sy) / 4))) {
         for (let x = sx; x < ex; x += Math.max(1, Math.floor((ex - sx) / 4))) {

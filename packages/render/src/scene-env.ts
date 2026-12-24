@@ -261,31 +261,33 @@ export function createLabEnvironment(renderer: THREE.WebGLRenderer, scene: THREE
     const pctx = posterCanvas.getContext("2d");
     if (pctx) {
       pctx.fillStyle = "#0c1630"; pctx.fillRect(0, 0, 512, 280);
-      const hues = [0, 35, 58, 120, 172, 210, 272, 322];
-      const cols = 4, rows = 2, pad = 14;
-      const tw = (512 - pad * 2 - (cols - 1) * 10) / cols;
-      const th = (280 - pad * 2 - 46 - (rows - 1) * 10) / rows;
+      const hues = [0, 40, 110, 180, 260, 320];
+      const cols = 3, rows = 2, pad = 14;
+      const tw = (512 - pad * 2 - (cols - 1) * 12) / cols;
+      const th = (280 - pad * 2 - 44 - (rows - 1) * 12) / rows;
       pctx.fillStyle = "#e2e8f0";
-      pctx.fillRect(pad, pad, 150, 14);
+      pctx.fillRect(pad, pad, 160, 14);
       pctx.font = "bold 14px system-ui, sans-serif";
       pctx.fillText("PERIODIC TABLE", pad, 56);
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
-          const hue = hues[(c + r * 4) % hues.length];
-          pctx.fillStyle = `hsl(${hue} 90% 42%)`;
-          const x = pad + c * (tw + 10);
-          const y = pad + 44 + r * (th + 10);
+          const hue = hues[(c + r * 3) % hues.length];
+          pctx.fillStyle = `hsl(${hue} 100% 36%)`;
+          const x = pad + c * (tw + 12);
+          const y = pad + 42 + r * (th + 12);
           pctx.fillRect(x, y, tw, th);
-          pctx.fillStyle = "rgba(255,255,255,0.9)";
-          pctx.fillRect(x + 10, y + 14, 24, 24);
-          pctx.fillRect(x + 10, y + th - 24, Math.max(12, tw - 24), 8);
+          pctx.fillStyle = "rgba(255,255,255,0.92)";
+          pctx.fillRect(x + 12, y + 14, 30, 30);
+          pctx.fillRect(x + 12, y + th - 26, Math.max(14, tw - 28), 9);
+          pctx.fillStyle = "rgba(0,0,0,0.22)";
+          for (let gx2 = 0; gx2 < 4; gx2++) pctx.fillRect(x + 12 + gx2 * ((tw - 30) / 4), y + 58, (tw - 30) / 4 - 4, th - 96);
         }
       }
     }
   }
   const posterTexture = new THREE.CanvasTexture(posterCanvas);
   posterTexture.colorSpace = THREE.SRGBColorSpace;
-  const posterMat = new THREE.MeshBasicMaterial({ map: posterTexture, transparent: true, opacity: 0.86 });
+  const posterMat = new THREE.MeshBasicMaterial({ map: posterTexture, transparent: true, opacity: 0.92 });
   const posterGeo = new THREE.PlaneGeometry(18, 9.8);
   const poster = new THREE.Mesh(posterGeo, posterMat);
   poster.position.set(0, 1.6, -11.5);
@@ -311,7 +313,7 @@ export function createLabEnvironment(renderer: THREE.WebGLRenderer, scene: THREE
     theme = next;
     scene.background = theme === "day" ? dayTexture : nightTexture;
     benchMaterial.color.set(theme === "day" ? 0x4a6dab : 0x2e4a80);
-    renderer.toneMappingExposure = theme === "day" ? 0.86 : 1.42;
+    renderer.toneMappingExposure = theme === "day" ? 0.94 : 1.42;
     silhouetteMat.opacity = theme === "day" ? 0.08 : 0.12;
     hemi.intensity = theme === "day" ? 1.3 : 1.1;
     glassMat.opacity = theme === "day" ? 0.26 : 0.20;

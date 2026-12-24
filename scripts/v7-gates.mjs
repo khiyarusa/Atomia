@@ -83,7 +83,7 @@ for (const [name, entry] of Object.entries(manifest.shots ?? {})) {
         metrics.census = { live: census, manifestMin: manifestScene.min, waiver: manifestScene.censusWaiver ?? null, pass: ok };
       }
     }
-    hashes[name] = phash(png);
+    hashes[name] = phash(png, 8, entry.scene);
     const failText = fails.slice(0, 3).join("; ") + (fails.length > 3 ? ` +${fails.length - 3}` : "");
     rows.push(`| ${name} | ${sceneId} | ${tier} | ${canvas.uniqueColors} | ${canvas.entropy} | ${canvas.luminanceStdDev} | ${(canvas.edgeDensity * 100).toFixed(2)}% | ${(canvas.shadowShare * 100).toFixed(1)}% | ${(canvas.highlightShare * 100).toFixed(1)}% | ${(canvas.hueBins)} | ${(canvas.subjectCoverage * 100).toFixed(0)}% | ${delta == null ? "n/a" : (delta * 100).toFixed(2) + "%"} | ${fails.length === 0 ? "PASS" : "FAIL: " + failText} |`);
   } else {
