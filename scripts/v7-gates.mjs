@@ -55,6 +55,14 @@ for (const [name, entry] of Object.entries(manifest.shots ?? {})) {
       if (fs.existsSync(mp)) delta = Math.round(frameDelta(png, PNG.sync.read(fs.readFileSync(mp)), entry.scene) * 10000) / 10000;
       else failures.push(`${name}: missing motion frame ${entry.motion}`);
     }
+    if (entry.subjectBox && entry.scene) {
+      const sb = entry.subjectBox;
+      const x0 = Math.max(entry.scene.x, sb.x), y0 = Math.max(entry.scene.y, sb.y);
+      const x1 = Math.min(entry.scene.x + entry.scene.w, sb.x + sb.w), y1 = Math.min(entry.scene.y + entry.scene.h, sb.y + sb.h);
+      const area = Math.max(0, x1 - x0) * Math.max(0, y1 - y0);
+      canvas.subjectCoverage = Math.round((area / Math.max(1, entry.scene.w * entry.scene.h)) * 10000) / 10000;
+      canvas.subjectCoverageSource = "live-projection";
+    }
     const fails = evaluateFloors(canvas, entry.reducedMotion ? null : delta, tier);
     const fullFails = evaluateFloors(full, null, tier);
     Object.assign(metrics, {

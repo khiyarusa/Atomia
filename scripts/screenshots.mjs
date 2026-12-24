@@ -55,20 +55,24 @@ async function shot(page, name, options = {}) {
     await page.screenshot({ path: motion, fullPage: false });
   }
   let census = null;
-  try { census = await page.evaluate(() => window.__ATOMIA_CENSUS__?.active ?? null); } catch { /* ignore */ }
+  let subjectBox = null;
+  try {
+    const live = await page.evaluate(() => ({ census: window.__ATOMIA_CENSUS__?.active ?? null, subjectBox: window.__ATOMIA_SUBJECT_BOX__ ?? null }));
+    census = live.census; subjectBox = live.subjectBox;
+  } catch { /* ignore */ }
   const meta = { ...captureMeta, ...(options.meta ?? {}) };
   manifest.shots[name] = {
     file: name, scene, motion: motion ? path.relative(outDir, motion).replaceAll("\\", "/") : null,
     selector: options.sceneSelector ?? null, sceneId: meta.sceneId, tier: meta.tier, theme: meta.theme, lang: meta.lang,
     viewport: manifest.viewport, seed: manifest.seed, appVersion: manifest.appVersion, commit: manifest.commit,
-    reducedMotion: Boolean(options.reducedMotion), census
+    reducedMotion: Boolean(options.reducedMotion), census, subjectBox
   };
   console.log("Captured", name, size, scene ? `scene=${scene.w}x${scene.h}` : "", motion ? "motion=yes" : "", census ? `census=${census.atoms}atoms/${census.elements}el/${census.bonds}bonds` : "");
 }
 async function goHome(page) {
   const brand = page.locator(".brand");
   if (await brand.count()) await brand.click();
-  await page.waitForSelector(".doors");
+  await page.waitForSelector(".doors", { state: "attached" }); await page.evaluate(() => { const d = document.querySelector("details.home-more-labs"); if (d) d.open = true; });
   await page.waitForTimeout(200);
 }
 async function setLang(page, lang) {
@@ -127,7 +131,7 @@ async function tierShots(page, lang) {
   for (const tier of ["low", "medium", "high", "ultra"]) {
     await page.evaluate((value) => localStorage.setItem("atomia.quality", value), tier);
     await page.goto(`http://127.0.0.1:4173/?quality=${tier}`, { waitUntil: "networkidle" });
-    await page.waitForSelector(".doors");
+    await page.waitForSelector(".doors", { state: "attached" }); await page.evaluate(() => { const d = document.querySelector("details.home-more-labs"); if (d) d.open = true; });
     await page.waitForTimeout(500);
     await buildWater(page);
     await shot(page, `builder-tier-${tier}-${lang}.png`, { sceneSelector: ".stage-panel .molecule-canvas canvas", motion: true, meta: { sceneId: "builder", tier, theme: "dark", lang } });
@@ -138,7 +142,7 @@ async function tierShots(page, lang) {
   }
   await page.evaluate(() => localStorage.removeItem("atomia.quality"));
   await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
-  await page.waitForSelector(".doors");
+  await page.waitForSelector(".doors", { state: "attached" }); await page.evaluate(() => { const d = document.querySelector("details.home-more-labs"); if (d) d.open = true; });
   await setLang(page, "en");
 }
 try {
@@ -158,7 +162,7 @@ try {
     for (const theme of ["dark", "light"]) {
       captureMeta = { theme, lang, tier: "medium", sceneId: null };
       await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
-      await page.waitForSelector(".doors");
+      await page.waitForSelector(".doors", { state: "attached" }); await page.evaluate(() => { const d = document.querySelector("details.home-more-labs"); if (d) d.open = true; });
       await setLang(page, lang);
       await setTheme(page, theme);
       const suffix = theme === "dark" ? "" : "-light";

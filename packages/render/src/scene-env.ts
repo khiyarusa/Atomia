@@ -316,7 +316,7 @@ export function createLabEnvironment(renderer: THREE.WebGLRenderer, scene: THREE
     benchMaterial.color.set(theme === "day" ? 0x5576b5 : 0x35528f);
     benchMaterial.emissive.set(theme === "day" ? 0x223a66 : 0x18305c);
     benchMaterial.emissiveIntensity = theme === "day" ? 0.35 : 0.45;
-    renderer.toneMappingExposure = theme === "day" ? 1.02 : 1.48;
+    renderer.toneMappingExposure = theme === "day" ? 1.12 : 1.48;
     silhouetteMat.opacity = theme === "day" ? 0.08 : 0.12;
     hemi.intensity = theme === "day" ? 1.3 : 1.1;
     glassMat.opacity = theme === "day" ? 0.26 : 0.20;

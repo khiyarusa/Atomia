@@ -221,6 +221,7 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
   const orbitSpherical = new THREE.Spherical();
   const orbitEuler = new THREE.Euler();
   const orbitWorld = new THREE.Vector3();
+  const subjectVec = new THREE.Vector3();
   let burst: { points: THREE.Points; material: THREE.PointsMaterial; geometry: THREE.BufferGeometry; positions: Float32Array; velocities: Float32Array; life: number; maxLife: number } | null = null;
 
   function disposeBurst() {
@@ -945,7 +946,7 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
     env.layout(extent, new THREE.Vector3(0, 0, 0));
     if (contactShadow) {
       contactShadow.position.set(0, -extent * 0.58, 0);
-      contactShadow.scale.setScalar(Math.max(2.0, extent * 1.6));
+      contactShadow.scale.setScalar(Math.max(0.45, extent * 0.85));
     }
     const distance = currentVisual.atoms.length === 1 ? extent * 0.5 + 0.55 : currentVisual.atoms.length <= 4 ? extent * 1.0 + 0.95 : extent * 1.02 + 1.1;
     const toPos = new THREE.Vector3(center.x, center.y + distance * 0.28, center.z + distance);
@@ -1164,6 +1165,32 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
     }
     if (!reducedMotion && nucleusGroup.children.length > 0) nucleusGroup.rotation.y += Math.min(0.05, delta / 1000) * 0.6;
     controls.update(Math.min(0.1, delta / 1000));
+    // Stage 75 — report projected subject bounding box (plan §3.6 subject coverage) without per-frame allocation.
+    if (currentVisual.atoms.length > 0) {
+      const cw = renderer.domElement.clientWidth || 1, ch = renderer.domElement.clientHeight || 1;
+      const dist = camera.position.distanceTo(controls.target);
+      const worldPerPixel = (2 * dist * Math.tan((camera.fov * Math.PI) / 360)) / ch;
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      for (let ai = 0; ai < currentVisual.atoms.length; ai++) {
+        const atom = currentVisual.atoms[ai];
+        subjectVec.set(atom.position[0], atom.position[1], atom.position[2]).project(camera);
+        const sx = (subjectVec.x * 0.5 + 0.5) * cw;
+        const sy = (-subjectVec.y * 0.5 + 0.5) * ch;
+        const rpx = Math.max(2, atomRadius(atom) / Math.max(0.0001, worldPerPixel));
+        if (sx - rpx < minX) minX = sx - rpx; if (sx + rpx > maxX) maxX = sx + rpx;
+        if (sy - rpx < minY) minY = sy - rpx; if (sy + rpx > maxY) maxY = sy + rpx;
+      }
+      const rect = renderer.domElement.getBoundingClientRect();
+      const cx0 = Math.max(0, Math.min(cw, minX)), cx1 = Math.max(0, Math.min(cw, maxX));
+      const cy0 = Math.max(0, Math.min(ch, minY)), cy1 = Math.max(0, Math.min(ch, maxY));
+      const scaleX = rect.width / cw, scaleY = rect.height / ch;
+      (window as unknown as { __ATOMIA_SUBJECT_BOX__?: { x: number; y: number; w: number; h: number } }).__ATOMIA_SUBJECT_BOX__ = {
+        x: Math.round(rect.left + cx0 * scaleX), y: Math.round(rect.top + cy0 * scaleY),
+        w: Math.round(Math.max(0, cx1 - cx0) * scaleX), h: Math.round(Math.max(0, cy1 - cy0) * scaleY)
+      };
+    } else {
+      (window as unknown as { __ATOMIA_SUBJECT_BOX__?: unknown }).__ATOMIA_SUBJECT_BOX__ = null;
+    }
     const nextTheme: LabTheme = typeof document !== "undefined" && (document.documentElement.dataset.labTheme === "day" || document.documentElement.dataset.theme === "light") ? "day" : "night";
     if (nextTheme !== currentTheme) { currentTheme = nextTheme; env.setTheme(currentTheme); postPipeline?.setTheme(currentTheme); }
     if (postPipeline) postPipeline.render();
