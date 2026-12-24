@@ -401,6 +401,47 @@ addCompound({ en: "Barium sulfate", fa: "باریم سولفات", formula: "BaS
   hazards: [loc("Soluble barium salts are toxic, but barium sulfate is used medically because it barely dissolves.", "نمک‌های محلول باریم سمی‌اند، اما باریم سولفات چون تقریباً حل نمی‌شود پزشکی استفاده می‌شود.")],
   funFact: loc("Barium sulfate is so insoluble that it passes through the body unchanged as an X-ray contrast.", "باریم سولفات چنان نامحلول است که بدون تغییر به عنوان ماده حاجب پرتو ایکس از بدن عبور می‌کند."), sourceNote: COMPOUND_SOURCE_STANDARD });
 
+// --- Stage 65: hand-authored everyday & organic additions (curated, sources included) ---
+addCompound({ en: "Propane", fa: "پروپان", smiles: "CCC", category: "organic",
+  properties: { state: loc("Gas at room temperature", "گاز در دمای اتاق"), melting: loc("-188 °C", "منفی ۱۸۸ درجه"), boiling: loc("-42 °C", "منفی ۴۲ درجه") },
+  uses: [loc("Camping stoves, barbecues and home heating", "کپسول گاز کوهنوردی، منقل و گرمایش خانه")],
+  hazards: [loc("Flammable gas — store upright away from flames and heat.", "گاز قابل اشتعال — دور از شعله و گرما و به‌صورت ایستاده نگه دارید.")],
+  funFact: loc("Propane is a three-carbon chain; the same family as methane and butane, just longer.", "پروپان زنجیره‌ای سه‌کربنه است؛ هم‌خانواده متان و بوتان، فقط بلندتر.") });
+addCompound({ en: "Butane", fa: "بوتان", smiles: "CCCC", category: "organic",
+  properties: { state: loc("Gas at room temperature (liquid under mild pressure)", "گاز در دمای اتاق (زیر فشار کم مایع)"), melting: loc("-138 °C", "منفی ۱۳۸ درجه"), boiling: loc("-1 °C", "منفی ۱ درجه") },
+  uses: [loc("Pocket lighters and portable gas canisters", "فندک جیبی و قوطی‌های گاز قابل حمل")],
+  hazards: [loc("Highly flammable and an asphyxiant in closed rooms.", "بسیار قابل اشتعال و در اتاق بسته خفه‌کننده است.")],
+  funFact: loc("Butane's four-carbon chain bends easily, which is why it liquefies with only gentle pressure.", "زنجیره چهارکربنه بوتان راحت خم می‌شود؛ برای همین با فشار کم مایع می‌شود.") });
+addCompound({ en: "Urea", fa: "اوره", smiles: "NC(=O)N", category: "biomolecule",
+  properties: { state: loc("White crystalline solid", "جامد بلوری سفید"), melting: loc("133 °C", "۱۳۳ درجه") },
+  uses: [loc("Nitrogen fertiliser and the main nitrogen waste in urine", "کود نیتروژنی و اصلی‌ترین پسماند نیتروژن در ادرار")],
+  hazards: [loc("Low hazard; avoid inhaling dust.", "خطر کم؛ از استنشاق گرد و غبار پرهیز کنید.")],
+  funFact: loc("Urea was the first organic compound made from inorganic starting materials in a lab (1828).", "اوره نخستین ترکیب آلی بود که در آزمایشگاه از مواد معدنی ساخته شد (۱۸۲۸).") });
+addCompound({ en: "Glycerol", fa: "گلیسرول", smiles: "OCC(O)CO", category: "organic",
+  properties: { state: loc("Thick, sweet liquid", "مایع غلیظ و شیرین"), boiling: loc("290 °C", "۲۹۰ درجه") },
+  uses: [loc("Moisturisers, soap making and food sweetener", "مرطوب‌کننده‌ها، صابون‌سازی و شیرین‌کننده غذایی")],
+  hazards: [loc("Low hazard; large amounts can cause stomach upset.", "خطر کم؛ مقدار زیاد ممکن است دل‌درد بدهد.")],
+  funFact: loc("Soap and biodiesel both leave glycerol behind as a useful co-product.", "صابون و بیودیزل هر دو گلیسرول را به عنوان محصول همراه مفید باقی می‌گذارند.") });
+addCompound({ en: "Ethylene glycol", fa: "اتیلن گلیکول", smiles: "OCCO", category: "organic",
+  properties: { state: loc("Clear syrupy liquid", "مایع شفاف و شربت‌مانند"), boiling: loc("197 °C", "۱۹۷ درجه") },
+  uses: [loc("Antifreeze for car radiators and cooling systems", "ضدیخ رادیاتور و سیستم‌های خنک‌کننده خودرو")],
+  hazards: [loc("Toxic if swallowed — keep clearly labelled and away from children and pets.", "در صورت بلع سمی است — برچسب روشن بزنید و از کودکان و حیوانات دور نگه دارید.")],
+  funFact: loc("Ethylene glycol lowers the freezing point of water, but it must never be confused with food liquids.", "اتیلن گلیکول نقطه انجماد آب را پایین می‌آورد، اما هرگز نباید با مایعات خوراکی اشتباه شود.") });
+addCompound({ en: "Potassium iodide", fa: "پتاسیم یدید", formula: "KI", category: "ionic-salt",
+  properties: { state: loc("White crystalline salt", "نمک بلوری سفید"), melting: loc("681 °C", "۶۸۱ درجه") },
+  uses: [loc("Iodised salt, photographic film and medical thyroid care", "نمک یددار، فیلم عکاسی و مراقبت پزشکی تیروئید")],
+  hazards: [loc("Low hazard in small amounts; large doses affect the thyroid.", "در مقدار کم خطر کم؛ دوز زیاد روی تیروئید اثر می‌گذارد.")],
+  funFact: loc("Potassium iodide dissolves readily in water, releasing iodide ions that body cells need for thyroid hormones.", "پتاسیم یدید راحت در آب حل می‌شود و یون یدید آزاد می‌کند که سلول‌ها برای هورمون تیروئید لازم دارند.") });
+addCompound({ en: "Sodium nitrate", fa: "سدیم نیترات", formula: "NaNO3", category: "ionic-salt",
+  properties: { state: loc("White crystalline solid", "جامد بلوری سفید"), melting: loc("308 °C", "۳۰۸ درجه") },
+  uses: [loc("Fertilisers, food preservative (cured meats) and heat-storage salts", "کودها، نگهدارنده غذایی (گوشت فرآوری‌شده) و نمک‌های ذخیره گرما")],
+  hazards: [loc("Oxidiser — keep away from fuels; excessive nitrate harms waterways.", "اکسیدکننده است — از سوخت‌ها دور نگه دارید؛ نیترات زیاد به آب‌ها آسیب می‌زند.")],
+  funFact: loc("Chilean desert deposits of sodium nitrate were mined for fertiliser before industrial ammonia synthesis.", "ذخایر بیابانی شیلی پیش از ساخت صنعتی آمونیاک برای کود استخراج می‌شد.") });
+addCompound({ en: "Hydrogen bromide", fa: "هیدروژن برومید", formula: "HBr", category: "acid",
+  properties: { state: loc("Colourless gas (dissolves to strong hydrobromic acid)", "گاز بی‌رنگ (در آب به اسید برومیدریک قوی تبدیل می‌شود)"), boiling: loc("-67 °C", "منفی ۶۷ درجه") },
+  uses: [loc("Industrial synthesis of bromides and laboratory acid reagent", "سنتز صنعتی برومیدها و واکنشگر اسیدی آزمایشگاهی")],
+  hazards: [loc("Corrosive and irritating gas — handle only in a fume hood.", "گاز خورنده و محرک — فقط در هود آزمایشگاه کار کنید.")],
+  funFact: loc("Hydrogen bromide dissolves in water to make a strong acid that fully releases hydrogen ions.", "هیدروژن برومید در آب حل می‌شود و اسید قوی می‌سازد که یون هیدروژن را کامل آزاد می‌کند.") });
 export const compounds: CompoundData[] = list;
 export function compoundByFormula(formula: string): CompoundData | undefined {
   try { return formulaIndex.get(hillFormula(parseFormula(formula))); } catch { return undefined; }

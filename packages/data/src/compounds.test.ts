@@ -4,8 +4,8 @@ import { compounds, compoundByFormula, compoundsByFormula, compoundCategoryLabel
 import { compoundSchema, validateDatasets } from "./index";
 const EXPANDED_MAX: Record<string, number> = { S: 6, P: 5, Cl: 7, N: 4 };
 describe("curated compound database", () => {
-  it("has 77 hand-curated compounds with unique ids, sources and valid schemas", () => {
-    expect(compounds.length).toBe(77);
+  it("has 85 hand-curated compounds with unique ids, sources and valid schemas", () => {
+    expect(compounds.length).toBe(85);
     expect(new Set(compounds.map((c) => c.id)).size).toBe(compounds.length);
     for (const compound of compounds) {
       expect(() => compoundSchema.parse(compound)).not.toThrow();
@@ -21,7 +21,7 @@ describe("curated compound database", () => {
     }
   });
   it("validates all datasets together", () => {
-    expect(validateDatasets().compounds.length).toBe(77);
+    expect(validateDatasets().compounds.length).toBe(85);
   });
   it("balances formal charge and valence for structured molecules", () => {
     for (const compound of compounds) {

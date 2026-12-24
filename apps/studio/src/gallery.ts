@@ -1,6 +1,6 @@
 import type { MoleculeGraph } from "@atomia/chem";
 import type { LocalizedText } from "@atomia/data";
-export interface SavedMolecule { id: string; graph: MoleculeGraph; formula: string; name: LocalizedText; savedAt: number; collection?: string; }
+export interface SavedMolecule { id: string; graph: MoleculeGraph; formula: string; name: LocalizedText; savedAt: number; collection?: string; schemaVersion?: number; }
 const STORAGE_KEY = "atomia.gallery.v1";
 function sanitizeGraph(raw: unknown): MoleculeGraph | null {
   if (!raw || typeof raw !== "object") return null;

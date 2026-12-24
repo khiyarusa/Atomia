@@ -5,6 +5,7 @@ import { t, type Lang, type ModeId, type StringKey } from "@atomia/ui";
 interface PaletteData {
   elements: Array<{ z: number; symbol: string; name: { en: string; fa: string } }>;
   compounds: Array<{ id: string; formula: string; name: { en: string; fa: string }; graph: MoleculeGraph }>;
+  reactions: Array<{ id: string; reactants: string[]; equation: string; name: { en: string; fa: string } }>;
 }
 interface Entry {
   id: string;
@@ -38,9 +39,9 @@ export function fuzzyScore(text: string, query: string): number {
   return score;
 }
 
-export function CommandPalette({ open, lang, onClose, onNavigate, onOpenGraph, onOpenElement, onOpenSettings, onOpenHelp, onStartTour, onToggleTheme, onToggleLanguage }: {
+export function CommandPalette({ open, lang, onClose, onNavigate, onOpenGraph, onOpenElement, onOpenReaction, onOpenSettings, onOpenHelp, onStartTour, onToggleTheme, onToggleLanguage }: {
   open: boolean; lang: Lang; onClose: () => void; onNavigate: (mode: ModeId) => void;
-  onOpenGraph: (graph: MoleculeGraph) => void; onOpenElement?: (z: number) => void;
+  onOpenGraph: (graph: MoleculeGraph) => void; onOpenElement?: (z: number) => void; onOpenReaction?: (pair: [string, string]) => void;
   onOpenSettings?: () => void; onOpenHelp?: () => void;
   onStartTour: () => void; onToggleTheme: () => void; onToggleLanguage: () => void;
 }) {
@@ -69,7 +70,8 @@ export function CommandPalette({ open, lang, onClose, onNavigate, onOpenGraph, o
       if (cancelled) return;
       setData({
         elements: mod.elements.map((el) => ({ z: el.z, symbol: el.symbol, name: el.name })),
-        compounds: mod.compounds.map((compound) => ({ id: compound.id, formula: compound.formula, name: compound.name, graph: compound.graph }))
+        compounds: mod.compounds.map((compound) => ({ id: compound.id, formula: compound.formula, name: compound.name, graph: compound.graph })),
+        reactions: mod.reactions.map((reaction) => ({ id: reaction.id, reactants: reaction.reactants, equation: reaction.equation, name: reaction.name }))
       });
     }).catch(() => undefined);
     return () => { cancelled = true; };
@@ -100,9 +102,19 @@ export function CommandPalette({ open, lang, onClose, onNavigate, onOpenGraph, o
           run: () => { onClose(); onOpenGraph(compound.graph); }
         });
       }
+      for (const reaction of data.reactions) {
+        base.push({
+          id: `rxn-${reaction.id}`, label: `${reaction.name[lang]}`, hint: `${reaction.equation} · ${t("paletteReaction", lang)}`, icon: "⚗",
+          run: () => {
+            onClose();
+            if (onOpenReaction) onOpenReaction([reaction.reactants[0], reaction.reactants[1] ?? ""]);
+            else go("reactions");
+          }
+        });
+      }
     }
     return base;
-  }, [data, lang, onClose, onNavigate, onOpenGraph, onOpenElement, onOpenSettings, onOpenHelp, onStartTour, onToggleTheme, onToggleLanguage]);
+  }, [data, lang, onClose, onNavigate, onOpenGraph, onOpenElement, onOpenReaction, onOpenSettings, onOpenHelp, onStartTour, onToggleTheme, onToggleLanguage]);
 
   const needle = query.trim().toLowerCase();
   const results = useMemo(() => {

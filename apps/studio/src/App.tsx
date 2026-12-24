@@ -67,6 +67,7 @@ export function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [pendingElementZ, setPendingElementZ] = useState<number | null>(null);
+  const [pendingReaction, setPendingReaction] = useState<[string, string] | null>(null);
   const [recents, setRecents] = useState<ModeId[]>(() => loadRecents());
   const [favorites, setFavorites] = useState<ModeId[]>(() => loadFavorites());
   const [labSkin, setLabSkin] = useState<string>(() => loadLabSkin());
@@ -134,12 +135,20 @@ export function App() {
     if (next !== "builder") setTourActive(false);
     if (next !== "home") setRecents(recordRecent(next));
     if (next !== "periodic") setPendingElementZ(null);
+    if (next !== "reactions") setPendingReaction(null);
     setMode(next);
   }
   function openElement(z: number) {
     setPendingElementZ(z);
+    setPendingReaction(null);
     setMode("periodic");
     setRecents(recordRecent("periodic"));
+  }
+  function openReaction(pair: [string, string]) {
+    setPendingReaction(pair);
+    setPendingElementZ(null);
+    setMode("reactions");
+    setRecents(recordRecent("reactions"));
   }
   function openGraphInBuilder(graph: MoleculeGraph) {
     setTourActive(false);
@@ -201,8 +210,8 @@ export function App() {
         }>
         {mode === "home" ? <Home lang={lang} lastRoom={lastRoom} onNavigate={navigate} onStartTour={startTour} tourDone={tourDone} onOpenPalette={() => setPaletteOpen(true)} recents={recents} favorites={favorites} onToggleFavorite={handleToggleFavorite} skin={labSkin} onSkinChange={setLabSkin} />
           : mode === "periodic" ? <PeriodicExplorer lang={lang} initialZ={pendingElementZ} />
-          : mode === "builder" ? <MoleculeBuilder lang={lang} tutorial={tourActive} onTutorialComplete={finishTour} />
-          : mode === "reactions" ? <ReactionsLab lang={lang} />
+          : mode === "builder" ? <MoleculeBuilder lang={lang} tutorial={tourActive} onTutorialComplete={finishTour} onNavigate={navigate} />
+          : mode === "reactions" ? <ReactionsLab lang={lang} initialPair={pendingReaction} />
           : mode === "states" ? <StatesLab lang={lang} />
           : mode === "sandbox" ? <SandboxLab lang={lang} />
           : mode === "quests" ? <QuestsLab lang={lang} onNavigate={navigate} />
@@ -220,7 +229,7 @@ export function App() {
       </footer>
       <ToastHost lang={lang} />
       <CommandPalette open={paletteOpen} lang={lang} onClose={() => setPaletteOpen(false)} onNavigate={navigate}
-        onOpenGraph={openGraphInBuilder} onOpenElement={openElement} onOpenSettings={() => { setPaletteOpen(false); setSettingsOpen(true); }}
+        onOpenGraph={openGraphInBuilder} onOpenElement={openElement} onOpenReaction={openReaction} onOpenSettings={() => { setPaletteOpen(false); setSettingsOpen(true); }}
         onOpenHelp={() => { setPaletteOpen(false); setHelpOpen(true); }}
         onStartTour={startTour} onToggleTheme={toggleTheme} onToggleLanguage={toggleLang} />
       <SettingsDialog open={settingsOpen} lang={lang} theme={theme} labTheme={labTheme} soundOn={soundOn}

@@ -6,8 +6,8 @@ import { elements } from "./elements";
 describe("v2 curated content", () => {
   it("matches the published v3 curated counts exactly (stage 33)", () => {
     expect(elements.length).toBe(118);
-    expect(compounds.length).toBe(77);
-    expect(reactions.length).toBe(74);
+    expect(compounds.length).toBe(85);
+    expect(reactions.length).toBe(82);
     expect(experiments.length).toBe(19);
     expect(compounds.every((c) => c.curation === "curated")).toBe(true);
     expect(reactions.every((r) => r.curation === "curated")).toBe(true);

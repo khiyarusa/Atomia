@@ -10,10 +10,10 @@ import { reactionVisuals } from "./reactionEffects";
 import { GuidedHint } from "./GuidedHint";
 import { ReactionScene } from "./ReactionScene";
 const SUGGESTIONS: Array<[string, string]> = [["H2", "O2"], ["HCl", "NaOH"], ["Zn", "HCl"], ["AgNO3", "NaCl"], ["H2O2", ""]];
-export function ReactionsLab({ lang }: { lang: Lang }) {
+export function ReactionsLab({ lang, initialPair = null }: { lang: Lang; initialPair?: [string, string] | null }) {
   const formulas = useMemo(() => reactantFormulas(), []);
-  const [first, setFirst] = useState("H2");
-  const [second, setSecond] = useState("O2");
+  const [first, setFirst] = useState(initialPair ? initialPair[0] : "H2");
+  const [second, setSecond] = useState(initialPair ? initialPair[1] ?? "" : "O2");
   const [result, setResult] = useState<ReactionDataLike | null>(null);
   const [pathways, setPathways] = useState<ReactionDataLike[]>([]);
   const [tried, setTried] = useState(false);
@@ -33,6 +33,15 @@ export function ReactionsLab({ lang }: { lang: Lang }) {
     if (found) setDiscovered(markReactionDiscovered(found.id).filter((id) => reactions.some((reaction) => reaction.id === id)));
   }
   function pick(a: string, b: string) { setFirst(a); setSecond(b); setPrediction(null); mix(a, b); }
+  useEffect(() => {
+    if (!initialPair) return;
+    setFirst(initialPair[0]);
+    setSecond(initialPair[1] ?? "");
+    setPrediction(null);
+    mix(initialPair[0], initialPair[1] ?? "");
+    // Deep-link pair is stable while the room is mounted.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialPair?.[0], initialPair?.[1]]);
   function replayAnimation() {
     if (!result) return;
     playSound("mix");

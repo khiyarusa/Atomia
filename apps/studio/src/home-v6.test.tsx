@@ -97,6 +97,18 @@ describe("v6 stage 62 home + simplified entry", () => {
     expect(await screen.findByRole("dialog", { name: "Settings" })).toBeTruthy();
   });
 
+  it("command palette searches curated reactions and deep-links them into the Reactions Lab", async () => {
+    const { container } = render(<App />);
+    fireEvent.click(container.querySelector('[data-action="palette"]')!);
+    const dialog = await screen.findByRole("dialog", { name: "Search the lab" });
+    const input = screen.getByRole("searchbox", { name: "Search rooms, elements and compounds" });
+    fireEvent.change(input, { target: { value: "Haber process" } });
+    const reactionButton = await within(dialog).findByRole("button", { name: /Haber process/ });
+    fireEvent.click(reactionButton);
+    expect(await screen.findByRole("heading", { name: "Reactions Lab" })).toBeTruthy();
+    await waitFor(() => expect(container.querySelector(".equation")?.textContent).toContain("NH3"));
+  });
+
   it("styles define the mode grid, mini visuals and weak/reduced-motion stops", () => {
     const css = fs.readFileSync(path.resolve(__dirname, "styles-v6.css"), "utf8");
     for (const token of [".mode-grid", ".mini-builder", ".mini-reactions", ".mini-periodic", ".mini-quests", ".mini-quiz", ".mini-gallery", ".mini-sandbox", ".mini-states", ".settings-dialog", ".help-list"]) {

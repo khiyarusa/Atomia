@@ -68,6 +68,8 @@ export type { RecognitionResult } from "./compounds";
 export { reactions, findReaction, findReactions, reactantFormulas, reactionCategories } from "./reactions";
 export type { ReactionDataLike } from "./reactions";
 export { experiments, experimentById, experimentCategories, experimentChains } from "./experiments";
+export { everydayBridges, everydayBridgeFor } from "./everyday";
+export type { EverydayBridge } from "./everyday";
 export function validateDatasets() {
   return {
     elements: z.array(elementSchema).parse(elements),

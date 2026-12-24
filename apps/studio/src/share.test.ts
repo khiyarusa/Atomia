@@ -8,6 +8,12 @@ describe("gallery sharing", () => {
     const back = parseGalleryJson(json);
     expect(back).toHaveLength(1); expect(back[0].formula).toBe("H2O"); expect(back[0].name.fa).toBe("آب");
     expect(parseGalleryJson(JSON.stringify([sample]))).toHaveLength(1);
+    expect(JSON.parse(json).schemaVersion).toBe(3);
+    expect(back[0].schemaVersion).toBe(3);
+  });
+  it("rejects files from a newer schema version and keeps legacy files working", () => {
+    expect(() => parseGalleryJson(JSON.stringify({ version: 99, items: [sample] }))).toThrow(/newer Atomia/);
+    expect(parseGalleryJson(JSON.stringify({ version: 1, items: [sample] }))).toHaveLength(1);
   });
   it("filters bad entries and rejects invalid files", () => {
     const mixed = JSON.stringify({ items: [sample, { id: "bad" }, null] });

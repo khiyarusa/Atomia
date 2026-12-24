@@ -435,3 +435,15 @@ html[data-weak="1"] .reaction-stage.energy-endothermic::before { animation: none
 @media (prefers-reduced-motion: reduce) {
   .reaction-stage.energy-endothermic::before, .gauge-value { animation: none !important; }
 }
+
+/* ===== Stage 65 — everyday bridges + plain-language explanation ===== */
+.explanation-block { margin-top: 2px; }
+.explanation-block summary { cursor: pointer; font-size: var(--text-sm); color: var(--text-muted); }
+.explanation-block p { margin: 6px 0 0; line-height: 1.7; }
+.everyday-card {
+  display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 12px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent-build) 10%, transparent), color-mix(in srgb, var(--success) 8%, transparent));
+  border: 1px solid color-mix(in srgb, var(--accent-build) 28%, var(--border));
+}
+.everyday-card h3 { margin: 0; font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+.everyday-card p { margin: 0; }

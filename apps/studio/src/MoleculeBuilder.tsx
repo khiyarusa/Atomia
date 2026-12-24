@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { checkValence, formulaOfGraph, molarMassOfGraph, moleculeGeometry, type BondOrder, type MoleculeGraph } from "@atomia/chem";
-import { compoundCategoryLabels, elementBySymbol, recognizeCompound } from "@atomia/data";
+import { compoundCategoryLabels, elementBySymbol, everydayBridgeFor, recognizeCompound } from "@atomia/data";
 import { layoutMolecule, type MoleculeRenderer, type MoleculeVisual } from "@atomia/render";
-import { formatNumber, isolateLtr, t, type Lang, type StringKey } from "@atomia/ui";
+import { formatNumber, isolateLtr, t, type Lang, type ModeId, type StringKey } from "@atomia/ui";
 import { saveToGallery } from "./gallery";
 import { builderDiscovered, markBuilderDiscovered } from "./modeProgress";
 import { downloadGalleryJson, downloadShareCardPng, parseGalleryJson } from "./share";
@@ -14,6 +14,7 @@ import { pushToast } from "./toast";
 import { GuidedHint } from "./GuidedHint";
 import { MoleculeScene, preferredQuality } from "./MoleculeScene";
 import { filterPalette, formulaTokens, loadRecentAtoms, recordRecentAtom, valencePercent } from "./builderExtras";
+import { explainStructure } from "./explain";
 const PALETTE = ["H", "C", "N", "O", "Na", "Cl", "S", "P", "F", "Ca", "Fe", "Mg", "K", "Cu", "Zn", "Ag", "He", "Ne", "Ar", "I"];
 const PROPERTY_KEYS: Record<string, StringKey> = { state: "propState", melting: "propMelting", boiling: "propBoiling", odor: "propOdor" };
 const TIER_KEYS: Record<string, StringKey> = { low: "tierLite", medium: "tierBalanced", high: "tierHigh", ultra: "tierUltra" };
@@ -21,7 +22,7 @@ const VALENCE_ELECTRONS: Record<string, number> = {
   H: 1, He: 2, B: 3, C: 4, N: 5, O: 6, F: 7, Ne: 8, Si: 4, P: 5, S: 6, Cl: 7, Ar: 8,
   Br: 7, Kr: 8, I: 7, Xe: 8, Se: 6, As: 5, Te: 6
 };
-export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: { lang: Lang; tutorial?: boolean; onTutorialComplete?: () => void }) {
+export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete, onNavigate }: { lang: Lang; tutorial?: boolean; onTutorialComplete?: () => void; onNavigate?: (mode: ModeId) => void }) {
   const graph = useMoleculeStore((state) => state.graph);
   const selectedAtom = useMoleculeStore((state) => state.selectedAtom);
   const bondOrder = useMoleculeStore((state) => state.bondOrder);
@@ -469,6 +470,29 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
             ) : (
               <><h2>{t("compoundCard", lang)}</h2><p className="muted small">{t("emptyBuilderHint", lang)}</p></>
             )}
+            {graph.atoms.length > 0 && (
+              <details className="advanced explanation-block">
+                <summary>{t("whyThisResult", lang)}</summary>
+                <p className="muted small">{explainStructure(graph, recognition, lang)}</p>
+              </details>
+            )}
+            {recognition && (() => {
+              const bridge = everydayBridgeFor(recognition.compound.id);
+              if (!bridge) return null;
+              return (
+                <div className="everyday-card">
+                  <h3>{t("whereYouSeeIt", lang)}</h3>
+                  <p className="small">{bridge.where[lang]}</p>
+                  <p className="muted small">{bridge.example[lang]}</p>
+                  {onNavigate && (
+                    <div className="row-actions">
+                      <button className="chip small-chip" onClick={() => onNavigate("quests")}>{t("seeInMissions", lang)}</button>
+                      <button className="chip small-chip" onClick={() => onNavigate("gallery")}>{t("seeInGallery", lang)}</button>
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
             <div className="builder-actions">
               <button className="primary save-button" onClick={handleSave} disabled={graph.atoms.length === 0}>{t("saveToGallery", lang)}</button>
               <button className="chip" onClick={() => void handleShare()} disabled={graph.atoms.length === 0}>{t("shareCard", lang)}</button>

@@ -83,6 +83,8 @@ describe("stage 63 builder UI — tray search, recents, drag ghost, valence mete
     await waitFor(() => expect(container.querySelector(".valence-meter")?.getAttribute("aria-valuenow")).toBe("100"));
     expect(container.querySelectorAll(".formula-token").length).toBeGreaterThanOrEqual(2);
     expect(container.querySelector(".celebration-banner")?.textContent).toContain("Water");
+    expect(container.querySelector(".everyday-card")?.textContent).toContain("Where you see it");
+    expect(container.querySelector(".explanation-block")?.textContent).toContain("Why this answer?");
   });
 
   it("clear asks for confirmation and restores via undo", async () => {

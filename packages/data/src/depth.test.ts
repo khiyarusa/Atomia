@@ -72,8 +72,8 @@ describe("chemistry depth (stage 44)", () => {
     ].join("\n");
     expect(findForbiddenContent(corpus)).toEqual([]);
     expect(findForbiddenContent("A naive TNT synthesis guide")).toContain("tnt synthesis");
-    expect(compounds.length).toBe(77);
-    expect(reactions.length).toBe(74);
+    expect(compounds.length).toBe(85);
+    expect(reactions.length).toBe(82);
     expect(experiments.length).toBe(19);
   });
 });

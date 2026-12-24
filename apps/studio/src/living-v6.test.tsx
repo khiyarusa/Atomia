@@ -24,6 +24,11 @@ describe("stage 64 reactions, states and sandbox living cues", () => {
     expect(container.querySelector(".reaction-stage")?.className).toContain("phase-");
   });
 
+  it("deep-linked reaction pair mixes automatically", async () => {
+    const { container } = render(<ReactionsLab lang="en" initialPair={["H2", "O2"]} />);
+    await waitFor(() => expect(container.querySelector(".equation")?.textContent).toContain("2H2 + O2 → 2H2O"));
+  });
+
   it("states lab shows animated numeric gauges and announces a real phase change", async () => {
     const { container } = render(<StatesLab lang="en" />);
     expect(container.querySelectorAll(".state-gauge").length).toBe(3);
