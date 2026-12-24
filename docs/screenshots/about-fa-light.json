@@ -1,0 +1,58 @@
+{
+  "file": "about-fa-light.png",
+  "scene": null,
+  "motion": null,
+  "selector": null,
+  "sceneId": null,
+  "tier": "medium",
+  "theme": "light",
+  "lang": "fa",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "seed": 20261224,
+  "appVersion": "6.0.0",
+  "commit": "0c2e1bcbc86fba9fbc3cf3faf0dfe33e9206908a",
+  "reducedMotion": false,
+  "census": {
+    "scene": "home",
+    "tier": "medium",
+    "atoms": 11,
+    "elements": 3,
+    "bonds": 8,
+    "labels": 11,
+    "particles": 2,
+    "props": 3,
+    "lights": 6
+  },
+  "subjectBox": {
+    "x": 183,
+    "y": 310,
+    "w": 256,
+    "h": 126
+  },
+  "sidecar": "about-fa-light.json",
+  "metrics": {
+    "fullFrame": {
+      "width": 1280,
+      "height": 800,
+      "uniqueColors": 441,
+      "entropy": 5.03,
+      "luminanceMean": 236.4,
+      "luminanceStdDev": 25.8,
+      "edgeDensity": 0.0627,
+      "saturatedShare": 0.0354,
+      "largestFlatShare": 0.2003,
+      "highlightShare": 0.7866,
+      "shadowShare": 0,
+      "subjectCoverage": 0.2535,
+      "subjectBboxShare": 0.2535,
+      "hueBins": 3
+    },
+    "pass": true
+  },
+  "gate": {
+    "pass": true
+  }
+}

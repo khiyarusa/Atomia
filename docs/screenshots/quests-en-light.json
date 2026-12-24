@@ -1,0 +1,133 @@
+{
+  "file": "quests-en-light.png",
+  "scene": {
+    "x": 62,
+    "y": 301,
+    "w": 298,
+    "h": 248
+  },
+  "motion": "../screenshots-motion/quests-en-light.png",
+  "selector": ".quest-target canvas",
+  "sceneId": "quests",
+  "tier": "medium",
+  "theme": "light",
+  "lang": "en",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "seed": 20261224,
+  "appVersion": "6.0.0",
+  "commit": "0c2e1bcbc86fba9fbc3cf3faf0dfe33e9206908a",
+  "reducedMotion": false,
+  "census": {
+    "scene": "quests",
+    "tier": "medium",
+    "atoms": 3,
+    "elements": 2,
+    "bonds": 2,
+    "labels": 3,
+    "particles": 2,
+    "props": 3,
+    "lights": 6
+  },
+  "subjectBox": {
+    "x": 182,
+    "y": 303,
+    "w": 133,
+    "h": 231
+  },
+  "sidecar": "quests-en-light.json",
+  "metrics": {
+    "region": {
+      "x": 62,
+      "y": 301,
+      "w": 298,
+      "h": 248
+    },
+    "canvas": {
+      "width": 298,
+      "height": 248,
+      "uniqueColors": 812,
+      "entropy": 6.42,
+      "luminanceMean": 113.5,
+      "luminanceStdDev": 61.2,
+      "edgeDensity": 0.1046,
+      "saturatedShare": 0.8317,
+      "largestFlatShare": 0.1558,
+      "highlightShare": 0.0878,
+      "shadowShare": 0.0268,
+      "subjectCoverage": 0.4157,
+      "subjectBboxShare": 0.4011,
+      "hueBins": 7,
+      "subjectCoverageSource": "live-projection"
+    },
+    "fullFrame": {
+      "width": 1280,
+      "height": 800,
+      "uniqueColors": 1584,
+      "entropy": 5.79,
+      "luminanceMean": 223.6,
+      "luminanceStdDev": 44.3,
+      "edgeDensity": 0.0798,
+      "saturatedShare": 0.1011,
+      "largestFlatShare": 0.1971,
+      "highlightShare": 0.5338,
+      "shadowShare": 0.0019,
+      "subjectCoverage": 0.8182,
+      "subjectBboxShare": 0.8182,
+      "hueBins": 7
+    },
+    "animationDelta": 0.1648,
+    "tierFloors": {
+      "uniqueColors": 800,
+      "entropy": 5.5,
+      "luminanceStdDev": 28,
+      "edgeDensity": 0.025,
+      "saturatedShare": 0.08,
+      "largestFlatShare": 0.45,
+      "highlightMin": 0.001,
+      "highlightMax": 0.12,
+      "shadowMin": 0.001,
+      "shadowMax": 0.12,
+      "subjectCoverageMin": 0.2,
+      "subjectCoverageMax": 0.85,
+      "hueBins": 6,
+      "animationDeltaMin": 0.005,
+      "animationDeltaMax": 0.4,
+      "phashMinDistance": 12
+    },
+    "fails": [],
+    "fullFrameFails": [
+      "highlightShare 0.5338 outside 0.001-0.12"
+    ],
+    "pass": true,
+    "census": {
+      "live": {
+        "scene": "quests",
+        "tier": "medium",
+        "atoms": 3,
+        "elements": 2,
+        "bonds": 2,
+        "labels": 3,
+        "particles": 2,
+        "props": 3,
+        "lights": 6
+      },
+      "manifestMin": {
+        "atoms": 8,
+        "elements": 3,
+        "bonds": 5,
+        "labels": 8,
+        "particles": 1,
+        "props": 2,
+        "lights": 3
+      },
+      "waiver": "First Water Lab mission target is H2O (3 atoms, 2 bonds) by curriculum order; compensated with orbital shells, labels, particles and full lab environment.",
+      "pass": true
+    }
+  },
+  "gate": {
+    "pass": true
+  }
+}

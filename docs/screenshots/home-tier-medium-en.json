@@ -1,0 +1,133 @@
+{
+  "file": "home-tier-medium-en.png",
+  "scene": {
+    "x": 701,
+    "y": 287,
+    "w": 501,
+    "h": 234
+  },
+  "motion": "../screenshots-motion/home-tier-medium-en.png",
+  "selector": ".home-hero-molecule canvas",
+  "sceneId": "home",
+  "tier": "medium",
+  "theme": "dark",
+  "lang": "en",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "seed": 20261224,
+  "appVersion": "6.0.0",
+  "commit": "0c2e1bcbc86fba9fbc3cf3faf0dfe33e9206908a",
+  "reducedMotion": false,
+  "census": {
+    "scene": "home",
+    "tier": "medium",
+    "atoms": 11,
+    "elements": 3,
+    "bonds": 8,
+    "labels": 11,
+    "particles": 2,
+    "props": 3,
+    "lights": 6
+  },
+  "subjectBox": {
+    "x": 802,
+    "y": 348,
+    "w": 257,
+    "h": 124
+  },
+  "sidecar": "home-tier-medium-en.json",
+  "metrics": {
+    "region": {
+      "x": 701,
+      "y": 287,
+      "w": 501,
+      "h": 234
+    },
+    "canvas": {
+      "width": 501,
+      "height": 234,
+      "uniqueColors": 1905,
+      "entropy": 7.16,
+      "luminanceMean": 91.6,
+      "luminanceStdDev": 55.3,
+      "edgeDensity": 0.1546,
+      "saturatedShare": 0.9157,
+      "largestFlatShare": 0.0485,
+      "highlightShare": 0.0108,
+      "shadowShare": 0.0492,
+      "subjectCoverage": 0.2718,
+      "subjectBboxShare": 0.332,
+      "hueBins": 7,
+      "subjectCoverageSource": "live-projection"
+    },
+    "fullFrame": {
+      "width": 1280,
+      "height": 800,
+      "uniqueColors": 2763,
+      "entropy": 5.95,
+      "luminanceMean": 49.1,
+      "luminanceStdDev": 41.2,
+      "edgeDensity": 0.0795,
+      "saturatedShare": 0.969,
+      "largestFlatShare": 0.057,
+      "highlightShare": 0.0128,
+      "shadowShare": 0.0157,
+      "subjectCoverage": 0.3281,
+      "subjectBboxShare": 0.3281,
+      "hueBins": 4
+    },
+    "animationDelta": 0.1822,
+    "tierFloors": {
+      "uniqueColors": 800,
+      "entropy": 5.5,
+      "luminanceStdDev": 28,
+      "edgeDensity": 0.025,
+      "saturatedShare": 0.08,
+      "largestFlatShare": 0.45,
+      "highlightMin": 0.001,
+      "highlightMax": 0.12,
+      "shadowMin": 0.001,
+      "shadowMax": 0.12,
+      "subjectCoverageMin": 0.2,
+      "subjectCoverageMax": 0.85,
+      "hueBins": 6,
+      "animationDeltaMin": 0.005,
+      "animationDeltaMax": 0.4,
+      "phashMinDistance": 12
+    },
+    "fails": [],
+    "fullFrameFails": [
+      "hueBins 4 < 6"
+    ],
+    "pass": true,
+    "census": {
+      "live": {
+        "scene": "home",
+        "tier": "medium",
+        "atoms": 11,
+        "elements": 3,
+        "bonds": 8,
+        "labels": 11,
+        "particles": 2,
+        "props": 3,
+        "lights": 6
+      },
+      "manifestMin": {
+        "atoms": 8,
+        "elements": 3,
+        "bonds": 5,
+        "labels": 8,
+        "particles": 1,
+        "props": 2,
+        "lights": 3
+      },
+      "waiver": null,
+      "pass": true
+    }
+  },
+  "gate": {
+    "pass": true
+  }
+}

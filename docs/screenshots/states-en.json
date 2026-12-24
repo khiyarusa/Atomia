@@ -1,0 +1,127 @@
+{
+  "file": "states-en.png",
+  "scene": {
+    "x": 70,
+    "y": 348,
+    "w": 1140,
+    "h": 352
+  },
+  "motion": "../screenshots-motion/states-en.png",
+  "selector": ".chamber-3d canvas",
+  "sceneId": "states",
+  "tier": "medium",
+  "theme": "dark",
+  "lang": "en",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "seed": 20261224,
+  "appVersion": "6.0.0",
+  "commit": "0c2e1bcbc86fba9fbc3cf3faf0dfe33e9206908a",
+  "reducedMotion": false,
+  "census": {
+    "scene": "states",
+    "tier": "medium",
+    "atoms": 28,
+    "elements": 1,
+    "bonds": 0,
+    "labels": 1,
+    "particles": 1,
+    "props": 4,
+    "lights": 4
+  },
+  "subjectBox": null,
+  "sidecar": "states-en.json",
+  "metrics": {
+    "region": {
+      "x": 70,
+      "y": 348,
+      "w": 1140,
+      "h": 352
+    },
+    "canvas": {
+      "width": 1140,
+      "height": 352,
+      "uniqueColors": 3200,
+      "entropy": 6.67,
+      "luminanceMean": 103.4,
+      "luminanceStdDev": 45,
+      "edgeDensity": 0.0431,
+      "saturatedShare": 0.9339,
+      "largestFlatShare": 0.1972,
+      "highlightShare": 0.0363,
+      "shadowShare": 0.0085,
+      "subjectCoverage": 0.2329,
+      "subjectBboxShare": 0.2329,
+      "hueBins": 7
+    },
+    "fullFrame": {
+      "width": 1280,
+      "height": 800,
+      "uniqueColors": 3386,
+      "entropy": 6.48,
+      "luminanceMean": 62.3,
+      "luminanceStdDev": 47.3,
+      "edgeDensity": 0.0708,
+      "saturatedShare": 0.9627,
+      "largestFlatShare": 0.0773,
+      "highlightShare": 0.0166,
+      "shadowShare": 0.0189,
+      "subjectCoverage": 0.3896,
+      "subjectBboxShare": 0.3896,
+      "hueBins": 4
+    },
+    "animationDelta": 0.0744,
+    "tierFloors": {
+      "uniqueColors": 800,
+      "entropy": 5.5,
+      "luminanceStdDev": 28,
+      "edgeDensity": 0.025,
+      "saturatedShare": 0.08,
+      "largestFlatShare": 0.45,
+      "highlightMin": 0.001,
+      "highlightMax": 0.12,
+      "shadowMin": 0.001,
+      "shadowMax": 0.12,
+      "subjectCoverageMin": 0.2,
+      "subjectCoverageMax": 0.85,
+      "hueBins": 6,
+      "animationDeltaMin": 0.005,
+      "animationDeltaMax": 0.4,
+      "phashMinDistance": 12
+    },
+    "fails": [],
+    "fullFrameFails": [
+      "hueBins 4 < 6"
+    ],
+    "pass": true,
+    "census": {
+      "live": {
+        "scene": "states",
+        "tier": "medium",
+        "atoms": 28,
+        "elements": 1,
+        "bonds": 0,
+        "labels": 1,
+        "particles": 1,
+        "props": 4,
+        "lights": 4
+      },
+      "manifestMin": {
+        "atoms": 8,
+        "elements": 3,
+        "bonds": 5,
+        "labels": 8,
+        "particles": 1,
+        "props": 2,
+        "lights": 3
+      },
+      "waiver": "Phase chamber is an ensemble of one substance (28–34 particles): solid lattice / liquid cluster / fast gas driven by real temperature and pressure; particles are labelled by phase and substance UI.",
+      "pass": true
+    }
+  },
+  "gate": {
+    "pass": true
+  }
+}
