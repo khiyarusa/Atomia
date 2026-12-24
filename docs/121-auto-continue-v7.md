@@ -123,3 +123,8 @@ finished stages, do not redo green work, do not claim a stage
 done without its evidence entry. Supervision may restart you if
 you are dead, idle, or stuck thinking >20 minutes — that is
 expected; pick up cleanly and keep going.
+
+Queue note: these docs were queued on branch
+`next-mega-update-docs` with draft PR #55 open only to run CI;
+merge happens at launch under plan §16, after the Syntaxia v7
+queue has claimed its server.
