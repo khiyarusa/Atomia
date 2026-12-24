@@ -24,6 +24,8 @@ export function QuizLab({ lang }: { lang: Lang }) {
   const [best, setBest] = useState<number>(() => loadBest());
   const [totals, setTotals] = useState(() => loadQuizTotals());
   const [question, setQuestion] = useState<QuizQuestion>(() => {
+    const deterministic = typeof window !== "undefined" && Boolean((window as unknown as { __ATOMIA_DETERMINISTIC__?: boolean }).__ATOMIA_DETERMINISTIC__);
+    if (deterministic) return makeFlashcard(lang, () => 0.25);
     const due = nextDueFlashcard(lang, loadSrsQueue());
     return due ?? makeFlashcard(lang);
   });
