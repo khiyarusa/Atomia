@@ -76,6 +76,10 @@ jobs:
         env:
           SCREENSHOT_OUT: screenshots-current
         run: node scripts/visual-diff.mjs
+      - name: v6-before baseline pack (800x600 compact shots + control inventory, stage 60)
+        env:
+          V6_BASELINE_OUT: v6-before-baselines
+        run: node scripts/v6-baseline.mjs
       - name: Refresh docs/screenshots from CI (main only)
         if: success() && github.ref == 'refs/heads/main' && github.event_name == 'push'
         continue-on-error: true
@@ -101,6 +105,7 @@ jobs:
             screenshots-diff
             visual-proof-report.md
             visual-diff-report.md
+            v6-before-baselines
   perf:
     needs: quality
     runs-on: ubuntu-latest

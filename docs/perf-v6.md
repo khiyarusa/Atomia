@@ -1,0 +1,41 @@
+# Atomia v6 performance baseline & budgets
+
+Profile: CI weak-system profile — headless Chromium SwiftShader (no GPU), 4× CPU throttle, 4 Mbps network, 2 GB memory class hints. Hardware frame targets are reported honestly alongside software-GL stall ceilings; SwiftShader cannot measure a real integrated GPU's 33 ms p95.
+
+## v5 baseline (reproduced from CI run 51470689630 / `docs/reports/perf-report-v5.md`)
+
+| Metric | v5 measured | v5 gate | v6 plan budget |
+| --- | ---: | ---: | ---: |
+| Initial JS gzip | 153,876 B | ≤ 307,200 B (300 KB) | ≤ 450 KB total initial (keep 300 KB gate unless measured evidence) |
+| Total JS gzip | 358,509 B | ≤ 1,572,864 B (1.5 MB) | ≤ 1.5 MB |
+| TTI (doors visible) | 1,658 ms | ≤ 2,500 ms | ≤ 3.5 s CI profile |
+| FCP | 1,824 ms | ≤ 3,500 ms | ≤ 3,500 ms |
+| DOMContentLoaded | 1,412 ms | ≤ 5,000 ms | ≤ 5,000 ms |
+| JS heap after load | 10,000,000 B | ≤ 188.7 MB | ≤ 180 MB |
+| 5-min soak (32 mode switches, ~355 s) | 10,000,000 B, growth 0 B | ≤ 256 MB peak, ≤ 128 MB growth | ≤ 30 MB growth (keep 0 B target) |
+| Weak-tier p95 frame (software GL, 4× CPU) | 166.6 ms | ≤ 300 ms software ceiling | ≤ 300 ms ceiling; hardware weak target ≤ 33 ms |
+| Molecule scene draw calls / triangles (Caffeine 24 atoms, Lite) | 25 / 6,016 | ≤ 60 calls | ≤ 60 weak / ≤ 120 mid / ≤ 200 high |
+| Fixed Caffeine Lite FPS (software GL) | 40 | ≥ 30 floor | ≥ 30 floor |
+| Particles alive cap | 500/2000/6000 plan | not enforced per tier | 500 weak / 2000 mid / 6000 high |
+
+## Fixed-scene per-tier baseline (Caffeine, 24 atoms)
+
+| Tier | FPS (software GL) | Avg frame | p95 frame | Draw calls |
+| --- | ---: | ---: | ---: | ---: |
+| low | 40 | 25 ms | 66.7 ms | 7 |
+| medium | 18 | 55.6 ms | 150.1 ms | 9 |
+| high | 12 | 83.3 ms | 183.3 ms | 9 |
+| ultra | 9 | 111.1 ms | 333.3 ms | 9 |
+
+## Stage 67 gates to enforce
+
+1. Bundle budget script (initial ≤ 300 KB gzip, total ≤ 1.5 MB gzip) stays green; report byte delta each stage.
+2. Perf report: TTI ≤ 2.5 s CI (plan ≤3.5 s), FCP ≤ 3.5 s, heap ≤ 180 MB, 5-min soak growth ≤ 30 MB (target 0 B), weak p95 ≤ 300 ms software ceiling, Caffeine draw calls ≤ 60, per-tier particle caps (500/2000/6000) and auto-degrade asserted in unit tests.
+3. Mode switch ≤ 300 ms perceived (lazy skeleton instant) measured in soak/mode-hop.
+4. Weak-tier visual parity: same colors/labels/clarity; only particles/shadows/segments/pixel ratio reduced; weak vs high screenshots in CI artifact.
+5. Installer sizes gated in release workflow (existing `check-installer-size.mjs`), cold start reported.
+
+## Honest profiling notes
+
+- SwiftShader numbers are much slower than any real integrated GPU; CI gates are stall detectors. The hardware weak-tier target (≤33 ms p95) is reported in docs, not faked as measured in CI.
+- Hot-loop benchmark (`npm run bench:hotloops`, `packages/render/src/hotloop.bench.test.ts`): TS sandbox step and layout meet budget; no Rust/WASM rewrite without a measured win.

@@ -1,0 +1,222 @@
+{
+  "stage": "60-v6-before",
+  "note": "1280x800 committed baselines frozen; compact 800x600 and control inventory captured in CI artifact v6-before-baselines",
+  "committed1280x800": {
+    "about-en-light.png": {
+      "bytes": 305430,
+      "sha256": "b6cdbec6fd1e163c7436cdda86b0f213b01eb523f77b3fd033b782fc3e51d5bf"
+    },
+    "about-en.png": {
+      "bytes": 324179,
+      "sha256": "6f0af817e3cfb0e83aab57c9919204fc93f3adeeb5570076ac28ee85d97ba8cf"
+    },
+    "about-fa-light.png": {
+      "bytes": 296378,
+      "sha256": "0b5927daa3da10a297acf099ad1f2b8c558ab7b314b5cb4f10f5d6ae9b7b8682"
+    },
+    "about-fa.png": {
+      "bytes": 314609,
+      "sha256": "5992abf8b4195f0b48dca8876b9885841ce9f1f1368c1d10973b8ba35af58214"
+    },
+    "builder-en-light.png": {
+      "bytes": 530504,
+      "sha256": "d72bb787133c42dacdbc50d893716f20bdf4bf9e02170f5887be07897612f045"
+    },
+    "builder-en.png": {
+      "bytes": 593174,
+      "sha256": "fe513d30a78686bdd8eda04e615802b0e98cbc92a05c191a7e011b1ce4e7f248"
+    },
+    "builder-fa-light.png": {
+      "bytes": 525568,
+      "sha256": "2a78e4f54846aaafa3c6d640cb63581d1a107d3ca71509e426a4295b1731cb0e"
+    },
+    "builder-fa.png": {
+      "bytes": 585902,
+      "sha256": "7cf9b2685148e32f6b12c6db1affedd8acf6014c362b9e753576423309e7889a"
+    },
+    "builder-tier-high-en.png": {
+      "bytes": 593691,
+      "sha256": "eb79e8ffa90cc128464800f681518b574bbe9f0a33e7b0467c57c9552b18f615"
+    },
+    "builder-tier-high-fa.png": {
+      "bytes": 588135,
+      "sha256": "3e8c69f1d36ead3198393a2d9a47ccd161e3f062ee4de40d2cf7919f91a53f90"
+    },
+    "builder-tier-low-en.png": {
+      "bytes": 548498,
+      "sha256": "76247d0f252206f85a2d605a1a9a16148e8da724ba6affa3ba5e6a1580c9af27"
+    },
+    "builder-tier-low-fa.png": {
+      "bytes": 542213,
+      "sha256": "69e2eae7d5e5a8b221c78e4f9b475719e29eb644674356bf285ebfdd4ba9db4f"
+    },
+    "builder-tier-medium-en.png": {
+      "bytes": 593441,
+      "sha256": "36fbb726ee312b3c1db4ff09aefaa6458430a15dd12cd804851a6f9e7b9a7d70"
+    },
+    "builder-tier-medium-fa.png": {
+      "bytes": 587220,
+      "sha256": "1411a9f88a9b5cecab0bbf61161b46a23a3ce8f9b823f856da743de6367c0230"
+    },
+    "builder-tier-ultra-en.png": {
+      "bytes": 595597,
+      "sha256": "04bb0ccd3a6c7a40b9f4077112c49693ee0fda0b195298051ae6f8c72569283b"
+    },
+    "builder-tier-ultra-fa.png": {
+      "bytes": 589508,
+      "sha256": "4e86331b1cad58e94546b374ec688958406a38b4e1f7ec766d2d72bbc779dd31"
+    },
+    "design-en-light.png": {
+      "bytes": 280375,
+      "sha256": "0077794bdf715a89cd994592378db2d6f0d94f77dec99628c40922a5b9c0a693"
+    },
+    "design-en.png": {
+      "bytes": 300749,
+      "sha256": "1fe3143e213019d0e308f56cfd034fdf2056a7dc5a37cf8c0c39b2443e6ac3ba"
+    },
+    "design-fa-light.png": {
+      "bytes": 269519,
+      "sha256": "98a7f04469ccf984d7715d3fba3fbba845ee4cf0338238b36580a82c9e8bd366"
+    },
+    "design-fa.png": {
+      "bytes": 287247,
+      "sha256": "5bbbed4850f178cb136528740f1f5e0fc57ce01532a29b3372f1959a2e09fa7a"
+    },
+    "gallery-en-light.png": {
+      "bytes": 346595,
+      "sha256": "2c83e72f27fa137fcc7e7375a50360054c2548c73c550dccfdbb7c76774eb6f5"
+    },
+    "gallery-en.png": {
+      "bytes": 380460,
+      "sha256": "d14599df848c48cd96f9ccfad5e18006a2f2913a613b0f6f23746fdd974485cf"
+    },
+    "gallery-fa-light.png": {
+      "bytes": 339531,
+      "sha256": "35b63585240e3ddbd6c8fc0028edaf8159d618b795cc799b2794d12f8816d7c1"
+    },
+    "gallery-fa.png": {
+      "bytes": 373163,
+      "sha256": "4795536053642d51591ceb0d8fc7985fce181c227b45edeeed71daac91ecf9c7"
+    },
+    "home-en-light.png": {
+      "bytes": 588629,
+      "sha256": "856c705fdfe0db4ef49e376eda07c1372f290bc4b2b30f77ec5cc8bccd21a7d5"
+    },
+    "home-en.png": {
+      "bytes": 581747,
+      "sha256": "33650fb34a8d9fc238a83b1dbdf5f11db49d0c5df96b4756fcf06356d732dc22"
+    },
+    "home-fa-light.png": {
+      "bytes": 580061,
+      "sha256": "8a50cd50712f7180eb50afa46eb38b4e8a33168446ee54f241978e1e909a681c"
+    },
+    "home-fa.png": {
+      "bytes": 584100,
+      "sha256": "c45d0a23e6814b6d06500d794aea328f3929d86dab45a420a7f7ac6813839cb9"
+    },
+    "more-menu-en.png": {
+      "bytes": 587183,
+      "sha256": "2f6cbc385c8af5cf80018f44f3ce87fe7d96305ff9b4330f2cc5eb1d2761a036"
+    },
+    "periodic-detail-en.png": {
+      "bytes": 237456,
+      "sha256": "a07d7407f0550360bc4fd27526ca40120ebf48cefb31dcf792453864873cdfba"
+    },
+    "periodic-en-light.png": {
+      "bytes": 309094,
+      "sha256": "4cb5543576f88dd24a2809ef30afc6a7d5e55d3049da01df9ec638dc87cff45b"
+    },
+    "periodic-en.png": {
+      "bytes": 350442,
+      "sha256": "687519d3daa53342f2bed46aa1b148ef619be4d395c3cf3b5c925ccc6ead8bbc"
+    },
+    "periodic-fa-light.png": {
+      "bytes": 298407,
+      "sha256": "ef58629bd592c8eb38ce80663125c99327f9c131cc28bf7ad8b276425ea16fb8"
+    },
+    "periodic-fa.png": {
+      "bytes": 338724,
+      "sha256": "7057d0c3b57434d5c770ae9620a08374f583fc3f38f0d84bb01973505fc8e086"
+    },
+    "quests-en-light.png": {
+      "bytes": 294436,
+      "sha256": "730c1a25338e79d2437bd8536541095afd5380516f679de810141fd48e5cb0f1"
+    },
+    "quests-en.png": {
+      "bytes": 324022,
+      "sha256": "4d7960a972720d0702f6101760d72156c85fc3ed15d78e16c31dff50adbe4b8b"
+    },
+    "quests-fa-light.png": {
+      "bytes": 285224,
+      "sha256": "8514b0c14153bd2f6db338d04fc4a7263dbd09f359487d3a790a51efc2235f61"
+    },
+    "quests-fa.png": {
+      "bytes": 310620,
+      "sha256": "843180532bd2b14c79028a1e131bbda74202a7302790838221834d1fba54f4a6"
+    },
+    "quiz-en-light.png": {
+      "bytes": 304103,
+      "sha256": "042e303611d6b280abacd21c68e2772e00b0411fc845806b96cc49eda81341e8"
+    },
+    "quiz-en.png": {
+      "bytes": 341208,
+      "sha256": "2bbe4c13110b671570a946fb2e88af97c106d2458d343da4312349b5a3a0ecfd"
+    },
+    "quiz-fa-light.png": {
+      "bytes": 293490,
+      "sha256": "798de04decb82cf707f54f25d3ea037e3f524e98f4fec9e04f0cf55252a66ee3"
+    },
+    "quiz-fa.png": {
+      "bytes": 327029,
+      "sha256": "4f94f04f4fa0883231ae66d0e8b84c7d70fda97286a4865598d14f587ccbfbfe"
+    },
+    "reactions-en-light.png": {
+      "bytes": 413594,
+      "sha256": "2f7ef26418afa6e60e9a692d7743b6dc725fb54cae1ba96de0026dad20e5131f"
+    },
+    "reactions-en.png": {
+      "bytes": 457994,
+      "sha256": "e986551af1aa848624662c9908dde13798ccc24a06f6f5962e189946435fd869"
+    },
+    "reactions-fa-light.png": {
+      "bytes": 408319,
+      "sha256": "bff59a30d1392eb8482645159822faf6b1b0e34e48492946f1feb1125e3f8c8e"
+    },
+    "reactions-fa.png": {
+      "bytes": 452724,
+      "sha256": "bf6e592ded3a79205dfbb9e06dcae68f125c9d9b83b3a82ab4e1f377fe8739ce"
+    },
+    "sandbox-en-light.png": {
+      "bytes": 429430,
+      "sha256": "7642649e83f438836bd2c8d46f34de7c03a5ae93a007526b77dcac0d6866014f"
+    },
+    "sandbox-en.png": {
+      "bytes": 475287,
+      "sha256": "fb3dc9a6559fe3bc650526156779f8aa61bafa4fe5b3edd84453eb32f59b0cb4"
+    },
+    "sandbox-fa-light.png": {
+      "bytes": 424254,
+      "sha256": "914cc147a493349ad151c456e08ad168b858b2f32d15dbefefb0c3d6f72c2dab"
+    },
+    "sandbox-fa.png": {
+      "bytes": 469450,
+      "sha256": "69e1f4165ded9b4a9078cd1763ea03fd0fb90c899520bbac3d7aac44a24e1b59"
+    },
+    "states-en-light.png": {
+      "bytes": 424015,
+      "sha256": "ab0f2abe773c95d6a10bc885916a71e2ceb95a32f002fd6c6c71ca71dc4be2e7"
+    },
+    "states-en.png": {
+      "bytes": 499588,
+      "sha256": "666b98af4587b5389ada93a57dcd8322f6c0198fe44678ef2b30c48b8ee414f1"
+    },
+    "states-fa-light.png": {
+      "bytes": 412756,
+      "sha256": "093487cc6a56a4ea4464ed58cca3d496fa724ea4a452cb99e3b03098b5933c29"
+    },
+    "states-fa.png": {
+      "bytes": 481009,
+      "sha256": "4613ccea7dcd5012ece1cd65069cfa1fac06a37dd2e347df354564aedde8c9ad"
+    }
+  }
+}
