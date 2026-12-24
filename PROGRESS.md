@@ -793,3 +793,29 @@ Windows exe+msi, Linux deb/AppImage/rpm, macOS dmg and screenshots archive. Know
 rule-based valence/bonds + curated data only, VSEPR-inspired layouts, 1 atm phase reference points,
 sandbox instruments are teaching models, SwiftShader CI reports stall ceilings instead of hardware
 fps, installers unsigned.
+
+# Atomia v6 — Stages 60–69 (Living colorful 3D lab, spacious & simple)
+
+## Stage 60 — Truth audit of v5 + declutter inventory + frozen baselines ✅
+- Commit `c28ce0e`; CI run [51483075302](https://github.com/khiyarusa/Atomia/actions/runs/51483075302)
+  green (quality, screenshots, perf rerun, e2e). Evidence pack committed in follow-up commit.
+- `docs/audit-v6.md`: every v5 README/PROGRESS claim verified/exaggerated/missing (118 elements /
+  77 compounds / 74 reactions / 19 missions / 6 chains, 655 strings, 54 tests files / 210 cases,
+  engine coverage 98.09% lines, release v5.0.0 assets) + chemistry honesty audit, animation audit,
+  a11y/i18n gaps, v6 success metrics table.
+- `docs/declutter-v6.md`: CI-measured visible-control inventory per screen en/fa at 1280×800
+  (home 36/43 total, 26 above fold; builder 70; reactions 125; periodic 159 incl. 118 tiles / 41
+  non-tile; sandbox 66; quests 43; quiz 24; gallery 64; states 25) + v6 control budgets and
+  keep/hide/merge/remove plan for every mode.
+- `docs/perf-v6.md` + frozen reports: `perf-report-v6-baseline*.md/.json`,
+  `visual-proof-report-v6-baseline.md`, `visual-diff-report-v6-baseline.md`; 54 committed 1280×800
+  baselines hashed in `docs/baselines/v6-before-manifest.json`; 36 compact 800×600 baselines +
+  control inventory captured in CI artifact `v6-before-baselines` by `scripts/v6-baseline.mjs`.
+- Stage 60 green perf numbers: initial JS 153,884 B gzip, total 358,584 B, TTI 1,719 ms, FCP
+  1,812 ms, heap 10 MB, soak 56 switches/343 s growth 0 B, weak p95 100.1 ms ≤ 300 ms ceiling,
+  molecule 25 draw calls / 6,016 triangles. First-run TTI 6,384 ms outlier kept in baseline report;
+  rerun passed with no threshold changed.
+- Beginner-simplicity: no screen reworked yet (audit stage); one-primary-action and disclosure
+  targets defined in declutter-v6.md. Honesty: no new features/numbers; all counts traced to
+  `scripts/audit-counts.mjs` and CI artifacts. Baseline script now runs on manual dispatch only so
+  normal CI screenshots stay fast.

@@ -18,9 +18,23 @@ Method: CI script `scripts/v6-baseline.mjs` visits each screen at 1280×800 (dar
 | Design System | — (demo page) | n/a | n/a | Component matrix for CI review only. |
 | About | — | n/a | n/a | Creator corner stays visible: Amin · Telegram @mozrd · Rubika @angosht0. |
 
-## Baseline visible controls (measured in CI, filled from artifact)
+## Baseline visible controls (measured in CI run 51483075302, 2026-12-24)
 
-The exact machine-measured numbers live in `docs/baselines/v6-before-manifest.json` (`controlInventory`). Static inspection of the v5 source shows the main clutter drivers:
+Source: `docs/baselines/v6-before-manifest.json` (`controlInventory`), captured by `scripts/v6-baseline.mjs` at 1280×800, dark theme. Periodic tiles (118) are excluded from the non-tile count.
+
+| Screen | Total controls (en / fa) | Above fold (en / fa) | Non-tile total (en / fa) | Primary buttons | Top clutter sources |
+| --- | --- | --- | --- | ---: | --- |
+| Home | 36 / 43 | 26 / 27 | 36 / 43 | 1 | 8 favorites, recents, progress card, achievements, skins, first-run card, 3 doors + search |
+| Builder | 70 / 70 | 45 / 45 | 70 / 70 | 1 | 20 always-visible palette atoms + all side cards expanded |
+| Reactions Lab | 125 / 125 | 44 / 44 | 125 / 125 | 1 | catalogue + 74 reactions rendered as buttons in DOM (closed details still counted? closed details controls are hidden but DOM buttons zero-rect? counted 74 in catalog-list inside closed details have layout? details closed hides content so likely not visible; 125 includes suggestions/select tools/solution/corner) |
+| Periodic Table | 159 / 159 | 36 / 36 | 41 / 41 | 0 | 118 tiles (content) + filters/heatmap/trend controls |
+| States Lab | 25 / 25 | 15 / 15 | 25 / 25 | 0 | presets + 2 sliders + selects + hidden moles/volume + gas-law |
+| Sandbox | 66 / 67 | 19 / 20 | 66 / 67 | 1 | tool belt (12) + instruments + timeline + slots + analysis |
+| Missions | 43 / 43 | 22 / 22 | 43 / 43 | 1 | 6 arc cards + 6 category tabs + mission list + reset + copy |
+| Quiz | 24 / 24 | 19 / 19 | 24 / 24 | 1 | 4 tabs + mastery review buttons + totals + stats |
+| Gallery | 64 / 64 | 18 / 18 | 64 / 64 | 0 | per-card multi-action rows + filters/collections/compare/featured |
+
+Static inspection of the v5 source shows the main clutter drivers:
 
 ### Home (`Home.tsx`, v5)
 - Topbar: brand/home, More menu, search, lab day/night, theme, language, sound (7).

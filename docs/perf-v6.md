@@ -35,6 +35,19 @@ Profile: CI weak-system profile — headless Chromium SwiftShader (no GPU), 4× 
 4. Weak-tier visual parity: same colors/labels/clarity; only particles/shadows/segments/pixel ratio reduced; weak vs high screenshots in CI artifact.
 5. Installer sizes gated in release workflow (existing `check-installer-size.mjs`), cold start reported.
 
+## Stage 60 frozen baseline measurement (CI run 51483075302, screenshots + quality + e2e green)
+
+- Initial JS gzip **153,882 B** (budget 307,200 B), total JS gzip **358,583 B** (budget 1,572,864 B).
+- FCP **1,900 ms**, DOMContentLoaded **1,340 ms**, heap after load **10 MB**.
+- 5-min soak: **56 mode switches over 343 s**, heap **10 MB**, peak growth **0 B**.
+- Weak-tier p95 frame **133.4 ms** (software-GL ceiling ≤ 300 ms; hardware weak target 33 ms reported, not measured in CI).
+- Molecule scene **25 draw calls / 6,016 triangles** (Caffeine, Lite) ≤ 60.
+- Fixed scene Lite 61 FPS / medium 16 / high 22 / ultra 14 on last baseline run (software WebGL).
+- **TTI anomaly:** first run measured 6,384 ms (> 2,500 ms gate) while FCP/DCL stayed normal and initial JS did not change from v5 (153,876 B → 153,882 B; only docs/scripts/workflow changed in stage 60). This is a runner-contention outlier, not a code regression; the job was rerun without changing any threshold. Final green run number is recorded in PROGRESS.md.
+- Reports committed: `docs/reports/perf-report-v6-baseline.md/.json` (first run with TTI outlier), `perf-report-v6-baseline-green.md/.json` (rerun), `visual-proof-report-v6-baseline.md`, `visual-diff-report-v6-baseline.md`.
+- **Rerun without threshold changes (green):** TTI **1,719 ms** ≤ 2,500, FCP **1,812 ms**, DCL **1,340 ms**, initial JS **153,884 B**, total **358,584 B**, heap **10 MB**, soak growth **0 B** over 56 switches / 343 s, weak p95 **100.1 ms**, low-tier FPS **28**, draw calls **25 / 6,016**. All jobs green in run 51483075302. The 6.4 s first attempt is kept in `docs/reports/perf-report-v6-baseline.md` for honesty.
+- Compact 800×600 baselines: 36 PNGs in artifact `v6-before-baselines/compact-800x600`; manifest hashed 54 committed 1280×800 baselines.
+
 ## Honest profiling notes
 
 - SwiftShader numbers are much slower than any real integrated GPU; CI gates are stall detectors. The hardware weak-tier target (≤33 ms p95) is reported in docs, not faked as measured in CI.

@@ -1,0 +1,221 @@
+{
+  "generatedAt": "2026-12-24T01:54:44.206Z",
+  "weakProfile": true,
+  "profile": "Weak-system profile: CPU 4x throttle + 4 Mbps network + 2 GB memory class hints + slow WebGL software rasterizer",
+  "budgets": {
+    "initialJsGzipBytes": 307200,
+    "totalJsGzipBytes": 1572864,
+    "fcpMs": 3500,
+    "domContentLoadedMs": 5000,
+    "interactiveMs": 2500,
+    "jsHeapBytes": 188743680,
+    "soakHeapBytes": 268435456,
+    "soakGrowthBytes": 134217728,
+    "lowTierFpsFloor": 1,
+    "weakP95TargetMs": 33,
+    "weakP95CeilingMs": 300,
+    "moleculeDrawCalls": 60,
+    "heavyDrawCalls": 120,
+    "soakMs": 300000,
+    "tierFpsFloors": {
+      "low": 1,
+      "medium": 0.5,
+      "high": 0.5,
+      "ultra": 0.5
+    }
+  },
+  "bundle": {
+    "initialGzip": 153884,
+    "totalGzip": 358584,
+    "totalRaw": 1225042,
+    "chunks": [
+      {
+        "file": "three-D4FMaGtB.js",
+        "rawBytes": 516292,
+        "gzipBytes": 129050,
+        "initial": false
+      },
+      {
+        "file": "index-Vk9Ku8jz.js",
+        "rawBytes": 342158,
+        "gzipBytes": 106987,
+        "initial": true
+      },
+      {
+        "file": "react-vendor-C-kUpZi6.js",
+        "rawBytes": 145432,
+        "gzipBytes": 46897,
+        "initial": true
+      },
+      {
+        "file": "SandboxLab-D5wjMnRZ.js",
+        "rawBytes": 31240,
+        "gzipBytes": 10136,
+        "initial": false
+      },
+      {
+        "file": "renderer-Bnhs-zUc.js",
+        "rawBytes": 27108,
+        "gzipBytes": 9832,
+        "initial": false
+      },
+      {
+        "file": "lab-renderer-BfVaGKE7.js",
+        "rawBytes": 22444,
+        "gzipBytes": 8349,
+        "initial": false
+      },
+      {
+        "file": "ReactionsLab-JAAPzJTv.js",
+        "rawBytes": 26122,
+        "gzipBytes": 7913,
+        "initial": false
+      },
+      {
+        "file": "MoleculeBuilder-CHH2r0vA.js",
+        "rawBytes": 20473,
+        "gzipBytes": 6245,
+        "initial": false
+      },
+      {
+        "file": "QuizLab-DtLMFCWc.js",
+        "rawBytes": 16030,
+        "gzipBytes": 5136,
+        "initial": false
+      },
+      {
+        "file": "PeriodicExplorer--OnQcYEa.js",
+        "rawBytes": 14784,
+        "gzipBytes": 4509,
+        "initial": false
+      },
+      {
+        "file": "share-cyU_Kpsh.js",
+        "rawBytes": 10961,
+        "gzipBytes": 4498,
+        "initial": false
+      },
+      {
+        "file": "GalleryLab-B1fSRegH.js",
+        "rawBytes": 11976,
+        "gzipBytes": 3576,
+        "initial": false
+      },
+      {
+        "file": "StatesLab-Dv_zNSgw.js",
+        "rawBytes": 8774,
+        "gzipBytes": 3237,
+        "initial": false
+      },
+      {
+        "file": "QuestsLab-BvlPt2RX.js",
+        "rawBytes": 7820,
+        "gzipBytes": 2817,
+        "initial": false
+      },
+      {
+        "file": "scene-env-Bo8go5vS.js",
+        "rawBytes": 5930,
+        "gzipBytes": 2426,
+        "initial": false
+      },
+      {
+        "file": "ComponentGallery-QE731Znz.js",
+        "rawBytes": 6386,
+        "gzipBytes": 1743,
+        "initial": false
+      },
+      {
+        "file": "moleculeVisual-B2MwieGy.js",
+        "rawBytes": 3203,
+        "gzipBytes": 1598,
+        "initial": false
+      },
+      {
+        "file": "layout.worker-D17oEG1L.js",
+        "rawBytes": 2644,
+        "gzipBytes": 1328,
+        "initial": false
+      },
+      {
+        "file": "scaling-Bfntq3km.js",
+        "rawBytes": 2883,
+        "gzipBytes": 1071,
+        "initial": false
+      },
+      {
+        "file": "AboutPanel-Bp9wi9pL.js",
+        "rawBytes": 1498,
+        "gzipBytes": 698,
+        "initial": false
+      },
+      {
+        "file": "GuidedHint-DPrEfII9.js",
+        "rawBytes": 884,
+        "gzipBytes": 538,
+        "initial": false
+      }
+    ]
+  },
+  "runtime": {
+    "wallLoadMs": 1719,
+    "interactiveMs": 1719,
+    "fcpMs": 1812,
+    "domContentLoadedMs": 1339.8000000000466,
+    "loadEventMs": 1340.8000000000466,
+    "usedJSHeapBytes": 10000000,
+    "domNodes": 161,
+    "lowTierFpsMeasured": 28,
+    "lowTierP95Ms": 100.1,
+    "moleculeStats": {
+      "drawCalls": 25,
+      "triangles": 6016,
+      "pixelRatio": 0.65
+    },
+    "tierFps": {
+      "low": {
+        "fps": 56,
+        "frameMs": 17.9,
+        "p95Ms": 33.3,
+        "drawCalls": 7,
+        "triangles": 11380,
+        "scene": "caffeine-24-atoms"
+      },
+      "medium": {
+        "fps": 33,
+        "frameMs": 30.3,
+        "p95Ms": 100,
+        "drawCalls": 9,
+        "triangles": 53428,
+        "scene": "caffeine-24-atoms"
+      },
+      "high": {
+        "fps": 23,
+        "frameMs": 43.5,
+        "p95Ms": 133.3,
+        "drawCalls": 9,
+        "triangles": 97396,
+        "scene": "caffeine-24-atoms"
+      },
+      "ultra": {
+        "fps": 13,
+        "frameMs": 76.9,
+        "p95Ms": 238.2,
+        "drawCalls": 9,
+        "triangles": 169972,
+        "scene": "caffeine-24-atoms"
+      }
+    },
+    "soak": {
+      "durationMs": 343251,
+      "endHeapBytes": 10000000,
+      "peakHeapBytes": 10000000,
+      "growthBytes": 0,
+      "modeSwitches": 56,
+      "cycles": 7
+    },
+    "initialChunkCount": 2,
+    "totalChunkCount": 21
+  },
+  "violations": []
+}

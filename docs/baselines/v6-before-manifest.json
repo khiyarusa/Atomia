@@ -1,6 +1,6 @@
 {
   "stage": "60-v6-before",
-  "note": "1280x800 committed baselines frozen; compact 800x600 and control inventory captured in CI artifact v6-before-baselines",
+  "generatedAt": "2026-12-24T01:46:15.561Z",
   "committed1280x800": {
     "about-en-light.png": {
       "bytes": 305430,
@@ -218,5 +218,3628 @@
       "bytes": 481009,
       "sha256": "4613ccea7dcd5012ece1cd65069cfa1fac06a37dd2e347df354564aedde8c9ad"
     }
+  },
+  "compact800x600": {
+    "home-en.png": {
+      "bytes": 304134,
+      "sha256": "2788f168e7ad458253329b6a3d04c534fd6e563e08e2d96316f80307e32c4bc5",
+      "viewport": "800x600"
+    },
+    "builder-en.png": {
+      "bytes": 316127,
+      "sha256": "88e2f413f5378c0dedefd54aae9ce28a0a5321218a6127dbd4151352cfb0b544",
+      "viewport": "800x600"
+    },
+    "reactions-en.png": {
+      "bytes": 277249,
+      "sha256": "2abe001e72cf60505fbdbf26081d4fde870fffd26afa64d78cef235e2acefe2b",
+      "viewport": "800x600"
+    },
+    "periodic-en.png": {
+      "bytes": 215507,
+      "sha256": "567633ef9ab302f3e5600c2a83efe55e1e72b115a7440688a8a52dc209fad5f9",
+      "viewport": "800x600"
+    },
+    "states-en.png": {
+      "bytes": 298620,
+      "sha256": "e2bab855ba348690878c37e12a62a3547e534f4caf058e8b0b096c634b0e33d6",
+      "viewport": "800x600"
+    },
+    "sandbox-en.png": {
+      "bytes": 297943,
+      "sha256": "fc0bc13508078563d4861defe18e9f7f78ce7187f739245bee2119f80647189f",
+      "viewport": "800x600"
+    },
+    "quests-en.png": {
+      "bytes": 241754,
+      "sha256": "3f05512b6b63ff96762808afe800f51f9b4bd0d044a1a4626ac50b8ded391b22",
+      "viewport": "800x600"
+    },
+    "quiz-en.png": {
+      "bytes": 251471,
+      "sha256": "b14c84c9079b0605523b8d23a546e003694b9413adf70808cb1d7e530f987000",
+      "viewport": "800x600"
+    },
+    "gallery-en.png": {
+      "bytes": 267728,
+      "sha256": "71476cd075d3439022a43ada1b6a815a4155a9f1e87bfb8daab5db45154816ac",
+      "viewport": "800x600"
+    },
+    "home-en-light.png": {
+      "bytes": 297651,
+      "sha256": "18d2c936dfa4b7bb67b36f6380169babacb0cb5267e96a067583cc5e6cca2510",
+      "viewport": "800x600"
+    },
+    "builder-en-light.png": {
+      "bytes": 282050,
+      "sha256": "4c8706816af16b268189ae34ccae09479164a7b5586b38ff76d9aab541c2a41b",
+      "viewport": "800x600"
+    },
+    "reactions-en-light.png": {
+      "bytes": 246836,
+      "sha256": "2037933e0bccce16c56f90f04b5e0cd0d4c191353a5d00ed627a387e34db42d5",
+      "viewport": "800x600"
+    },
+    "periodic-en-light.png": {
+      "bytes": 197462,
+      "sha256": "4c6cb3c46c3ef41b2b68b924a4a4471d09952b7501b92168667c8d1cdba80707",
+      "viewport": "800x600"
+    },
+    "states-en-light.png": {
+      "bytes": 261826,
+      "sha256": "56f8aa671f41d3a0f19984bb4b764ec128a1030cfee08ad5e7ac4cad716bf01a",
+      "viewport": "800x600"
+    },
+    "sandbox-en-light.png": {
+      "bytes": 267578,
+      "sha256": "c9e847da00f47fbdc9f7310bac0d8344e4cdc089b8a3535cd656f55087c049a5",
+      "viewport": "800x600"
+    },
+    "quests-en-light.png": {
+      "bytes": 217568,
+      "sha256": "e0247ab9138328421af903aa734599d396320a2b4ef5d631ce3d283fcb5e56b8",
+      "viewport": "800x600"
+    },
+    "quiz-en-light.png": {
+      "bytes": 223620,
+      "sha256": "103716df41fa1e65b7c08e8262100f5e9a2d50f4aa5dab3764c4525adfcfdc5f",
+      "viewport": "800x600"
+    },
+    "gallery-en-light.png": {
+      "bytes": 241225,
+      "sha256": "a298a76b92407ccc007c4c2cc808b318d7199ddafed5d57b1e809bbab8436b34",
+      "viewport": "800x600"
+    },
+    "home-fa.png": {
+      "bytes": 303600,
+      "sha256": "ca932f9211b86ccb1ac4fd98cbd1d0717107951692ae6cf498772791e8bb2eca",
+      "viewport": "800x600"
+    },
+    "builder-fa.png": {
+      "bytes": 310188,
+      "sha256": "f807b23b3bbc621142ed651a49b10e9517303a4b74600b7b056792fa80ecad97",
+      "viewport": "800x600"
+    },
+    "reactions-fa.png": {
+      "bytes": 273436,
+      "sha256": "ab0fafceefbff3526f787744e3567f9b96413843267359d2b091e12fd4d2dfd9",
+      "viewport": "800x600"
+    },
+    "periodic-fa.png": {
+      "bytes": 210675,
+      "sha256": "43778c19841d859980c6834c3629539b3982ce3e6586f4655aee936e881eb481",
+      "viewport": "800x600"
+    },
+    "states-fa.png": {
+      "bytes": 288377,
+      "sha256": "b00e94bc0354faac04e8ef82ca67f0dff1c5dfe7493396a212a8a771360097cf",
+      "viewport": "800x600"
+    },
+    "sandbox-fa.png": {
+      "bytes": 286767,
+      "sha256": "a77ffc04f22205550df33af7c4a3e1b92712512d93c733d66db4477a9c979aa8",
+      "viewport": "800x600"
+    },
+    "quests-fa.png": {
+      "bytes": 233372,
+      "sha256": "9e38481628d5cffb03b92b493d56e99e8341aa0bdd5285875a0394645fc24566",
+      "viewport": "800x600"
+    },
+    "quiz-fa.png": {
+      "bytes": 243746,
+      "sha256": "5e25c072382b724274e5c202738184382eb49881af330572b1df0034397cbc45",
+      "viewport": "800x600"
+    },
+    "gallery-fa.png": {
+      "bytes": 260198,
+      "sha256": "59ffa0d97fc747a633251c6d078885fc4ceae4f4bf62ff18b8b0473546590e0b",
+      "viewport": "800x600"
+    },
+    "home-fa-light.png": {
+      "bytes": 298485,
+      "sha256": "57047eabba55dd9633b7a7ad7798121e8703fe3e88b341e6b5c70ce1ecee7edb",
+      "viewport": "800x600"
+    },
+    "builder-fa-light.png": {
+      "bytes": 276588,
+      "sha256": "08d2c7a9d6b8b5ca8c267380f783aacd906962ea1d4a2e39e7d0c8741537bb47",
+      "viewport": "800x600"
+    },
+    "reactions-fa-light.png": {
+      "bytes": 245280,
+      "sha256": "6968c11f44cd6deced3b38fb66ad6136e1abe0518351c6d2bd5a73ec5b45e865",
+      "viewport": "800x600"
+    },
+    "periodic-fa-light.png": {
+      "bytes": 193298,
+      "sha256": "a28101811cdabafab89f1bb8ff96e1e506482e5b17ee20c65296da9cf8cf66cc",
+      "viewport": "800x600"
+    },
+    "states-fa-light.png": {
+      "bytes": 253632,
+      "sha256": "c28a04b114bde89cdf254be85abc83bc3e9794aa2c105a06c6b28102c5c47202",
+      "viewport": "800x600"
+    },
+    "sandbox-fa-light.png": {
+      "bytes": 257109,
+      "sha256": "53de7b18d6e0677726d7fcf46ac4c5c1a8f8132a0e98e0410e829c14788f54a4",
+      "viewport": "800x600"
+    },
+    "quests-fa-light.png": {
+      "bytes": 210916,
+      "sha256": "4a9801304cb6f069208cbdadc2a67e2870b7a241c3054d1dd0f2f769cc6ca355",
+      "viewport": "800x600"
+    },
+    "quiz-fa-light.png": {
+      "bytes": 217778,
+      "sha256": "19893ca93dfa07b31e39a17a137965a88892c4bb8be8683146cf8c600f86baa9",
+      "viewport": "800x600"
+    },
+    "gallery-fa-light.png": {
+      "bytes": 234856,
+      "sha256": "3be32c52a2d038f401e22458ca767b44c8d66b0bcca7f49fe1ebd87ce031df93",
+      "viewport": "800x600"
+    }
+  },
+  "controlInventory": {
+    "home-en": {
+      "total": 36,
+      "aboveFold": 26,
+      "nonTileTotal": 36,
+      "nonTileAboveFold": 26,
+      "primaryCount": 1,
+      "sampleLabels": [
+        {
+          "tag": "a",
+          "primary": false,
+          "label": "Skip to main content"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Home"
+        },
+        {
+          "tag": "summary",
+          "primary": false,
+          "label": "More"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "States Lab"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Sandbox Physics"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Experiments & Quests"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Quiz & Learn"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Gallery"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Design System"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "About"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Search rooms, elements and compounds"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Switch lab to daytime"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Switch to light theme"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Language"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Sound on"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "⌕ Search rooms, elements and compounds Ctrl K"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "✦Build a moleculeSnap atoms together and see what you made."
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "⚗Mix reactantsWatch reactions happen safely."
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "◎Explore elementsMeet all 118 building blocks."
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "☆ Build a molecule"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "☆ Mix reactants"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "☆ Explore elements"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "☆ States Lab"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "☆ Sandbox Physics"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "☆ Experiments & Quests"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "☆ Quiz & Learn"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "☆ Gallery"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Try it now → States Lab"
+        },
+        {
+          "tag": "summary",
+          "primary": false,
+          "label": "Cosmetic lab skins"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "✓ Night lab"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "🔒 Sunrise glass · Unlocks at level 2"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "🔒 Ocean bench · Unlocks at level 3"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "🔒 Aurora night · Unlocks at level 5"
+        },
+        {
+          "tag": "button",
+          "primary": true,
+          "label": "Start the 2-minute tour"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Skip for now"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Creator: Amin · Telegram @mozrd · Rubika @angosht0"
+        }
+      ]
+    },
+    "builder-en": {
+      "total": 70,
+      "aboveFold": 45,
+      "nonTileTotal": 70,
+      "nonTileAboveFold": 45,
+      "primaryCount": 1,
+      "sampleLabels": [
+        {
+          "tag": "a",
+          "primary": false,
+          "label": "Skip to main content"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Home"
+        },
+        {
+          "tag": "summary",
+          "primary": false,
+          "label": "More"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "States Lab"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Sandbox Physics"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Experiments & Quests"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Quiz & Learn"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Gallery"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Design System"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "About"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Search rooms, elements and compounds"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Switch lab to daytime"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Switch to light theme"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Language"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Sound on"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Got it"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Reset view"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Add Hydrogen"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Add Carbon"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Add Nitrogen"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Add Oxygen"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Add Sodium"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Add Chlorine"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Add Sulfur"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Add Phosphorus"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Add Fluorine"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Add Calcium"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Add Iron"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Add Magnesium"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Add Potassium"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Add Copper"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Add Zinc"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Add Silver"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Add Helium"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Add Neon"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Add Argon"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Add Iodine"
+        },
+        {
+          "tag": "select",
+          "primary": false,
+          "label": "First atom"
+        },
+        {
+          "tag": "select",
+          "primary": false,
+          "label": "Second atom"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Bond"
+        }
+      ]
+    },
+    "reactions-en": {
+      "total": 125,
+      "aboveFold": 44,
+      "nonTileTotal": 125,
+      "nonTileAboveFold": 44,
+      "primaryCount": 1,
+      "sampleLabels": [
+        {
+          "tag": "a",
+          "primary": false,
+          "label": "Skip to main content"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Home"
+        },
+        {
+          "tag": "summary",
+          "primary": false,
+          "label": "More"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "States Lab"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Sandbox Physics"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Experiments & Quests"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Quiz & Learn"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Gallery"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Design System"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "About"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Search rooms, elements and compounds"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Switch lab to daytime"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Switch to light theme"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Language"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Sound on"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Got it"
+        },
+        {
+          "tag": "select",
+          "primary": false,
+          "label": "AgNO3 — Silver nitrateAl — AlBaCl2 — BaCl2C — CC2H4 — EtheneC2H6"
+        },
+        {
+          "tag": "select",
+          "primary": false,
+          "label": "None (single substance)AgNO3 — Silver nitrateAl — AlBaCl2 — BaCl"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Yes, they react"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "No reaction"
+        },
+        {
+          "tag": "button",
+          "primary": true,
+          "label": "Mix!"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Surprise me"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "H2 + O2"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "HCl + NaOH"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Zn + HCl"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "AgNO3 + NaCl"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "H2O2"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "2H2 + O2 → 2H2O"
+        },
+        {
+          "tag": "summary",
+          "primary": false,
+          "label": "Browse the reaction catalogue"
+        },
+        {
+          "tag": "select",
+          "primary": false,
+          "label": "Category"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "⁦2H2 + O2 → 2H2O⁩"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "⁦C + O2 → CO2⁩"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "⁦CH4 + 2O2 → CO2 + 2H2O⁩"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "⁦C3H8 + 5O2 → 3CO2 + 4H2O⁩"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "⁦C2H6O + 3O2 → 2CO2 + 3H2O⁩"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "⁦S + O2 → SO2⁩"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "⁦2Mg + O2 → 2MgO⁩"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "⁦4Fe + 3O2 → 2Fe2O3⁩"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "⁦2Cu + O2 → 2CuO⁩"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "⁦P4 + 5O2 → P4O10⁩"
+        }
+      ]
+    },
+    "periodic-en": {
+      "total": 159,
+      "aboveFold": 36,
+      "nonTileTotal": 41,
+      "nonTileAboveFold": 36,
+      "primaryCount": 0,
+      "sampleLabels": [
+        {
+          "tag": "a",
+          "primary": false,
+          "label": "Skip to main content"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Home"
+        },
+        {
+          "tag": "summary",
+          "primary": false,
+          "label": "More"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "States Lab"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Sandbox Physics"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Experiments & Quests"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Quiz & Learn"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Gallery"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Design System"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "About"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Search rooms, elements and compounds"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Switch lab to daytime"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Switch to light theme"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Language"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Sound on"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Got it"
+        },
+        {
+          "tag": "input",
+          "primary": false,
+          "label": "Search element or symbol..."
+        },
+        {
+          "tag": "select",
+          "primary": false,
+          "label": "Group"
+        },
+        {
+          "tag": "select",
+          "primary": false,
+          "label": "Block"
+        },
+        {
+          "tag": "select",
+          "primary": false,
+          "label": "State"
+        },
+        {
+          "tag": "select",
+          "primary": false,
+          "label": "Metal type"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "All"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Nonmetals"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Noble gases"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Alkali metals"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Alkaline earth metals"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Metalloids"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Halogens"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Post-transition metals"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Transition metals"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Lanthanides"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Actinides"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Family colors"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Electronegativity heatmap"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Atomic radius heatmap"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Ionization energy heatmap"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Melting point heatmap"
+        },
+        {
+          "tag": "select",
+          "primary": false,
+          "label": "Property"
+        },
+        {
+          "tag": "select",
+          "primary": false,
+          "label": "By period"
+        },
+        {
+          "tag": "select",
+          "primary": false,
+          "label": "By group"
+        }
+      ]
+    },
+    "states-en": {
+      "total": 25,
+      "aboveFold": 15,
+      "nonTileTotal": 25,
+      "nonTileAboveFold": 15,
+      "primaryCount": 0,
+      "sampleLabels": [
+        {
+          "tag": "a",
+          "primary": false,
+          "label": "Skip to main content"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Home"
+        },
+        {
+          "tag": "summary",
+          "primary": false,
+          "label": "More"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "States Lab"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Sandbox Physics"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Experiments & Quests"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Quiz & Learn"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Gallery"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Design System"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "About"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Search rooms, elements and compounds"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Switch lab to daytime"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Switch to light theme"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Language"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Sound on"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Got it"
+        },
+        {
+          "tag": "select",
+          "primary": false,
+          "label": "Water (H2O)Ethanol (C2H6O)Ammonia (NH3)Methane (CH4)Oxygen (O)Ni"
+        },
+        {
+          "tag": "input",
+          "primary": false,
+          "label": "Temperature"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Water: ice → water → steam"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Boil ethanol"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Squeeze a gas at fixed temperature"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Chill helium near absolute zero"
+        },
+        {
+          "tag": "input",
+          "primary": false,
+          "label": "Pressure"
+        },
+        {
+          "tag": "input",
+          "primary": false,
+          "label": "Amount"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Creator: Amin · Telegram @mozrd · Rubika @angosht0"
+        }
+      ]
+    },
+    "sandbox-en": {
+      "total": 66,
+      "aboveFold": 19,
+      "nonTileTotal": 66,
+      "nonTileAboveFold": 19,
+      "primaryCount": 1,
+      "sampleLabels": [
+        {
+          "tag": "a",
+          "primary": false,
+          "label": "Skip to main content"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Home"
+        },
+        {
+          "tag": "summary",
+          "primary": false,
+          "label": "More"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "States Lab"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Sandbox Physics"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Experiments & Quests"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Quiz & Learn"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Gallery"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Design System"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "About"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Search rooms, elements and compounds"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Switch lab to daytime"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Switch to light theme"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Language"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Sound on"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Got it"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Undo"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Redo"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Pause"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Step"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Add atom Hydrogen"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Add atom Carbon"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Add atom Nitrogen"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Add atom Oxygen"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Add atom Chlorine"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Add atom Sodium"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Add atom Sulfur"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Add atom Magnesium"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Add atom Iron"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Add atom Copper"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Add atom Helium"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Add atom Argon"
+        },
+        {
+          "tag": "select",
+          "primary": false,
+          "label": "Atom to pour"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Pour 5"
+        },
+        {
+          "tag": "select",
+          "primary": false,
+          "label": "Container"
+        },
+        {
+          "tag": "input",
+          "primary": false,
+          "label": "Heat"
+        },
+        {
+          "tag": "input",
+          "primary": false,
+          "label": "Gravity"
+        },
+        {
+          "tag": "input",
+          "primary": false,
+          "label": "Pressure"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Catalyst"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Magnifier"
+        }
+      ]
+    },
+    "quests-en": {
+      "total": 43,
+      "aboveFold": 22,
+      "nonTileTotal": 43,
+      "nonTileAboveFold": 22,
+      "primaryCount": 1,
+      "sampleLabels": [
+        {
+          "tag": "a",
+          "primary": false,
+          "label": "Skip to main content"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Home"
+        },
+        {
+          "tag": "summary",
+          "primary": false,
+          "label": "More"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "States Lab"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Sandbox Physics"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Experiments & Quests"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Quiz & Learn"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Gallery"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Design System"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "About"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Search rooms, elements and compounds"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Switch lab to daytime"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Switch to light theme"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Language"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Sound on"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Reset progress"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Got it"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Continue arc: Mission 1: Build a water molecule"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Continue arc: Mission 1: The disappearing hydrogen flame"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Continue arc: Mission 1: Meet hydrogen"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Continue arc: Mission 1: Freeze and boil water"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Continue arc: Mission 1: Make an H2 pair"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Continue arc: Mission 1: Three flashcards without fear"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Build"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "React"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Explore"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "States"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Sandbox"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Quiz"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Mission 1: Build a water moleculeBeginner · ⭐ 1"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Mission 2: Build methane🔒 Locked"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Mission 3: Build carbon dioxide🔒 Locked"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Mission 4: Build ethanol🔒 Locked"
+        },
+        {
+          "tag": "input",
+          "primary": false,
+          "label": ""
+        },
+        {
+          "tag": "input",
+          "primary": false,
+          "label": ""
+        },
+        {
+          "tag": "input",
+          "primary": false,
+          "label": ""
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "CO2"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "H2O"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "O2"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Open the room"
+        }
+      ]
+    },
+    "quiz-en": {
+      "total": 24,
+      "aboveFold": 19,
+      "nonTileTotal": 24,
+      "nonTileAboveFold": 19,
+      "primaryCount": 1,
+      "sampleLabels": [
+        {
+          "tag": "a",
+          "primary": false,
+          "label": "Skip to main content"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Home"
+        },
+        {
+          "tag": "summary",
+          "primary": false,
+          "label": "More"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "States Lab"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Sandbox Physics"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Experiments & Quests"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Quiz & Learn"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Gallery"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Design System"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "About"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Search rooms, elements and compounds"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Switch lab to daytime"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Switch to light theme"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Language"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Sound on"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Got it"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Review mistakes (0)"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Review due cards"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Copy my score"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Reset stats"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Flashcards"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Quiz"
+        },
+        {
+          "tag": "button",
+          "primary": true,
+          "label": "Reveal answer"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Creator: Amin · Telegram @mozrd · Rubika @angosht0"
+        }
+      ]
+    },
+    "gallery-en": {
+      "total": 64,
+      "aboveFold": 18,
+      "nonTileTotal": 64,
+      "nonTileAboveFold": 18,
+      "primaryCount": 0,
+      "sampleLabels": [
+        {
+          "tag": "a",
+          "primary": false,
+          "label": "Skip to main content"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Home"
+        },
+        {
+          "tag": "summary",
+          "primary": false,
+          "label": "More"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "States Lab"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Sandbox Physics"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Experiments & Quests"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Quiz & Learn"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Gallery"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Design System"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "About"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Search rooms, elements and compounds"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Switch lab to daytime"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Switch to light theme"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Language"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Sound on"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "My molecules"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Showcase"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Got it"
+        },
+        {
+          "tag": "input",
+          "primary": false,
+          "label": "Search showcase or my molecules…"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Preview 3D"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Open in builder"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Share PNG"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Compare"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Preview 3D"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Open in builder"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Share PNG"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Compare"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Preview 3D"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Open in builder"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Share PNG"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Compare"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Preview 3D"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Open in builder"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Share PNG"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Compare"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Preview 3D"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Open in builder"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Share PNG"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Compare"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Preview 3D"
+        }
+      ]
+    },
+    "home-fa": {
+      "total": 43,
+      "aboveFold": 27,
+      "nonTileTotal": 43,
+      "nonTileAboveFold": 27,
+      "primaryCount": 1,
+      "sampleLabels": [
+        {
+          "tag": "a",
+          "primary": false,
+          "label": "پرش به محتوای اصلی"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "خانه"
+        },
+        {
+          "tag": "summary",
+          "primary": false,
+          "label": "بیشتر"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "آزمایشگاه حالت‌ها"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "فیزیک آزاد"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "آزمایش‌ها و مأموریت‌ها"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "آزمون و یادگیری"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "گالری"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "سیستم طراحی"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "درباره"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "جستجوی اتاق‌ها، عناصر و ترکیب‌ها"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "تغییر آزمایشگاه به روز"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "تغییر به پوسته روشن"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "زبان"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "صدا روشن"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "⌕ جستجوی اتاق‌ها، عناصر و ترکیب‌ها Ctrl K"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "✦ساختن مولکولاتم‌ها را کنار هم بگذار و ببین چه ساختی."
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "⚗ترکیب واکنش‌هاواکنش‌ها را با خیال راحت تماشا کن."
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "◎کشف عناصربا هر ۱۱۸ عنصر آشنا شو."
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "☆ ساختن مولکول"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "☆ ترکیب واکنش‌ها"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "☆ کشف عناصر"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "☆ آزمایشگاه حالت‌ها"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "☆ فیزیک آزاد"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "☆ آزمایش‌ها و مأموریت‌ها"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "☆ آزمون و یادگیری"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "☆ گالری"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "▶ ادامه: گالری"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "گالری"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "آزمون و یادگیری"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "آزمایش‌ها و مأموریت‌ها"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "فیزیک آزاد"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "آزمایشگاه حالت‌ها"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "کشف عناصر"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "همین حالا امتحان کن → آزمایشگاه حالت‌ها"
+        },
+        {
+          "tag": "summary",
+          "primary": false,
+          "label": "پوسته‌های ظاهری آزمایشگاه"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "✓ آزمایشگاه شب"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "شیشه طلوع"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "🔒 میز اقیانوسی · در سطح 3 باز می‌شود"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "🔒 شب شفق · در سطح 5 باز می‌شود"
+        }
+      ]
+    },
+    "builder-fa": {
+      "total": 70,
+      "aboveFold": 45,
+      "nonTileTotal": 70,
+      "nonTileAboveFold": 45,
+      "primaryCount": 1,
+      "sampleLabels": [
+        {
+          "tag": "a",
+          "primary": false,
+          "label": "پرش به محتوای اصلی"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "خانه"
+        },
+        {
+          "tag": "summary",
+          "primary": false,
+          "label": "بیشتر"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "آزمایشگاه حالت‌ها"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "فیزیک آزاد"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "آزمایش‌ها و مأموریت‌ها"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "آزمون و یادگیری"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "گالری"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "سیستم طراحی"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "درباره"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "جستجوی اتاق‌ها، عناصر و ترکیب‌ها"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "تغییر آزمایشگاه به روز"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "تغییر به پوسته روشن"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "زبان"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "صدا روشن"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "فهمیدم"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "بازنشانی نما"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "افزودن هیدروژن"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "افزودن کربن"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "افزودن نیتروژن"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "افزودن اکسیژن"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "افزودن سدیم"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "افزودن کلر"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "افزودن گوگرد"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "افزودن فسفر"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "افزودن فلوئور"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "افزودن کلسیم"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "افزودن آهن"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "افزودن منیزیم"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "افزودن پتاسیم"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "افزودن مس"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "افزودن روی"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "افزودن نقره"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "افزودن هلیوم"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "افزودن نئون"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "افزودن آرگون"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "افزودن ید"
+        },
+        {
+          "tag": "select",
+          "primary": false,
+          "label": "اتم اول"
+        },
+        {
+          "tag": "select",
+          "primary": false,
+          "label": "اتم دوم"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "پیوند"
+        }
+      ]
+    },
+    "reactions-fa": {
+      "total": 125,
+      "aboveFold": 44,
+      "nonTileTotal": 125,
+      "nonTileAboveFold": 44,
+      "primaryCount": 1,
+      "sampleLabels": [
+        {
+          "tag": "a",
+          "primary": false,
+          "label": "پرش به محتوای اصلی"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "خانه"
+        },
+        {
+          "tag": "summary",
+          "primary": false,
+          "label": "بیشتر"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "آزمایشگاه حالت‌ها"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "فیزیک آزاد"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "آزمایش‌ها و مأموریت‌ها"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "آزمون و یادگیری"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "گالری"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "سیستم طراحی"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "درباره"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "جستجوی اتاق‌ها، عناصر و ترکیب‌ها"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "تغییر آزمایشگاه به روز"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "تغییر به پوسته روشن"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "زبان"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "صدا روشن"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "فهمیدم"
+        },
+        {
+          "tag": "select",
+          "primary": false,
+          "label": "AgNO3 — نقره نیتراتAl — AlBaCl2 — BaCl2C — CC2H4 — اتنC2H6O — ات"
+        },
+        {
+          "tag": "select",
+          "primary": false,
+          "label": "هیچ‌کدام (یک ماده)AgNO3 — نقره نیتراتAl — AlBaCl2 — BaCl2C — CC2"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "بله، واکنش می‌دهند"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "واکنشی نیست"
+        },
+        {
+          "tag": "button",
+          "primary": true,
+          "label": "مخلوط کن!"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "یک شگفتی"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "H2 + O2"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "HCl + NaOH"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "Zn + HCl"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "AgNO3 + NaCl"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "H2O2"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "2H2 + O2 → 2H2O"
+        },
+        {
+          "tag": "summary",
+          "primary": false,
+          "label": "مرور فهرست واکنش‌ها"
+        },
+        {
+          "tag": "select",
+          "primary": false,
+          "label": "دسته"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "⁦2H2 + O2 → 2H2O⁩"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "⁦C + O2 → CO2⁩"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "⁦CH4 + 2O2 → CO2 + 2H2O⁩"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "⁦C3H8 + 5O2 → 3CO2 + 4H2O⁩"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "⁦C2H6O + 3O2 → 2CO2 + 3H2O⁩"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "⁦S + O2 → SO2⁩"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "⁦2Mg + O2 → 2MgO⁩"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "⁦4Fe + 3O2 → 2Fe2O3⁩"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "⁦2Cu + O2 → 2CuO⁩"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "⁦P4 + 5O2 → P4O10⁩"
+        }
+      ]
+    },
+    "periodic-fa": {
+      "total": 159,
+      "aboveFold": 36,
+      "nonTileTotal": 41,
+      "nonTileAboveFold": 36,
+      "primaryCount": 0,
+      "sampleLabels": [
+        {
+          "tag": "a",
+          "primary": false,
+          "label": "پرش به محتوای اصلی"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "خانه"
+        },
+        {
+          "tag": "summary",
+          "primary": false,
+          "label": "بیشتر"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "آزمایشگاه حالت‌ها"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "فیزیک آزاد"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "آزمایش‌ها و مأموریت‌ها"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "آزمون و یادگیری"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "گالری"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "سیستم طراحی"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "درباره"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "جستجوی اتاق‌ها، عناصر و ترکیب‌ها"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "تغییر آزمایشگاه به روز"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "تغییر به پوسته روشن"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "زبان"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "صدا روشن"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "فهمیدم"
+        },
+        {
+          "tag": "input",
+          "primary": false,
+          "label": "جستجوی عنصر یا نماد..."
+        },
+        {
+          "tag": "select",
+          "primary": false,
+          "label": "گروه"
+        },
+        {
+          "tag": "select",
+          "primary": false,
+          "label": "بلوک"
+        },
+        {
+          "tag": "select",
+          "primary": false,
+          "label": "حالت"
+        },
+        {
+          "tag": "select",
+          "primary": false,
+          "label": "نوع فلزی"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "همه"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "نافلزها"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "گازهای نجیب"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "فلزهای قلیایی"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "فلزهای قلیایی خاکی"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "شبه‌فلزها"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "هالوژن‌ها"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "فلزهای پس از واسطه"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "فلزهای واسطه"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "لانتانیدها"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "اکتینیدها"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "رنگ خانواده"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "نقشه حرارتی الکترونگاتیوی"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "نقشه حرارتی شعاع اتمی"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "نقشه حرارتی انرژی یونیزاسیون"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "نقشه حرارتی نقطه ذوب"
+        },
+        {
+          "tag": "select",
+          "primary": false,
+          "label": "ویژگی"
+        },
+        {
+          "tag": "select",
+          "primary": false,
+          "label": "بر اساس تناوب"
+        },
+        {
+          "tag": "select",
+          "primary": false,
+          "label": "بر اساس گروه"
+        }
+      ]
+    },
+    "states-fa": {
+      "total": 25,
+      "aboveFold": 15,
+      "nonTileTotal": 25,
+      "nonTileAboveFold": 15,
+      "primaryCount": 0,
+      "sampleLabels": [
+        {
+          "tag": "a",
+          "primary": false,
+          "label": "پرش به محتوای اصلی"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "خانه"
+        },
+        {
+          "tag": "summary",
+          "primary": false,
+          "label": "بیشتر"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "آزمایشگاه حالت‌ها"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "فیزیک آزاد"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "آزمایش‌ها و مأموریت‌ها"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "آزمون و یادگیری"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "گالری"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "سیستم طراحی"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "درباره"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "جستجوی اتاق‌ها، عناصر و ترکیب‌ها"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "تغییر آزمایشگاه به روز"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "تغییر به پوسته روشن"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "زبان"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "صدا روشن"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "فهمیدم"
+        },
+        {
+          "tag": "select",
+          "primary": false,
+          "label": "آب (H2O)اتانول (C2H6O)آمونیاک (NH3)متان (CH4)اکسیژن (O)نیتروژن ("
+        },
+        {
+          "tag": "input",
+          "primary": false,
+          "label": "دما"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "آب: یخ ← آب ← بخار"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "جوشاندن اتانول"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "فشردن گاز در دمای ثابت"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "سرد کردن هلیوم نزدیک صفر مطلق"
+        },
+        {
+          "tag": "input",
+          "primary": false,
+          "label": "فشار"
+        },
+        {
+          "tag": "input",
+          "primary": false,
+          "label": "مقدار"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "سازنده: Amin · Telegram @mozrd · Rubika @angosht0"
+        }
+      ]
+    },
+    "sandbox-fa": {
+      "total": 67,
+      "aboveFold": 20,
+      "nonTileTotal": 67,
+      "nonTileAboveFold": 20,
+      "primaryCount": 1,
+      "sampleLabels": [
+        {
+          "tag": "a",
+          "primary": false,
+          "label": "پرش به محتوای اصلی"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "خانه"
+        },
+        {
+          "tag": "summary",
+          "primary": false,
+          "label": "بیشتر"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "آزمایشگاه حالت‌ها"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "فیزیک آزاد"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "آزمایش‌ها و مأموریت‌ها"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "آزمون و یادگیری"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "گالری"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "سیستم طراحی"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "درباره"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "جستجوی اتاق‌ها، عناصر و ترکیب‌ها"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "تغییر آزمایشگاه به روز"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "تغییر به پوسته روشن"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "زبان"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "صدا روشن"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "فهمیدم"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "بازگشت"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "از نو"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "توقف"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "یک قدم"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "افزودن اتم هیدروژن"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "افزودن اتم کربن"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "افزودن اتم نیتروژن"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "افزودن اتم اکسیژن"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "افزودن اتم کلر"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "افزودن اتم سدیم"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "افزودن اتم گوگرد"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "افزودن اتم منیزیم"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "افزودن اتم آهن"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "افزودن اتم مس"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "افزودن اتم هلیوم"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "افزودن اتم آرگون"
+        },
+        {
+          "tag": "select",
+          "primary": false,
+          "label": "اتم برای ریختن"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "بریز ۵ تا"
+        },
+        {
+          "tag": "select",
+          "primary": false,
+          "label": "ظرف"
+        },
+        {
+          "tag": "input",
+          "primary": false,
+          "label": "گرما"
+        },
+        {
+          "tag": "input",
+          "primary": false,
+          "label": "گرانش"
+        },
+        {
+          "tag": "input",
+          "primary": false,
+          "label": "فشار"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "کاتالیزور"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "ذره‌بین"
+        }
+      ]
+    },
+    "quests-fa": {
+      "total": 43,
+      "aboveFold": 22,
+      "nonTileTotal": 43,
+      "nonTileAboveFold": 22,
+      "primaryCount": 1,
+      "sampleLabels": [
+        {
+          "tag": "a",
+          "primary": false,
+          "label": "پرش به محتوای اصلی"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "خانه"
+        },
+        {
+          "tag": "summary",
+          "primary": false,
+          "label": "بیشتر"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "آزمایشگاه حالت‌ها"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "فیزیک آزاد"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "آزمایش‌ها و مأموریت‌ها"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "آزمون و یادگیری"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "گالری"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "سیستم طراحی"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "درباره"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "جستجوی اتاق‌ها، عناصر و ترکیب‌ها"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "تغییر آزمایشگاه به روز"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "تغییر به پوسته روشن"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "زبان"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "صدا روشن"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "بازنشانی پیشرفت"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "فهمیدم"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "ادامه کمان: مأموریت ۱: یک مولکول آب بساز"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "ادامه کمان: مأموریت ۱: شعله ناپدیدشونده هیدروژن"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "ادامه کمان: مأموریت ۱: با هیدروژن آشنا شو"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "ادامه کمان: مأموریت ۱: آب را یخ بزن و بجوشان"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "ادامه کمان: مأموریت ۱: یک جفت H2 بساز"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "ادامه کمان: مأموریت ۱: سه کارت بدون ترس"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "ساختن"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "واکنش"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "کشف"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "حالت‌ها"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "فیزیک آزاد"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "آزمون"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "مأموریت ۱: یک مولکول آب بسازمبتدی · ⭐ 1"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "مأموریت ۲: متان بساز🔒 قفل"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "مأموریت ۳: کربن دی‌اکسید بساز🔒 قفل"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "مأموریت ۴: اتانول بساز🔒 قفل"
+        },
+        {
+          "tag": "input",
+          "primary": false,
+          "label": ""
+        },
+        {
+          "tag": "input",
+          "primary": false,
+          "label": ""
+        },
+        {
+          "tag": "input",
+          "primary": false,
+          "label": ""
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "CO2"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "H2O"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "O2"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "باز کردن اتاق"
+        }
+      ]
+    },
+    "quiz-fa": {
+      "total": 24,
+      "aboveFold": 19,
+      "nonTileTotal": 24,
+      "nonTileAboveFold": 19,
+      "primaryCount": 1,
+      "sampleLabels": [
+        {
+          "tag": "a",
+          "primary": false,
+          "label": "پرش به محتوای اصلی"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "خانه"
+        },
+        {
+          "tag": "summary",
+          "primary": false,
+          "label": "بیشتر"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "آزمایشگاه حالت‌ها"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "فیزیک آزاد"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "آزمایش‌ها و مأموریت‌ها"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "آزمون و یادگیری"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "گالری"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "سیستم طراحی"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "درباره"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "جستجوی اتاق‌ها، عناصر و ترکیب‌ها"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "تغییر آزمایشگاه به روز"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "تغییر به پوسته روشن"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "زبان"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "صدا روشن"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "فهمیدم"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "مرور اشتباه‌ها (۰)"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "مرور کارت‌های سررسید"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "کپی امتیاز من"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "بازنشانی آمار"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "کارت‌های آموزشی"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "آزمون"
+        },
+        {
+          "tag": "button",
+          "primary": true,
+          "label": "نمایش پاسخ"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "سازنده: Amin · Telegram @mozrd · Rubika @angosht0"
+        }
+      ]
+    },
+    "gallery-fa": {
+      "total": 64,
+      "aboveFold": 18,
+      "nonTileTotal": 64,
+      "nonTileAboveFold": 18,
+      "primaryCount": 0,
+      "sampleLabels": [
+        {
+          "tag": "a",
+          "primary": false,
+          "label": "پرش به محتوای اصلی"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "خانه"
+        },
+        {
+          "tag": "summary",
+          "primary": false,
+          "label": "بیشتر"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "آزمایشگاه حالت‌ها"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "فیزیک آزاد"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "آزمایش‌ها و مأموریت‌ها"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "آزمون و یادگیری"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "گالری"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "سیستم طراحی"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "درباره"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "جستجوی اتاق‌ها، عناصر و ترکیب‌ها"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "تغییر آزمایشگاه به روز"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "تغییر به پوسته روشن"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "زبان"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "صدا روشن"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "مولکول‌های من"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "نمایشگاه"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "فهمیدم"
+        },
+        {
+          "tag": "input",
+          "primary": false,
+          "label": "جستجو در نمایشگاه یا مولکول‌های من…"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "نمایش سه‌بعدی"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "باز کردن در مولکول‌ساز"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "کارت PNG"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "مقایسه"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "نمایش سه‌بعدی"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "باز کردن در مولکول‌ساز"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "کارت PNG"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "مقایسه"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "نمایش سه‌بعدی"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "باز کردن در مولکول‌ساز"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "کارت PNG"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "مقایسه"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "نمایش سه‌بعدی"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "باز کردن در مولکول‌ساز"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "کارت PNG"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "مقایسه"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "نمایش سه‌بعدی"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "باز کردن در مولکول‌ساز"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "کارت PNG"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "مقایسه"
+        },
+        {
+          "tag": "button",
+          "primary": false,
+          "label": "نمایش سه‌بعدی"
+        }
+      ]
+    }
+  },
+  "controlBudgetsV6": {
+    "homePrimaryChoices": 3,
+    "homeAboveFoldVisibleControls": 14,
+    "modePrimaryActions": 1,
+    "modeAboveFoldNonTileControls": 12,
+    "modeTotalNonTileControls": 36
   }
 }
