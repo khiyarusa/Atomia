@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from "vitest";
 import {
-  bumpDailyStreak, clearProgressionPrefsForTests, computeXp, dailySuggestionFor, evaluateAchievements,
-  evaluateSkins, levelFromXp, loadDailyStreak, loadLabSkin, localDayKey, saveLabSkin, type LabStats
+  bumpDailyStreak, clearProgressionPrefsForTests, computeXp, dailyMoleculeFor, dailySuggestionFor, evaluateAchievements,
+  evaluateCrossModeQuests, evaluateSkins, levelFromXp, loadDailyStreak, loadLabSkin, localDayKey, saveLabSkin, type LabStats
 } from "./progression";
 
 const emptyStats: LabStats = { builder: 0, reactions: 0, periodic: 0, states: 0, sandbox: 0, stars: 0, quizAnswered: 0, quizCorrect: 0 };
@@ -58,5 +58,24 @@ describe("v4 progression (stage 45)", () => {
     expect(first.body.fa.length).toBeGreaterThan(5);
     const rooms = new Set(Array.from({ length: 20 }, (_, i) => dailySuggestionFor(`2026-12-${String(i + 1).padStart(2, "0")}`).room));
     expect(rooms.size).toBeGreaterThan(1);
+  });
+});
+
+describe("v6 daily molecule and cross-mode quests", () => {
+  it("picks a deterministic daily molecule from a pool and rotates over days", () => {
+    const pool = [{ id: "water", formula: "H2O", name: { en: "Water", fa: "آب" } }, { id: "methane", formula: "CH4", name: { en: "Methane", fa: "متان" } }, { id: "co2", formula: "CO2", name: { en: "Carbon dioxide", fa: "کربن دی‌اکسید" } }];
+    expect(dailyMoleculeFor("2026-12-24", pool)?.id).toBe(dailyMoleculeFor("2026-12-24", pool)?.id);
+    const rooms = new Set(Array.from({ length: 20 }, (_, i) => dailyMoleculeFor(`2026-12-${String(i + 1).padStart(2, "0")}`, pool)?.id));
+    expect(rooms.size).toBeGreaterThan(1);
+    expect(dailyMoleculeFor("2026-12-24", [])).toBeNull();
+  });
+  it("tracks cross-mode quests from real stats only", () => {
+    const empty = { builder: 0, reactions: 0, periodic: 0, states: 0, sandbox: 0, stars: 0, quizAnswered: 0, quizCorrect: 0 };
+    expect(evaluateCrossModeQuests(empty).every((quest) => quest.percent === 0 && !quest.complete)).toBe(true);
+    const partial = evaluateCrossModeQuests({ ...empty, builder: 1, periodic: 2 });
+    expect(partial[0].percent).toBe(50);
+    expect(partial[0].steps[0].done).toBe(true);
+    const done = evaluateCrossModeQuests({ ...empty, builder: 3, reactions: 3, periodic: 10, quizAnswered: 5, quizCorrect: 5, states: 1, sandbox: 1, stars: 1 });
+    expect(done.every((quest) => quest.complete)).toBe(true);
   });
 });

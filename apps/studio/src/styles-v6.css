@@ -447,3 +447,78 @@ html[data-weak="1"] .reaction-stage.energy-endothermic::before { animation: none
 }
 .everyday-card h3 { margin: 0; font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
 .everyday-card p { margin: 0; }
+
+/* ===== Stage 66 — unified progression: daily molecule, cross-mode quest, mode depth ===== */
+.daily-card, .cross-quest-card { max-width: 860px; width: 100%; margin: 0 auto; }
+.daily-card h2, .cross-quest-card h2 { margin: 0; font-size: var(--text-lg); color: var(--text); display: flex; align-items: center; gap: 8px; }
+.daily-flame { display: inline-block; font-size: 20px; filter: drop-shadow(0 0 10px rgba(251, 146, 60, 0.55)); }
+.daily-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.daily-row strong { font-size: var(--text-md); }
+.daily-build { padding: 10px 20px; }
+.progress-ring {
+  --p: 0%; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; flex: 0 0 auto;
+  background: conic-gradient(var(--success) 0 var(--p), color-mix(in srgb, var(--text) 14%, transparent) var(--p) 100%);
+  transition: background var(--motion-320) var(--ease-enter);
+}
+.progress-ring span {
+  display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%;
+  background: var(--panel-solid); font-size: var(--text-xs); font-weight: 800; font-variant-numeric: tabular-nums;
+}
+.cross-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 6px; font-size: var(--text-sm); }
+.cross-steps li { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 10px; background: color-mix(in srgb, var(--text) 4%, transparent); }
+
+/* Periodic depth */
+.element-detail { animation: slideInPanel var(--motion-320) var(--spring-soft) both; }
+@keyframes slideInPanel { from { opacity: 0; transform: translateX(22px); } to { opacity: 1; transform: translateX(0); } }
+html[dir="rtl"] .element-detail { animation-name: slideInPanelRtl; }
+@keyframes slideInPanelRtl { from { opacity: 0; transform: translateX(-22px); } to { opacity: 1; transform: translateX(0); } }
+.periodic-grid .element-tile { animation: tileWave var(--motion-480) var(--spring-soft) both; animation-delay: calc(var(--tile-i, 0) * 4ms); }
+@keyframes tileWave { from { opacity: 0; transform: translateY(8px) scale(0.92); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.periodic-more > summary { cursor: pointer; font-size: var(--text-sm); color: var(--text-muted); font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.periodic-more[open] { display: flex; flex-direction: column; gap: 10px; }
+.quick-filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+/* Missions depth */
+.mission-path { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 14px; background: color-mix(in srgb, var(--mode-quests) 7%, transparent); border: 1px solid color-mix(in srgb, var(--mode-quests) 24%, var(--border)); }
+.mission-node { position: relative; min-width: 44px; min-height: 44px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--panel-solid); font-size: var(--text-xs); font-weight: 700; color: var(--text); transition: transform var(--motion-200) var(--spring-snap), border-color var(--motion-200) ease; }
+.mission-node:hover { transform: translateY(-2px); border-color: var(--mode-quests); }
+.mission-node.active { background: linear-gradient(120deg, var(--mode-quests), #c084fc); color: #08101f; border-color: transparent; box-shadow: 0 6px 18px color-mix(in srgb, var(--mode-quests) 35%, transparent); animation: nodeGlow 2.4s ease-in-out infinite alternate; }
+.mission-node.done { border-color: color-mix(in srgb, var(--success) 60%, transparent); color: var(--success); }
+.mission-node.locked { opacity: 0.55; }
+@keyframes nodeGlow { from { box-shadow: 0 4px 12px color-mix(in srgb, var(--mode-quests) 25%, transparent); } to { box-shadow: 0 8px 24px color-mix(in srgb, var(--mode-quests) 48%, transparent); } }
+.mission-connector { width: 18px; height: 3px; border-radius: 999px; background: linear-gradient(90deg, var(--mode-quests), transparent); }
+.star-rating { display: inline-block; letter-spacing: 2px; font-size: var(--text-lg); }
+.hint-ladder { margin: 0; padding-inline-start: 18px; display: flex; flex-direction: column; gap: 4px; font-size: var(--text-sm); }
+.hint-ladder li { padding: 6px 10px; border-radius: 10px; background: color-mix(in srgb, var(--accent-explore) 8%, transparent); }
+
+/* Quiz depth */
+.quiz-option.correct { animation: popIn var(--motion-320) var(--spring-celebrate) both; }
+.quiz-option.wrong { animation: bondShake 380ms ease-in-out; }
+.quiz-session { max-width: 720px; width: 100%; margin: 0 auto; }
+.session-summary { max-width: 720px; width: 100%; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.quiz-focus-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+/* Gallery duplicate + living thumb hover */
+.molecule-thumb-wrap { transition: transform var(--motion-320) var(--spring-soft), box-shadow var(--motion-320) ease; }
+.gallery-card:hover .molecule-thumb-wrap, .gallery-card:focus-within .molecule-thumb-wrap { transform: translateY(-3px) scale(1.015); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32); }
+
+/* Builder templates + measure overlay */
+.template-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.measure-panel {
+  position: absolute; top: 12px; inset-inline-start: 12px; z-index: 4; max-width: min(280px, 70%);
+  padding: 8px 10px; border-radius: 12px; font-size: 11px; line-height: 1.5;
+  background: color-mix(in srgb, var(--panel-solid) 86%, transparent); border: 1px solid var(--border-strong);
+  backdrop-filter: blur(10px); color: var(--text); pointer-events: none;
+}
+.measure-panel strong { display: block; font-size: 11px; color: var(--accent-build); }
+.tidy-pulse { animation: tidyPulse var(--motion-480) var(--spring-soft); }
+@keyframes tidyPulse { 0% { box-shadow: var(--elevation-3); } 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-build) 35%, transparent), var(--elevation-3); } 100% { box-shadow: var(--elevation-3); } }
+@media (prefers-reduced-motion: reduce) {
+  .element-detail, .periodic-grid .element-tile, .mission-node.active, .quiz-option.correct, .quiz-option.wrong, .tidy-pulse { animation: none !important; }
+}
+html[data-weak="1"] .periodic-grid .element-tile, html[data-weak="1"] .mission-node.active { animation: none !important; }
+
+/* Stage 66 empty/complete state encouragement */
+.state-empty h2, .state-empty p { animation: fadeSlideIn var(--motion-320) var(--ease-enter) both; }
+.state-empty .primary { animation: popIn var(--motion-480) var(--spring-celebrate) 120ms both; }
+@media (prefers-reduced-motion: reduce) { .state-empty h2, .state-empty p, .state-empty .primary { animation: none !important; } }

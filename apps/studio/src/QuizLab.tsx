@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { formatNumber, isolateLtr, t, type Lang, type StringKey } from "@atomia/ui";
 import {
   clearReviewState, createQuizStats, createTopicStats, dueSrsItems, loadMistakes, loadSrsQueue, loadTopicStats,
@@ -15,11 +15,15 @@ import { formulaOrSymbolVisual } from "./moleculeVisual";
 const BEST_KEY = "atomia.quiz.best.v1";
 function loadBest(): number { if (typeof localStorage === "undefined") return 0; try { return Number.parseInt(localStorage.getItem(BEST_KEY) ?? "0", 10) || 0; } catch { return 0; } }
 function saveBest(value: number): void { if (typeof localStorage === "undefined") return; try { localStorage.setItem(BEST_KEY, String(value)); } catch { /* ignore */ } }
-const KIND_KEY: Record<string, StringKey> = { molecule: "questionMolecule", element: "questionElement", balance: "questionBalance", flashcard: "questionFlashcard" };
+const KIND_KEY: Record<string, StringKey> = { molecule: "questionMolecule", element: "questionElement", balance: "questionBalance", flashcard: "questionFlashcard", reaction: "questionReaction", state: "questionState" };
 const DIFF_KEY: Record<string, StringKey> = { easy: "difficultyEasy", medium: "difficultyMedium", hard: "difficultyHard" };
 const TOPIC_KEY: Record<QuizTopic, StringKey> = { molecules: "topicMolecules", elements: "topicElements", equations: "topicEquations", memory: "topicMemory" };
 export function QuizLab({ lang }: { lang: Lang }) {
   const [tab, setTab] = useState<"flashcard" | "quiz">("flashcard");
+  const [focus, setFocus] = useState<"mixed" | QuizKind>("mixed");
+  const [timerOn, setTimerOn] = useState(false);
+  const [seconds, setSeconds] = useState(0);
+  const [session, setSession] = useState({ answered: 0, correct: 0 });
   const [stats, setStats] = useState<QuizStats>(() => createQuizStats());
   const [best, setBest] = useState<number>(() => loadBest());
   const [totals, setTotals] = useState(() => loadQuizTotals());
@@ -46,6 +50,7 @@ export function QuizLab({ lang }: { lang: Lang }) {
     playSound(correct ? "correct" : "wrong");
     const next = recordAnswer(stats, correct);
     setStats(next);
+    setSession((previous) => ({ answered: previous.answered + 1, correct: previous.correct + (correct ? 1 : 0) }));
     setTotals(recordQuizTotal(correct));
     const nextTopics = recordTopicAnswer(topics, topicOfQuestion(kind), correct);
     setTopics(nextTopics); saveTopicStats(nextTopics);
@@ -85,16 +90,29 @@ export function QuizLab({ lang }: { lang: Lang }) {
     if (!due) return;
     setTab("flashcard"); setSelected(null); setRevealed(false); setQuestion(due);
   }
+  function nextFocusedQuestion(kindOverride?: "mixed" | QuizKind): QuizQuestion {
+    const active = kindOverride ?? focus;
+    return nextQuizQuestion(lang, stats.difficulty, active === "mixed" ? undefined : active);
+  }
+  function changeFocus(next: "mixed" | QuizKind) {
+    setFocus(next);
+    if (tab === "quiz") { setSelected(null); setRevealed(false); setSeconds(0); setQuestion(nextFocusedQuestion(next)); }
+  }
+  useEffect(() => {
+    if (!timerOn || tab !== "quiz" || selected !== null) return undefined;
+    const timer = window.setInterval(() => setSeconds((value) => value + 1), 1000);
+    return () => window.clearInterval(timer);
+  }, [timerOn, tab, selected]);
   function switchTab(nextTab: "flashcard" | "quiz") {
-    setTab(nextTab); setSelected(null); setRevealed(false);
+    setTab(nextTab); setSelected(null); setRevealed(false); setSeconds(0);
     if (nextTab === "flashcard") {
       const due = nextDueFlashcard(lang, srsQueue);
       setQuestion(due ?? makeFlashcard(lang));
     } else {
-      setQuestion(nextQuizQuestion(lang, stats.difficulty));
+      setQuestion(nextFocusedQuestion());
     }
   }
-  function advance() { setQuestion(nextQuizQuestion(lang, stats.difficulty)); setSelected(null); setRevealed(false); }
+  function advance() { setQuestion(nextFocusedQuestion()); setSelected(null); setRevealed(false); setSeconds(0); }
   async function shareScore() {
     const text = `Atomia — ${t("correctCount", lang)}: ${formatNumber(totals.correct, lang)}/${formatNumber(totals.answered, lang)} · ${t("bestStreak", lang)}: ${formatNumber(best, lang)}`;
     try { await navigator.clipboard.writeText(text); pushToast(t("copied", lang), "success"); } catch { pushToast(t("copyFailed", lang), "error"); }
@@ -157,6 +175,31 @@ export function QuizLab({ lang }: { lang: Lang }) {
         <button role="tab" aria-selected={tab === "flashcard"} className={`pill ${tab === "flashcard" ? "active" : ""}`} onClick={() => switchTab("flashcard")}>{t("flashcards", lang)}</button>
         <button role="tab" aria-selected={tab === "quiz"} className={`pill ${tab === "quiz" ? "active" : ""}`} onClick={() => switchTab("quiz")}>{t("quizMode", lang)}</button>
       </div>
+      {tab === "quiz" && (
+        <div className="quiz-focus-row" role="group" aria-label={t("quizFocusLabel", lang)}>
+          <span className="muted small">{t("quizFocusLabel", lang)}:</span>
+          {(["mixed", "molecule", "element", "balance", "reaction", "state"] as const).map((kind) => (
+            <button key={kind} className={`pill ${focus === kind ? "active" : ""}`} aria-pressed={focus === kind} onClick={() => changeFocus(kind)}>
+              {t(kind === "mixed" ? "quizFocusMixed" : kind === "molecule" ? "quizFocusMolecule" : kind === "element" ? "quizFocusElement" : kind === "balance" ? "quizFocusBalance" : kind === "reaction" ? "quizFocusReaction" : "quizFocusState", lang)}
+            </button>
+          ))}
+          <button className={`chip small-chip ${timerOn ? "active" : ""}`} aria-pressed={timerOn} onClick={() => setTimerOn((value) => !value)}>
+            ⏱ {t("timerToggle", lang)}{timerOn ? ` · ${t("timerSeconds", lang).replace("{seconds}", formatNumber(seconds, lang))}` : ""}
+          </button>
+        </div>
+      )}
+      {tab === "quiz" && session.answered > 0 && (
+        <section className="panel-card session-summary" aria-labelledby="session-summary-title">
+          <div>
+            <h2 id="session-summary-title" className="small">{t("sessionSummaryTitle", lang)}</h2>
+            <p className="muted small">{t("sessionAccuracy", lang).replace("{correct}", formatNumber(session.correct, lang)).replace("{answered}", formatNumber(session.answered, lang))}</p>
+          </div>
+          <div className="row-actions">
+            <button className="chip small-chip" onClick={startMistakeReview} disabled={mistakes.length === 0}>{t("reviewMistakes", lang).replace("{count}", formatNumber(mistakes.length, lang))}</button>
+            <button className="chip small-chip" onClick={startDueReview} disabled={dueCount === 0}>{t("reviewDue", lang)}</button>
+          </div>
+        </section>
+      )}
       {tab === "flashcard" ? (
         <section className="panel-card flashcard-card">
           <span className="match-badge formula">{t("questionFlashcard", lang)}</span>

@@ -46,6 +46,15 @@ describe("v6 stage 62 home + simplified entry", () => {
     expect(container.querySelector('[data-action="continue"]')).toBeTruthy();
   });
 
+  it("shows the daily molecule card and the first cross-mode quest ring", async () => {
+    const { container } = render(<Home lang="en" lastRoom={null} onNavigate={vi.fn()} onStartTour={vi.fn()} tourDone={false} />);
+    expect(screen.getByRole("heading", { name: /Today’s molecule/ })).toBeTruthy();
+    await waitFor(() => expect(container.querySelector(".daily-row")?.textContent?.length ?? 0).toBeGreaterThan(4));
+    expect(container.querySelector(".progress-ring")?.textContent).toContain("0%");
+    expect(container.querySelector(".cross-steps")?.textContent).toContain("Explore 1 element");
+    expect(container.querySelectorAll(".cross-steps li").length).toBe(4);
+  });
+
   it("topbar is slim: brand, palette, help, theme, language, settings; no More menu", () => {
     const { container } = render(<App />);
     expect(container.querySelector("details.more-menu")).toBeNull();

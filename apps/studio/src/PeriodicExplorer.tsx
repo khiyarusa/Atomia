@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { categoryLabels, elements, periodicTrendNotes, type ElementData } from "@atomia/data";
-import { formatNumber, isolateLtr, t, type Lang, type StringKey } from "@atomia/ui";
+import { formatNumber, isolateLtr, t, type Lang, type ModeId, type StringKey } from "@atomia/ui";
 import { markPeriodicVisited, periodicVisited } from "./modeProgress";
 import { GuidedHint } from "./GuidedHint";
 import { MoleculeScene } from "./MoleculeScene";
+import { useMoleculeStore } from "./store";
 
 const STATE_KEY: Record<string, StringKey> = { solid: "phase_solid", liquid: "phase_liquid", gas: "phase_gas", unknown: "phase_unknown" };
 const METAL_KEY: Record<string, StringKey> = { metal: "metalTypeMetal", metalloid: "metalTypeMetalloid", nonmetal: "metalTypeNonmetal", "noble-gas": "metalTypeNobleGas" };
@@ -58,9 +59,10 @@ function ElementAtom3D({ element, lang }: { element: ElementData; lang: Lang }) 
   return <MoleculeScene className="atom-3d" visual={visual} lang={lang} accentColor={element.color} ariaLabel={`${t("atom3dView", lang)} ${element.name[lang]}`} showLabels={false} showOrbitals={false} autoRotate />;
 }
 
-function ElementDetail({ element, lang, onClose, onPrev, onNext, compareZ, onCompareChange }: {
+function ElementDetail({ element, lang, onClose, onPrev, onNext, compareZ, onCompareChange, onAddToBuilder, onQuizMe }: {
   element: ElementData; lang: Lang; onClose: () => void; onPrev: () => void; onNext: () => void;
   compareZ: number | null; onCompareChange: (z: number | null) => void;
+  onAddToBuilder: () => void; onQuizMe: () => void;
 }) {
   const [copied, setCopied] = useState(false);
   async function copyFact() {
@@ -74,10 +76,12 @@ function ElementDetail({ element, lang, onClose, onPrev, onNext, compareZ, onCom
   return (
     <section className="element-detail" aria-label={element.name[lang]}>
       <div className="builder-actions">
-        <button className="chip" onClick={onClose}>← {t("close", lang)}</button>
+        <button className="primary" onClick={onAddToBuilder}>{t("addToBuilder", lang)}</button>
+        <button className="chip" onClick={onQuizMe}>{t("quizMe", lang)}</button>
         <button className="chip" onClick={onPrev}>{t("previousElement", lang)}</button>
         <button className="chip" onClick={onNext}>{t("nextElement", lang)}</button>
         <button className="chip" onClick={() => void copyFact()}>{copied ? t("copied", lang) : t("copyText", lang)}</button>
+        <button className="chip" onClick={onClose}>← {t("close", lang)}</button>
       </div>
       <div className="element-hero">
         <ElementAtom3D element={element} lang={lang} />
@@ -129,10 +133,11 @@ function ElementDetail({ element, lang, onClose, onPrev, onNext, compareZ, onCom
   );
 }
 
-export function PeriodicExplorer({ lang, initialZ = null }: { lang: Lang; initialZ?: number | null }) {
+export function PeriodicExplorer({ lang, initialZ = null, onNavigate }: { lang: Lang; initialZ?: number | null; onNavigate?: (mode: ModeId) => void }) {
   const [selectedZ, setSelectedZ] = useState<number | null>(initialZ);
   useEffect(() => { if (initialZ !== null) setSelectedZ(initialZ); }, [initialZ]);
   const [category, setCategory] = useState<string>("all");
+  const [quickFilter, setQuickFilter] = useState<"all" | "metal" | "nonmetal" | "gas">("all");
   const [query, setQuery] = useState("");
   const [groupFilter, setGroupFilter] = useState("all");
   const [blockFilter, setBlockFilter] = useState("all");
@@ -176,6 +181,9 @@ export function PeriodicExplorer({ lang, initialZ = null }: { lang: Lang; initia
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return elements.filter((el) => {
+      if (quickFilter === "metal" && metalTypeOf(el) !== "metal") return false;
+      if (quickFilter === "nonmetal" && !(metalTypeOf(el) === "nonmetal" || metalTypeOf(el) === "noble-gas")) return false;
+      if (quickFilter === "gas" && el.standardState !== "gas") return false;
       if (category !== "all" && el.category !== category) return false;
       if (groupFilter !== "all" && el.group !== Number(groupFilter)) return false;
       if (blockFilter !== "all" && el.block !== blockFilter) return false;
@@ -185,7 +193,7 @@ export function PeriodicExplorer({ lang, initialZ = null }: { lang: Lang; initia
       return el.name.en.toLowerCase().includes(q) || el.name.fa.includes(query.trim()) ||
         el.symbol.toLowerCase().includes(q) || String(el.z) === q;
     });
-  }, [category, query, groupFilter, blockFilter, stateFilter, metalFilter]);
+  }, [category, query, groupFilter, blockFilter, stateFilter, metalFilter, quickFilter]);
   const trendChart = useMemo(() => {
     const pool = elements.filter((el) => chartAxis === "period" ? el.period === chartIndex : el.group === chartIndex).sort((a, b) => a.z - b.z);
     const values = pool.map((el) => ({ symbol: el.symbol, value: heatValue(el, chartProperty) }));
@@ -211,6 +219,8 @@ export function PeriodicExplorer({ lang, initialZ = null }: { lang: Lang; initia
           onClose={() => { setCompareZ(null); setSelectedZ(null); }}
           onPrev={() => stepSelection(-1)} onNext={() => stepSelection(1)}
           compareZ={compareZ} onCompareChange={setCompareZ}
+          onAddToBuilder={() => { useMoleculeStore.getState().addAtom(selected.symbol); onNavigate?.("builder"); }}
+          onQuizMe={() => onNavigate?.("quiz")}
         />
       </main>
     );
@@ -240,6 +250,16 @@ export function PeriodicExplorer({ lang, initialZ = null }: { lang: Lang; initia
       <div className="explorer-controls">
         <input className="search" type="search" value={query} onChange={(event) => setQuery(event.target.value)}
           placeholder={t("searchElements", lang)} aria-label={t("searchElements", lang)} />
+        <div className="quick-filters" role="group" aria-label={t("quickFilters", lang)}>
+          {(["all", "metal", "nonmetal", "gas"] as const).map((kind) => (
+            <button key={kind} className={`pill ${quickFilter === kind ? "active" : ""}`} aria-pressed={quickFilter === kind} onClick={() => setQuickFilter(kind)}>
+              {t(kind === "all" ? "filterQuickAll" : kind === "metal" ? "filterQuickMetals" : kind === "nonmetal" ? "filterQuickNonmetals" : "filterQuickGases", lang)}
+            </button>
+          ))}
+        </div>
+      </div>
+      <details className="panel-card periodic-more">
+        <summary>{t("periodicMore", lang)}</summary>
         <div className="filter-grid">
           <label className="flask-select"><span>{t("filterGroup", lang)}</span>
             <select value={groupFilter} onChange={(event) => setGroupFilter(event.target.value)} aria-label={t("filterGroup", lang)}>
@@ -266,15 +286,6 @@ export function PeriodicExplorer({ lang, initialZ = null }: { lang: Lang; initia
             </select>
           </label>
         </div>
-      </div>
-      <div className="chips" role="group" aria-label={t("category", lang)}>
-        <button className={`pill ${category === "all" ? "active" : ""}`} onClick={() => setCategory("all")}>{t("allElements", lang)}</button>
-        {categories.map((cat) => (
-          <button key={cat} className={`pill ${category === cat ? "active" : ""}`} onClick={() => setCategory(cat)}>
-            {categoryLabels[cat]?.[lang] ?? cat}
-          </button>
-        ))}
-      </div>
       <div className="heatmap-controls">
         <span className="muted small">{t("heatmap", lang)}:</span>
         <div className="segmented" role="group" aria-label={t("heatmap", lang)}>
@@ -291,6 +302,15 @@ export function PeriodicExplorer({ lang, initialZ = null }: { lang: Lang; initia
           ))}
         </div>
       </div>
+      </details>
+      <div className="chips" role="group" aria-label={t("category", lang)}>
+        <button className={`pill ${category === "all" ? "active" : ""}`} onClick={() => setCategory("all")}>{t("allElements", lang)}</button>
+        {categories.map((cat) => (
+          <button key={cat} className={`pill ${category === cat ? "active" : ""}`} onClick={() => setCategory(cat)}>
+            {categoryLabels[cat]?.[lang] ?? cat}
+          </button>
+        ))}
+      </div>
       {heatmap !== "family" && (
         <div className="heat-legend" aria-hidden="true">
           <span>{t("heatmapLegendLow", lang)} {formatNumber(heatRange.min, lang, heatmap === "electronegativity" ? 2 : 0)}</span>
@@ -302,20 +322,20 @@ export function PeriodicExplorer({ lang, initialZ = null }: { lang: Lang; initia
         <p className="empty">{t("noElementsFound", lang)}</p>
       ) : (
         <div className="periodic-wrap" dir="ltr">
-          <div className="periodic-grid">
-            {filtered.map((el) => {
+          <div className="periodic-grid" key={`${category}-${quickFilter}-${heatmap}-${metalFilter}-${stateFilter}`}>
+            {filtered.map((el, tileIndex) => {
               const col = el.group ?? (el.z <= 71 ? el.z - 54 : el.z - 86);
               const row = el.group === null ? (el.z <= 71 ? 9 : 10) : el.period;
               const rawHeat = heatmap === "family" ? null : heatValue(el, heatmap);
               const intensity = rawHeat === null || rawHeat <= 0 ? null : Math.max(0, Math.min(1, (rawHeat - heatRange.min) / Math.max(1e-9, heatRange.max - heatRange.min)));
-              const tileStyle: CSSProperties = {
-                gridColumn: col, gridRow: row, borderColor: el.color,
+              const tileStyle = {
+                gridColumn: col, gridRow: row, borderColor: el.color, "--tile-i": tileIndex,
                 ...(heatmap !== "family" ? {
                   background: intensity === null
                     ? "repeating-linear-gradient(45deg, var(--panel), var(--panel) 6px, color-mix(in srgb, var(--text) 10%, var(--panel)) 6px, color-mix(in srgb, var(--text) 10%, var(--panel)) 12px)"
                     : `color-mix(in srgb, var(--accent-explore) ${Math.round(14 + intensity * 66)}%, var(--panel))`
                 } : {})
-              };
+              } as CSSProperties;
               return (
                 <button key={el.z} data-z={el.z} className={`element-tile ${heatmap !== "family" ? "heat-tile" : ""}`} style={tileStyle}
                   onMouseEnter={() => setPreviewZ(el.z)} onFocus={() => setPreviewZ(el.z)}

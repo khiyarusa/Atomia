@@ -138,8 +138,8 @@ const report = {
   },
   missions: { count: missionIds, chains: chains.length, chainNames: chains },
   quiz: {
-    generatorKinds: 4,
-    generatorKindsList: ["molecule", "element", "balance", "flashcard"],
+    generatorKinds: 6,
+    generatorKindsList: ["molecule", "element", "balance", "flashcard", "reaction", "state"],
     pools: { compounds: compoundCalls, elements: elementRows.length, balancedEquations: effectiveReactions },
     fixedItemBank: 0
   },

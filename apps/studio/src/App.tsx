@@ -209,7 +209,7 @@ export function App() {
           </main>
         }>
         {mode === "home" ? <Home lang={lang} lastRoom={lastRoom} onNavigate={navigate} onStartTour={startTour} tourDone={tourDone} onOpenPalette={() => setPaletteOpen(true)} recents={recents} favorites={favorites} onToggleFavorite={handleToggleFavorite} skin={labSkin} onSkinChange={setLabSkin} />
-          : mode === "periodic" ? <PeriodicExplorer lang={lang} initialZ={pendingElementZ} />
+          : mode === "periodic" ? <PeriodicExplorer lang={lang} initialZ={pendingElementZ} onNavigate={navigate} />
           : mode === "builder" ? <MoleculeBuilder lang={lang} tutorial={tourActive} onTutorialComplete={finishTour} onNavigate={navigate} />
           : mode === "reactions" ? <ReactionsLab lang={lang} initialPair={pendingReaction} />
           : mode === "states" ? <StatesLab lang={lang} />

@@ -3,6 +3,11 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      refresh_baselines:
+        description: "Allow intentional screenshot baseline refresh (commits docs/screenshots from CI)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -76,14 +81,15 @@ jobs:
       - name: Visual diff review
         env:
           SCREENSHOT_OUT: screenshots-current
+          REFRESH_BASELINES: ${{ inputs.refresh_baselines || 'false' }}
         run: node scripts/visual-diff.mjs
       - name: v6-before baseline pack (800x600 compact shots + control inventory, stage 60; manual dispatch)
         if: github.event_name == 'workflow_dispatch'
         env:
           V6_BASELINE_OUT: v6-before-baselines
         run: node scripts/v6-baseline.mjs
-      - name: Refresh docs/screenshots from CI (main only)
-        if: success() && github.ref == 'refs/heads/main' && github.event_name == 'push'
+      - name: Refresh docs/screenshots from CI (main or explicit refresh dispatch)
+        if: success() && github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.refresh_baselines == true)
         continue-on-error: true
         run: |
           cp screenshots-current/*.png docs/screenshots/

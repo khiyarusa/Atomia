@@ -133,6 +133,57 @@ export function dailySuggestionFor(dayKey: string): DailySuggestion {
   for (let i = 0; i < dayKey.length; i++) hash = (hash * 31 + dayKey.charCodeAt(i)) % 100000;
   return DAILY_SUGGESTIONS[hash % DAILY_SUGGESTIONS.length];
 }
+// --- Stage 66 — daily molecule (deterministic date seed, offline) and cross-mode quests ---
+export interface DailyMoleculeLike { id: string; formula: string; name: LocalText; graph?: { atoms: unknown[]; bonds: unknown[] } }
+export function dailyMoleculeFor<T extends DailyMoleculeLike>(dayKey: string, pool: T[]): T | null {
+  if (pool.length === 0) return null;
+  let hash = 7;
+  for (let i = 0; i < dayKey.length; i++) hash = (hash * 33 + dayKey.charCodeAt(i)) % 100003;
+  return pool[hash % pool.length];
+}
+
+export interface CrossModeQuest { id: string; title: LocalText; hint: LocalText; steps: Array<{ label: LocalText; done: boolean }>; percent: number; complete: boolean; }
+export function evaluateCrossModeQuests(stats: LabStats): CrossModeQuest[] {
+  const defs: Array<{ id: string; title: LocalText; hint: LocalText; checks: Array<[LocalText, boolean]> }> = [
+    {
+      id: "water-loop", title: { en: "Water explorer loop", fa: "حلقه کاوش آب" },
+      hint: { en: "Meet an element, build water, run a reaction and answer one quiz question.", fa: "یک عنصر را ببین، آب بساز، یک واکنش اجرا کن و به یک سؤال آزمون جواب بده." },
+      checks: [
+        [{ en: "Explore 1 element", fa: "۱ عنصر را کاوش کن" }, stats.periodic >= 1],
+        [{ en: "Discover 1 compound", fa: "۱ ترکیب را کشف کن" }, stats.builder >= 1],
+        [{ en: "Run 1 reaction", fa: "۱ واکنش اجرا کن" }, stats.reactions >= 1],
+        [{ en: "Answer 1 quiz question", fa: "به ۱ سؤال آزمون جواب بده" }, stats.quizAnswered >= 1]
+      ]
+    },
+    {
+      id: "phase-sandbox", title: { en: "Phase & particle sampler", fa: "نمونه‌گیر حالت و ذرات" },
+      hint: { en: "Try a guided phase experiment, solve a sandbox goal and keep a quiz streak going.", fa: "یک آزمایش حالت را امتحان کن، یک چالش جعبه را حل کن و یک پاسخ درست آزمون بگیر." },
+      checks: [
+        [{ en: "Try 1 phase preset", fa: "۱ پیش‌تنظیم حالت را امتحان کن" }, stats.states >= 1],
+        [{ en: "Solve 1 sandbox goal", fa: "۱ چالش جعبه را حل کن" }, stats.sandbox >= 1],
+        [{ en: "Earn 1 mission star", fa: "۱ ستاره مأموریت بگیر" }, stats.stars >= 1],
+        [{ en: "Get 1 quiz answer right", fa: "۱ پاسخ درست آزمون بده" }, stats.quizCorrect >= 1]
+      ]
+    },
+    {
+      id: "deep-diver", title: { en: "Deep lab diver", fa: "غواص عمیق آزمایشگاه" },
+      hint: { en: "Discover 3 compounds, run 3 reactions, explore 10 elements and answer 5 questions.", fa: "۳ ترکیب کشف کن، ۳ واکنش اجرا کن، ۱۰ عنصر را ببین و به ۵ سؤال جواب بده." },
+      checks: [
+        [{ en: "Discover 3 compounds", fa: "۳ ترکیب کشف کن" }, stats.builder >= 3],
+        [{ en: "Run 3 reactions", fa: "۳ واکنش اجرا کن" }, stats.reactions >= 3],
+        [{ en: "Explore 10 elements", fa: "۱۰ عنصر را کاوش کن" }, stats.periodic >= 10],
+        [{ en: "Answer 5 quiz questions", fa: "به ۵ سؤال آزمون جواب بده" }, stats.quizAnswered >= 5]
+      ]
+    }
+  ];
+  return defs.map((def) => {
+    const steps = def.checks.map(([label, done]) => ({ label, done }));
+    const doneCount = steps.filter((step) => step.done).length;
+    const percent = Math.round((doneCount / steps.length) * 100);
+    return { id: def.id, title: def.title, hint: def.hint, steps, percent, complete: doneCount === steps.length };
+  });
+}
+
 export function clearProgressionPrefsForTests(): void {
   if (typeof localStorage === "undefined") return;
   try { localStorage.removeItem(SKIN_KEY); localStorage.removeItem(STREAK_KEY); } catch { /* ignore */ }

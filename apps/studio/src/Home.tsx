@@ -1,12 +1,14 @@
-import { useEffect, useState } from "react";
-import { t, type Lang, type ModeId, type StringKey } from "@atomia/ui";
+import { useEffect, useState, type CSSProperties } from "react";
+import type { MoleculeGraph } from "@atomia/chem";
+import { formatNumber, isolateLtr, t, type Lang, type ModeId, type StringKey } from "@atomia/ui";
 import { loadFirstRun, loadFirstRunProgress, saveFirstRun, type FirstRunState } from "./labPrefs";
 import { MoleculeScene, preferredQuality, isWeakDevice } from "./MoleculeScene";
 import {
-  bumpDailyStreak, computeXp, dailySuggestionFor, evaluateAchievements, evaluateSkins, levelFromXp,
-  loadLabStats, localDayKey, saveLabSkin
+  bumpDailyStreak, computeXp, dailyMoleculeFor, dailySuggestionFor, evaluateAchievements, evaluateCrossModeQuests,
+  evaluateSkins, levelFromXp, loadLabStats, localDayKey, saveLabSkin
 } from "./progression";
 import { ModeMiniVisual } from "./ModeMiniVisual";
+import { useMoleculeStore } from "./store";
 
 const MODE_KEY: Partial<Record<ModeId, StringKey>> = { builder: "build", reactions: "react", periodic: "explore", states: "statesTitle", sandbox: "sandboxTitle", quests: "questsTitle", quiz: "quizTitle", gallery: "galleryTitle", design: "designSystem", about: "about" };
 export function roomTitle(mode: ModeId, lang: Lang): string { const key = MODE_KEY[mode]; return key ? t(key, lang) : t("appName", lang); }
@@ -44,6 +46,23 @@ export function Home({ lang, lastRoom, onNavigate, onStartTour, tourDone, onOpen
   const skins = evaluateSkins(levelInfo.level);
   const suggestion = dailySuggestionFor(localDayKey());
   const unlockedAchievements = achievements.filter((item) => item.unlocked).length;
+  const crossQuests = evaluateCrossModeQuests(stats);
+  const activeQuest = crossQuests.find((quest) => !quest.complete) ?? crossQuests[crossQuests.length - 1];
+  const [daily, setDaily] = useState<{ id: string; formula: string; name: { en: string; fa: string }; graph: MoleculeGraph } | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    import("@atomia/data").then((mod) => {
+      if (cancelled) return;
+      const pool = mod.compounds.filter((compound) => compound.graph.atoms.length > 1 && compound.graph.bonds.length > 0);
+      const pick = dailyMoleculeFor(localDayKey(), pool);
+      if (pick) setDaily({ id: pick.id, formula: pick.formula, name: pick.name, graph: pick.graph });
+    }).catch(() => undefined);
+    return () => { cancelled = true; };
+  }, []);
+  function buildDaily() {
+    if (daily) useMoleculeStore.getState().loadGraph(daily.graph);
+    onNavigate("builder");
+  }
   function pickSkin(id: string) { const saved = saveLabSkin(id, levelInfo.level); onSkinChange?.(saved); }
   const [firstRun, setFirstRun] = useState<FirstRunState>(() => loadFirstRun());
   const [progress, setProgress] = useState(() => loadFirstRunProgress());
@@ -130,6 +149,38 @@ export function Home({ lang, lastRoom, onNavigate, onStartTour, tourDone, onOpen
             </button>
           ))}
         </div>
+      </section>
+
+      <section className="panel-card daily-card" aria-labelledby="daily-title">
+        <div className="reaction-result-head">
+          <h2 id="daily-title"><span className="daily-flame float-slow" aria-hidden="true">🔥</span> {t("dailyMoleculeTitle", lang)}</h2>
+          <span className="match-badge structure">{t("dailyStreak", lang).replace("{days}", String(streak.streak)).replace("{best}", String(streak.best))}</span>
+        </div>
+        <p className="muted small">{t("dailyMoleculeHint", lang)}</p>
+        {daily ? (
+          <div className="daily-row">
+            <strong>{daily.name[lang]}</strong>
+            <span className="formula-line" dir="ltr">{isolateLtr(daily.formula)}</span>
+            <button className="primary daily-build" onClick={buildDaily}>{t("buildToday", lang)}</button>
+          </div>
+        ) : <p className="muted small">{t("loadingRoom", lang)}</p>}
+      </section>
+
+      <section className="panel-card cross-quest-card" aria-labelledby="cross-quest-title">
+        <div className="reaction-result-head">
+          <h2 id="cross-quest-title">{t("crossQuestTitle", lang)}: {activeQuest.title[lang]}</h2>
+          <div className="progress-ring" style={{ "--p": `${activeQuest.percent}%` } as CSSProperties} role="img"
+            aria-label={t("crossQuestProgress", lang).replace("{done}", String(activeQuest.steps.filter((step) => step.done).length)).replace("{total}", String(activeQuest.steps.length))}>
+            <span>{formatNumber(activeQuest.percent, lang)}%</span>
+          </div>
+        </div>
+        <p className="muted small">{activeQuest.hint[lang]}</p>
+        {activeQuest.complete && <p className="detail-fact small role-status" role="status">🎉 {t("crossQuestComplete", lang)}</p>}
+        <ul className="cross-steps">
+          {activeQuest.steps.map((step, index) => (
+            <li key={index} className={step.done ? "goal-done" : ""}><span aria-hidden="true">{step.done ? "✓" : "○"}</span> {step.label[lang]}</li>
+          ))}
+        </ul>
       </section>
 
       {showChecklist && (

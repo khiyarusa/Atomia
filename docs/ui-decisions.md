@@ -79,3 +79,27 @@ Patterns recorded per screen (trigger → anchor → settle). Source: open-ui pa
 - Sandbox adds an optional pooled atom trail layer (off by default on weak/Lite devices), keeps its own
   360-atom cap and now displays `particles / 360` honestly; renderer exposes `setTrails` and clears the
   pool when disabled. Sound stays opt-in and is now muted by default to match the settings copy.
+
+## Stage 66 — Unified progression & mode depth decisions
+
+- Home adds a deterministic offline "Today's molecule" card (date-seeded from structured curated compounds,
+  with a Build it shortcut that loads the real graph) and one cross-mode quest card with a conic progress ring
+  computed only from real LabStats (elements explored, compounds discovered, reactions run, states/sandbox
+  goals, stars, quiz answers). When complete, a status line celebrates.
+- Periodic table main screen is decluttered: quick filter chips (All / Metals / Nonmetals / Gases) stay above
+  the fold; detailed filters, heatmap selector and trend chart moved into a labelled "More filters & trends"
+  disclosure. Tiles play a short color/stagger wave when filters change; element detail slides in; Add to
+  builder and Quiz me shortcuts are first-class.
+- Missions get an animated chain path map (done ★ / current glowing node / locked), a 3-level hint ladder
+  (goal → step tip → room instruction) and animated star rating on completion; XP/stars still unlock cosmetic
+  skins via level (never paywalls).
+- Quiz adds reaction-product and room-temperature-state question generators derived only from curated
+  reactions/elements, a focus selector (mixed/molecules/elements/equations/reactions/states), optional
+  stopwatch (no penalty), animated correct/wrong feedback and a persistent session summary with review links.
+- Gallery cards lift on hover/focus (living thumbnails), duplicate creates a clearly named copy, and
+  existing rename/delete+undo/collections/compare/export/import/schema v3 remain.
+- Builder adds quick templates (water, methane, CO2, ammonia, ethanol from curated data), an undoable Tidy
+  layout action that recenters the camera, and an optional Measure overlay showing approximate bond lengths
+  and angles from the idealized layout with an explicit "not lab-measured geometry" note.
+- CI baseline refresh: visual-diff accepts an opt-in `workflow_dispatch` input `refresh_baselines=true`
+  (still runs anti-paper proof and uploads artifacts; normal push/PR runs stay strict at 10%).

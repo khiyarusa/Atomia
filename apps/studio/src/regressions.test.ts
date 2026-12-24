@@ -7,8 +7,8 @@ describe("regressions from v1 audit and bug sweep", () => {
     expect(compounds.filter((c) => c.curation === "template")).toHaveLength(0);
     expect(reactions.filter((r) => r.curation === "template")).toHaveLength(0);
     expect(experiments.filter((e) => e.curation === "template")).toHaveLength(0);
-    expect(compounds.length).toBe(77);
-    expect(reactions.length).toBe(74);
+    expect(compounds.length).toBe(85);
+    expect(reactions.length).toBe(82);
     expect(experiments.length).toBe(19);
   });
   it("single-reactant decomposition reactions are reachable", () => {

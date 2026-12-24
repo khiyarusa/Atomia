@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { checkValence, formulaOfGraph, molarMassOfGraph, moleculeGeometry, type BondOrder, type MoleculeGraph } from "@atomia/chem";
-import { compoundCategoryLabels, elementBySymbol, everydayBridgeFor, recognizeCompound } from "@atomia/data";
+import { compoundByFormula, compoundCategoryLabels, elementBySymbol, everydayBridgeFor, recognizeCompound } from "@atomia/data";
 import { layoutMolecule, type MoleculeRenderer, type MoleculeVisual } from "@atomia/render";
 import { formatNumber, isolateLtr, t, type Lang, type ModeId, type StringKey } from "@atomia/ui";
 import { saveToGallery } from "./gallery";
@@ -22,6 +22,7 @@ const VALENCE_ELECTRONS: Record<string, number> = {
   H: 1, He: 2, B: 3, C: 4, N: 5, O: 6, F: 7, Ne: 8, Si: 4, P: 5, S: 6, Cl: 7, Ar: 8,
   Br: 7, Kr: 8, I: 7, Xe: 8, Se: 6, As: 5, Te: 6
 };
+const TEMPLATE_FORMULAS = ["H2O", "CH4", "CO2", "NH3", "C2H6O"];
 export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete, onNavigate }: { lang: Lang; tutorial?: boolean; onTutorialComplete?: () => void; onNavigate?: (mode: ModeId) => void }) {
   const graph = useMoleculeStore((state) => state.graph);
   const selectedAtom = useMoleculeStore((state) => state.selectedAtom);
@@ -63,6 +64,8 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete, on
   const [clearOpen, setClearOpen] = useState(false);
   const [celebrate, setCelebrate] = useState<string | null>(null);
   const [dragGhost, setDragGhost] = useState<{ symbol: string; x: number; y: number } | null>(null);
+  const [showMeasure, setShowMeasure] = useState(false);
+  const [tidyPulse, setTidyPulse] = useState(false);
   const dragRef = useRef<{ symbol: string; startX: number; startY: number; moved: boolean } | null>(null);
   const suppressClickRef = useRef(false);
   const previousMatchRef = useRef<string | null>(null);
@@ -167,6 +170,50 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete, on
   const formulaTokenList = useMemo(() => formulaTokens(formula), [formula]);
   const filteredPalette = useMemo(() => filterPalette(PALETTE, paletteQuery, (symbol) => elementBySymbol(symbol), lang), [paletteQuery, lang]);
   const meterPercent = valencePercent(statuses);
+  const templateCompounds = useMemo(() => TEMPLATE_FORMULAS.map((formula) => compoundByFormula(formula)).filter((item): item is NonNullable<typeof item> => Boolean(item)), []);
+  const measureData = useMemo(() => {
+    if (!showMeasure || graph.atoms.length < 2) return null;
+    const lengths = graph.bonds.map((bond, index) => {
+      const a = layout.positions[bond.a] ?? [0, 0, 0];
+      const b = layout.positions[bond.b] ?? [0, 0, 0];
+      const distance = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+      return { key: `${bond.a}-${bond.b}-${index}`, label: `${graph.atoms[bond.a]?.element ?? "?"}–${graph.atoms[bond.b]?.element ?? "?"}`, value: distance.toFixed(2) };
+    });
+    const angles: Array<{ key: string; label: string; value: string }> = [];
+    for (let center = 0; center < graph.atoms.length; center++) {
+      const neighbors = graph.bonds.filter((bond) => bond.a === center || bond.b === center).map((bond) => bond.a === center ? bond.b : bond.a);
+      if (neighbors.length < 2) continue;
+      const origin = layout.positions[center] ?? [0, 0, 0];
+      for (let i = 0; i < neighbors.length; i++) {
+        for (let j = i + 1; j < neighbors.length; j++) {
+          const p1 = layout.positions[neighbors[i]] ?? [0, 0, 0];
+          const p2 = layout.positions[neighbors[j]] ?? [0, 0, 0];
+          const v1 = [p1[0] - origin[0], p1[1] - origin[1], p1[2] - origin[2]];
+          const v2 = [p2[0] - origin[0], p2[1] - origin[1], p2[2] - origin[2]];
+          const d1 = Math.hypot(v1[0], v1[1], v1[2]);
+          const d2 = Math.hypot(v2[0], v2[1], v2[2]);
+          if (d1 < 1e-6 || d2 < 1e-6) continue;
+          const cosine = Math.max(-1, Math.min(1, (v1[0] * v2[0] + v1[1] * v2[1] + v1[2] * v2[2]) / (d1 * d2)));
+          const degrees = Math.round((Math.acos(cosine) * 180) / Math.PI);
+          angles.push({ key: `${center}-${i}-${j}`, label: `${graph.atoms[neighbors[i]]?.element ?? "?"}–${graph.atoms[center]?.element ?? "?"}–${graph.atoms[neighbors[j]]?.element ?? "?"}`, value: `${degrees}°` });
+        }
+      }
+    }
+    return { lengths, angles };
+  }, [showMeasure, graph, layout]);
+  function loadTemplate(formula: string) {
+    const compound = compoundByFormula(formula);
+    if (!compound) return;
+    loadGraph(compound.graph);
+    rendererRef.current?.resetView?.();
+    playSound("pop");
+  }
+  function tidyLayout() {
+    loadGraph({ atoms: graph.atoms.map((atom) => ({ ...atom })), bonds: graph.bonds.map((bond) => ({ ...bond })) });
+    rendererRef.current?.resetView?.();
+    setTidyPulse(true);
+    window.setTimeout(() => setTidyPulse(false), 520);
+  }
   function addFromPalette(symbol: string) {
     addAtom(symbol);
     setRecentAtoms(recordRecentAtom(symbol));
@@ -277,7 +324,7 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete, on
       )}
       <GuidedHint id="builder" lang={lang} messageKey="hintBuilder" />
       <div className="builder-layout">
-        <section className="stage-panel" aria-label={t("builderTitle", lang)} onDoubleClick={(event) => { if ((event.target as HTMLElement).tagName === "CANVAS") rendererRef.current?.resetView?.(); }}>
+        <section className={`stage-panel ${tidyPulse ? "tidy-pulse" : ""}`} aria-label={t("builderTitle", lang)} onDoubleClick={(event) => { if ((event.target as HTMLElement).tagName === "CANVAS") rendererRef.current?.resetView?.(); }}>
           <div className="lab-ambience" aria-hidden="true"><span className="glassware glassware-1" /><span className="glassware glassware-2" /></div>
           <MoleculeScene
             visual={visual}
@@ -303,8 +350,17 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete, on
           )}
           <div className="stage-vignette" aria-hidden="true" />
           <div className="stage-tools">
+            <button className={`chip small-chip ${showMeasure ? "active" : ""}`} aria-pressed={showMeasure} data-action="measure" onClick={() => setShowMeasure((value) => !value)}>{t("measureToggle", lang)}</button>
             <button className="chip small-chip" data-action="reset-view" onClick={() => rendererRef.current?.resetView?.()} aria-label={t("resetView", lang)}>{t("resetView", lang)}</button>
           </div>
+          {measureData && (
+            <aside className="measure-panel" aria-label={t("measureToggle", lang)}>
+              <strong>{t("measureBondLabel", lang)}</strong>
+              {measureData.lengths.length === 0 ? <span>—</span> : measureData.lengths.slice(0, 4).map((item) => <div key={item.key}><span dir="ltr">{item.label}</span>: <span dir="ltr">{item.value}</span></div>)}
+              {measureData.angles.length > 0 && <><strong>{t("measureAngleLabel", lang)}</strong>{measureData.angles.slice(0, 3).map((item) => <div key={item.key}><span dir="ltr">{item.label}</span>: <span dir="ltr">{item.value}</span></div>)}</>}
+              <span>{t("measureNote", lang)}</span>
+            </aside>
+          )}
           <p className="canvas-hint">{t("dragBondHint", lang)}</p>
         </section>
         <aside className="builder-side">
@@ -332,6 +388,11 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete, on
                 </div>
               </div>
             )}
+            <div className="template-row" role="group" aria-label={t("templatesTitle", lang)}>
+              {templateCompounds.map((compound) => (
+                <button key={compound.id} className="chip small-chip" onClick={() => loadTemplate(compound.formula)}>{compound.name[lang]} <span dir="ltr" className="muted">{isolateLtr(compound.formula)}</span></button>
+              ))}
+            </div>
             {filteredPalette.length === 0 ? (
               <p className="muted small">{t("noAtomsFound", lang)}</p>
             ) : (
@@ -572,6 +633,7 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete, on
           <div className="builder-actions">
             <button className="chip" onClick={undo} disabled={history.length === 0}>{t("undo", lang)}</button>
             <button className="chip" onClick={redo} disabled={future.length === 0}>{t("redo", lang)}</button>
+            <button className="chip" onClick={tidyLayout} disabled={graph.atoms.length < 2} title={t("tidyHint", lang)}>{t("tidyLayout", lang)}</button>
             <button className="chip" onClick={() => { if (graph.atoms.length > 0) setClearOpen(true); }} disabled={graph.atoms.length === 0}>{t("reset", lang)}</button>
           </div>
         </aside>
