@@ -1076,3 +1076,17 @@ Amin — Telegram @mozrd — Rubika @angosht0.
 - README fa/en screenshots now point at gated CI captures in `docs/screenshots/` (each with sidecar manifest JSON); links verified by path existence. Final release screenshots are the stage 75/76 gated captures (62 PNGs, all pixel gates pass, contact sheet artifact).
 - Installers: unsigned builds are produced by GitHub Actions Release workflow on tag `v7.0.0` (owner signing secrets remain owner-only blocker; no secrets committed/faked). Tag pushed after final green main commit; release verification recorded in final summary below.
 
+
+## Attribution correction — stages 76–78 CI evidence ✅
+- Stages 76–77 commits `284e6ef` + `3131961` verified green in CI run [51667605601](https://github.com/khiyarusa/Atomia/actions/runs/51667605601) (quality 72 test files / 304 tests, copy lint PASS, screenshots gates + contact sheet + visual diff, perf, e2e incl. A11y 52 screens / 2,519 controls, vertical-text 84 combos / 9,575 elements / 0 violations, E2E beginner en 7,142 ms / fa 7,680 ms with max-3 + creator links). Baselines refreshed `c0f8833`.
+- Stage 78–79 release commit `84da4fa` verified **full CI green** in run [51670822647](https://github.com/khiyarusa/Atomia/actions/runs/51670822647) (quality, screenshots + v7 truth gates + contact sheet + visual diff, perf, e2e). Tag **`v7.0.0`** pushed at `84da4fa`.
+
+## Atomia 7.0.0 released and verified ✅
+- Release workflow **all jobs green** in run [51672743692](https://github.com/khiyarusa/Atomia/actions/runs/51672743692): quality (copy lint), screenshots (anti-paper + v7 truth gates), installers ubuntu-latest / windows-latest / macos-15-intel, publish.
+- GitHub Release live: **https://github.com/khiyarusa/Atomia/releases/tag/v7.0.0** — "Atomia 7.0.0 — Real Living 3D Lab".
+  Assets verified: `Atomia_7.0.0_amd64.AppImage` (86,882,808 B), `Atomia_7.0.0_amd64.deb` (3,471,478 B),
+  `Atomia-7.0.0-1.x86_64.rpm` (3,472,643 B), `Atomia_7.0.0_x64-setup.exe` (2,294,190 B),
+  `Atomia_7.0.0_x64_en-US.msi` (3,272,704 B), `Atomia_7.0.0_x64.dmg` (3,940,251 B),
+  `atomia-7.0.0-screenshots.tar.gz` (28,747,955 B), `SHA256SUMS.txt` (646 B). Installers unsigned (owner signing secret blocker remains; documented honestly, never faked).
+- Final state: 72 test files / 304 tests, 118 elements / 85 compounds / 82 balanced reactions / 19 missions in 6 chains / 819 bilingual strings, 62 gated CI screenshots with sidecar manifests + contact sheet artifact, a11y 52 screens / 2,519 controls, vertical-text 0 violations, beginner E2E en 7.1 s / fa 7.7 s, pixel gates 62/62 pass + 4 negative fixtures fail at all tier floors, perf budgets in `docs/perf-v7.md`, contracts in `docs/contracts-v7.md`, handover `docs/handover-v7.md`.
+- Known honest limits: chemistry rule-based + curated (not quantum), idealized VSEPR, 1 atm phase reference, SwiftShader perf ceilings (hardware GPU p95 & 60 s idle CPU unmeasured), Ubuntu-only screenshot CI (Windows parity not measured), custom a11y script instead of axe-core package, NVDA/VoiceOver manual session checklist, installers unsigned (owner-only signing secrets).
