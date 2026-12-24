@@ -720,3 +720,76 @@ deb/AppImage/rpm, macOS dmg and screenshots archive. No inflated counts, no stub
   52-screen a11y suite green in CI. `docs/a11y-audit.md` updated with Stage 58 section.
 - Beginner path fa+en verified by `scripts/e2e-beginner.mjs` (build water → recognized → save →
   reaction → mission → quiz) green in CI; checklist added in bug-sweep doc.
+
+## Stage 57 CI convergence & evidence pack ✅
+- Stage 57 commit `f9f1623` added deterministic WebGL capture, CI screenshot refresh and stronger
+  single-atom lighting; anti-paper proof passed all required scenes (report committed as
+  `docs/reports/visual-proof-report-v5.md` — all PASS + flat fixture FAIL as expected), but the
+  visual-diff baseline for `periodic-detail-en.png` was 19.2% off due to the intentional single-atom
+  lighting fix. Baseline refreshed from the CI artifact in `bafd8b8` (bot refresh `9b4c5ca` updated
+  all 54 baselines from CI), then a rare quiz dark-molecule bright-fraction miss was fixed by raising
+  atom clearcoat emissive glow in `77dcaad`.
+- **Final full CI green (all 4 jobs: quality, screenshots + anti-paper + visual diff, perf, e2e/a11y)
+  on `77dcaad` in [51470689630](https://github.com/khiyarusa/Atomia/actions/runs/51470689630).**
+  Artifacts from that run: `screenshots` (54 PNGs + motion frames + `visual-proof-report.md` +
+  `visual-diff-report.md`) and `perf-report`; reports copied to `docs/reports/*-v5.*`.
+- Final measured numbers (run 51470689630): initial JS 153,876 B gzip (budget 307,200), total JS
+  358,509 B gzip (budget 1,572,864), TTI 1,658 ms ≤ 2,500, FCP 1,824 ms ≤ 3,500, DOMContentLoaded
+  1,408 ms, soak peak growth 0 B, molecule scene 25 draw calls / 6,016 triangles ≤ 60, fixed Caffeine
+  low 40 fps (25 ms avg, 66.7 ms p95 software GL), weak p95 166.6 ms ≤ 300 ms software stall ceiling
+  (33 ms hardware target reported). Full table: `docs/reports/perf-report-v5.md` + `docs/perf-v5.md`.
+- Note: earlier work commits `f9f1623`, `8197b86` and `8735f3b` had quality/e2e/perf green; their
+  screenshot job passed the anti-paper proof and differed only in the baseline diff / random quiz
+  question fixed above. `77dcaad` is the fully green commit containing all stage 50–59 code, docs,
+  screenshots and release pipeline.
+
+## Stage 58 CI evidence ✅
+- Stage 58 commit `8197b86` (`docs/bug-sweep-v5.md`, `docs/a11y-audit.md`, `v5-hostile.test.tsx`) plus
+  keyboard orbit/zoom/narration in `f9f1623`; full suite **54 tests / 210 cases** green in
+  run 51470689630; a11y 52-screen gate and beginner E2E fa+en green in the same run.
+
+## Stage 59 — Release 5.0.0 published and verified ✅
+- Release commit `8735f3b` (versions 5.0.0 in root/studio packages, lockfile, Cargo, Tauri config,
+  `APP_VERSION`; bilingual CHANGELOG 5.0.0; `docs/RELEASE-5.0.md`; refreshed README.md/README.fa.md
+  with CI screenshots first, honest counts/limits and creator corner; release workflow now runs
+  screenshots + anti-paper PROOF before publishing and archives 5.0.0 screenshots).
+- Follow-up fixes to full green: `bafd8b8` (baseline), `9b4c5ca` (CI-refreshed baselines), `f8143f3`
+  (FCP paint-entry wait + perf/proof reports), `77dcaad` (atom glow for all quiz molecules).
+- CI green on release commit `77dcaad`: run [51470689630](https://github.com/khiyarusa/Atomia/actions/runs/51470689630).
+- Tag **`v5.0.0`** at `77dcaad`; **Release workflow green in
+  [51472995709](https://github.com/khiyarusa/Atomia/actions/runs/51472995709)** (quality + screenshots
+  with anti-paper proof + installers ubuntu/windows/macos-15-intel + publish).
+- Published release verified from GitHub:
+  **https://github.com/khiyarusa/Atomia/releases/tag/v5.0.0** (published 2026-12-24T00:40:13Z).
+  Verified assets & sizes:
+  - `Atomia_5.0.0_amd64.AppImage` — 86.8 MB
+  - `Atomia_5.0.0_amd64.deb` — 3.43 MB
+  - `Atomia-5.0.0-1.x86_64.rpm` — 3.44 MB
+  - `Atomia_5.0.0_x64-setup.exe` — 2.27 MB
+  - `Atomia_5.0.0_x64_en-US.msi` — 3.25 MB
+  - `Atomia_5.0.0_x64.dmg` — 3.92 MB
+  - `atomia-5.0.0-screenshots.tar.gz` — 22.95 MB (54 CI screenshots)
+  Installers unsigned (owner step).
+- Final evidence files: `docs/audit-v5.md`, `docs/bug-sweep-v5.md`, `docs/perf-v5.md`,
+  `docs/a11y-audit.md`, `docs/RELEASE-5.0.md`, `docs/reports/visual-proof-report-v5.md`,
+  `docs/reports/visual-diff-report-v5.md`, `docs/reports/perf-report-v5.md/.json`,
+  `docs/screenshots/` (54 CI captures), `docs/ui-decisions.md`, `docs/101-auto-continue-v5.md`.
+
+## Milestone v5 — Stages 50–59 complete
+Atomia 5.0.0 is the **true 3D, animated, colourful glossy lab** demanded after v4 was called dry 2D
+paper: shared Three.js WebGL core on Home, Builder, Reactions, Periodic, Missions, Quiz, Gallery,
+Sandbox and States; PBR clearcoat atoms, generated environment reflections, ACES lighting/shadows,
+perspective orbit/zoom/inertia + keyboard orbit/zoom, animated spring bonds, hover/ghost/shake/charge
+feedback, pooled GPU particles (bubbles/steam/smoke/precipitate/flame/colour waves), 3D glassware
+reactions, 3D temperature/pressure states chamber, glossy 3D sandbox, live gallery turntable +
+real-render thumbnails and PNG cards, periodic 3D spotlight, quest target hologram and quiz 3D clue.
+Honest WebGL fallback text+retry everywhere (no flat paper drawings); CI anti-paper pixel proof with
+committed thresholds and flat-fixture negative test passes on every run. Weak-system budgets measured
+and gated (Lite 0.65 internal scale still glossy 3D, DPR caps 1.0/1.5/2.0/2.0, 5-minute soak 0 B
+growth, 25 draw calls Caffeine scene, TTI 1.66 s, initial JS 154 KB gzip). Real content counts:
+**118** elements, **77** compounds, **74** reactions, **19** missions in **6** chains, **655** strings,
+**54 tests / 210 cases**, **54 CI screenshots**. Tag `v5.0.0` release published and verified with
+Windows exe+msi, Linux deb/AppImage/rpm, macOS dmg and screenshots archive. Known limitations honest:
+rule-based valence/bonds + curated data only, VSEPR-inspired layouts, 1 atm phase reference points,
+sandbox instruments are teaching models, SwiftShader CI reports stall ceilings instead of hardware
+fps, installers unsigned.
