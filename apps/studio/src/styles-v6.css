@@ -544,3 +544,18 @@ html[data-screenshot="1"] *, html[data-screenshot="1"] *::before, html[data-scre
 html[data-screenshot="1"] { scroll-behavior: auto !important; }
 html[data-screenshot="1"] .ambient-orbs { display: none; }
 html[data-screenshot="1"] .home-hero::after { display: none; }
+
+/* Stage 73-74 — reaction timeline, vessel formula labels, scene-shaped loading skeleton */
+.reaction-timeline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; margin-top: 8px; border-radius: var(--radius-md, 14px); background: color-mix(in srgb, var(--surface-2, #10182c) 70%, transparent); }
+.reaction-timeline input[type="range"] { flex: 1 1 160px; min-width: 120px; }
+.reaction-vessel-labels { position: absolute; inset-inline: 8%; bottom: 10px; display: flex; justify-content: space-between; pointer-events: none; }
+.reaction-vessel-labels span { font-weight: 700; font-size: 0.95rem; padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, #0b1224 72%, transparent); color: #f8fafc; border: 1px solid color-mix(in srgb, #7dd3fc 45%, transparent); }
+html[data-theme="light"] .reaction-vessel-labels span { background: color-mix(in srgb, #ffffff 82%, transparent); color: #0f172a; border-color: color-mix(in srgb, #2563eb 35%, transparent); }
+.scene-skeleton { position: relative; width: 100%; height: 260px; border-radius: 22px; overflow: hidden; background: linear-gradient(135deg, color-mix(in srgb, var(--surface-2, #10182c) 88%, transparent), color-mix(in srgb, var(--accent, #38bdf8) 16%, transparent)); }
+.scene-skeleton span { position: absolute; border-radius: 50%; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.45), transparent 55%), color-mix(in srgb, var(--accent, #38bdf8) 40%, #334155); box-shadow: 0 10px 30px rgba(2,6,16,0.35); opacity: 0.75; animation: skeletonPulse 1.6s ease-in-out infinite; }
+.scene-skeleton span:nth-child(1) { width: 64px; height: 64px; left: 30%; top: 38%; }
+.scene-skeleton span:nth-child(2) { width: 44px; height: 44px; left: 44%; top: 28%; }
+.scene-skeleton span:nth-child(3) { width: 44px; height: 44px; left: 43%; top: 56%; }
+.scene-skeleton span:nth-child(4) { width: 28px; height: 28px; left: 58%; top: 44%; }
+@media (prefers-reduced-motion: reduce) { .scene-skeleton span { animation: none !important; } }
+@keyframes skeletonPulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 0.95; } }

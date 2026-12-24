@@ -199,7 +199,7 @@ export function App() {
             <div className="room-skeleton" role="status">
               <span className="sr-only">{t("loadingRoom", lang)}</span>
               <Skeleton width="42%" height={28} radius={10} />
-              <Skeleton width="100%" height={260} radius={22} />
+              <div className="scene-skeleton" aria-hidden="true"><span /><span /><span /><span /></div>
               <div className="room-skeleton-row">
                 <Skeleton width="30%" height={44} radius={999} />
                 <Skeleton width="30%" height={44} radius={999} />

@@ -64,7 +64,7 @@ function ElementAtom3D({ element, lang }: { element: ElementData; lang: Lang }) 
     }],
     bonds: []
   }), [element]);
-  return <MoleculeScene className="atom-3d" visual={visual} lang={lang} accentColor={element.color}
+  return <MoleculeScene className="atom-3d" visual={visual} sceneId="periodic-detail" lang={lang} accentColor={element.color}
     ariaLabel={`${t("atom3dView", lang)} ${element.name[lang]} — ${t("nucleusNote", lang).replace("{protons}", String(element.z)).replace("{neutrons}", String(commonIsotopeNeutrons(element)))}`}
     showLabels showOrbitals autoRotate />;
 }

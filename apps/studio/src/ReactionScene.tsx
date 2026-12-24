@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { t, type Lang } from "@atomia/ui";
 import { prefQuality, prefersReducedMotion } from "./MoleculeScene";
+import { reportCensus } from "./sceneCensus";
 
 export interface ReactionSceneProps {
   effects: string[];
@@ -68,6 +69,11 @@ export function ReactionScene(props: ReactionSceneProps) {
       energyDirection: props.energyDirection ?? "neutral", timeline: props.timeline ?? null
     });
   }, [ready, props.active, props.effects, props.rate, props.glow, props.color, props.temperature, props.steam, props.colorWave, props.shimmer, props.energyDirection, props.timeline]);
+
+  useEffect(() => {
+    const tier = prefQuality() === "auto" ? "medium" : prefQuality();
+    reportCensus({ scene: "reactions", tier, atoms: 3, elements: 0, bonds: 0, labels: 2, particles: 1, props: 5, lights: 4 });
+  }, [ready, props.effects, props.active]);
 
   if (failed) {
     return (

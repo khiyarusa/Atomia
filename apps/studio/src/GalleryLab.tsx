@@ -41,7 +41,7 @@ export function GalleryLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode
   const [collectionText, setCollectionText] = useState("");
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [dataUrls, setDataUrls] = useState<Record<string, string>>(() => Object.fromEntries(THUMB_CACHE));
-  const [featuredKey, setFeaturedKey] = useState<string>("featured-water");
+  const [featuredKey, setFeaturedKey] = useState<string>("showcase-caffeine");
   const fileRef = useRef<HTMLInputElement>(null);
   const showcase = useMemo(() => SHOWCASE_FORMULAS.map((formula) => compoundByFormula(formula)).filter((c): c is CompoundData => Boolean(c)), []);
   const needle = query.trim().toLowerCase();
@@ -173,8 +173,9 @@ export function GalleryLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode
           <div className="gallery-featured-stage">
             <MoleculeScene
               visual={featuredVisual}
+              sceneId="gallery"
               lang={lang}
-              showLabels={false}
+              showLabels
               showOrbitals={false}
               showParticles
               autoRotate

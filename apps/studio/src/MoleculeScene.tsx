@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboa
 import type { MoleculeRenderer, MoleculeRepresentation, MoleculeVisual } from "@atomia/render";
 import { elementBySymbol } from "@atomia/data";
 import { t, type Lang } from "@atomia/ui";
+import { moleculeCensus } from "./sceneManifests";
+import { reportCensus } from "./sceneCensus";
 
 type Tier = "low" | "medium" | "high" | "ultra";
 const TIERS: Tier[] = ["low", "medium", "high", "ultra"];
@@ -63,6 +65,7 @@ export interface MoleculeSceneProps {
   accentColor?: string;
   representation?: MoleculeRepresentation;
   narrate?: boolean;
+  sceneId?: string;
   rendererRef?: { current: MoleculeRenderer | null };
   onReady?: (renderer: MoleculeRenderer) => void;
 }
@@ -77,7 +80,7 @@ export function MoleculeScene({
   visual, selectedAtom = null, lang, className, ariaLabel, autoRotate = true, interactive = true, showLabels = true,
   showOrbitals = true, showParticles = true, showCloud = false, lifeEnabled = true, temperature = 0.45,
   quality = "auto", reducedMotion, onAtomClick, onSnapBond, onHoverAtom, onContextLost,
-  onQualityChange, deferMs = 0, accentColor, representation = "ball-stick", narrate = true, rendererRef, onReady
+  onQualityChange, deferMs = 0, accentColor, representation = "ball-stick", narrate = true, sceneId = "scene", rendererRef, onReady
 }: MoleculeSceneProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const localRendererRef = useRef<MoleculeRenderer | null>(null);
@@ -181,6 +184,11 @@ export function MoleculeScene({
     const tier = quality !== "auto" && (TIERS as string[]).includes(quality) ? quality as Tier : ref.current.getQuality() as Tier;
     ref.current.setQuality(tier, quality !== "auto");
   }, [quality, ready, ref]);
+  useEffect(() => {
+    const pref = preferredQuality();
+    const tier = quality !== "auto" && (TIERS as string[]).includes(quality) ? quality : pref === "auto" ? "medium" : pref;
+    reportCensus(moleculeCensus(sceneId, visual, { tier, labels: showLabels, particles: showParticles }));
+  }, [visual, sceneId, quality, showLabels, showParticles]);
 
   if (failed) {
     return (
@@ -226,6 +234,7 @@ export function MoleculeScene({
       role="img"
       aria-label={ariaLabel ?? t("molecule3dView", lang)}
       data-scene-ready={ready ? "1" : "0"}
+      data-scene-census={sceneId}
       tabIndex={0}
       onPointerMove={handlePointerMove}
       onPointerLeave={() => setHovered(null)}

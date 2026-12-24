@@ -92,6 +92,55 @@ export function layoutMolecule(graph: MoleculeGraph): LayoutResult {
     }
     componentOffset += 4.2;
   }
+  // Larger cyclic molecules: deterministic spring-relaxation removes atom overlaps and spreads rings.
+  // Bounded to <=60 atoms (small/medium hero molecules like caffeine); large graphs skip it to keep layout under budget.
+  if (n > 6 && n <= 60 && graph.bonds.length >= n) {
+    const target = graph.bonds.map((bond) => ({ a: bond.a, b: bond.b, len: bondLength(bond.order) }));
+    for (let iter = 0; iter < 70; iter++) {
+      const forces: Vec3[] = Array.from({ length: n }, () => [0, 0, 0]);
+      for (let i = 0; i < n; i++) {
+        for (let j = i + 1; j < n; j++) {
+          const dx = positions[i][0] - positions[j][0];
+          const dy = positions[i][1] - positions[j][1];
+          const dz = positions[i][2] - positions[j][2];
+          const d2 = dx * dx + dy * dy + dz * dz;
+          const minD = 1.05;
+          if (d2 < minD * minD) {
+            const d = Math.sqrt(Math.max(0.0001, d2));
+            const push = ((minD - d) / d) * 0.55;
+            forces[i][0] += dx * push; forces[i][1] += dy * push; forces[i][2] += dz * push;
+            forces[j][0] -= dx * push; forces[j][1] -= dy * push; forces[j][2] -= dz * push;
+          } else if (d2 < 2.4 * 2.4) {
+            // gentle non-bonded repulsion keeps branches readable
+            const d = Math.sqrt(d2);
+            const push = ((2.4 - d) / d) * 0.035;
+            forces[i][0] += dx * push; forces[i][1] += dy * push; forces[i][2] += dz * push;
+            forces[j][0] -= dx * push; forces[j][1] -= dy * push; forces[j][2] -= dz * push;
+          }
+        }
+      }
+      for (const bond of target) {
+        const a = positions[bond.a], b = positions[bond.b];
+        const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2];
+        const d = Math.sqrt(Math.max(0.0001, dx * dx + dy * dy + dz * dz));
+        const k = ((d - bond.len) / d) * 0.22;
+        forces[bond.a][0] += dx * k; forces[bond.a][1] += dy * k; forces[bond.a][2] += dz * k;
+        forces[bond.b][0] -= dx * k; forces[bond.b][1] -= dy * k; forces[bond.b][2] -= dz * k;
+      }
+      for (let i = 0; i < n; i++) {
+        positions[i] = [
+          positions[i][0] + Math.max(-0.25, Math.min(0.25, forces[i][0])),
+          positions[i][1] + Math.max(-0.25, Math.min(0.25, forces[i][1])),
+          positions[i][2] + Math.max(-0.25, Math.min(0.25, forces[i][2])) * 0.7
+        ];
+      }
+    }
+    // Re-center around origin.
+    let cx = 0, cy = 0, cz = 0;
+    for (const p of positions) { cx += p[0]; cy += p[1]; cz += p[2]; }
+    cx /= n; cy /= n; cz /= n;
+    for (let i = 0; i < n; i++) positions[i] = [positions[i][0] - cx, positions[i][1] - cy, positions[i][2] - cz];
+  }
   let boundingRadius = 0;
   for (const p of positions) boundingRadius = Math.max(boundingRadius, Math.hypot(p[0], p[1], p[2]));
   return { positions, boundingRadius: Math.max(1, boundingRadius) };

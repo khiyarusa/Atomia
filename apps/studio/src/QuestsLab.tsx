@@ -85,10 +85,11 @@ export function QuestsLab({ lang, onNavigate }: { lang: Lang; onNavigate: (mode:
           <div className="quest-target-stage">
             <MoleculeScene
               visual={targetPreview.visual}
+              sceneId="quests"
               lang={lang}
-              showLabels={false}
-              showOrbitals={false}
-              showParticles={false}
+              showLabels
+              showOrbitals
+              showParticles
               autoRotate
               accentColor="#fbbf24"
               ariaLabel={`${t("missionTarget3d", lang)} ${targetPreview.label}`}

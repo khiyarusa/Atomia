@@ -83,6 +83,15 @@ async function waitScene(page, root, timeout = 15000) {
 }
 async function buildWater(page) {
   await openMode(page, "builder");
+  // v7 hero capture: load the rich ethanol template (9 atoms, 3 elements, 8 bonds) so the
+  // builder screenshot shows a real detailed molecule with labels and shells.
+  const ethanol = page.locator(".template-row .chip", { hasText: "C2H6O" }).first();
+  if (await ethanol.count()) {
+    await ethanol.click();
+    await page.waitForSelector(".stage-panel .molecule-canvas canvas", { timeout: 15000 });
+    await page.waitForTimeout(900);
+    return;
+  }
   await page.locator(".empty-stage .primary").click();
   await page.locator(".atom-button").first().click();
   await page.locator(".keyboard-connect select").selectOption("0");
@@ -191,7 +200,7 @@ try {
   await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
   await openMode(page, "periodic");
   await page.waitForTimeout(400);
-  await page.locator(".element-tile").first().click();
+  await page.locator('.element-tile[data-z="8"]').first().click();
   await waitScene(page, ".atom-3d");
   await page.waitForTimeout(700);
   await shot(page, "periodic-detail-en.png", { sceneSelector: ".atom-3d canvas", motion: true });

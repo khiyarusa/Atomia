@@ -395,7 +395,7 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
   pedestal.visible = false;
   scene.add(pedestal);
   const shadowPlaneGeometry = new THREE.PlaneGeometry(1, 1);
-  const shadowPlaneMaterial = new THREE.MeshBasicMaterial({ map: contactTexture, transparent: true, opacity: 0.62, depthWrite: false });
+  const shadowPlaneMaterial = new THREE.MeshBasicMaterial({ map: contactTexture, transparent: true, opacity: 0.5, depthWrite: false });
   contactShadow = new THREE.Mesh(shadowPlaneGeometry, shadowPlaneMaterial);
   contactShadow.rotation.x = -Math.PI / 2;
   contactShadow.renderOrder = -2;
@@ -551,7 +551,7 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
       const p = new THREE.Vector3(atom.position[0], atom.position[1] + atomRadius(atom) + 0.3, atom.position[2]).project(camera);
       return { id: String(index), x: (p.x * 0.5 + 0.5) * viewW, y: (-p.y * 0.5 + 0.5) * viewH, w: Math.max(26, labelsList[index].length * 18 + 10), h: 24 };
     });
-    const placements = resolveLabelPlacements(projected, { width: viewW, height: viewH, padding: 3 });
+    const placements = atoms.length > 1 ? resolveLabelPlacements(projected, { width: viewW, height: viewH, padding: 3 }) : projected.map((p) => ({ ...p, dx: 0, dy: 0 }));
     const distance = camera.position.distanceTo(controls.target);
     const worldPerPixel = (2 * distance * Math.tan((camera.fov * Math.PI) / 360)) / viewH;
     atoms.forEach((atom, index) => {
@@ -940,9 +940,9 @@ export function createMoleculeRenderer(container: HTMLElement, options: Renderer
     env.layout(extent, new THREE.Vector3(0, 0, 0));
     if (contactShadow) {
       contactShadow.position.set(0, -extent * 0.55, 0);
-      contactShadow.scale.setScalar(Math.max(2.4, extent * 1.9));
+      contactShadow.scale.setScalar(Math.max(1.8, extent * 1.25));
     }
-    const distance = extent * 1.45 + 2.4;
+    const distance = extent * 1.15 + 1.35;
     const toPos = new THREE.Vector3(center.x, center.y + distance * 0.28, center.z + distance);
     const toTarget = new THREE.Vector3(0, 0, 0);
     if (reducedMotion) {

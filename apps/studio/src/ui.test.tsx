@@ -107,7 +107,7 @@ describe("UI interactions", () => {
     render(<GalleryLab lang="en" onNavigate={vi.fn()} />);
     fireEvent.click(screen.getByRole("tab", { name: "Showcase" }));
     fireEvent.change(screen.getByPlaceholderText(/Search showcase/), { target: { value: "Caffeine" } });
-    expect(screen.getByRole("heading", { name: "Caffeine" })).toBeTruthy();
+    expect(screen.getAllByRole("heading", { name: "Caffeine" }).length).toBeGreaterThan(0);
     fireEvent.change(screen.getByPlaceholderText(/Search showcase/), { target: { value: "zzz-nothing" } });
     expect(screen.getByRole("heading", { name: "Nothing matches that search." })).toBeTruthy();
   });

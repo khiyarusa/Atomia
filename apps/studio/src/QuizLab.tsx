@@ -170,7 +170,7 @@ export function QuizLab({ lang }: { lang: Lang }) {
       <GuidedHint id="quiz" lang={lang} messageKey="hintQuiz" />
       {questionPreview && (
         <section className="quiz-3d panel-card" aria-label={`${t("quizMolecule3d", lang)} ${questionPreview.label}`}>
-          <MoleculeScene visual={questionPreview.visual} lang={lang} showLabels showOrbitals={false} showParticles autoRotate accentColor="#c084fc" ariaLabel={`${t("quizMolecule3d", lang)} ${questionPreview.label}`} />
+          <MoleculeScene visual={questionPreview.visual} sceneId="quiz" lang={lang} showLabels showOrbitals={false} showParticles autoRotate accentColor="#c084fc" ariaLabel={`${t("quizMolecule3d", lang)} ${questionPreview.label}`} />
           <p className="muted small">{t("quizMoleculeHint", lang)}</p>
         </section>
       )}

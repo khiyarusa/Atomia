@@ -13,6 +13,7 @@ import { ConfirmDialog, ErrorState } from "./Feedback";
 import { pushToast } from "./toast";
 import { GuidedHint } from "./GuidedHint";
 import { MoleculeScene, preferredQuality } from "./MoleculeScene";
+import { graphToVisual } from "./moleculeVisual";
 import { filterPalette, formulaTokens, loadRecentAtoms, recordRecentAtom, valencePercent } from "./builderExtras";
 import { explainStructure } from "./explain";
 import { BUILDER_MAX_ATOMS } from "./store";
@@ -173,6 +174,12 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete, on
   const filteredPalette = useMemo(() => filterPalette(PALETTE, paletteQuery, (symbol) => elementBySymbol(symbol), lang), [paletteQuery, lang]);
   const meterPercent = valencePercent(statuses);
   const templateCompounds = useMemo(() => TEMPLATE_FORMULAS.map((formula) => compoundByFormula(formula)).filter((item): item is NonNullable<typeof item> => Boolean(item)), []);
+  // Stage 74 — an empty builder still shows the lab with an example molecule hologram (ethanol, 9 atoms).
+  const emptyGhostVisual = useMemo<MoleculeVisual | null>(() => {
+    const example = compoundByFormula("C2H6O");
+    return example ? graphToVisual(example.graph, undefined, true) : null;
+  }, []);
+  const displayVisual = useMemo(() => (graph.atoms.length === 0 && emptyGhostVisual ? emptyGhostVisual : visual), [graph.atoms.length, emptyGhostVisual, visual]);
   const measureData = useMemo(() => {
     if (!showMeasure || graph.atoms.length < 2) return null;
     const lengths = graph.bonds.map((bond, index) => {
@@ -333,7 +340,8 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete, on
         <section className={`stage-panel ${tidyPulse ? "tidy-pulse" : ""}`} aria-label={t("builderTitle", lang)} onDoubleClick={(event) => { if ((event.target as HTMLElement).tagName === "CANVAS") rendererRef.current?.resetView?.(); }}>
           <div className="lab-ambience" aria-hidden="true"><span className="glassware glassware-1" /><span className="glassware glassware-2" /></div>
           <MoleculeScene
-            visual={visual}
+            visual={displayVisual}
+            sceneId="builder"
             selectedAtom={selectedAtom}
             lang={lang}
             quality={qualityMode}

@@ -19,6 +19,7 @@ import { playSound } from "./sounds";
 import { pushToast } from "./toast";
 import { GuidedHint } from "./GuidedHint";
 import { isWeakDevice, preferredQuality } from "./MoleculeScene";
+import { reportCensus } from "./sceneCensus";
 import { createSandboxRenderer, type SandboxRenderer } from "@atomia/render/lab-renderer";
 
 const ADDABLE = ["H", "C", "N", "O", "Cl", "Na", "S", "Mg", "Fe", "Cu", "He", "Ar"];
@@ -458,6 +459,13 @@ export function SandboxLab({ lang }: { lang: Lang }) {
   const motionKey: StringKey = stats.speed < 25 ? "thermometerSlow" : stats.speed < 110 ? "thermometerWarm" : "thermometerHot";
   const phKindKey: StringKey = phInfo.kind === "acidic" ? "acidic" : phInfo.kind === "basic" ? "basic" : "neutral";
   const seconds = Math.floor(elapsedMs / 1000);
+  useEffect(() => {
+    reportCensus({
+      scene: "sandbox", tier: preferredQuality() === "auto" ? "medium" : preferredQuality(),
+      atoms: stats.particles, elements: Object.keys(stats.counts).length, bonds: stats.bonds,
+      labels: 0, particles: 1, props: 5, lights: 4
+    });
+  }, [stats]);
 
   return (
     <main className="states sandbox-lab">

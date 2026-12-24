@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { t, type Lang } from "@atomia/ui";
 import { prefQuality, prefersReducedMotion } from "./MoleculeScene";
+import { reportCensus } from "./sceneCensus";
 
 export interface StateSceneProps {
   phase: "solid" | "liquid" | "gas" | "plasma" | "unknown";
@@ -65,6 +66,11 @@ export function StateScene(props: StateSceneProps) {
       speedFactor: props.speedFactor, color: props.color, substanceKey: props.substanceKey
     });
   }, [ready, props.phase, props.temperature, props.pressure, props.speedFactor, props.color, props.substanceKey]);
+
+  useEffect(() => {
+    const tier = prefQuality() === "auto" ? "medium" : prefQuality();
+    reportCensus({ scene: "states", tier, atoms: props.particleCount, elements: 1, bonds: 0, labels: 1, particles: 1, props: 4, lights: 4 });
+  }, [ready, props.phase, props.particleCount]);
 
   if (failed) {
     return (

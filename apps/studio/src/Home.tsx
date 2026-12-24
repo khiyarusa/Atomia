@@ -16,11 +16,27 @@ export function roomTitle(mode: ModeId, lang: Lang): string { const key = MODE_K
 // Hero water molecule: element-true colors and the same shared 3D scene as every lab view.
 const HERO_VISUAL = {
   atoms: [
-    { element: "O", color: "#ff3b30", position: [0, 0, 0] as [number, number, number], radius: 0.48, label: "O" },
-    { element: "H", color: "#f8fafc", position: [0.94, 0.66, 0.18] as [number, number, number], radius: 0.3, label: "H" },
-    { element: "H", color: "#f8fafc", position: [-0.94, 0.66, -0.16] as [number, number, number], radius: 0.3, label: "H" }
+    // Water (left)
+    { element: "O", color: "#ff3b30", position: [-3.1, 0.1, 0.0] as [number, number, number], radius: 0.44, label: "O" },
+    { element: "H", color: "#f8fafc", position: [-2.16, 0.76, 0.18] as [number, number, number], radius: 0.29, label: "H" },
+    { element: "H", color: "#f8fafc", position: [-4.04, 0.76, -0.16] as [number, number, number], radius: 0.29, label: "H" },
+    // Carbon dioxide (upper right, linear)
+    { element: "C", color: "#909090", position: [1.6, 1.25, 0.0] as [number, number, number], radius: 0.42, label: "C" },
+    { element: "O", color: "#ff3b30", position: [2.85, 1.25, 0.12] as [number, number, number], radius: 0.4, label: "O" },
+    { element: "O", color: "#ff3b30", position: [0.35, 1.25, -0.12] as [number, number, number], radius: 0.4, label: "O" },
+    // Methane (lower right, tetrahedral)
+    { element: "C", color: "#909090", position: [2.1, -1.15, 0.15] as [number, number, number], radius: 0.42, label: "C" },
+    { element: "H", color: "#f8fafc", position: [2.68, -0.57, 0.73] as [number, number, number], radius: 0.27, label: "H" },
+    { element: "H", color: "#f8fafc", position: [2.68, -0.57, -0.43] as [number, number, number], radius: 0.27, label: "H" },
+    { element: "H", color: "#f8fafc", position: [1.52, -0.57, -0.43] as [number, number, number], radius: 0.27, label: "H" },
+    { element: "H", color: "#f8fafc", position: [1.52, -1.73, 0.73] as [number, number, number], radius: 0.27, label: "H" }
   ],
-  bonds: [{ a: 0, b: 1, order: 1 as const }, { a: 0, b: 2, order: 1 as const }]
+  bonds: [
+    { a: 0, b: 1, order: 1 as const }, { a: 0, b: 2, order: 1 as const },
+    { a: 3, b: 4, order: 2 as const }, { a: 3, b: 5, order: 2 as const },
+    { a: 6, b: 7, order: 1 as const }, { a: 6, b: 8, order: 1 as const },
+    { a: 6, b: 9, order: 1 as const }, { a: 6, b: 10, order: 1 as const }
+  ]
 };
 
 const MODE_CARDS: Array<{ id: ModeId; title: StringKey; desc: StringKey; time: StringKey }> = [
@@ -121,16 +137,17 @@ export function Home({ lang, lastRoom, onNavigate, onStartTour, tourDone, onOpen
         <div className="home-hero-molecule" data-hero-molecule>
           <MoleculeScene
             visual={HERO_VISUAL}
+            sceneId="home"
             lang={lang}
-            showLabels={false}
+            showLabels
             showOrbitals={false}
             showParticles
             autoRotate
             quality={preferredQuality()}
             deferMs={isWeakDevice() ? 1800 : 200}
-            ariaLabel={`${t("molecule3dView", lang)} H₂O`}
+            ariaLabel={`${t("molecule3dView", lang)} H₂O · CO₂ · CH₄`}
           />
-          <span className="hero-formula" dir="ltr" aria-hidden="true">H₂O</span>
+          <span className="hero-formula" dir="ltr" aria-hidden="true">H₂O · CO₂ · CH₄</span>
         </div>
       </section>
 

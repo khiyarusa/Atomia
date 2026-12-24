@@ -108,6 +108,7 @@ export function ReactionsLab({ lang, initialPair = null }: { lang: Lang; initial
             energyDirection={result?.energyDirection ?? "neutral"}
             timeline={timeline}
           />
+          <div className="reaction-vessel-labels" aria-hidden="true"><span dir="ltr">{first || "—"}</span><span dir="ltr">{second || "—"}</span></div>
           <div className="reaction-bottles sr-only" dir="ltr">{first}{second ? ` + ${second}` : ""}</div>
           {result && (
             <div className="effect-badges" aria-hidden="true">
