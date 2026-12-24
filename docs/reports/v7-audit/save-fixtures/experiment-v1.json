@@ -1,0 +1,37 @@
+{
+  "app": "Atomia",
+  "kind": "experiment",
+  "version": 1,
+  "name": "Fixture experiment",
+  "savedAt": 1700000001000,
+  "snapshot": {
+    "width": 640,
+    "height": 420,
+    "nextId": 3,
+    "seed": 2024,
+    "particles": [
+      {
+        "id": 1,
+        "element": "O",
+        "x": 100,
+        "y": 120,
+        "vx": 1.2,
+        "vy": -0.4
+      },
+      {
+        "id": 2,
+        "element": "H",
+        "x": 220,
+        "y": 160,
+        "vx": -0.6,
+        "vy": 0.9
+      }
+    ],
+    "bonds": [],
+    "container": "beaker",
+    "catalyst": false,
+    "pressure": 1
+  },
+  "heat": 0.25,
+  "gravity": 0.15
+}

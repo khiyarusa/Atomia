@@ -1,0 +1,69 @@
+{
+  "generatedAt": "2026-12-24T13:06:44.959Z",
+  "note": "Fabricated v1-v6 save fixtures (shapes derived from current parsers; old releases used the same storage keys).",
+  "formats": [
+    {
+      "file": "gallery-v1.json",
+      "storageKey": "atomia.gallery.v1 / import",
+      "shape": "bare array of SavedMolecule"
+    },
+    {
+      "file": "gallery-v2.json",
+      "shape": "{ version: 2, items: SavedMolecule[] }"
+    },
+    {
+      "file": "gallery-v3.json",
+      "shape": "{ app, version: 3, schemaVersion: 3, items: SavedMolecule[] (collection optional) }"
+    },
+    {
+      "file": "gallery-v3-ionic.json",
+      "shape": "v3 with charged atom"
+    },
+    {
+      "file": "experiment-v1.json",
+      "shape": "{ app:'Atomia', kind:'experiment', version:1, name, savedAt, snapshot, heat, gravity }"
+    },
+    {
+      "file": "builder-autosave-v1.json",
+      "storageKey": "atomia.builder.autosave.v1",
+      "shape": "{ graph, savedAt }"
+    },
+    {
+      "file": "sandbox-autosave-v1.json",
+      "storageKey": "atomia.sandbox.autosave.v1",
+      "shape": "ExperimentPayload"
+    },
+    {
+      "file": "sandbox-slots-v1.json",
+      "storageKey": "atomia.sandbox.slots.v1",
+      "shape": "SandboxSlot[]"
+    },
+    {
+      "file": "progress-v1.json",
+      "storageKey": "atomia.progress.v1",
+      "shape": "{ completed: Record<id,{stars,completedAt}> }"
+    },
+    {
+      "file": "labstats-v1.json",
+      "storageKey": "localStorage lab stats",
+      "shape": "counters object"
+    },
+    {
+      "file": "prefs-v1.json",
+      "shape": "localStorage key/value prefs"
+    }
+  ],
+  "files": [
+    "gallery-v1.json",
+    "gallery-v2.json",
+    "gallery-v3.json",
+    "gallery-v3-ionic.json",
+    "experiment-v1.json",
+    "builder-autosave-v1.json",
+    "sandbox-autosave-v1.json",
+    "sandbox-slots-v1.json",
+    "progress-v1.json",
+    "labstats-v1.json",
+    "prefs-v1.json"
+  ]
+}

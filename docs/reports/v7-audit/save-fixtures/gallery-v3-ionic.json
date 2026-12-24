@@ -1,0 +1,59 @@
+{
+  "app": "Atomia",
+  "version": 3,
+  "schemaVersion": 3,
+  "items": [
+    {
+      "id": "fixture-nh4",
+      "graph": {
+        "atoms": [
+          {
+            "element": "N",
+            "charge": 1
+          },
+          {
+            "element": "H"
+          },
+          {
+            "element": "H"
+          },
+          {
+            "element": "H"
+          },
+          {
+            "element": "H"
+          }
+        ],
+        "bonds": [
+          {
+            "a": 0,
+            "b": 1,
+            "order": 1
+          },
+          {
+            "a": 0,
+            "b": 2,
+            "order": 1
+          },
+          {
+            "a": 0,
+            "b": 3,
+            "order": 1
+          },
+          {
+            "a": 0,
+            "b": 4,
+            "order": 1
+          }
+        ]
+      },
+      "formula": "NH4+",
+      "name": {
+        "en": "Ammonium",
+        "fa": "آمونیوم"
+      },
+      "savedAt": 1700000002000,
+      "schemaVersion": 3
+    }
+  ]
+}

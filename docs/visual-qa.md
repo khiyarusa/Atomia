@@ -26,3 +26,13 @@ from the artifact), never from placeholder or hand-made mockups.
 dark 22 + light 22 mode shots (`*-light.png`) + 6 WebGL tier shots + periodic detail + More menu
 (52 PNGs). `visual-diff.mjs` requires every baseline to exist and stay under 10% pixel diff; new
 baselines are committed from the CI screenshots artifact only (never hand-made mockups).
+
+## Stage 70 — v7 screenshot truth authority (plan §5)
+
+From v7 onward, the screenshot truth rules in `docs/120-v7-mega-plan.md` §5 are the
+authority: capture provenance + sidecar manifests, pixel gates (§5.2 floors), live scene
+census agreement (§5.3), the signed visual-review checklist (§5.4), reviewed baselines
+(§5.5), and negative plain-circles/empty/flat/frozen fixtures that must fail. The legacy
+anti-paper thresholds in `scripts/visual-assert.mjs` remain as an early smoke gate until
+stage 75 locks the full v7 gates. Stage 70 audit evidence lives in `docs/audit-v7.md` and
+`docs/reports/v7-audit/`.

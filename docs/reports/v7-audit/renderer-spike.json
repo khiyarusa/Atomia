@@ -1,0 +1,105 @@
+{
+  "generatedAt": "2026-12-24T13:25:06.248Z",
+  "profile": "Playwright Chromium SwiftShader software WebGL, 1280x800, tier=medium (Balanced), dark, en",
+  "scenes": {
+    "home": {
+      "drawCalls": 30,
+      "triangles": 9330,
+      "pixelRatio": 1,
+      "canvasCss": {
+        "w": 501,
+        "h": 234
+      },
+      "avgFrameMs": 572.2,
+      "p95FrameMs": 1916.6
+    },
+    "builder": {
+      "drawCalls": 33,
+      "triangles": 10986,
+      "pixelRatio": 1,
+      "canvasCss": {
+        "w": 1190,
+        "h": 526
+      },
+      "avgFrameMs": 451.8,
+      "p95FrameMs": 783.3
+    },
+    "periodic": {
+      "drawCalls": 29,
+      "triangles": 6438,
+      "pixelRatio": 0.65,
+      "canvasCss": {
+        "w": 188,
+        "h": 188
+      },
+      "avgFrameMs": 353.7,
+      "p95FrameMs": 1066.6
+    },
+    "reactions": {
+      "drawCalls": 59,
+      "triangles": 23366,
+      "pixelRatio": 1,
+      "canvasCss": {
+        "w": 1190,
+        "h": 526
+      },
+      "avgFrameMs": 1092.5,
+      "p95FrameMs": 2066.6
+    },
+    "states": {
+      "drawCalls": 30,
+      "triangles": 62544,
+      "pixelRatio": 1,
+      "canvasCss": {
+        "w": 1140,
+        "h": 352
+      },
+      "avgFrameMs": 731.5,
+      "p95FrameMs": 2283.3
+    },
+    "sandbox": {
+      "drawCalls": 30,
+      "triangles": 35344,
+      "pixelRatio": 1,
+      "canvasCss": {
+        "w": 1190,
+        "h": 526
+      },
+      "avgFrameMs": 1261.1,
+      "p95FrameMs": 2300
+    },
+    "gallery": {
+      "drawCalls": 31,
+      "triangles": 7698,
+      "pixelRatio": 0.65,
+      "canvasCss": {
+        "w": 655,
+        "h": 238
+      },
+      "avgFrameMs": 272.2,
+      "p95FrameMs": 800
+    },
+    "quests": {
+      "drawCalls": 28,
+      "triangles": 6978,
+      "pixelRatio": 0.65,
+      "canvasCss": {
+        "w": 218,
+        "h": 168
+      },
+      "avgFrameMs": 124.1,
+      "p95FrameMs": 166.7
+    },
+    "quiz": {
+      "drawCalls": 28,
+      "triangles": 7002,
+      "pixelRatio": 0.65,
+      "canvasCss": {
+        "w": 260,
+        "h": 156
+      },
+      "avgFrameMs": 222.2,
+      "p95FrameMs": 849.9
+    }
+  }
+}

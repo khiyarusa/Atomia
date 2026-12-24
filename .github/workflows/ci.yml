@@ -83,6 +83,12 @@ jobs:
           SCREENSHOT_OUT: screenshots-current
           REFRESH_BASELINES: ${{ inputs.refresh_baselines || 'false' }}
         run: node scripts/visual-diff.mjs
+      - name: v7 audit metrics (plan §5.2, report-only until stage 75)
+        env:
+          SCREENSHOT_OUT: screenshots-current
+          V7_AUDIT_JSON: v7-audit-metrics.json
+          V7_AUDIT_MD: v7-audit-metrics.md
+        run: node scripts/v7-audit-metrics.mjs screenshots-current v7-audit-metrics.json v7-audit-metrics.md
       - name: v6-before baseline pack (800x600 compact shots + control inventory, stage 60; manual dispatch)
         if: github.event_name == 'workflow_dispatch'
         env:
@@ -117,6 +123,8 @@ jobs:
             screenshots-diff
             visual-proof-report.md
             visual-diff-report.md
+            v7-audit-metrics.json
+            v7-audit-metrics.md
             v6-before-baselines
             a11y-visual
   perf:
