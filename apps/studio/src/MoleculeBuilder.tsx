@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { checkValence, formulaOfGraph, molarMassOfGraph, moleculeGeometry, type BondOrder, type MoleculeGraph } from "@atomia/chem";
 import { compoundCategoryLabels, elementBySymbol, recognizeCompound } from "@atomia/data";
 import { layoutMolecule, type MoleculeRenderer, type MoleculeVisual } from "@atomia/render";
@@ -9,10 +9,11 @@ import { downloadGalleryJson, downloadShareCardPng, parseGalleryJson } from "./s
 import { useMoleculeStore } from "./store";
 import { clearBuilderAutosave, loadBuilderAutosave, saveBuilderAutosave } from "./builderAutosave";
 import { playSound } from "./sounds";
-import { ErrorState } from "./Feedback";
+import { ConfirmDialog, ErrorState } from "./Feedback";
 import { pushToast } from "./toast";
 import { GuidedHint } from "./GuidedHint";
 import { MoleculeScene, preferredQuality } from "./MoleculeScene";
+import { filterPalette, formulaTokens, loadRecentAtoms, recordRecentAtom, valencePercent } from "./builderExtras";
 const PALETTE = ["H", "C", "N", "O", "Na", "Cl", "S", "P", "F", "Ca", "Fe", "Mg", "K", "Cu", "Zn", "Ag", "He", "Ne", "Ar", "I"];
 const PROPERTY_KEYS: Record<string, StringKey> = { state: "propState", melting: "propMelting", boiling: "propBoiling", odor: "propOdor" };
 const TIER_KEYS: Record<string, StringKey> = { low: "tierLite", medium: "tierBalanced", high: "tierHigh", ultra: "tierUltra" };
@@ -56,6 +57,14 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
   const [bondError, setBondError] = useState(false);
   const shakeTimer = useRef<number | null>(null);
   const [discoveredCount, setDiscoveredCount] = useState<number>(() => builderDiscovered().length);
+  const [paletteQuery, setPaletteQuery] = useState("");
+  const [recentAtoms, setRecentAtoms] = useState<string[]>(() => loadRecentAtoms());
+  const [clearOpen, setClearOpen] = useState(false);
+  const [celebrate, setCelebrate] = useState<string | null>(null);
+  const [dragGhost, setDragGhost] = useState<{ symbol: string; x: number; y: number } | null>(null);
+  const dragRef = useRef<{ symbol: string; startX: number; startY: number; moved: boolean } | null>(null);
+  const suppressClickRef = useRef(false);
+  const previousMatchRef = useRef<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const rendererRef = useRef<MoleculeRenderer | null>(null);
   const bondModeRef = useRef(bondMode);
@@ -154,6 +163,59 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
   const oxygenCount = graph.atoms.filter((atom) => atom.element === "O").length;
   const hydrogenCount = graph.atoms.filter((atom) => atom.element === "H").length;
   const tourStep = waterBuilt ? 3 : oxygenCount === 0 ? 0 : hydrogenCount < 2 ? 1 : 2;
+  const formulaTokenList = useMemo(() => formulaTokens(formula), [formula]);
+  const filteredPalette = useMemo(() => filterPalette(PALETTE, paletteQuery, (symbol) => elementBySymbol(symbol), lang), [paletteQuery, lang]);
+  const meterPercent = valencePercent(statuses);
+  function addFromPalette(symbol: string) {
+    addAtom(symbol);
+    setRecentAtoms(recordRecentAtom(symbol));
+    playSound("pop");
+  }
+  useEffect(() => {
+    function onPointerMove(event: PointerEvent) {
+      const drag = dragRef.current;
+      if (!drag) return;
+      const moved = drag.moved || Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) > 6;
+      dragRef.current = { ...drag, moved };
+      setDragGhost({ symbol: drag.symbol, x: event.clientX, y: event.clientY });
+    }
+    function onPointerUp(event: PointerEvent) {
+      const drag = dragRef.current;
+      dragRef.current = null;
+      setDragGhost(null);
+      if (!drag) return;
+      if (!drag.moved) return;
+      suppressClickRef.current = true;
+      const stage = document.querySelector(".stage-panel")?.getBoundingClientRect();
+      if (stage && event.clientX >= stage.left && event.clientX <= stage.right && event.clientY >= stage.top && event.clientY <= stage.bottom) {
+        addFromPalette(drag.symbol);
+      }
+      window.setTimeout(() => { suppressClickRef.current = false; }, 50);
+    }
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp);
+    return () => {
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+    };
+  }, []);
+  useEffect(() => {
+    const id = recognition?.match === "structure" ? recognition.compound.id : null;
+    if (!id) { previousMatchRef.current = null; return undefined; }
+    if (previousMatchRef.current === id) return undefined;
+    previousMatchRef.current = id;
+    setCelebrate(recognition!.compound.name[lang]);
+    const timer = window.setTimeout(() => setCelebrate(null), 2200);
+    return () => window.clearTimeout(timer);
+  }, [recognition, lang]);
+  function beginPaletteDrag(symbol: string, event: ReactPointerEvent<HTMLButtonElement>) {
+    if (event.button !== 0) return;
+    dragRef.current = { symbol, startX: event.clientX, startY: event.clientY, moved: false };
+  }
+  function handlePaletteClick(symbol: string) {
+    if (suppressClickRef.current) { suppressClickRef.current = false; return; }
+    addFromPalette(symbol);
+  }
   useEffect(() => {
     if (recognition?.match === "structure") {
       const next = markBuilderDiscovered(recognition.compound.id);
@@ -214,7 +276,7 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
       )}
       <GuidedHint id="builder" lang={lang} messageKey="hintBuilder" />
       <div className="builder-layout">
-        <section className="stage-panel" aria-label={t("builderTitle", lang)}>
+        <section className="stage-panel" aria-label={t("builderTitle", lang)} onDoubleClick={(event) => { if ((event.target as HTMLElement).tagName === "CANVAS") rendererRef.current?.resetView?.(); }}>
           <div className="lab-ambience" aria-hidden="true"><span className="glassware glassware-1" /><span className="glassware glassware-2" /></div>
           <MoleculeScene
             visual={visual}
@@ -235,7 +297,7 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
           {graph.atoms.length === 0 && (
             <div className="empty-stage">
               <p>{t("emptyBuilderHint", lang)}</p>
-              <button className="primary" onClick={() => { useMoleculeStore.getState().addAtom("O"); playSound("pop"); }}>{t("startWithO", lang)}</button>
+              <button className="primary" onClick={() => addFromPalette("O")}>{t("startWithO", lang)}</button>
             </div>
           )}
           <div className="stage-vignette" aria-hidden="true" />
@@ -247,24 +309,61 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
         <aside className="builder-side">
           <section className="panel-card">
             <h2>{t("palette", lang)}</h2>
-            <div className="palette">
-              {PALETTE.map((symbol) => {
-                const info = elementBySymbol(symbol);
-                return (
-                  <button key={symbol} className="atom-button" onClick={() => { addAtom(symbol); playSound("pop"); }}
-                    aria-label={`${t("addAtom", lang)} ${info?.name[lang] ?? symbol}`} title={info?.name[lang] ?? symbol}>
-                    <span className="atom-dot" style={{ background: info?.color ?? "#94a3b8" }}>{symbol}</span>
-                    <span className="atom-name">{info?.name[lang] ?? symbol}</span>
-                  </button>
-                );
-              })}
-            </div>
+            <label className="palette-search-row">
+              <span className="sr-only">{t("paletteSearch", lang)}</span>
+              <input className="search" type="search" value={paletteQuery} onChange={(event) => setPaletteQuery(event.target.value)}
+                placeholder={t("paletteSearch", lang)} aria-label={t("paletteSearch", lang)} />
+            </label>
+            {recentAtoms.length > 0 && (
+              <div className="recent-atoms" role="group" aria-label={t("recentAtomsTitle", lang)}>
+                <span className="muted small">{t("recentAtomsTitle", lang)}</span>
+                <div className="chips">
+                  {recentAtoms.map((symbol) => {
+                    const info = elementBySymbol(symbol);
+                    return (
+                      <button key={symbol} className="chip small-chip recent-atom" onClick={() => handlePaletteClick(symbol)}
+                        aria-label={`${t("addRecentAtom", lang)} ${info?.name[lang] ?? symbol}`} title={info?.name[lang] ?? symbol}>
+                        <span className="recent-atom-dot" style={{ background: info?.color ?? "#94a3b8" }} aria-hidden="true" />
+                        <span dir="ltr">{symbol}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+            {filteredPalette.length === 0 ? (
+              <p className="muted small">{t("noAtomsFound", lang)}</p>
+            ) : (
+              <div className="palette">
+                {filteredPalette.map((symbol) => {
+                  const info = elementBySymbol(symbol);
+                  return (
+                    <button key={symbol} className="atom-button" style={{ borderColor: `color-mix(in srgb, ${info?.color ?? "#94a3b8"} 42%, var(--border))` }}
+                      onPointerDown={(event) => beginPaletteDrag(symbol, event)}
+                      onClick={() => handlePaletteClick(symbol)}
+                      aria-label={`${t("addAtom", lang)} ${info?.name[lang] ?? symbol}`} title={info?.name[lang] ?? symbol}>
+                      <span className="atom-dot" style={{ background: info?.color ?? "#94a3b8" }}>{symbol}</span>
+                      <span className="atom-name">{info?.name[lang] ?? symbol}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            <p className="muted small">{t("dragAtomHint", lang)}</p>
           </section>
           <section className={`panel-card status-card ${bondError ? "bond-shake" : ""}`}>
             <h2>{t("valence", lang)}</h2>
             {shownStatus ? (
               <p className={`valence-message ${shownStatus.satisfied ? "ok" : shownStatus.over ? "danger" : "warn"}`}>{shownStatus.message[lang]}</p>
             ) : <p className="muted">{t("emptyBuilderHint", lang)}</p>}
+            {graph.atoms.length > 0 && (
+              <div className="valence-meter-wrap">
+                <div className="valence-meter" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={meterPercent} aria-label={t("valenceMeter", lang)}>
+                  <span style={{ width: `${meterPercent}%` }} />
+                </div>
+                <span className="muted small" dir="ltr">{meterPercent}%</span>
+              </div>
+            )}
             {graph.atoms.length > 0 && (
               <div className="charge-legend" aria-label={t("chargeLegendPositive", lang)}>
                 <span className="legend-item"><span className="halo-dot halo-positive" aria-hidden="true">+</span>{t("chargeLegendPositive", lang)}</span>
@@ -273,7 +372,9 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
             )}
             {graph.atoms.length > 0 && (
               <dl className="mini-stats">
-                <div><dt>{t("formula", lang)}</dt><dd dir="ltr">{formula}</dd></div>
+                <div><dt>{t("formula", lang)}</dt><dd dir="ltr" className="formula-tokens">{formulaTokenList.map((token) => (
+                  <span key={`${formula}-${token.key}`} className="formula-token">{token.symbol}{token.count && <sub>{token.count}</sub>}</span>
+                ))}</dd></div>
                 <div><dt>{t("molarMass", lang)}</dt><dd>{isolateLtr(`${formatNumber(mass, lang, 2)} g/mol`)}</dd></div>
                 {geometry && <div><dt>{t("geometryTitle", lang)}</dt><dd>{t(`geometry_${geometry.key}` as StringKey, lang)}</dd></div>}
               </dl>
@@ -284,6 +385,7 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
                 <p>{t("selectedAtom", lang)}: <strong>{isolateLtr(graph.atoms[selectedAtom].element)}</strong> · #{formatNumber(selectedAtom + 1, lang)}</p>
                 <div className="row-actions">
                   <button className={`chip ${bondMode ? "active" : ""}`} onClick={() => setBondMode((value) => !value)} aria-pressed={bondMode}>{t("bondMode", lang)}</button>
+                  <button className="chip" onClick={() => addFromPalette(graph.atoms[selectedAtom].element)}>{t("duplicateAtom", lang)}</button>
                   <button className="chip danger-chip" onClick={() => { removeAtom(selectedAtom); playSound("break"); }}>{t("removeAtom", lang)}</button>
                 </div>
                 <div className="charge-row">
@@ -316,6 +418,9 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
             )}
           </section>
           <section className="panel-card compound-card">
+            {celebrate && recognition && (
+              <div className="celebration-banner celebrate" role="status">🎉 {t("compoundDiscovered", lang).replace("{name}", celebrate)}</div>
+            )}
             {recognition ? (
               <>
                 <span className={`match-badge ${recognition.match}`}>{t(recognition.match === "structure" ? "structureMatch" : "formulaMatch", lang)}</span>
@@ -368,15 +473,18 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
               <button className="primary save-button" onClick={handleSave} disabled={graph.atoms.length === 0}>{t("saveToGallery", lang)}</button>
               <button className="chip" onClick={() => void handleShare()} disabled={graph.atoms.length === 0}>{t("shareCard", lang)}</button>
             </div>
-            <div className="builder-actions">
-              <button className="chip small-chip" onClick={handleExportJson} disabled={graph.atoms.length === 0}>{t("exportJson", lang)}</button>
-              <button className="chip small-chip" onClick={() => fileRef.current?.click()}>{t("importJson", lang)}</button>
-              <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(event) => { const file = event.target.files?.[0]; if (file) void handleImportJson(file); event.target.value = ""; }} />
-            </div>
+            <details className="advanced export-import">
+              <summary>{t("exportImportTitle", lang)}</summary>
+              <div className="builder-actions">
+                <button className="chip small-chip" onClick={handleExportJson} disabled={graph.atoms.length === 0}>{t("exportJson", lang)}</button>
+                <button className="chip small-chip" onClick={() => fileRef.current?.click()}>{t("importJson", lang)}</button>
+                <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(event) => { const file = event.target.files?.[0]; if (file) void handleImportJson(file); event.target.value = ""; }} />
+              </div>
+            </details>
           </section>
           {graph.bonds.length > 0 && (
-            <section className="panel-card bond-list-card">
-              <h2>{t("bondsList", lang)}</h2>
+            <details className="panel-card bond-list-card">
+              <summary>{t("bondsList", lang)}</summary>
               <div className="bond-list">
                 {graph.bonds.map((bond, index) => {
                   const atomA = graph.atoms[bond.a]; const atomB = graph.atoms[bond.b];
@@ -398,7 +506,7 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
                   );
                 })}
               </div>
-            </section>
+            </details>
           )}
           <details className="panel-card advanced">
             <summary>{t("advanced", lang)}</summary>
@@ -440,10 +548,28 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete }: 
           <div className="builder-actions">
             <button className="chip" onClick={undo} disabled={history.length === 0}>{t("undo", lang)}</button>
             <button className="chip" onClick={redo} disabled={future.length === 0}>{t("redo", lang)}</button>
-            <button className="chip" onClick={clear} disabled={graph.atoms.length === 0}>{t("reset", lang)}</button>
+            <button className="chip" onClick={() => { if (graph.atoms.length > 0) setClearOpen(true); }} disabled={graph.atoms.length === 0}>{t("reset", lang)}</button>
           </div>
         </aside>
       </div>
+      {dragGhost && (() => {
+        const ghostInfo = elementBySymbol(dragGhost.symbol);
+        return (
+          <span className="palette-drag-ghost" aria-hidden="true" style={{ left: dragGhost.x + 12, top: dragGhost.y + 12, background: ghostInfo?.color ?? "#94a3b8" }}>
+            {dragGhost.symbol}
+          </span>
+        );
+      })()}
+      <ConfirmDialog
+        open={clearOpen}
+        lang={lang}
+        title={t("clearConfirmTitle", lang)}
+        body={t("clearConfirmBody", lang)}
+        confirmLabel={t("reset", lang)}
+        danger
+        onConfirm={() => { clear(); setClearOpen(false); }}
+        onCancel={() => setClearOpen(false)}
+      />
     </main>
   );
 }

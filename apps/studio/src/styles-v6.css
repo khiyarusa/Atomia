@@ -375,3 +375,34 @@ html[data-theme="light"] .mini-visual { background: radial-gradient(circle at 30
 
 /* Stage 62 a11y fix-forward: Continue chip needs a 44px touch target */
 .continue-chip { display: inline-flex; align-items: center; min-height: var(--control-height); padding-inline: 14px; }
+
+/* ===== Stage 63 — Animated 3D lab core polish: tray, drag ghost, valence meter, formula tokens ===== */
+.palette-search-row { display: block; }
+.palette-search-row .search { width: 100%; }
+.recent-atoms { display: flex; flex-direction: column; gap: 6px; }
+.recent-atom { display: inline-flex; align-items: center; gap: 6px; }
+.recent-atom-dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; box-shadow: inset -2px -2px 4px rgba(0, 0, 0, 0.35), inset 1px 1px 3px rgba(255, 255, 255, 0.4); }
+.valence-meter-wrap { display: flex; align-items: center; gap: 8px; }
+.valence-meter { flex: 1; height: 10px; border-radius: 999px; background: color-mix(in srgb, var(--text) 12%, transparent); overflow: hidden; border: 1px solid var(--border); }
+.valence-meter span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent-build), var(--success)); transition: width var(--motion-320) var(--spring-snap); }
+.formula-tokens { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 2px; }
+.formula-token { display: inline-block; animation: formulaPop var(--motion-200) var(--spring-snap) both; }
+.formula-token sub { font-size: 0.72em; margin-inline-start: 1px; }
+@keyframes formulaPop { from { transform: translateY(4px) scale(0.72); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+.celebration-banner {
+  padding: 10px 12px; border-radius: 12px; font-size: var(--text-sm); font-weight: 700;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--success) 22%, transparent), color-mix(in srgb, var(--accent-build) 20%, transparent));
+  border: 1px solid color-mix(in srgb, var(--success) 45%, transparent); color: var(--text);
+}
+.palette-drag-ghost {
+  position: fixed; z-index: 90; pointer-events: none; display: grid; place-items: center;
+  width: 40px; height: 40px; border-radius: 50%; font-weight: 800; font-size: 13px; color: #08101f;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35), inset -4px -5px 8px rgba(0, 0, 0, 0.28), inset 3px 3px 6px rgba(255, 255, 255, 0.35);
+  opacity: 0.92; transform: translate(-50%, -50%) scale(1.05);
+}
+.export-import summary { cursor: pointer; font-size: var(--text-sm); color: var(--text-muted); }
+.bond-list-card > summary { cursor: pointer; font-size: var(--text-sm); color: var(--text-muted); min-height: 44px; display: flex; align-items: center; }
+.bond-row .segmented button.active { animation: popIn var(--motion-200) var(--spring-snap) both; }
+@media (prefers-reduced-motion: reduce) {
+  .formula-token, .bond-row .segmented button.active { animation: none !important; }
+}

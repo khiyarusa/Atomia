@@ -50,3 +50,17 @@ Patterns recorded per screen (trigger → anchor → settle). Source: open-ui pa
   Ctrl/Cmd+K. Design System and About are reachable from Settings (and About from the footer creator corner).
 - Screenshot filename `more-menu-en.png` is kept for baseline continuity but now captures the Settings sheet.
 - Palette now uses subsequence fuzzy matching and deep-links elements straight into the 3D element card.
+
+## Stage 63 — Builder feel decisions
+
+- Atom tray now has a search field (symbol + fa/en names), a Recently used row (distinct accessible name
+  "Add recent …" so screen-reader users never confuse it with the palette), family-colored borders, and
+  pointer drag-out: a glossy ghost follows the pointer and dropping over the 3D stage adds the atom.
+  Honest note: the atom is added through the same VSEPR-ish auto-layout as a palette click — we do not claim
+  exact cursor-plane placement.
+- Valence meter shows the real share of atoms whose valence is satisfied (progressbar with localized label).
+- Formula tokens animate per element/count (`H₂O`), a celebration banner fires once when a new curated
+  compound is structure-matched, and the compound card still says plainly when something is unknown.
+- Clear asks for confirmation and can be undone immediately; duplicate atom copies the selected element;
+  double-clicking the 3D canvas resets the camera. Bond list and export/import moved behind labelled
+  disclosures to reduce visible clutter; power is unchanged.
