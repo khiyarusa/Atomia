@@ -15,6 +15,7 @@ import { GuidedHint } from "./GuidedHint";
 import { MoleculeScene, preferredQuality } from "./MoleculeScene";
 import { filterPalette, formulaTokens, loadRecentAtoms, recordRecentAtom, valencePercent } from "./builderExtras";
 import { explainStructure } from "./explain";
+import { BUILDER_MAX_ATOMS } from "./store";
 const PALETTE = ["H", "C", "N", "O", "Na", "Cl", "S", "P", "F", "Ca", "Fe", "Mg", "K", "Cu", "Zn", "Ag", "He", "Ne", "Ar", "I"];
 const PROPERTY_KEYS: Record<string, StringKey> = { state: "propState", melting: "propMelting", boiling: "propBoiling", odor: "propOdor" };
 const TIER_KEYS: Record<string, StringKey> = { low: "tierLite", medium: "tierBalanced", high: "tierHigh", ultra: "tierUltra" };
@@ -215,6 +216,10 @@ export function MoleculeBuilder({ lang, tutorial = false, onTutorialComplete, on
     window.setTimeout(() => setTidyPulse(false), 520);
   }
   function addFromPalette(symbol: string) {
+    if (useMoleculeStore.getState().graph.atoms.length >= BUILDER_MAX_ATOMS) {
+      pushToast(t("atomCapReached", lang).replace("{max}", formatNumber(BUILDER_MAX_ATOMS, lang)), "info");
+      return;
+    }
     addAtom(symbol);
     setRecentAtoms(recordRecentAtom(symbol));
     playSound("pop");

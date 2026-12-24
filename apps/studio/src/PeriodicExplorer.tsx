@@ -81,7 +81,7 @@ function ElementDetail({ element, lang, onClose, onPrev, onNext, compareZ, onCom
         <button className="chip" onClick={onPrev}>{t("previousElement", lang)}</button>
         <button className="chip" onClick={onNext}>{t("nextElement", lang)}</button>
         <button className="chip" onClick={() => void copyFact()}>{copied ? t("copied", lang) : t("copyText", lang)}</button>
-        <button className="chip" onClick={onClose}>← {t("close", lang)}</button>
+        <button className="chip" data-action="close-element" onClick={onClose}>← {t("close", lang)}</button>
       </div>
       <div className="element-hero">
         <ElementAtom3D element={element} lang={lang} />

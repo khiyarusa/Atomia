@@ -522,3 +522,16 @@ html[data-weak="1"] .periodic-grid .element-tile, html[data-weak="1"] .mission-n
 .state-empty h2, .state-empty p { animation: fadeSlideIn var(--motion-320) var(--ease-enter) both; }
 .state-empty .primary { animation: popIn var(--motion-480) var(--spring-celebrate) 120ms both; }
 @media (prefers-reduced-motion: reduce) { .state-empty h2, .state-empty p, .state-empty .primary { animation: none !important; } }
+
+/* Stage 68 mobile & reduced-height polish */
+@media (max-width: 560px) {
+  .app-shell { padding: 12px; gap: 16px; }
+  .home { padding-block: 8px; gap: var(--space-3); }
+  .home-hero { padding: 18px; gap: 16px; }
+  .hero-actions { gap: 8px; }
+  .hero-cta { width: 100%; justify-content: center; }
+  .hero-secondary { flex: 1 1 44%; justify-content: center; }
+  .settings-dialog, .dialog { padding: 18px; }
+  .topbar { padding: 8px 10px; }
+  .topbar-actions { width: 100%; justify-content: flex-end; }
+}

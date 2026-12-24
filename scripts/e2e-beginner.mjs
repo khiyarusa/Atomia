@@ -35,6 +35,7 @@ async function check(condition, message) {
 async function runLanguage(browser, lang) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce", serviceWorkers: "block" });
   const page = await context.newPage();
+  const moleculeStart = Date.now();
   const errors = [];
   page.on("pageerror", (error) => errors.push(String(error)));
   await page.goto(BASE, { waitUntil: "networkidle" });
@@ -66,6 +67,9 @@ async function runLanguage(browser, lang) {
   await page.waitForSelector(".compound-card .match-badge.structure");
   const compoundName = (await page.locator(".compound-card h2").textContent()) ?? "";
   await check(compoundName.includes(lang === "en" ? "Water" : "آب"), `${lang}: water not recognized (got ${compoundName})`);
+  const waterMs = Date.now() - moleculeStart;
+  await check(waterMs < 180000, `${lang}: first molecule took ${waterMs} ms (budget < 180000 ms)`);
+  console.log(`Beginner first-molecule time (${lang}): ${waterMs} ms < 180000 ms`);
 
   // 2. Save to gallery.
   await page.locator(".compound-card .primary.save-button").click();

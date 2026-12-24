@@ -48,7 +48,7 @@ export function SandboxLab({ lang }: { lang: Lang }) {
   const historyRef = useRef<TimelineEntry[]>([]);
   const futureRef = useRef<TimelineEntry[]>([]);
   const lastParamPushRef = useRef(0);
-  const nameRef = useRef("My experiment");
+  const nameRef = useRef("");
   const [heat, setHeat] = useState(0.25);
   const [gravity, setGravity] = useState(0.15);
   const [pressure, setPressure] = useState(1);

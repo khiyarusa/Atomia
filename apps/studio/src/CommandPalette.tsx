@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { MoleculeGraph } from "@atomia/chem";
 import { t, type Lang, type ModeId, type StringKey } from "@atomia/ui";
+import { trapFocus } from "./Feedback";
 
 interface PaletteData {
   elements: Array<{ z: number; symbol: string; name: { en: string; fa: string } }>;
@@ -48,6 +49,7 @@ export function CommandPalette({ open, lang, onClose, onNavigate, onOpenGraph, o
   const [query, setQuery] = useState("");
   const [data, setData] = useState<PaletteData | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const previousFocus = useRef<Element | null>(null);
 
   useEffect(() => {
@@ -130,7 +132,8 @@ export function CommandPalette({ open, lang, onClose, onNavigate, onOpenGraph, o
   if (!open) return null;
   return (
     <div className="dialog-backdrop palette-backdrop" onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-      <div className="dialog palette" role="dialog" aria-modal="true" aria-labelledby="palette-title">
+      <div ref={dialogRef} className="dialog palette" role="dialog" aria-modal="true" aria-labelledby="palette-title"
+        onKeyDown={(event) => trapFocus(event, dialogRef.current)}>
         <div className="palette-head">
           <h2 id="palette-title">{t("commandPalette", lang)}</h2>
           <button className="chip small-chip" onClick={onClose} aria-label={t("close", lang)}>{t("close", lang)}</button>

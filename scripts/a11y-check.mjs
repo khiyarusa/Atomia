@@ -169,7 +169,7 @@ try {
       for (const issue of detail.issues) failures.push(`${lang}/${theme}/periodic-detail: ${issue}`);
       // Stage 48 — color is never the only signal on element tiles (symbol + localized name always present).
       const tileSignal = await page.evaluate(() => {
-        const detailsBtn = document.querySelector(".element-detail .chip");
+        const detailsBtn = document.querySelector('.element-detail [data-action="close-element"]');
         if (detailsBtn) detailsBtn.click();
         return true;
       });
