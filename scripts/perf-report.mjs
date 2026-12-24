@@ -78,7 +78,7 @@ try {
   await startServer();
   const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"] });
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-  await context.addInitScript(() => { try { localStorage.setItem("atomia.quality", "low"); } catch { /* ignore */ } });
+  await context.addInitScript(() => { try { localStorage.setItem("atomia.quality", "low"); } catch { /* ignore */ } document.addEventListener("DOMContentLoaded", () => { document.documentElement.style.scrollBehavior = "auto"; }); });
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
@@ -115,7 +115,7 @@ try {
     await page.evaluate((value) => { try { localStorage.setItem("atomia.quality", value); } catch { /* ignore */ } }, tier);
     await page.goto(`http://127.0.0.1:4174/?quality=${tier}`, { waitUntil: "domcontentloaded", timeout: 60000 });
     await page.waitForSelector(".doors", { timeout: 15000 });
-    await page.locator('.door[data-mode="gallery"]').click();
+    await page.evaluate(() => { document.querySelector('.door[data-mode="gallery"]')?.click(); });
     await page.locator('[role="tab"]').nth(1).click();
     await page.locator(".gallery-card", { hasText: "Caffeine" }).locator(".chip").nth(1).click();
     await page.waitForSelector(".stage-panel .molecule-canvas[data-scene-ready='1'] canvas", { timeout: 30000 });
@@ -163,7 +163,7 @@ try {
     for (const mode of soakModes) {
       await page.locator(".brand").click();
       await page.waitForSelector(".doors", { timeout: 15000 });
-      await page.locator(`.door[data-mode="${mode}"]`).click();
+      await page.evaluate((targetMode) => { document.querySelector(`.door[data-mode="${targetMode}"]`)?.click(); }, mode);
       await page.waitForTimeout(80);
       if (mode === "builder") await page.waitForSelector(".stage-panel .molecule-canvas[data-scene-ready='1'] canvas", { timeout: 15000 }).catch(() => undefined);
       const heap = await page.evaluate(() => performance.memory ? performance.memory.usedJSHeapSize : null);
