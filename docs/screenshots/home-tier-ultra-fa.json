@@ -18,7 +18,7 @@
   },
   "seed": 20261224,
   "appVersion": "6.0.0",
-  "commit": "0c2e1bcbc86fba9fbc3cf3faf0dfe33e9206908a",
+  "commit": "313196156e48c2e5b3427655fe0616dcf3b37abb",
   "reducedMotion": false,
   "census": {
     "scene": "home",
@@ -32,7 +32,7 @@
     "lights": 6
   },
   "subjectBox": {
-    "x": 181,
+    "x": 182,
     "y": 310,
     "w": 256,
     "h": 125
@@ -48,37 +48,37 @@
     "canvas": {
       "width": 501,
       "height": 234,
-      "uniqueColors": 2623,
+      "uniqueColors": 2632,
       "entropy": 7.49,
-      "luminanceMean": 106.8,
+      "luminanceMean": 106.9,
       "luminanceStdDev": 54.1,
-      "edgeDensity": 0.1385,
-      "saturatedShare": 0.8896,
-      "largestFlatShare": 0.036,
-      "highlightShare": 0.0175,
-      "shadowShare": 0.0034,
+      "edgeDensity": 0.1413,
+      "saturatedShare": 0.8888,
+      "largestFlatShare": 0.0363,
+      "highlightShare": 0.0177,
+      "shadowShare": 0.0033,
       "subjectCoverage": 0.273,
-      "subjectBboxShare": 0.375,
+      "subjectBboxShare": 0.3726,
       "hueBins": 7,
       "subjectCoverageSource": "live-projection"
     },
     "fullFrame": {
       "width": 1280,
       "height": 800,
-      "uniqueColors": 3715,
-      "entropy": 6.03,
-      "luminanceMean": 50.5,
-      "luminanceStdDev": 43,
-      "edgeDensity": 0.0782,
-      "saturatedShare": 0.9691,
-      "largestFlatShare": 0.0415,
-      "highlightShare": 0.011,
-      "shadowShare": 0.0143,
-      "subjectCoverage": 0.5688,
-      "subjectBboxShare": 0.5688,
-      "hueBins": 5
+      "uniqueColors": 3258,
+      "entropy": 5.9,
+      "luminanceMean": 47.8,
+      "luminanceStdDev": 41.2,
+      "edgeDensity": 0.0762,
+      "saturatedShare": 0.9689,
+      "largestFlatShare": 0.0777,
+      "highlightShare": 0.0106,
+      "shadowShare": 0.0103,
+      "subjectCoverage": 0.2734,
+      "subjectBboxShare": 0.2734,
+      "hueBins": 3
     },
-    "animationDelta": 0.131,
+    "animationDelta": 0.1091,
     "tierFloors": {
       "uniqueColors": 800,
       "entropy": 5.5,
@@ -99,7 +99,7 @@
     },
     "fails": [],
     "fullFrameFails": [
-      "hueBins 5 < 6"
+      "hueBins 3 < 6"
     ],
     "pass": true,
     "census": {

@@ -18,7 +18,7 @@
   },
   "seed": 20261224,
   "appVersion": "6.0.0",
-  "commit": "0c2e1bcbc86fba9fbc3cf3faf0dfe33e9206908a",
+  "commit": "313196156e48c2e5b3427655fe0616dcf3b37abb",
   "reducedMotion": false,
   "census": {
     "scene": "builder",
@@ -34,7 +34,7 @@
   "subjectBox": {
     "x": 506,
     "y": 268,
-    "w": 713,
+    "w": 712,
     "h": 412
   },
   "sidecar": "builder-fa-light.json",
@@ -48,16 +48,16 @@
     "canvas": {
       "width": 1190,
       "height": 526,
-      "uniqueColors": 2454,
+      "uniqueColors": 2422,
       "entropy": 7.18,
       "luminanceMean": 110.2,
       "luminanceStdDev": 49.1,
       "edgeDensity": 0.0704,
-      "saturatedShare": 0.8707,
-      "largestFlatShare": 0.0558,
-      "highlightShare": 0.0038,
-      "shadowShare": 0.0249,
-      "subjectCoverage": 0.4693,
+      "saturatedShare": 0.8706,
+      "largestFlatShare": 0.056,
+      "highlightShare": 0.0039,
+      "shadowShare": 0.025,
+      "subjectCoverage": 0.4686,
       "subjectBboxShare": 0.6206,
       "hueBins": 7,
       "subjectCoverageSource": "live-projection"
@@ -65,20 +65,20 @@
     "fullFrame": {
       "width": 1280,
       "height": 800,
-      "uniqueColors": 2727,
+      "uniqueColors": 2697,
       "entropy": 7.38,
       "luminanceMean": 155.1,
       "luminanceStdDev": 69.9,
       "edgeDensity": 0.0766,
-      "saturatedShare": 0.564,
-      "largestFlatShare": 0.0341,
-      "highlightShare": 0.1313,
-      "shadowShare": 0.0152,
-      "subjectCoverage": 0.7547,
-      "subjectBboxShare": 0.7547,
+      "saturatedShare": 0.5639,
+      "largestFlatShare": 0.0342,
+      "highlightShare": 0.1314,
+      "shadowShare": 0.0153,
+      "subjectCoverage": 0.7438,
+      "subjectBboxShare": 0.7438,
       "hueBins": 7
     },
-    "animationDelta": 0.1061,
+    "animationDelta": 0.0934,
     "tierFloors": {
       "uniqueColors": 800,
       "entropy": 5.5,
@@ -99,7 +99,7 @@
     },
     "fails": [],
     "fullFrameFails": [
-      "highlightShare 0.1313 outside 0.001-0.12"
+      "highlightShare 0.1314 outside 0.001-0.12"
     ],
     "pass": true,
     "census": {

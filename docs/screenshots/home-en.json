@@ -18,7 +18,7 @@
   },
   "seed": 20261224,
   "appVersion": "6.0.0",
-  "commit": "0c2e1bcbc86fba9fbc3cf3faf0dfe33e9206908a",
+  "commit": "313196156e48c2e5b3427655fe0616dcf3b37abb",
   "reducedMotion": false,
   "census": {
     "scene": "home",
@@ -32,7 +32,7 @@
     "lights": 6
   },
   "subjectBox": {
-    "x": 800,
+    "x": 801,
     "y": 318,
     "w": 257,
     "h": 124
@@ -48,15 +48,15 @@
     "canvas": {
       "width": 501,
       "height": 234,
-      "uniqueColors": 1912,
+      "uniqueColors": 1907,
       "entropy": 7.16,
-      "luminanceMean": 91.2,
+      "luminanceMean": 91.3,
       "luminanceStdDev": 55.3,
-      "edgeDensity": 0.153,
-      "saturatedShare": 0.917,
-      "largestFlatShare": 0.0517,
+      "edgeDensity": 0.1523,
+      "saturatedShare": 0.9169,
+      "largestFlatShare": 0.051,
       "highlightShare": 0.0106,
-      "shadowShare": 0.0516,
+      "shadowShare": 0.0506,
       "subjectCoverage": 0.2718,
       "subjectBboxShare": 0.4204,
       "hueBins": 7,
@@ -65,20 +65,20 @@
     "fullFrame": {
       "width": 1280,
       "height": 800,
-      "uniqueColors": 3213,
-      "entropy": 6.04,
-      "luminanceMean": 48.6,
-      "luminanceStdDev": 38.5,
-      "edgeDensity": 0.0861,
-      "saturatedShare": 0.977,
-      "largestFlatShare": 0.0491,
-      "highlightShare": 0.0034,
-      "shadowShare": 0.0199,
+      "uniqueColors": 2592,
+      "entropy": 5.87,
+      "luminanceMean": 45.5,
+      "luminanceStdDev": 36.4,
+      "edgeDensity": 0.0827,
+      "saturatedShare": 0.9776,
+      "largestFlatShare": 0.0778,
+      "highlightShare": 0.003,
+      "shadowShare": 0.0152,
       "subjectCoverage": 0.2516,
       "subjectBboxShare": 0.2516,
-      "hueBins": 5
+      "hueBins": 3
     },
-    "animationDelta": 0.1827,
+    "animationDelta": 0.169,
     "tierFloors": {
       "uniqueColors": 800,
       "entropy": 5.5,
@@ -99,7 +99,7 @@
     },
     "fails": [],
     "fullFrameFails": [
-      "hueBins 5 < 6"
+      "hueBins 3 < 6"
     ],
     "pass": true,
     "census": {

@@ -18,7 +18,7 @@
   },
   "seed": 20261224,
   "appVersion": "6.0.0",
-  "commit": "0c2e1bcbc86fba9fbc3cf3faf0dfe33e9206908a",
+  "commit": "313196156e48c2e5b3427655fe0616dcf3b37abb",
   "reducedMotion": false,
   "census": {
     "scene": "home",
@@ -32,9 +32,9 @@
     "lights": 6
   },
   "subjectBox": {
-    "x": 803,
+    "x": 804,
     "y": 348,
-    "w": 257,
+    "w": 256,
     "h": 125
   },
   "sidecar": "home-tier-high-en.json",
@@ -48,16 +48,16 @@
     "canvas": {
       "width": 501,
       "height": 234,
-      "uniqueColors": 2454,
+      "uniqueColors": 2466,
       "entropy": 7.49,
-      "luminanceMean": 106.3,
+      "luminanceMean": 106.4,
       "luminanceStdDev": 54.2,
-      "edgeDensity": 0.1475,
-      "saturatedShare": 0.8912,
-      "largestFlatShare": 0.0367,
-      "highlightShare": 0.0179,
-      "shadowShare": 0.004,
-      "subjectCoverage": 0.274,
+      "edgeDensity": 0.1478,
+      "saturatedShare": 0.8909,
+      "largestFlatShare": 0.0368,
+      "highlightShare": 0.018,
+      "shadowShare": 0.0038,
+      "subjectCoverage": 0.273,
       "subjectBboxShare": 0.3696,
       "hueBins": 7,
       "subjectCoverageSource": "live-projection"
@@ -65,20 +65,20 @@
     "fullFrame": {
       "width": 1280,
       "height": 800,
-      "uniqueColors": 3141,
-      "entropy": 6.01,
-      "luminanceMean": 50.8,
-      "luminanceStdDev": 43,
-      "edgeDensity": 0.0785,
-      "saturatedShare": 0.9662,
-      "largestFlatShare": 0.0573,
-      "highlightShare": 0.0136,
-      "shadowShare": 0.0105,
-      "subjectCoverage": 0.3281,
-      "subjectBboxShare": 0.3281,
-      "hueBins": 4
+      "uniqueColors": 2928,
+      "entropy": 5.93,
+      "luminanceMean": 49.3,
+      "luminanceStdDev": 42.7,
+      "edgeDensity": 0.0754,
+      "saturatedShare": 0.9674,
+      "largestFlatShare": 0.0643,
+      "highlightShare": 0.0139,
+      "shadowShare": 0.0069,
+      "subjectCoverage": 0.2625,
+      "subjectBboxShare": 0.2625,
+      "hueBins": 3
     },
-    "animationDelta": 0.1729,
+    "animationDelta": 0.1568,
     "tierFloors": {
       "uniqueColors": 800,
       "entropy": 5.5,
@@ -99,7 +99,7 @@
     },
     "fails": [],
     "fullFrameFails": [
-      "hueBins 4 < 6"
+      "hueBins 3 < 6"
     ],
     "pass": true,
     "census": {

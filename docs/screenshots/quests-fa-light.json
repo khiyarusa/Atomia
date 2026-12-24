@@ -18,7 +18,7 @@
   },
   "seed": 20261224,
   "appVersion": "6.0.0",
-  "commit": "0c2e1bcbc86fba9fbc3cf3faf0dfe33e9206908a",
+  "commit": "313196156e48c2e5b3427655fe0616dcf3b37abb",
   "reducedMotion": false,
   "census": {
     "scene": "quests",
@@ -35,7 +35,7 @@
     "x": 1040,
     "y": 303,
     "w": 133,
-    "h": 231
+    "h": 232
   },
   "sidecar": "quests-fa-light.json",
   "metrics": {
@@ -48,37 +48,37 @@
     "canvas": {
       "width": 298,
       "height": 248,
-      "uniqueColors": 812,
-      "entropy": 6.43,
-      "luminanceMean": 113.5,
+      "uniqueColors": 820,
+      "entropy": 6.41,
+      "luminanceMean": 113.6,
       "luminanceStdDev": 61.2,
-      "edgeDensity": 0.1045,
+      "edgeDensity": 0.1051,
       "saturatedShare": 0.8316,
-      "largestFlatShare": 0.1554,
-      "highlightShare": 0.0876,
-      "shadowShare": 0.0267,
-      "subjectCoverage": 0.4157,
-      "subjectBboxShare": 0.4011,
+      "largestFlatShare": 0.1608,
+      "highlightShare": 0.0879,
+      "shadowShare": 0.0271,
+      "subjectCoverage": 0.4175,
+      "subjectBboxShare": 0.4143,
       "hueBins": 7,
       "subjectCoverageSource": "live-projection"
     },
     "fullFrame": {
       "width": 1280,
       "height": 800,
-      "uniqueColors": 1531,
+      "uniqueColors": 1542,
       "entropy": 5.72,
       "luminanceMean": 224.3,
       "luminanceStdDev": 43.6,
       "edgeDensity": 0.0739,
       "saturatedShare": 0.0985,
       "largestFlatShare": 0.2175,
-      "highlightShare": 0.5358,
-      "shadowShare": 0.0019,
+      "highlightShare": 0.5359,
+      "shadowShare": 0.002,
       "subjectCoverage": 0.8182,
       "subjectBboxShare": 0.8182,
       "hueBins": 7
     },
-    "animationDelta": 0.1649,
+    "animationDelta": 0.1512,
     "tierFloors": {
       "uniqueColors": 800,
       "entropy": 5.5,
@@ -99,7 +99,7 @@
     },
     "fails": [],
     "fullFrameFails": [
-      "highlightShare 0.5358 outside 0.001-0.12"
+      "highlightShare 0.5359 outside 0.001-0.12"
     ],
     "pass": true,
     "census": {

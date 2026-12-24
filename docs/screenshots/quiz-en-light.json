@@ -18,7 +18,7 @@
   },
   "seed": 20261224,
   "appVersion": "6.0.0",
-  "commit": "0c2e1bcbc86fba9fbc3cf3faf0dfe33e9206908a",
+  "commit": "313196156e48c2e5b3427655fe0616dcf3b37abb",
   "reducedMotion": false,
   "census": {
     "scene": "quiz",
@@ -48,13 +48,13 @@
     "canvas": {
       "width": 420,
       "height": 216,
-      "uniqueColors": 1852,
+      "uniqueColors": 1823,
       "entropy": 7.14,
       "luminanceMean": 120.2,
       "luminanceStdDev": 53.6,
-      "edgeDensity": 0.1819,
-      "saturatedShare": 0.7982,
-      "largestFlatShare": 0.1133,
+      "edgeDensity": 0.1816,
+      "saturatedShare": 0.7983,
+      "largestFlatShare": 0.1131,
       "highlightShare": 0.0081,
       "shadowShare": 0.0204,
       "subjectCoverage": 0.5341,
@@ -65,7 +65,7 @@
     "fullFrame": {
       "width": 1280,
       "height": 800,
-      "uniqueColors": 2295,
+      "uniqueColors": 2269,
       "entropy": 5.81,
       "luminanceMean": 224.2,
       "luminanceStdDev": 43.6,
@@ -78,7 +78,7 @@
       "subjectBboxShare": 0.7145,
       "hueBins": 7
     },
-    "animationDelta": 0.2181,
+    "animationDelta": 0.205,
     "tierFloors": {
       "uniqueColors": 800,
       "entropy": 5.5,

@@ -18,14 +18,14 @@
   },
   "seed": 20261224,
   "appVersion": "6.0.0",
-  "commit": "0c2e1bcbc86fba9fbc3cf3faf0dfe33e9206908a",
+  "commit": "313196156e48c2e5b3427655fe0616dcf3b37abb",
   "reducedMotion": false,
   "census": {
     "scene": "sandbox",
     "tier": "medium",
     "atoms": 54,
     "elements": 6,
-    "bonds": 9,
+    "bonds": 8,
     "labels": 0,
     "particles": 1,
     "props": 5,
@@ -43,7 +43,7 @@
     "canvas": {
       "width": 1190,
       "height": 516,
-      "uniqueColors": 3403,
+      "uniqueColors": 3404,
       "entropy": 7.2,
       "luminanceMean": 97.7,
       "luminanceStdDev": 46.4,
@@ -59,7 +59,7 @@
     "fullFrame": {
       "width": 1280,
       "height": 800,
-      "uniqueColors": 3556,
+      "uniqueColors": 3558,
       "entropy": 6.96,
       "luminanceMean": 74.4,
       "luminanceStdDev": 49,
@@ -72,7 +72,7 @@
       "subjectBboxShare": 0.3633,
       "hueBins": 6
     },
-    "animationDelta": 0.0825,
+    "animationDelta": 0.0731,
     "tierFloors": {
       "uniqueColors": 800,
       "entropy": 5.5,
@@ -100,7 +100,7 @@
         "tier": "medium",
         "atoms": 54,
         "elements": 6,
-        "bonds": 9,
+        "bonds": 8,
         "labels": 0,
         "particles": 1,
         "props": 5,

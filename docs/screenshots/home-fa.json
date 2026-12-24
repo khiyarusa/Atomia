@@ -18,7 +18,7 @@
   },
   "seed": 20261224,
   "appVersion": "6.0.0",
-  "commit": "0c2e1bcbc86fba9fbc3cf3faf0dfe33e9206908a",
+  "commit": "313196156e48c2e5b3427655fe0616dcf3b37abb",
   "reducedMotion": false,
   "census": {
     "scene": "home",
@@ -32,7 +32,7 @@
     "lights": 6
   },
   "subjectBox": {
-    "x": 177,
+    "x": 178,
     "y": 309,
     "w": 257,
     "h": 124
@@ -48,15 +48,15 @@
     "canvas": {
       "width": 501,
       "height": 234,
-      "uniqueColors": 1903,
+      "uniqueColors": 1878,
       "entropy": 7.16,
       "luminanceMean": 91.4,
       "luminanceStdDev": 55.3,
-      "edgeDensity": 0.1527,
-      "saturatedShare": 0.9169,
-      "largestFlatShare": 0.051,
-      "highlightShare": 0.0105,
-      "shadowShare": 0.0506,
+      "edgeDensity": 0.1529,
+      "saturatedShare": 0.9166,
+      "largestFlatShare": 0.0505,
+      "highlightShare": 0.0107,
+      "shadowShare": 0.0499,
       "subjectCoverage": 0.2718,
       "subjectBboxShare": 0.4204,
       "hueBins": 7,
@@ -65,20 +65,20 @@
     "fullFrame": {
       "width": 1280,
       "height": 800,
-      "uniqueColors": 3248,
-      "entropy": 5.97,
-      "luminanceMean": 48.8,
-      "luminanceStdDev": 41.1,
-      "edgeDensity": 0.0799,
-      "saturatedShare": 0.9722,
-      "largestFlatShare": 0.0414,
-      "highlightShare": 0.0102,
-      "shadowShare": 0.0197,
-      "subjectCoverage": 0.5688,
-      "subjectBboxShare": 0.5688,
-      "hueBins": 5
+      "uniqueColors": 2702,
+      "entropy": 5.83,
+      "luminanceMean": 46,
+      "luminanceStdDev": 39.1,
+      "edgeDensity": 0.0777,
+      "saturatedShare": 0.972,
+      "largestFlatShare": 0.0777,
+      "highlightShare": 0.0098,
+      "shadowShare": 0.0156,
+      "subjectCoverage": 0.2734,
+      "subjectBboxShare": 0.2734,
+      "hueBins": 3
     },
-    "animationDelta": 0.1921,
+    "animationDelta": 0.1752,
     "tierFloors": {
       "uniqueColors": 800,
       "entropy": 5.5,
@@ -99,7 +99,7 @@
     },
     "fails": [],
     "fullFrameFails": [
-      "hueBins 5 < 6"
+      "hueBins 3 < 6"
     ],
     "pass": true,
     "census": {

@@ -18,7 +18,7 @@
   },
   "seed": 20261224,
   "appVersion": "6.0.0",
-  "commit": "0c2e1bcbc86fba9fbc3cf3faf0dfe33e9206908a",
+  "commit": "313196156e48c2e5b3427655fe0616dcf3b37abb",
   "reducedMotion": false,
   "census": {
     "scene": "builder",
@@ -32,10 +32,10 @@
     "lights": 6
   },
   "subjectBox": {
-    "x": 505,
+    "x": 506,
     "y": 268,
-    "w": 710,
-    "h": 411
+    "w": 712,
+    "h": 412
   },
   "sidecar": "builder-tier-ultra-en.json",
   "metrics": {
@@ -48,37 +48,37 @@
     "canvas": {
       "width": 1190,
       "height": 526,
-      "uniqueColors": 3700,
+      "uniqueColors": 3652,
       "entropy": 7.62,
       "luminanceMean": 109.3,
       "luminanceStdDev": 57,
-      "edgeDensity": 0.0716,
+      "edgeDensity": 0.0704,
       "saturatedShare": 0.8584,
-      "largestFlatShare": 0.0222,
+      "largestFlatShare": 0.0221,
       "highlightShare": 0.0278,
-      "shadowShare": 0.0073,
-      "subjectCoverage": 0.4662,
-      "subjectBboxShare": 0.6039,
+      "shadowShare": 0.0072,
+      "subjectCoverage": 0.4686,
+      "subjectBboxShare": 0.5953,
       "hueBins": 8,
       "subjectCoverageSource": "live-projection"
     },
     "fullFrame": {
       "width": 1280,
       "height": 800,
-      "uniqueColors": 3865,
+      "uniqueColors": 3810,
       "entropy": 7.24,
-      "luminanceMean": 82.3,
+      "luminanceMean": 82.4,
       "luminanceStdDev": 58.6,
-      "edgeDensity": 0.0793,
+      "edgeDensity": 0.0786,
       "saturatedShare": 0.905,
       "largestFlatShare": 0.0293,
       "highlightShare": 0.0202,
-      "shadowShare": 0.0054,
+      "shadowShare": 0.0053,
       "subjectCoverage": 0.4087,
       "subjectBboxShare": 0.4087,
       "hueBins": 6
     },
-    "animationDelta": 0.0896,
+    "animationDelta": 0.1133,
     "tierFloors": {
       "uniqueColors": 800,
       "entropy": 5.5,

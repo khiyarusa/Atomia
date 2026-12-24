@@ -2,7 +2,7 @@
   "file": "periodic-en.png",
   "scene": {
     "x": 62,
-    "y": 301,
+    "y": 300,
     "w": 258,
     "h": 258
   },
@@ -18,7 +18,7 @@
   },
   "seed": 20261224,
   "appVersion": "6.0.0",
-  "commit": "0c2e1bcbc86fba9fbc3cf3faf0dfe33e9206908a",
+  "commit": "313196156e48c2e5b3427655fe0616dcf3b37abb",
   "reducedMotion": false,
   "census": {
     "scene": "periodic-detail",
@@ -33,7 +33,7 @@
   },
   "subjectBox": {
     "x": 108,
-    "y": 347,
+    "y": 346,
     "w": 167,
     "h": 167
   },
@@ -41,44 +41,44 @@
   "metrics": {
     "region": {
       "x": 62,
-      "y": 301,
+      "y": 300,
       "w": 258,
       "h": 258
     },
     "canvas": {
       "width": 258,
       "height": 258,
-      "uniqueColors": 1193,
-      "entropy": 6.96,
-      "luminanceMean": 137.1,
-      "luminanceStdDev": 85.8,
-      "edgeDensity": 0.1134,
-      "saturatedShare": 0.5865,
-      "largestFlatShare": 0.0964,
-      "highlightShare": 0.0589,
-      "shadowShare": 0.0856,
+      "uniqueColors": 1183,
+      "entropy": 6.97,
+      "luminanceMean": 136,
+      "luminanceStdDev": 85.7,
+      "edgeDensity": 0.116,
+      "saturatedShare": 0.5967,
+      "largestFlatShare": 0.0983,
+      "highlightShare": 0.0564,
+      "shadowShare": 0.0876,
       "subjectCoverage": 0.419,
-      "subjectBboxShare": 0.3732,
+      "subjectBboxShare": 0.3794,
       "hueBins": 8,
       "subjectCoverageSource": "live-projection"
     },
     "fullFrame": {
       "width": 1280,
       "height": 800,
-      "uniqueColors": 1692,
+      "uniqueColors": 1689,
       "entropy": 5.01,
       "luminanceMean": 38.4,
-      "luminanceStdDev": 39.6,
-      "edgeDensity": 0.0667,
-      "saturatedShare": 0.9633,
-      "largestFlatShare": 0.1989,
-      "highlightShare": 0.0067,
-      "shadowShare": 0.0331,
-      "subjectCoverage": 0.0559,
-      "subjectBboxShare": 0.0559,
+      "luminanceStdDev": 39.4,
+      "edgeDensity": 0.067,
+      "saturatedShare": 0.964,
+      "largestFlatShare": 0.2003,
+      "highlightShare": 0.0065,
+      "shadowShare": 0.0332,
+      "subjectCoverage": 0.0533,
+      "subjectBboxShare": 0.0533,
       "hueBins": 2
     },
-    "animationDelta": 0.2054,
+    "animationDelta": 0.188,
     "tierFloors": {
       "uniqueColors": 800,
       "entropy": 5.5,
@@ -100,7 +100,7 @@
     "fails": [],
     "fullFrameFails": [
       "entropy 5.01 < 5.5",
-      "subjectCoverage 0.0559 outside 0.2-0.85",
+      "subjectCoverage 0.0533 outside 0.2-0.85",
       "hueBins 2 < 6"
     ],
     "pass": true,

@@ -18,7 +18,7 @@
   },
   "seed": 20261224,
   "appVersion": "6.0.0",
-  "commit": "0c2e1bcbc86fba9fbc3cf3faf0dfe33e9206908a",
+  "commit": "313196156e48c2e5b3427655fe0616dcf3b37abb",
   "reducedMotion": false,
   "census": {
     "scene": "home",
@@ -32,7 +32,7 @@
     "lights": 6
   },
   "subjectBox": {
-    "x": 178,
+    "x": 179,
     "y": 309,
     "w": 257,
     "h": 124
@@ -48,37 +48,37 @@
     "canvas": {
       "width": 501,
       "height": 234,
-      "uniqueColors": 1699,
+      "uniqueColors": 1710,
       "entropy": 6.98,
       "luminanceMean": 138.6,
       "luminanceStdDev": 48.5,
-      "edgeDensity": 0.1155,
-      "saturatedShare": 0.8809,
-      "largestFlatShare": 0.0786,
+      "edgeDensity": 0.115,
+      "saturatedShare": 0.8808,
+      "largestFlatShare": 0.0784,
       "highlightShare": 0.008,
-      "shadowShare": 0.0041,
+      "shadowShare": 0.0042,
       "subjectCoverage": 0.2718,
-      "subjectBboxShare": 0.6024,
+      "subjectBboxShare": 0.5992,
       "hueBins": 7,
       "subjectCoverageSource": "live-projection"
     },
     "fullFrame": {
       "width": 1280,
       "height": 800,
-      "uniqueColors": 2970,
-      "entropy": 6.32,
-      "luminanceMean": 214.7,
-      "luminanceStdDev": 41.4,
-      "edgeDensity": 0.0711,
-      "saturatedShare": 0.1875,
-      "largestFlatShare": 0.0665,
-      "highlightShare": 0.3192,
-      "shadowShare": 0.0006,
-      "subjectCoverage": 0.8182,
-      "subjectBboxShare": 0.8182,
-      "hueBins": 8
+      "uniqueColors": 2603,
+      "entropy": 6.23,
+      "luminanceMean": 217.4,
+      "luminanceStdDev": 41.6,
+      "edgeDensity": 0.0697,
+      "saturatedShare": 0.1734,
+      "largestFlatShare": 0.0698,
+      "highlightShare": 0.4054,
+      "shadowShare": 0.0005,
+      "subjectCoverage": 0.5531,
+      "subjectBboxShare": 0.5531,
+      "hueBins": 7
     },
-    "animationDelta": 0.1807,
+    "animationDelta": 0.1736,
     "tierFloors": {
       "uniqueColors": 800,
       "entropy": 5.5,
@@ -99,8 +99,8 @@
     },
     "fails": [],
     "fullFrameFails": [
-      "highlightShare 0.3192 outside 0.001-0.12",
-      "shadowShare 0.0006 outside 0.001-0.12"
+      "highlightShare 0.4054 outside 0.001-0.12",
+      "shadowShare 0.0005 outside 0.001-0.12"
     ],
     "pass": true,
     "census": {

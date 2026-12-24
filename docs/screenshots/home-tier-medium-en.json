@@ -18,7 +18,7 @@
   },
   "seed": 20261224,
   "appVersion": "6.0.0",
-  "commit": "0c2e1bcbc86fba9fbc3cf3faf0dfe33e9206908a",
+  "commit": "313196156e48c2e5b3427655fe0616dcf3b37abb",
   "reducedMotion": false,
   "census": {
     "scene": "home",
@@ -32,10 +32,10 @@
     "lights": 6
   },
   "subjectBox": {
-    "x": 802,
+    "x": 803,
     "y": 348,
     "w": 257,
-    "h": 124
+    "h": 125
   },
   "sidecar": "home-tier-medium-en.json",
   "metrics": {
@@ -48,16 +48,16 @@
     "canvas": {
       "width": 501,
       "height": 234,
-      "uniqueColors": 1905,
+      "uniqueColors": 1914,
       "entropy": 7.16,
       "luminanceMean": 91.6,
       "luminanceStdDev": 55.3,
-      "edgeDensity": 0.1546,
+      "edgeDensity": 0.1541,
       "saturatedShare": 0.9157,
-      "largestFlatShare": 0.0485,
-      "highlightShare": 0.0108,
-      "shadowShare": 0.0492,
-      "subjectCoverage": 0.2718,
+      "largestFlatShare": 0.0481,
+      "highlightShare": 0.0109,
+      "shadowShare": 0.0493,
+      "subjectCoverage": 0.274,
       "subjectBboxShare": 0.332,
       "hueBins": 7,
       "subjectCoverageSource": "live-projection"
@@ -65,20 +65,20 @@
     "fullFrame": {
       "width": 1280,
       "height": 800,
-      "uniqueColors": 2763,
-      "entropy": 5.95,
-      "luminanceMean": 49.1,
-      "luminanceStdDev": 41.2,
-      "edgeDensity": 0.0795,
-      "saturatedShare": 0.969,
-      "largestFlatShare": 0.057,
-      "highlightShare": 0.0128,
-      "shadowShare": 0.0157,
+      "uniqueColors": 2533,
+      "entropy": 5.87,
+      "luminanceMean": 47.6,
+      "luminanceStdDev": 40.8,
+      "edgeDensity": 0.0763,
+      "saturatedShare": 0.9702,
+      "largestFlatShare": 0.064,
+      "highlightShare": 0.013,
+      "shadowShare": 0.0121,
       "subjectCoverage": 0.3281,
       "subjectBboxShare": 0.3281,
-      "hueBins": 4
+      "hueBins": 3
     },
-    "animationDelta": 0.1822,
+    "animationDelta": 0.1655,
     "tierFloors": {
       "uniqueColors": 800,
       "entropy": 5.5,
@@ -99,7 +99,7 @@
     },
     "fails": [],
     "fullFrameFails": [
-      "hueBins 4 < 6"
+      "hueBins 3 < 6"
     ],
     "pass": true,
     "census": {

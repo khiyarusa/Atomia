@@ -18,7 +18,7 @@
   },
   "seed": 20261224,
   "appVersion": "6.0.0",
-  "commit": "0c2e1bcbc86fba9fbc3cf3faf0dfe33e9206908a",
+  "commit": "313196156e48c2e5b3427655fe0616dcf3b37abb",
   "reducedMotion": false,
   "census": {
     "scene": "quiz",
@@ -32,10 +32,10 @@
     "lights": 6
   },
   "subjectBox": {
-    "x": 882,
+    "x": 881,
     "y": 348,
     "w": 255,
-    "h": 191
+    "h": 190
   },
   "sidecar": "quiz-fa.json",
   "metrics": {
@@ -48,28 +48,28 @@
     "canvas": {
       "width": 420,
       "height": 216,
-      "uniqueColors": 1988,
+      "uniqueColors": 2008,
       "entropy": 7.39,
       "luminanceMean": 110.2,
       "luminanceStdDev": 67,
-      "edgeDensity": 0.2235,
-      "saturatedShare": 0.7955,
+      "edgeDensity": 0.2223,
+      "saturatedShare": 0.7954,
       "largestFlatShare": 0.0441,
       "highlightShare": 0.0207,
-      "shadowShare": 0.053,
-      "subjectCoverage": 0.5369,
-      "subjectBboxShare": 0.8095,
+      "shadowShare": 0.0531,
+      "subjectCoverage": 0.5341,
+      "subjectBboxShare": 0.8194,
       "hueBins": 7,
       "subjectCoverageSource": "live-projection"
     },
     "fullFrame": {
       "width": 1280,
       "height": 800,
-      "uniqueColors": 2393,
+      "uniqueColors": 2416,
       "entropy": 5.09,
       "luminanceMean": 39.3,
       "luminanceStdDev": 36,
-      "edgeDensity": 0.0791,
+      "edgeDensity": 0.079,
       "saturatedShare": 0.9706,
       "largestFlatShare": 0.1565,
       "highlightShare": 0.0049,
@@ -78,7 +78,7 @@
       "subjectBboxShare": 0.0902,
       "hueBins": 2
     },
-    "animationDelta": 0.2042,
+    "animationDelta": 0.1975,
     "tierFloors": {
       "uniqueColors": 800,
       "entropy": 5.5,
