@@ -55,6 +55,33 @@ function getGlowTexture(): THREE.CanvasTexture {
   return tex;
 }
 
+let labShadowTexture: THREE.CanvasTexture | null = null;
+function getLabShadowTexture(): THREE.CanvasTexture {
+  if (labShadowTexture) return labShadowTexture;
+  const canvas = document.createElement("canvas");
+  canvas.width = 128; canvas.height = 128;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    const g = ctx.createRadialGradient(64, 64, 4, 64, 64, 64);
+    g.addColorStop(0, "rgba(0,0,0,0.95)"); g.addColorStop(0.5, "rgba(0,0,0,0.62)"); g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  labShadowTexture = tex;
+  return tex;
+}
+function addLabContactShadow(parent: THREE.Object3D, x: number, y: number, z: number, scale: number): THREE.Mesh {
+  const geo = new THREE.CircleGeometry(1, 28);
+  const mat = new THREE.MeshBasicMaterial({ map: getLabShadowTexture(), transparent: true, opacity: 0.92, depthWrite: false });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.position.set(x, y, z);
+  mesh.scale.setScalar(scale);
+  mesh.renderOrder = 1;
+  parent.add(mesh);
+  return mesh;
+}
+
 const PARTICLE_VERTEX = `
   attribute float aSize;
   attribute float aAlpha;
@@ -467,6 +494,11 @@ export function createReactionRenderer(container: HTMLElement, options: LabRende
   const flask = buildBeaker(1.95, 0.92, true, liquidMatB);
   const centerFlask = buildBeaker(0, 1.08, true, liquidMat);
   const vessels = [beaker, flask, centerFlask];
+  const reactionShadows = [
+    addLabContactShadow(scene, -1.95, -1.05, 0, 1.15),
+    addLabContactShadow(scene, 1.95, -1.05, 0, 1.05),
+    addLabContactShadow(scene, 0, -1.05, 0, 1.25)
+  ];
 
   const pool = new ParticlePool(particleCapForTier(stage.getTier()));
   pool.gravity = 0.0; pool.drag = 0.05;
@@ -603,7 +635,7 @@ export function createReactionRenderer(container: HTMLElement, options: LabRende
     resize() { stage.resize(); },
     captureImage() { return stage.renderer.domElement.toDataURL("image/png"); },
     getStats() { return { drawCalls: stage.renderer.info.render.calls, triangles: stage.renderer.info.render.triangles, geometries: stage.renderer.info.memory.geometries, textures: stage.renderer.info.memory.textures }; },
-    dispose() { stage.dispose(); pool.dispose(); glassMat.dispose(); liquidMat.dispose(); liquidMatB.dispose(); flameGeo.dispose(); flameMat.dispose(); for (const g of geos) g.dispose(); for (const m of mats) m.dispose(); }
+    dispose() { stage.dispose(); pool.dispose(); glassMat.dispose(); liquidMat.dispose(); liquidMatB.dispose(); flameGeo.dispose(); flameMat.dispose(); for (const sh of reactionShadows) { sh.geometry.dispose(); (sh.material as THREE.Material).dispose(); } for (const g of geos) g.dispose(); for (const m of mats) m.dispose(); }
   };
 }
 
@@ -641,6 +673,7 @@ export function createStatesRenderer(container: HTMLElement, options: LabRendere
   const baseGeo = new THREE.CylinderGeometry(2.28, 2.35, 0.16, 40);
   const baseMat = new THREE.MeshStandardMaterial({ color: 0x12224a, roughness: 0.25, metalness: 0.5, envMapIntensity: 1.0 });
   const base = new THREE.Mesh(baseGeo, baseMat); base.position.y = -1.2; base.receiveShadow = true; scene.add(base);
+  const statesShadow = addLabContactShadow(scene, 0, -1.31, 0, 3.4);
   const glowGeo = new THREE.TorusGeometry(2.2, 0.035, 8, 48);
   const glowMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false });
   const glowRing = new THREE.Mesh(glowGeo, glowMat); glowRing.rotation.x = Math.PI / 2; glowRing.position.y = -1.1; scene.add(glowRing);
@@ -806,7 +839,7 @@ export function createStatesRenderer(container: HTMLElement, options: LabRendere
     resize() { stage.resize(); },
     captureImage() { return stage.renderer.domElement.toDataURL("image/png"); },
     getStats() { return { drawCalls: stage.renderer.info.render.calls, triangles: stage.renderer.info.render.triangles, geometries: stage.renderer.info.memory.geometries, textures: stage.renderer.info.memory.textures }; },
-    dispose() { stage.dispose(); pool.dispose(); mesh.geometry.dispose(); atomMat.dispose(); chamberGeo.dispose(); glassMat.dispose(); baseGeo.dispose(); baseMat.dispose(); glowGeo.dispose(); glowMat.dispose(); }
+    dispose() { stage.dispose(); pool.dispose(); mesh.geometry.dispose(); atomMat.dispose(); chamberGeo.dispose(); glassMat.dispose(); baseGeo.dispose(); baseMat.dispose(); glowGeo.dispose(); glowMat.dispose(); statesShadow.geometry.dispose(); (statesShadow.material as THREE.Material).dispose(); }
   };
 }
 
@@ -845,6 +878,7 @@ export function createSandboxRenderer(container: HTMLElement, options: LabRender
   });
   const containerGroup = new THREE.Group();
   scene.add(containerGroup);
+  const sandboxShadow = addLabContactShadow(scene, 0, -1.69, 0, 4.6);
   const vesselGeos: THREE.BufferGeometry[] = [];
   let vesselMesh: THREE.Mesh | null = null;
   let containerKind = "";
@@ -984,6 +1018,7 @@ export function createSandboxRenderer(container: HTMLElement, options: LabRender
     getStats() { return { drawCalls: stage.renderer.info.render.calls, triangles: stage.renderer.info.render.triangles, geometries: stage.renderer.info.memory.geometries, textures: stage.renderer.info.memory.textures }; },
     dispose() {
       stage.dispose(); pool.dispose();
+      sandboxShadow.geometry.dispose(); (sandboxShadow.material as THREE.Material).dispose();
       atomGeo.dispose(); atomMat.dispose(); bondGeo.dispose(); bondMat.dispose(); glassMat.dispose();
       for (const g of vesselGeos) g.dispose();
     }

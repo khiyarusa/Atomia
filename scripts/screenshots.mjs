@@ -129,13 +129,7 @@ async function tierShots(page, lang) {
     await page.goto(`http://127.0.0.1:4173/?quality=${tier}`, { waitUntil: "networkidle" });
     await page.waitForSelector(".doors");
     await page.waitForTimeout(500);
-    await page.locator('.door[data-mode="gallery"]').click();
-    await page.locator('[role="tab"]').nth(1).click();
-    await waitScene(page, ".gallery-featured", 20000);
-    await page.waitForTimeout(750);
-    await page.locator(".gallery-card .chip").nth(1).click();
-    await waitScene(page, ".stage-panel .molecule-canvas");
-    await page.waitForTimeout(1000);
+    await buildWater(page);
     await shot(page, `builder-tier-${tier}-${lang}.png`, { sceneSelector: ".stage-panel .molecule-canvas canvas", motion: true, meta: { sceneId: "builder", tier, theme: "dark", lang } });
     await goHome(page);
     await waitScene(page, ".home-hero-molecule", 20000);

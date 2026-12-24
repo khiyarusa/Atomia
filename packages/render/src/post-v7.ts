@@ -7,6 +7,7 @@ import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
 import { BokehPass } from "three/examples/jsm/postprocessing/BokehPass.js";
+import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import type { QualityTier } from "./quality";
 import { qualityProfile } from "./quality";
 
@@ -49,6 +50,9 @@ export function createPostPipeline(renderer: THREE.WebGLRenderer, scene: THREE.S
     vignettePass.uniforms.strength.value = 0.26;
     composer.addPass(vignettePass);
   }
+  // Stage 75 fix: final OutputPass applies ACES tone mapping + sRGB encoding after the linear composer chain.
+  const outputPass = new OutputPass();
+  composer.addPass(outputPass);
   let passes = composer.passes.length;
   return {
     render() { composer.render(); },
@@ -64,7 +68,7 @@ export function createPostPipeline(renderer: THREE.WebGLRenderer, scene: THREE.S
     },
     getStats() { return { bloom: Boolean(bloomPass), dof: Boolean(dofPass), vignette: Boolean(vignettePass), passes }; },
     dispose() {
-      bloomPass?.dispose(); dofPass?.dispose(); vignettePass?.dispose();
+      bloomPass?.dispose(); dofPass?.dispose(); vignettePass?.dispose(); outputPass.dispose();
       composer.dispose();
       passes = 0;
     }

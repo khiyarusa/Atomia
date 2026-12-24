@@ -178,6 +178,29 @@ export function createLabEnvironment(renderer: THREE.WebGLRenderer, scene: THREE
   const pinkLiquidMat = liquidMat.clone();
   pinkLiquidMat.color.set(0xf472b6); pinkLiquidMat.emissive.set(0x9d174d); pinkLiquidMat.emissiveIntensity = 0.55;
   glassMaterials.push(pinkLiquidMat);
+  const shadowCanvas = document.createElement("canvas");
+  shadowCanvas.width = 64; shadowCanvas.height = 64;
+  {
+    const sctx = shadowCanvas.getContext("2d");
+    if (sctx) {
+      const g = sctx.createRadialGradient(32, 32, 2, 32, 32, 32);
+      g.addColorStop(0, "rgba(0,0,0,0.92)"); g.addColorStop(0.55, "rgba(0,0,0,0.55)"); g.addColorStop(1, "rgba(0,0,0,0)");
+      sctx.fillStyle = g; sctx.fillRect(0, 0, 64, 64);
+    }
+  }
+  const shadowTexture = new THREE.CanvasTexture(shadowCanvas);
+  const contactShadowMat = new THREE.MeshBasicMaterial({ map: shadowTexture, transparent: true, opacity: 0.9, depthWrite: false });
+  glassMaterials.push(contactShadowMat);
+  const contactShadowGeo = new THREE.CircleGeometry(1, 24);
+  glassGeometries.push(contactShadowGeo);
+  const addPropShadow = (holder: THREE.Group, radius: number) => {
+    const shadow = new THREE.Mesh(contactShadowGeo, contactShadowMat);
+    shadow.rotation.x = -Math.PI / 2;
+    shadow.scale.setScalar(radius);
+    shadow.position.y = 0.015;
+    shadow.renderOrder = 1;
+    holder.add(shadow);
+  };
   const greenLiquidMat = liquidMat.clone();
   greenLiquidMat.color.set(0x34d399); greenLiquidMat.emissive.set(0x047857); greenLiquidMat.emissiveIntensity = 0.55;
   glassMaterials.push(greenLiquidMat);
@@ -205,6 +228,7 @@ export function createLabEnvironment(renderer: THREE.WebGLRenderer, scene: THREE
       surface.rotation.x = -Math.PI / 2; surface.position.y = 0.74; holder.add(surface);
       glassGeometries.push(surfaceGeo);
     }
+    addPropShadow(holder, 0.95);
     holder.position.set(x, 0, z);
     holder.scale.setScalar(scale);
     glassGroup.add(holder);
@@ -220,6 +244,7 @@ export function createLabEnvironment(renderer: THREE.WebGLRenderer, scene: THREE
     const liq = new THREE.Mesh(liqGeo, mat);
     liq.scale.set(1, 0.72, 1); liq.position.y = 0.54; holder.add(liq);
     glassGeometries.push(bodyGeo, neckGeo, liqGeo);
+    addPropShadow(holder, 1.0);
     holder.position.set(x, 0, z);
     holder.scale.setScalar(scale);
     glassGroup.add(holder);
@@ -229,6 +254,43 @@ export function createLabEnvironment(renderer: THREE.WebGLRenderer, scene: THREE
   addBeaker(-4.4, -4.4, 1.45, false, greenLiquidMat);
   addFlask(4.3, -4.8, 1.55, true, amberLiquidMat);
   addBeaker(0.6, -5.6, 1.2, true, pinkLiquidMat);
+  // Stage 75 — colourful periodic-table wall poster behind the bench (plan §3.5 set dressing).
+  const posterCanvas = document.createElement("canvas");
+  posterCanvas.width = 512; posterCanvas.height = 280;
+  {
+    const pctx = posterCanvas.getContext("2d");
+    if (pctx) {
+      pctx.fillStyle = "#0c1630"; pctx.fillRect(0, 0, 512, 280);
+      const hues = [0, 28, 52, 92, 140, 172, 205, 232, 262, 292, 322];
+      const cols = 11, rows = 5, pad = 12;
+      const tw = (512 - pad * 2 - (cols - 1) * 5) / cols;
+      const th = (280 - pad * 2 - 52 - (rows - 1) * 5) / rows;
+      pctx.fillStyle = "#e2e8f0";
+      pctx.fillRect(pad, pad, 150, 16);
+      pctx.font = "bold 15px system-ui, sans-serif";
+      pctx.fillText("PERIODIC TABLE", pad, 62);
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const hue = hues[(c + r * 3) % hues.length];
+          const light = r === 0 ? 58 : r === 4 ? 46 : 52;
+          pctx.fillStyle = `hsl(${hue} 82% ${light}%)`;
+          const x = pad + c * (tw + 5);
+          const y = pad + 50 + r * (th + 5);
+          pctx.fillRect(x, y, tw, th);
+          pctx.fillStyle = "rgba(255,255,255,0.82)";
+          pctx.fillRect(x + 5, y + th - 12, Math.max(8, tw - 16), 4);
+        }
+      }
+    }
+  }
+  const posterTexture = new THREE.CanvasTexture(posterCanvas);
+  posterTexture.colorSpace = THREE.SRGBColorSpace;
+  const posterMat = new THREE.MeshBasicMaterial({ map: posterTexture, transparent: true, opacity: 0.6 });
+  const posterGeo = new THREE.PlaneGeometry(18, 9.8);
+  const poster = new THREE.Mesh(posterGeo, posterMat);
+  poster.position.set(0, 1.6, -11.5);
+  group.add(poster);
+
   const benchGrid = new THREE.GridHelper(28, 18, 0x7dd3fc, 0x60a5fa);
   const benchGridMat = benchGrid.material as THREE.Material;
   benchGridMat.transparent = true; benchGridMat.opacity = 0.16; benchGridMat.depthWrite = false;
@@ -302,7 +364,8 @@ export function createLabEnvironment(renderer: THREE.WebGLRenderer, scene: THREE
     benchGrid.geometry.dispose(); benchGridMat.dispose();
     for (const geo of glassGeometries) geo.dispose();
     for (const mat of glassMaterials) mat.dispose();
-    nightTexture.dispose(); dayTexture.dispose();
+    nightTexture.dispose(); dayTexture.dispose(); shadowTexture.dispose();
+    posterGeo.dispose(); posterMat.dispose(); posterTexture.dispose();
     envTexture?.dispose();
     envTarget?.dispose();
     scene.background = null;
