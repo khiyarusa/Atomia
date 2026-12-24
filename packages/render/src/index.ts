@@ -9,3 +9,4 @@ export * from "./materials-v7";
 export * from "./post-v7";
 export * from "./camera-presets";
 export * from "./geometry-cache";
+export * from "./living-v7";

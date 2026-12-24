@@ -23,13 +23,14 @@ export function ReactionsLab({ lang, initialPair = null }: { lang: Lang; initial
   const [prediction, setPrediction] = useState<"yes" | "no" | null>(null);
   const [temperature, setTemperature] = useState(298);
   const [catalogCategory, setCatalogCategory] = useState("all");
+  const [timeline, setTimeline] = useState<number | null>(null);
   function nameFor(formula: string): string { return compoundByFormula(formula)?.name[lang] ?? formula; }
   function mix(a = first, b = second) {
     if (!a) return;
     const candidates = b && b !== a ? findReactions([a, b]) : (!b ? findReactions([a]) : []);
     const found = candidates[0] ?? null;
     playSound(found ? "mix" : "soft");
-    setResult(found); setPathways(candidates); setTried(true); setAnimationKey((key) => key + 1); setCopied(false);
+    setResult(found); setPathways(candidates); setTried(true); setAnimationKey((key) => key + 1); setCopied(false); setTimeline(null);
     if (found) setDiscovered(markReactionDiscovered(found.id).filter((id) => reactions.some((reaction) => reaction.id === id)));
   }
   function pick(a: string, b: string) { setFirst(a); setSecond(b); setPrediction(null); mix(a, b); }
@@ -45,10 +46,12 @@ export function ReactionsLab({ lang, initialPair = null }: { lang: Lang; initial
   function replayAnimation() {
     if (!result) return;
     playSound("mix");
+    setTimeline(null);
     setAnimationKey((key) => key + 1);
   }
   function choosePathway(reaction: ReactionDataLike) {
     setResult(reaction);
+    setTimeline(null);
     setAnimationKey((key) => key + 1);
     setCopied(false);
     setDiscovered(markReactionDiscovered(reaction.id).filter((id) => reactions.some((item) => item.id === id)));
@@ -103,12 +106,31 @@ export function ReactionsLab({ lang, initialPair = null }: { lang: Lang; initial
             active={Boolean(result)}
             lang={lang}
             energyDirection={result?.energyDirection ?? "neutral"}
+            timeline={timeline}
           />
           <div className="reaction-bottles sr-only" dir="ltr">{first}{second ? ` + ${second}` : ""}</div>
           {result && (
             <div className="effect-badges" aria-hidden="true">
               {result.effects.map((item) => <span key={item} className="effect-badge">{t(`effect_${item}` as StringKey, lang)}</span>)}
               <span className="effect-badge pace-badge">{t(`pace_${fx.pace}` as StringKey, lang)} · {isolateLtr(`${formatNumber(fx.rate, lang, 1)}×`)}</span>
+            </div>
+          )}
+          {result && (
+            <div className="reaction-timeline" role="group" aria-label={t("reactionTimelineTitle", lang)}>
+              <input
+                type="range" min={0} max={100} step={5}
+                value={Math.round((timeline ?? 0.5) * 100)}
+                onChange={(event) => setTimeline(Number(event.target.value) / 100)}
+                aria-label={t("reactionTimelineScrub", lang)}
+                aria-valuetext={`${Math.round((timeline ?? 0.5) * 100)}%`}
+              />
+              <button className="chip small-chip" onClick={() => setTimeline(timeline === null ? 0.5 : null)}>
+                {timeline === null ? t("reactionTimelinePause", lang) : t("reactionTimelinePlay", lang)}
+              </button>
+              <button className="chip small-chip" onClick={() => setTimeline(Math.min(1, Math.round(((timeline ?? 0.5) + 0.1) * 100) / 100))}>
+                {t("reactionTimelineStep", lang)}
+              </button>
+              <span className="muted small">{t("reactionTimelineHint", lang)}</span>
             </div>
           )}
         </section>

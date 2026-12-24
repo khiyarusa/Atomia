@@ -24,6 +24,18 @@ describe("stage 64 reactions, states and sandbox living cues", () => {
     expect(container.querySelector(".reaction-stage")?.className).toContain("phase-");
   });
 
+  it("reaction teaching timeline pauses and steps through the reaction (stage 73)", async () => {
+    render(<ReactionsLab lang="en" />);
+    fireEvent.click(screen.getByRole("button", { name: "Mix!" }));
+    const slider = await screen.findByRole("slider", { name: "Scrub reaction steps" });
+    const pause = screen.getByRole("button", { name: "Pause" });
+    expect(slider).toBeTruthy();
+    fireEvent.click(pause);
+    expect(screen.getByRole("button", { name: "Play" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Step +10%" }));
+    expect((slider as HTMLInputElement).value).toBe("60");
+  });
+
   it("deep-linked reaction pair mixes automatically", async () => {
     const { container } = render(<ReactionsLab lang="en" initialPair={["H2", "O2"]} />);
     await waitFor(() => expect(container.querySelector(".equation")?.textContent).toContain("2H2 + O2 → 2H2O"));

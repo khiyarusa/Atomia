@@ -5,6 +5,7 @@ import { formatNumber, isolateLtr, t, type Lang, type StringKey } from "@atomia/
 import { markStatesTried, statesTried } from "./modeProgress";
 import { GuidedHint } from "./GuidedHint";
 import { StateScene } from "./StateScene";
+import { stateParticleCount, stateSpeedFactor } from "@atomia/render";
 interface Substance { id: string; name: LocalizedText; symbol: string; color: string; melting: number; boiling: number; }
 function fromElement(symbol: string): Substance | null {
   const el = elementBySymbol(symbol);
@@ -53,9 +54,9 @@ export function StatesLab({ lang }: { lang: Lang }) {
     }
   }, [phase]);
   const volume = idealGasVolume(moles, temperature, pressure);
-  const particleCount = phase === "solid" || phase === "liquid" ? 28 : 34;
+  const particleCount = stateParticleCount(phase);
   const seed = substance.id.length;
-  const speedFactor = Math.max(0.35, Math.min(2.6, temperature / 298));
+  const speedFactor = stateSpeedFactor(temperature);
   const rangeMax = Math.max(1200, Math.ceil((substance.boiling + 300) / 100) * 100);
   const gasChart = useMemo(() => {
     const samples: Array<{ t: number; v: number }> = [];

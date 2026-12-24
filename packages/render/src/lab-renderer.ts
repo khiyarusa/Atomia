@@ -9,6 +9,7 @@ import { AdaptiveQuality, deviceTierHint, particleCapForTier, qualityProfile, ty
 import { nextRenderScale } from "./scaling";
 import { createAtomMaterial } from "./materials-v7";
 import { cameraPreset } from "./camera-presets";
+import { ambientDustForTier, stateSpacingFactor } from "./living-v7";
 
 export interface LabRendererOptions {
   reducedMotion?: boolean;
@@ -221,6 +222,40 @@ function createStageCore(container: HTMLElement, options: LabRendererOptions, ca
   const env = createLabEnvironment(renderer, scene, theme, hintTier !== "low");
   let currentTheme: LabTheme = theme;
 
+  // Stage 73 — ambient dust motes (plan §3.4): pooled Points, tier-budgeted, quiet under reduced motion.
+  const MAX_DUST = 220;
+  const dustPositions = new Float32Array(MAX_DUST * 3);
+  {
+    let seed = 4242;
+    const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    for (let i = 0; i < MAX_DUST; i++) {
+      const radius = 2.5 + rand() * 8.5;
+      const angle = rand() * Math.PI * 2;
+      dustPositions[i * 3] = Math.cos(angle) * radius;
+      dustPositions[i * 3 + 1] = -2.4 + rand() * 7.2;
+      dustPositions[i * 3 + 2] = Math.sin(angle) * radius * 0.7 - 2.0;
+    }
+  }
+  const dustGeometry = new THREE.BufferGeometry();
+  dustGeometry.setAttribute("position", new THREE.BufferAttribute(dustPositions, 3));
+  const dustMaterial = new THREE.PointsMaterial({
+    size: 0.12, map: getGlowTexture(), transparent: true, opacity: 0.42,
+    blending: THREE.AdditiveBlending, depthWrite: false, color: 0xbfe6ff
+  });
+  const dustPoints = new THREE.Points(dustGeometry, dustMaterial);
+  dustPoints.frustumCulled = false;
+  dustPoints.renderOrder = -2;
+  scene.add(dustPoints);
+  let dustSpeed = 0.65;
+  function applyDust(tier: QualityTier) {
+    const spec = ambientDustForTier(tier);
+    dustGeometry.setDrawRange(0, Math.min(MAX_DUST, spec.count));
+    dustMaterial.size = spec.size;
+    dustMaterial.opacity = spec.opacity;
+    dustSpeed = spec.speed;
+  }
+  applyDust(hintTier);
+
   const initialTier = hintTier;
   const adaptive = new AdaptiveQuality({ initial: initialTier, dwellMs: 10_000 });
   let currentTier: QualityTier = adaptive.getTier();
@@ -251,6 +286,7 @@ function createStageCore(container: HTMLElement, options: LabRendererOptions, ca
     renderScale = tier === "low" ? 0.65 : 1;
     env.setShadows(profile.shadows, profile.shadowMapSize);
     env.setPropDensity(profile.propDensity);
+    applyDust(tier);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, profile.pixelRatioCap));
     for (const listener of qualityListeners) listener(profile);
     resize();
@@ -284,6 +320,7 @@ function createStageCore(container: HTMLElement, options: LabRendererOptions, ca
         const profile = qualityProfile(currentTier);
         env.setShadows(profile.shadows, profile.shadowMapSize);
         env.setPropDensity(profile.propDensity);
+        applyDust(currentTier);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, profile.pixelRatioCap) * renderScale);
         for (const listener of qualityListeners) listener(profile);
         options.onQualityChange?.(currentTier);
@@ -299,6 +336,10 @@ function createStageCore(container: HTMLElement, options: LabRendererOptions, ca
     }
     const nextTheme: LabTheme = typeof document !== "undefined" && (document.documentElement.dataset.labTheme === "day" || document.documentElement.dataset.theme === "light") ? "day" : "night";
     if (nextTheme !== currentTheme) { currentTheme = nextTheme; env.setTheme(currentTheme); }
+    if (!reducedMotion && !document.hidden) {
+      dustPoints.rotation.y += dt * 0.012 * dustSpeed;
+      dustPoints.position.y = Math.sin(elapsed * 0.11) * 0.12;
+    }
     controls.update(dt);
     loopCallback(dt, elapsed);
     renderer.render(scene, camera);
@@ -325,6 +366,8 @@ function createStageCore(container: HTMLElement, options: LabRendererOptions, ca
       window.removeEventListener("wheel", markInteraction);
       window.removeEventListener("pointerdown", markInteraction);
       env.dispose();
+      dustGeometry.dispose();
+      dustMaterial.dispose();
       controls.dispose();
       renderer.dispose();
       try { renderer.forceContextLoss(); } catch { /* ignore */ }
@@ -348,6 +391,8 @@ export interface ReactionRenderState {
   colorWave: boolean;
   shimmer: number;
   energyDirection?: "exothermic" | "endothermic" | "neutral";
+  /** Stage 73 teaching timeline: 0..1 scrubs the reaction progression; null/undefined plays live. */
+  timeline?: number | null;
 }
 export interface ReactionRenderer {
   setReaction(state: ReactionRenderState): void;
@@ -432,7 +477,7 @@ export function createReactionRenderer(container: HTMLElement, options: LabRende
 
   let reaction: ReactionRenderState = {
     active: false, effects: [], rate: 0.9, glow: 0.25, color: "#38bdf8", temperature: 298,
-    steam: false, colorWave: false, shimmer: 0, energyDirection: "neutral"
+    steam: false, colorWave: false, shimmer: 0, energyDirection: "neutral", timeline: null
   };
   const tmpColor = new THREE.Color();
   const coldTint = new THREE.Color(0x93c5fd);
@@ -451,7 +496,11 @@ export function createReactionRenderer(container: HTMLElement, options: LabRende
     const t = elapsed;
     const color = reaction.color || "#38bdf8";
     const endothermic = reaction.energyDirection === "endothermic";
-    if (reaction.active) {
+    const scrubbing = reaction.timeline !== null && reaction.timeline !== undefined && reaction.active;
+    if (scrubbing) {
+      activeAge = Math.max(0, Math.min(1, reaction.timeline as number)) * 2.4;
+      wasActive = true;
+    } else if (reaction.active) {
       if (!wasActive) activeAge = 0;
       activeAge += dt;
       wasActive = true;
@@ -490,7 +539,8 @@ export function createReactionRenderer(container: HTMLElement, options: LabRende
 
     // Data-driven emitters: rate ties spawn frequency to reaction rate.
     const rate = Math.max(0.35, reaction.rate * (endothermic ? 0.65 : 1));
-    spawnCarry += dt * rate * 26;
+    const stepDt = scrubbing ? 0 : dt;
+    spawnCarry += stepDt * rate * 26;
     const spawns = Math.min(spawnCap, Math.floor(spawnCarry));
     spawnCarry -= spawns;
     if (reaction.active && spawns > 0) {
@@ -537,7 +587,7 @@ export function createReactionRenderer(container: HTMLElement, options: LabRende
           0, 0.3 + fxRand() * 0.2, 0, 1.1 + fxRand() * 0.6, 6 + fxRand() * 6, 0.65, 0.9, 1.0);
       }
     }
-    pool.update(dt);
+    pool.update(stepDt);
     if (stage.reducedMotion) pool.update(0);
   });
 
@@ -659,7 +709,7 @@ export function createStatesRenderer(container: HTMLElement, options: LabRendere
     smoothedPressure += (Math.max(0.2, Math.min(10, state.pressure)) - smoothedPressure) * blend;
     targetColor.set(state.color || "#38bdf8");
     currentVisualColor.lerp(targetColor, Math.min(1, dt * 4));
-    const speed = (0.35 + smoothedEnergy * 2.2) * Math.max(0.45, Math.min(2.4, state.speedFactor)) * (stage.reducedMotion ? 0.25 : 1);
+    const speed = (0.35 + smoothedEnergy * 2.2) * Math.max(0.45, Math.min(2.4, state.speedFactor)) * (stage.reducedMotion ? 0 : 1);
     if (state.substanceKey !== seededKey) seedPositions(state.substanceKey, state.phase);
     if (state.phase !== previousPhase) {
       previousPhase = state.phase;
@@ -670,10 +720,11 @@ export function createStatesRenderer(container: HTMLElement, options: LabRendere
           0.8 + fxRand() * 0.5, 14 + fxRand() * 12, currentVisualColor.r, currentVisualColor.g, currentVisualColor.b);
       }
     }
-    const squeeze = 1 / Math.sqrt(smoothedPressure);
+    const spacing = stateSpacingFactor(state.temperature, state.pressure);
+    const squeeze = 1 / spacing;
     const phase = state.phase;
     const wallR = 1.72 * Math.min(1.08, squeeze);
-    const jiggle = 0.04 + smoothedTemp * 0.18;
+    const jiggle = stage.reducedMotion ? 0.01 : 0.04 + smoothedTemp * 0.18;
     for (let i = 0; i < activeCount; i++) {
       const ix = i * 3, iy = ix + 1, iz = ix + 2;
       const phaseOffset = i * 1.7;
