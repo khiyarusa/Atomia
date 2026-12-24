@@ -52,3 +52,18 @@ Profile: CI weak-system profile — headless Chromium SwiftShader (no GPU), 4× 
 
 - SwiftShader numbers are much slower than any real integrated GPU; CI gates are stall detectors. The hardware weak-tier target (≤33 ms p95) is reported in docs, not faked as measured in CI.
 - Hot-loop benchmark (`npm run bench:hotloops`, `packages/render/src/hotloop.bench.test.ts`): TS sandbox step and layout meet budget; no Rust/WASM rewrite without a measured win.
+
+## Stage 67 implementation & gates
+
+- Enforced: `fxParticleCap` 500/2000/6000 per tier (`particleCapForTier`), soak growth ≤ 30 MB, mode switch
+  median ≤ 300 ms (home card click → skeleton/room main), bundle initial ≤ 300 KB gzip / total ≤ 1.5 MB,
+  TTI ≤ 2.5 s, FCP ≤ 3.5 s, heap ≤ 180 MB, weak p95 ≤ 300 ms software ceiling, molecule draw calls ≤ 60,
+  tier FPS floors, Three.js not in initial chunks, installer size budget in release workflow.
+- Battery saver toggle in Settings forces Lite profile + weak flag (tested) with identical chemistry.
+- Zero-allocation/instrumentation: `npm run bench:hotloops` (sandbox 300-particle step ~4 ms/step ≤ 8 ms,
+  layout ~1.6 ms/call ≤ 8 ms); TS kept because it meets budget (documented stage 56 decision).
+- Disposal: renderers dispose geometries/materials/textures and call `forceContextLoss`; soak switches
+  modes 56 times over 5 minutes measuring peak heap growth (last run 0 B).
+- Weak vs high parity: CI keeps `builder-tier-low/medium/high/ultra` screenshots in fa/en + anti-paper proof;
+  weak tier only reduces particles/shadows/segments/pixel ratio, never labels/colors/chemistry.
+- Final v6 measured numbers are recorded in PROGRESS from the green CI run after stage 67/68.

@@ -103,3 +103,30 @@ Patterns recorded per screen (trigger → anchor → settle). Source: open-ui pa
   and angles from the idealized layout with an explicit "not lab-measured geometry" note.
 - CI baseline refresh: visual-diff accepts an opt-in `workflow_dispatch` input `refresh_baselines=true`
   (still runs anti-paper proof and uploads artifacts; normal push/PR runs stay strict at 10%).
+
+## Stage 67 — Weak-system performance decisions
+
+- Perf CI now enforces the plan table: soak heap growth ≤ 30 MB (was 128 MB; measured 0 B),
+  mode switch perceived latency ≤ 300 ms (click on home mode card → Suspense skeleton/room main replaces
+  home `main`), alongside existing bundle, TTI, FCP, heap, weak p95 software ceiling, draw-call and tier
+  floor gates. Particle caps 500/2000/6000 are enforced by `particleCapForTier` tests and used by all
+  three pooled lab scenes.
+- Settings adds a Battery saver toggle (persisted `atomia.batterySaver=on`): forces `preferredQuality()`
+  to `low`, sets `data-weak="1"` (less blur/ambient motion), turns off decorative CSS animations, while
+  chemistry and content stay identical. Manual quality override, auto FPS watchdog hysteresis (existing
+  `AdaptiveQuality` cooldown) and plain-language quality hint remain in the same Motion & quality group.
+- Code splitting unchanged (Three.js lazy chunk, per-mode lazy routes, data lazy on Home/palette, worker
+  layout for >8 atoms, gallery thumbnails deferred 30 ms); no new runtime dependencies were added in v6.
+  Disposal paths call `forceContextLoss`/dispose per existing v5 audit and soak exercises 56 mode switches.
+
+## Stage 68 — Accessibility, i18n & visual proof decisions
+
+- Dialog focus trap (`trapFocus` in Feedback.tsx) applied to Confirm, Settings, Help and Command Palette;
+  `?` toggles a localized shortcuts dialog; Esc restores focus to trigger.
+- Builder hard cap 500 atoms in the store with plain fa/en message; no crash, no silent data loss.
+- Test gates: catalog parity + Persian script, no literal placeholder/aria-label/default-name strings,
+  no TODO/FIXME in shipped source, cap/focus/help/rapid-click hostile tests.
+- CI artifact `a11y-visual`: mobile 390×844 screenshots of home + 8 modes in en/fa (Lite + battery saver
+  deterministic) and deuteranopia/protanopia simulations from CI home captures with color richness
+  assertions. NVDA/VoiceOver human testing remains an honest manual checklist (shared CI box has no
+  screen-reader session).

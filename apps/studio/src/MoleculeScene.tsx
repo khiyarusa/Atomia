@@ -9,6 +9,7 @@ const TIERS: Tier[] = ["low", "medium", "high", "ultra"];
 export function preferredQuality(): "auto" | Tier {
   if (typeof window === "undefined") return "auto";
   try {
+    if (localStorage.getItem("atomia.batterySaver") === "on") return "low";
     const query = new URLSearchParams(window.location.search).get("quality");
     if (query && (TIERS as string[]).includes(query)) return query as Tier;
     const stored = localStorage.getItem("atomia.quality");

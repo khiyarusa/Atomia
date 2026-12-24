@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { t, type Lang, type ModeId, type StringKey } from "@atomia/ui";
-import { ConfirmDialog } from "./Feedback";
+import { ConfirmDialog, trapFocus } from "./Feedback";
 import { pushToast } from "./toast";
+import { Toggle } from "./uiPrimitives";
 
 const TIERS: Array<{ value: string; key: StringKey }> = [
   { value: "auto", key: "autoQuality" },
@@ -17,15 +18,20 @@ export function SettingsDialog({ open, lang, theme, labTheme, soundOn, onClose, 
   onNavigate: (mode: ModeId) => void; onReplayTour: () => void;
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const previousFocus = useRef<Element | null>(null);
   const [quality, setQuality] = useState("auto");
+  const [batterySaver, setBatterySaver] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
   useEffect(() => {
     if (!open) return;
     previousFocus.current = typeof document !== "undefined" ? document.activeElement : null;
-    try { setQuality(localStorage.getItem("atomia.quality") ?? "auto"); } catch { /* ignore */ }
+    try {
+      setQuality(localStorage.getItem("atomia.quality") ?? "auto");
+      setBatterySaver(localStorage.getItem("atomia.batterySaver") === "on");
+    } catch { /* ignore */ }
     closeRef.current?.focus();
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") onCloseRef.current();
@@ -43,11 +49,20 @@ export function SettingsDialog({ open, lang, theme, labTheme, soundOn, onClose, 
     try { localStorage.setItem("atomia.quality", value); } catch { /* ignore */ }
     if (typeof window !== "undefined") window.dispatchEvent(new Event("atomia-quality-change"));
   }
+  function changeBatterySaver(next: boolean) {
+    setBatterySaver(next);
+    try {
+      if (next) localStorage.setItem("atomia.batterySaver", "on");
+      else localStorage.removeItem("atomia.batterySaver");
+    } catch { /* ignore */ }
+    if (typeof window !== "undefined") window.dispatchEvent(new Event("atomia-quality-change"));
+  }
   function resetPreferences() {
     try {
-      for (const key of ["atomia.quality", "atomia.life"]) localStorage.removeItem(key);
+      for (const key of ["atomia.quality", "atomia.life", "atomia.batterySaver"]) localStorage.removeItem(key);
     } catch { /* ignore */ }
     setQuality("auto");
+    setBatterySaver(false);
     setResetOpen(false);
     if (typeof window !== "undefined") window.dispatchEvent(new Event("atomia-quality-change"));
     pushToast(t("settingsResetDone", lang), "success");
@@ -55,7 +70,8 @@ export function SettingsDialog({ open, lang, theme, labTheme, soundOn, onClose, 
   return (
     <>
       <div className="dialog-backdrop settings-backdrop" onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-        <div className="dialog settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+        <div ref={dialogRef} className="dialog settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settings-title"
+          onKeyDown={(event) => trapFocus(event, dialogRef.current)}>
           <div className="settings-head">
             <h2 id="settings-title">{t("settingsTitle", lang)}</h2>
             <button ref={closeRef} className="chip small-chip" onClick={onClose} aria-label={t("settingsClose", lang)}>{t("close", lang)}</button>
@@ -82,6 +98,7 @@ export function SettingsDialog({ open, lang, theme, labTheme, soundOn, onClose, 
                 ))}
               </div>
               <p className="muted small">{t("settingsQualityHint", lang)}</p>
+              <Toggle checked={batterySaver} onChange={changeBatterySaver} label={t("batterySaver", lang)} hint={t("batterySaverHint", lang)} />
               <div className="row-actions">
                 <button className="chip" aria-pressed={soundOn} data-action="sound" onClick={onToggleSound}>{soundOn ? "🔊" : "🔇"} {t("settingsSound", lang)}</button>
               </div>
@@ -129,6 +146,7 @@ const HELP_KEYS: StringKey[] = ["helpSearch", "helpEscape", "helpOrbit", "helpZo
 
 export function HelpDialog({ open, lang, onClose }: { open: boolean; lang: Lang; onClose: () => void }) {
   const closeRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const previousFocus = useRef<Element | null>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -147,7 +165,8 @@ export function HelpDialog({ open, lang, onClose }: { open: boolean; lang: Lang;
   if (!open) return null;
   return (
     <div className="dialog-backdrop settings-backdrop" onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-      <div className="dialog settings-dialog" role="dialog" aria-modal="true" aria-labelledby="help-title">
+      <div ref={dialogRef} className="dialog settings-dialog" role="dialog" aria-modal="true" aria-labelledby="help-title"
+        onKeyDown={(event) => trapFocus(event, dialogRef.current)}>
         <div className="settings-head">
           <h2 id="help-title">{t("helpTitle", lang)}</h2>
           <button ref={closeRef} className="chip small-chip" onClick={onClose} aria-label={t("close", lang)}>{t("close", lang)}</button>

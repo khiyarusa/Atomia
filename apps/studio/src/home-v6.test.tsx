@@ -92,6 +92,18 @@ describe("v6 stage 62 home + simplified entry", () => {
     expect(screen.getByText("Preferences reset. Your saved work is untouched.")).toBeTruthy();
   });
 
+  it("battery saver forces the Lite profile and weak-tier flag without changing lessons", async () => {
+    const { container } = render(<App />);
+    fireEvent.click(container.querySelector('[data-action="settings"]')!);
+    const battery = screen.getByRole("switch", { name: /Battery saver/ });
+    fireEvent.click(battery);
+    expect(localStorage.getItem("atomia.batterySaver")).toBe("on");
+    await waitFor(() => expect(document.documentElement.dataset.weak).toBe("1"));
+    expect(screen.getByRole("dialog", { name: "Settings" })).toBeTruthy();
+    fireEvent.click(battery);
+    expect(localStorage.getItem("atomia.batterySaver")).toBeNull();
+  });
+
   it("command palette fuzzy search finds rooms, opens settings and filters elements", async () => {
     expect(fuzzyScore("Periodic Table", "prdc")).toBeGreaterThan(0);
     expect(fuzzyScore("Periodic Table", "zzz")).toBe(-1);

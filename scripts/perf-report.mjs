@@ -14,7 +14,8 @@ const budgets = {
   interactiveMs: 2500,
   jsHeapBytes: 180 * 1024 * 1024,
   soakHeapBytes: 256 * 1024 * 1024,
-  soakGrowthBytes: 128 * 1024 * 1024,
+  soakGrowthBytes: 30 * 1024 * 1024,
+  modeSwitchMs: 300,
   lowTierFpsFloor: 1,
   weakP95TargetMs: 33,
   weakP95CeilingMs: 300,
@@ -127,8 +128,21 @@ try {
       scene: "caffeine-24-atoms"
     };
   }
-  // Long-session soak: switch through every mode several times and track JS heap ceiling.
+  // Mode switch perceived latency: home shell -> Suspense skeleton/room main (lazy room chunk).
   const soakModes = ["builder", "reactions", "periodic", "states", "sandbox", "quests", "quiz", "gallery"];
+  const modeSwitchSamples = [];
+  for (const mode of soakModes) {
+    await page.locator(".brand").click();
+    await page.waitForSelector(".doors", { timeout: 15000 });
+    const switchStart = Date.now();
+    await page.locator(`.door[data-mode="${mode}"]`).click();
+    await page.waitForFunction(() => { const main = document.querySelector("main"); return Boolean(main) && !main.classList.contains("home"); }, { timeout: 10000 }).catch(() => undefined);
+    modeSwitchSamples.push(Date.now() - switchStart);
+    await page.waitForTimeout(120);
+  }
+  const sortedSwitch = modeSwitchSamples.slice().sort((a, b) => a - b);
+  const modeSwitch = { samples: modeSwitchSamples, medianMs: sortedSwitch[Math.floor(sortedSwitch.length / 2)] ?? 0, maxMs: sortedSwitch[sortedSwitch.length - 1] ?? 0, budgetMs: budgets.modeSwitchMs };
+  // Long-session soak: switch through every mode several times and track JS heap ceiling.
   const soakStarted = Date.now();
   let soakPeakHeapBytes = homeMetrics.usedJSHeapBytes ?? 0;
   let soakCycles = 0;
@@ -151,7 +165,7 @@ try {
   const beforeChunks = bundle.chunks.filter((chunk) => chunk.initial).length;
   report.runtime = {
     wallLoadMs, interactiveMs, ...homeMetrics, lowTierFpsMeasured: fps, lowTierP95Ms: fpsStats.p95Ms,
-    moleculeStats, tierFps,
+    moleculeStats, tierFps, modeSwitch,
     soak: { durationMs: soakDurationMs, endHeapBytes: soakEndHeap, peakHeapBytes: soakPeakHeapBytes, growthBytes: soakGrowthBytes, modeSwitches: soakModes.length * soakCycles, cycles: soakCycles },
     initialChunkCount: beforeChunks, totalChunkCount: bundle.chunks.length
   };
@@ -172,7 +186,8 @@ if (report.runtime.soak.cycles < 2) report.violations.push("soak cycles < 2");
 if (report.runtime.lowTierP95Ms && report.runtime.lowTierP95Ms > budgets.weakP95CeilingMs) report.violations.push(`weak-tier p95 frame time ${report.runtime.lowTierP95Ms} ms > ${budgets.weakP95CeilingMs} ms software-GL stall ceiling (hardware target ${budgets.weakP95TargetMs} ms)`);
 if (report.runtime.usedJSHeapBytes !== null && report.runtime.usedJSHeapBytes > budgets.jsHeapBytes) report.violations.push(`JS heap ${report.runtime.usedJSHeapBytes} > ${budgets.jsHeapBytes}`);
 if (report.runtime.soak?.endHeapBytes !== null && report.runtime.soak?.endHeapBytes > budgets.soakHeapBytes) report.violations.push(`soak heap ${report.runtime.soak.endHeapBytes} > ${budgets.soakHeapBytes}`);
-if (report.runtime.soak?.growthBytes > budgets.soakGrowthBytes) report.violations.push(`soak heap growth ${report.runtime.soak.growthBytes} > ${budgets.soakGrowthBytes}`);
+if (report.runtime.soak && report.runtime.soak.growthBytes > budgets.soakGrowthBytes) report.violations.push(`soak heap growth ${report.runtime.soak.growthBytes} > ${budgets.soakGrowthBytes}`);
+if (report.runtime.modeSwitch && report.runtime.modeSwitch.medianMs > budgets.modeSwitchMs) report.violations.push(`mode switch median ${report.runtime.modeSwitch.medianMs} ms > ${budgets.modeSwitchMs} ms`);
 if (!report.runtime.lowTierFpsMeasured || report.runtime.lowTierFpsMeasured < budgets.lowTierFpsFloor) report.violations.push(`low-tier FPS ${report.runtime.lowTierFpsMeasured} < ${budgets.lowTierFpsFloor}`);
 for (const [tier, floor] of Object.entries(budgets.tierFpsFloors)) {
   const measured = report.runtime.tierFps?.[tier]?.fps;
@@ -181,7 +196,7 @@ for (const [tier, floor] of Object.entries(budgets.tierFpsFloors)) {
 if (bundle.chunks.filter((chunk) => chunk.initial).some((chunk) => /three/i.test(chunk.file))) report.violations.push("three.js chunk is loaded eagerly");
 fs.writeFileSync(path.join(root, "perf-report.json"), JSON.stringify(report, null, 2));
 const md = [
-  "# Atomia v5 performance report (weak-system profile)",
+  "# Atomia v6 performance report (weak-system profile)",
   "",
   `Generated: ${report.generatedAt}`,
   `Profile: ${report.profile}`,
@@ -199,6 +214,7 @@ const md = [
   `| Low-tier measured FPS (software WebGL) | ${report.runtime.lowTierFpsMeasured ?? "n/a"} | ≥ ${budgets.lowTierFpsFloor} |`,
   `| Weak-tier p95 frame time (software WebGL, 4× CPU; hardware target ≤ ${budgets.weakP95TargetMs} ms) | ${report.runtime.lowTierP95Ms ?? "n/a"} ms | ≤ ${budgets.weakP95CeilingMs} ms software stall ceiling |`,
   `| Molecule scene draw calls / triangles (Caffeine 24 atoms, Lite) | ${report.runtime.moleculeStats?.drawCalls ?? "n/a"} / ${report.runtime.moleculeStats?.triangles ?? "n/a"} | ≤ ${budgets.moleculeDrawCalls} calls |`,
+  `| Mode switch to skeleton/room (median, ${report.runtime.modeSwitch?.samples?.length ?? 0} switches) | ${report.runtime.modeSwitch?.medianMs ?? "n/a"} ms (max ${report.runtime.modeSwitch?.maxMs ?? "n/a"} ms) | ≤ ${budgets.modeSwitchMs} ms |`,
   "",
   "## Fixed-scene frame budget per tier (Caffeine, 24 atoms)",
   "",
