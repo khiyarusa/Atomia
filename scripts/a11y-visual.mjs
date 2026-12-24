@@ -100,7 +100,7 @@ try {
       else await openMode(page, mode);
       const name = `${mode}-${lang}-390.png`;
       const file = path.join(mobileDir, name);
-      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.evaluate(() => { document.documentElement.style.scrollBehavior = "auto"; window.scrollTo(0, 0); });
       await page.waitForTimeout(100);
       await page.screenshot({ path: file, fullPage: false });
       const bytes = fs.statSync(file).size;

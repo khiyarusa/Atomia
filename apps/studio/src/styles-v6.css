@@ -541,5 +541,6 @@ html[data-weak="1"] .periodic-grid .element-tile, html[data-weak="1"] .mission-n
 html[data-screenshot="1"] *, html[data-screenshot="1"] *::before, html[data-screenshot="1"] *::after {
   animation: none !important;
 }
+html[data-screenshot="1"] { scroll-behavior: auto !important; }
 html[data-screenshot="1"] .ambient-orbs { display: none; }
 html[data-screenshot="1"] .home-hero::after { display: none; }

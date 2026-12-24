@@ -32,7 +32,7 @@ async function boxFor(page, selector) {
 }
 async function shot(page, name, options = {}) {
   await page.waitForTimeout(options.settle ?? 500);
-  await page.evaluate(() => { document.documentElement.dataset.screenshot = "1"; window.scrollTo(0, 0); });
+  await page.evaluate(() => { document.documentElement.dataset.screenshot = "1"; document.documentElement.style.scrollBehavior = "auto"; window.scrollTo(0, 0); });
   await page.waitForTimeout(80);
   const file = path.join(outDir, name);
   const scene = await boxFor(page, options.sceneSelector);
