@@ -68,11 +68,11 @@ async function openMode(page, mode) {
     // Autosave restores previous work for real users; screenshots want a fresh empty stage.
     await page.evaluate(() => { try { localStorage.removeItem("atomia.builder.autosave.v1"); } catch { /* ignore */ } });
   }
-  if (["builder", "reactions", "periodic"].includes(mode)) {
+  if (["builder", "reactions", "periodic", "states", "sandbox", "quests", "quiz", "gallery"].includes(mode)) {
     await page.locator(`.door[data-mode="${mode}"]`).click();
   } else {
-    await page.locator(".more-menu summary").click();
-    await page.locator(`.more-item[data-mode="${mode}"]`).click();
+    await page.locator('[data-action="settings"]').click();
+    await page.locator(`.settings-dialog [data-mode="${mode}"]`).click();
   }
   await page.waitForTimeout(700);
 }
@@ -103,8 +103,7 @@ async function tierShots(page, lang) {
     await page.goto(`http://127.0.0.1:4173/?quality=${tier}`, { waitUntil: "networkidle" });
     await page.waitForSelector(".doors");
     await page.waitForTimeout(500);
-    await page.locator(".more-menu summary").click();
-    await page.locator('.more-item[data-mode="gallery"]').click();
+    await page.locator('.door[data-mode="gallery"]').click();
     await page.locator('[role="tab"]').nth(1).click();
     await waitScene(page, ".gallery-featured", 20000);
     await page.waitForTimeout(750);
@@ -193,8 +192,8 @@ try {
   await page.waitForTimeout(700);
   await shot(page, "periodic-detail-en.png", { sceneSelector: ".atom-3d canvas", motion: true });
   await goHome(page);
-  await page.locator(".more-menu summary").click();
-  await page.waitForTimeout(250);
+  await page.locator('[data-action="settings"]').click();
+  await page.waitForTimeout(300);
   await shot(page, "more-menu-en.png");
   await browser.close();
 } catch (error) { console.error(error); process.exitCode = 1; } finally {

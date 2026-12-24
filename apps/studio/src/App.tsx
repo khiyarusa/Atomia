@@ -15,15 +15,16 @@ const AboutPanel = lazy(() => import("./AboutPanel").then((module) => ({ default
 const ComponentGallery = lazy(() => import("./ComponentGallery").then((module) => ({ default: module.ComponentGallery })));
 import { loadSoundEnabled, playSound, saveSoundEnabled } from "./sounds";
 import { ErrorBoundary } from "./ErrorBoundary";
-import { LoadingState, ToastHost } from "./Feedback";
+import { ToastHost } from "./Feedback";
+import { Skeleton } from "./uiPrimitives";
 import { pushToast } from "./toast";
 import { useUpdateAvailable } from "./useUpdateAvailable";
 import { CommandPalette } from "./CommandPalette";
+import { SettingsDialog, HelpDialog } from "./SettingsDialog";
 import { loadFavorites, loadRecents, recordRecent, toggleFavorite } from "./labPrefs";
 import { loadLabSkin } from "./progression";
 import { isWeakDevice, preferredQuality } from "./MoleculeScene";
 
-const MORE_MODES: ModeId[] = ["states", "sandbox", "quests", "quiz", "gallery", "design", "about"];
 const LAST_MODE_KEY = "atomia.lastMode";
 const ONBOARDING_KEY = "atomia.onboarding.v1";
 const THEME_KEY = "atomia.theme";
@@ -63,6 +64,9 @@ export function App() {
   const [online, setOnline] = useState<boolean>(() => typeof navigator === "undefined" ? true : navigator.onLine !== false);
   const updateAvailable = useUpdateAvailable();
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [pendingElementZ, setPendingElementZ] = useState<number | null>(null);
   const [recents, setRecents] = useState<ModeId[]>(() => loadRecents());
   const [favorites, setFavorites] = useState<ModeId[]>(() => loadFavorites());
   const [labSkin, setLabSkin] = useState<string>(() => loadLabSkin());
@@ -115,6 +119,12 @@ export function App() {
         event.preventDefault();
         setPaletteOpen((open) => !open);
       }
+      if (event.key === "?" && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        const target = event.target as HTMLElement | null;
+        if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
+        event.preventDefault();
+        setHelpOpen((open) => !open);
+      }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -123,34 +133,47 @@ export function App() {
   function navigate(next: ModeId) {
     if (next !== "builder") setTourActive(false);
     if (next !== "home") setRecents(recordRecent(next));
+    if (next !== "periodic") setPendingElementZ(null);
     setMode(next);
+  }
+  function openElement(z: number) {
+    setPendingElementZ(z);
+    setMode("periodic");
+    setRecents(recordRecent("periodic"));
   }
   function openGraphInBuilder(graph: MoleculeGraph) {
     setTourActive(false);
     useMoleculeStore.getState().loadGraph(graph);
     setRecents(recordRecent("builder"));
+    setPendingElementZ(null);
     setMode("builder");
   }
-  function handleToggleFavorite(mode: ModeId) { setFavorites(toggleFavorite(mode)); }
+  function handleToggleFavorite(nextMode: ModeId) { setFavorites(toggleFavorite(nextMode)); }
   function toggleTheme() { setTheme(theme === "dark" ? "light" : "dark"); }
   function toggleLang() { setLang(lang === "en" ? "fa" : "en"); }
-  function startTour() { useMoleculeStore.getState().clear(); setTourActive(true); setMode("builder"); }
+  function toggleSound() { const next = !soundOn; setSoundOn(next); saveSoundEnabled(next); if (next) playSound("pop"); }
+  function startTour() { setSettingsOpen(false); useMoleculeStore.getState().clear(); setTourActive(true); setMode("builder"); }
   function finishTour() { setTourActive(false); setTourDone(true); writeStorage(ONBOARDING_KEY, "done"); }
 
   return (
     <div className="app-shell">
       <a className="skip-link" href="#main-content">{t("skipToContent", lang)}</a>
       <header className="topbar">
-        <button className="brand" onClick={() => setMode("home")} aria-label={t("home", lang)}><span className="brand-mark" aria-hidden="true">⚛</span><span>{t("appName", lang)}</span></button>
+        <div className="topbar-left">
+          <button className="brand" onClick={() => setMode("home")} aria-label={t("home", lang)}><span className="brand-mark" aria-hidden="true">⚛</span><span>{t("appName", lang)}</span></button>
+          {mode !== "home" && (
+            <>
+              <button className="chip small-chip topbar-back" data-action="home" onClick={() => setMode("home")}>{t("back", lang)}</button>
+              <span className="topbar-room" aria-current="page">{roomTitle(mode, lang)}</span>
+            </>
+          )}
+        </div>
         <div className="topbar-actions">
-          <details className="more-menu"><summary className="chip">{t("more", lang)}</summary>
-            <div className="more-list">{MORE_MODES.map((id) => <button key={id} className="more-item" data-mode={id} onClick={(event) => { event.currentTarget.closest("details")?.removeAttribute("open"); navigate(id); }}>{roomTitle(id, lang)}</button>)}</div>
-          </details>
-          <button className="chip" data-action="palette" onClick={() => setPaletteOpen(true)} aria-label={t("searchEverything", lang)} title={t("searchEverything", lang)}>⌕</button>
-          <button className="chip" data-action="labTheme" onClick={() => setLabTheme(labTheme === "night" ? "day" : "night")} aria-label={t(labTheme === "night" ? "labDay" : "labNight", lang)} title={t(labTheme === "night" ? "labDay" : "labNight", lang)}>{labTheme === "night" ? "🌙" : "🌤"}</button>
-          <button className="chip" data-action="theme" onClick={toggleTheme} aria-label={t(theme === "dark" ? "themeToLight" : "themeToDark", lang)} title={t(theme === "dark" ? "themeToLight" : "themeToDark", lang)}>{theme === "dark" ? "☀" : "☾"}</button>
-          <button className="chip" data-action="lang" onClick={toggleLang} aria-label={t("language", lang)}>{lang === "en" ? t("persian", lang) : t("english", lang)}</button>
-          <button className="chip" data-action="sound" aria-pressed={soundOn} aria-label={soundOn ? t("soundOn", lang) : t("soundOff", lang)} onClick={() => { const next = !soundOn; setSoundOn(next); saveSoundEnabled(next); if (next) playSound("pop"); }}>{soundOn ? "🔊" : "🔇"}</button>
+          <button className="chip icon-chip" data-action="palette" onClick={() => setPaletteOpen(true)} aria-label={t("searchEverything", lang)} title={t("searchEverything", lang)}>⌕</button>
+          <button className="chip icon-chip" data-action="help" onClick={() => setHelpOpen(true)} aria-label={t("helpOpen", lang)} title={t("helpOpen", lang)}>?</button>
+          <button className="chip icon-chip" data-action="theme" onClick={toggleTheme} aria-label={t(theme === "dark" ? "themeToLight" : "themeToDark", lang)} title={t(theme === "dark" ? "themeToLight" : "themeToDark", lang)}>{theme === "dark" ? "☀" : "☾"}</button>
+          <button className="chip lang-chip" data-action="lang" onClick={toggleLang} aria-label={t("language", lang)}>{lang === "en" ? t("persian", lang) : t("english", lang)}</button>
+          <button className="chip" data-action="settings" onClick={() => setSettingsOpen(true)} aria-label={t("settingsTitle", lang)}>{t("settingsTitle", lang)}</button>
         </div>
       </header>
       {!online && <div className="offline-banner" role="status"><span aria-hidden="true">●</span> {t("offlineNotice", lang)}</div>}
@@ -162,9 +185,22 @@ export function App() {
       )}
       <div id="main-content" tabIndex={-1}>
         <ErrorBoundary lang={lang} key={`${mode}-${lang}`}>
-        <Suspense fallback={<main className="placeholder"><LoadingState label={t("loadingRoom", lang)} /></main>}>
+        <Suspense fallback={
+          <main className="placeholder">
+            <div className="room-skeleton" role="status">
+              <span className="sr-only">{t("loadingRoom", lang)}</span>
+              <Skeleton width="42%" height={28} radius={10} />
+              <Skeleton width="100%" height={260} radius={22} />
+              <div className="room-skeleton-row">
+                <Skeleton width="30%" height={44} radius={999} />
+                <Skeleton width="30%" height={44} radius={999} />
+                <Skeleton width="22%" height={44} radius={999} />
+              </div>
+            </div>
+          </main>
+        }>
         {mode === "home" ? <Home lang={lang} lastRoom={lastRoom} onNavigate={navigate} onStartTour={startTour} tourDone={tourDone} onOpenPalette={() => setPaletteOpen(true)} recents={recents} favorites={favorites} onToggleFavorite={handleToggleFavorite} skin={labSkin} onSkinChange={setLabSkin} />
-          : mode === "periodic" ? <PeriodicExplorer lang={lang} />
+          : mode === "periodic" ? <PeriodicExplorer lang={lang} initialZ={pendingElementZ} />
           : mode === "builder" ? <MoleculeBuilder lang={lang} tutorial={tourActive} onTutorialComplete={finishTour} />
           : mode === "reactions" ? <ReactionsLab lang={lang} />
           : mode === "states" ? <StatesLab lang={lang} />
@@ -184,7 +220,14 @@ export function App() {
       </footer>
       <ToastHost lang={lang} />
       <CommandPalette open={paletteOpen} lang={lang} onClose={() => setPaletteOpen(false)} onNavigate={navigate}
-        onOpenGraph={openGraphInBuilder} onStartTour={startTour} onToggleTheme={toggleTheme} onToggleLanguage={toggleLang} />
+        onOpenGraph={openGraphInBuilder} onOpenElement={openElement} onOpenSettings={() => { setPaletteOpen(false); setSettingsOpen(true); }}
+        onOpenHelp={() => { setPaletteOpen(false); setHelpOpen(true); }}
+        onStartTour={startTour} onToggleTheme={toggleTheme} onToggleLanguage={toggleLang} />
+      <SettingsDialog open={settingsOpen} lang={lang} theme={theme} labTheme={labTheme} soundOn={soundOn}
+        onClose={() => setSettingsOpen(false)} onToggleTheme={toggleTheme}
+        onToggleLabTheme={() => setLabTheme(labTheme === "night" ? "day" : "night")}
+        onToggleLang={toggleLang} onToggleSound={toggleSound} onNavigate={navigate} onReplayTour={startTour} />
+      <HelpDialog open={helpOpen} lang={lang} onClose={() => setHelpOpen(false)} />
     </div>
   );
 }

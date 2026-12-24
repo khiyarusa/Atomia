@@ -50,11 +50,11 @@ async function openMode(page, mode) {
   if (mode === "builder") {
     await page.evaluate(() => { try { localStorage.removeItem("atomia.builder.autosave.v1"); } catch { /* ignore */ } });
   }
-  if (["builder", "reactions", "periodic"].includes(mode)) {
+  if (["builder", "reactions", "periodic", "states", "sandbox", "quests", "quiz", "gallery"].includes(mode)) {
     await page.locator(`.door[data-mode="${mode}"]`).click();
   } else {
-    await page.locator(".more-menu summary").click();
-    await page.locator(`.more-item[data-mode="${mode}"]`).click();
+    await page.locator('[data-action="settings"]').click();
+    await page.locator(`.settings-dialog [data-mode="${mode}"]`).click();
   }
   await page.waitForTimeout(650);
 }

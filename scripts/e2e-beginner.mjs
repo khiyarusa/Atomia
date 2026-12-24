@@ -24,12 +24,7 @@ const MAIN_CLASS = { builder: "builder", reactions: "reactions", periodic: "expl
 async function openMode(page, mode) {
   await page.locator(".brand").click();
   await page.waitForSelector(".doors");
-  if (["builder", "reactions", "periodic"].includes(mode)) {
-    await page.locator(`.door[data-mode="${mode}"]`).click();
-  } else {
-    await page.locator(".more-menu summary").click();
-    await page.locator(`.more-item[data-mode="${mode}"]`).click();
-  }
+  await page.locator(`.door[data-mode="${mode}"]`).click();
   await page.waitForSelector(`main.${MAIN_CLASS[mode]}`);
 }
 

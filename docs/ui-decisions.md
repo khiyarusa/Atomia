@@ -35,3 +35,18 @@ Patterns recorded per screen (trigger → anchor → settle). Source: open-ui pa
 - RTL: canvas scenes are `dir="ltr"` islands; controls, hints, labels and panel grids use logical
   properties; formulas stay LTR-isolated. Reduced motion keeps glossy 3D but disables auto-rotate,
   breathing/springs/bursts and CSS transitions.
+
+## Stage 62 — Home & simplified entry decisions
+
+- Home has ONE primary CTA ("Build a molecule") and two quieter secondary paths (Play missions, Explore
+  elements) in the hero; the 8-mode grid sits right below with colorful mode-hued cards and CSS-only mini
+  visuals (no extra WebGL contexts). Favorites pills and recents chips were removed from the home wall;
+  favorites/recents persistence helpers stay for backwards compatibility and palette ordering later.
+- Progress, achievements, daily idea and skins moved into a collapsed "Your journey" `<details>`; the
+  first-5-minutes card stays visible below the grid because it is the beginner on-ramp and tests rely on it.
+- Topbar simplified to brand + back/room label + palette + help `?` + theme + language + Settings. Lab day/night
+  and sound moved into the Settings sheet grouped by Appearance / Motion & quality / Language / Accessibility /
+  Data & help. The old "More" menu was removed; all 8 modes are one tap away on Home and also searchable in
+  Ctrl/Cmd+K. Design System and About are reachable from Settings (and About from the footer creator corner).
+- Screenshot filename `more-menu-en.png` is kept for baseline continuity but now captures the Settings sheet.
+- Palette now uses subsequence fuzzy matching and deep-links elements straight into the 3D element card.

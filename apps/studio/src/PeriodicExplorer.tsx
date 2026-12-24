@@ -129,8 +129,9 @@ function ElementDetail({ element, lang, onClose, onPrev, onNext, compareZ, onCom
   );
 }
 
-export function PeriodicExplorer({ lang }: { lang: Lang }) {
-  const [selectedZ, setSelectedZ] = useState<number | null>(null);
+export function PeriodicExplorer({ lang, initialZ = null }: { lang: Lang; initialZ?: number | null }) {
+  const [selectedZ, setSelectedZ] = useState<number | null>(initialZ);
+  useEffect(() => { if (initialZ !== null) setSelectedZ(initialZ); }, [initialZ]);
   const [category, setCategory] = useState<string>("all");
   const [query, setQuery] = useState("");
   const [groupFilter, setGroupFilter] = useState("all");

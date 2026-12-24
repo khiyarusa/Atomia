@@ -102,7 +102,7 @@ try {
       domNodes: document.querySelectorAll("*").length
     };
   });
-  await page.locator(".door-build").click();
+  await page.locator('.door[data-mode="builder"]').click();
   await page.waitForSelector(".stage-panel .molecule-canvas[data-scene-ready='1'] canvas", { timeout: 30000 });
   await page.waitForTimeout(1500);
   const fpsStats = await measureStableFps(page);
@@ -114,8 +114,7 @@ try {
     await page.evaluate((value) => { try { localStorage.setItem("atomia.quality", value); } catch { /* ignore */ } }, tier);
     await page.goto(`http://127.0.0.1:4174/?quality=${tier}`, { waitUntil: "domcontentloaded", timeout: 60000 });
     await page.waitForSelector(".doors", { timeout: 15000 });
-    await page.locator(".more-menu summary").click();
-    await page.locator('.more-item[data-mode="gallery"]').click();
+    await page.locator('.door[data-mode="gallery"]').click();
     await page.locator('[role="tab"]').nth(1).click();
     await page.locator(".gallery-card", { hasText: "Caffeine" }).locator(".chip").nth(1).click();
     await page.waitForSelector(".stage-panel .molecule-canvas[data-scene-ready='1'] canvas", { timeout: 30000 });
@@ -138,12 +137,7 @@ try {
     for (const mode of soakModes) {
       await page.locator(".brand").click();
       await page.waitForSelector(".doors", { timeout: 15000 });
-      if (["builder", "reactions", "periodic"].includes(mode)) {
-        await page.locator(`.door[data-mode="${mode}"]`).click();
-      } else {
-        await page.locator(".more-menu summary").click();
-        await page.locator(`.more-item[data-mode="${mode}"]`).click();
-      }
+      await page.locator(`.door[data-mode="${mode}"]`).click();
       await page.waitForTimeout(80);
       if (mode === "builder") await page.waitForSelector(".stage-panel .molecule-canvas[data-scene-ready='1'] canvas", { timeout: 15000 }).catch(() => undefined);
       const heap = await page.evaluate(() => performance.memory ? performance.memory.usedJSHeapSize : null);
